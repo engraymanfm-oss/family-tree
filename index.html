@@ -610,8 +610,17 @@ function render(){
     const a = pos[p.id], b = pos[pid];
     if(!a || !b) return;
     donePair.add(p.id); donePair.add(pid);
-    const ax = a.px + NW/2, ay = a.py + NH/2, bx = b.px + NW/2, by = b.py + NH/2;
-    const mx = (ax + bx)/2, my = (ay + by)/2 - 26;
+    let ax, ay, bx, by, mx, my;
+    if(Math.abs(a.py - b.py) < 12){
+      // نفس الصف: قوس فوق البطاقتين حتى لا يختفي الوصل تحتهما
+      ax = a.px + NW/2; ay = a.py;
+      bx = b.px + NW/2; by = b.py;
+      mx = (ax + bx)/2; my = Math.min(ay, by) - 40;
+    } else {
+      ax = a.px + NW/2; ay = a.py + NH/2;
+      bx = b.px + NW/2; by = b.py + NH/2;
+      mx = (ax + bx)/2; my = (ay + by)/2 - 26;
+    }
     const path = document.createElementNS(NS,'path');
     path.setAttribute('d', `M${ax} ${ay} Q${mx} ${my} ${bx} ${by}`);
     path.setAttribute('fill','none');
