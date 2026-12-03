@@ -1321,6 +1321,21 @@ render();
 requestAnimationFrame(() => setTimeout(initialView, 90));
 window.addEventListener('resize', () => { if(!userZoomed && window.innerWidth >= 900) fit(); });
 document.addEventListener('visibilitychange', () => { if(!document.hidden) render(); });
+
+// تحديث ذاتي: GitHub Pages يخزّن الصفحة 10 دقائق، فهنا نقارن تاريخ الملف بالنسخة المحمّلة
+(async () => {
+  try{
+    if(sessionStorage.getItem('ft_autoupd')) return;
+    const r = await fetch(location.pathname + '?fresh=' + Date.now(), {method:'HEAD', cache:'no-store'});
+    const lm = r.headers.get('last-modified');
+    if(!lm) return;
+    const remote = new Date(lm), loaded = new Date(document.lastModified || 0);
+    if(loaded.getTime() && remote - loaded > 60000){
+      sessionStorage.setItem('ft_autoupd','1');
+      location.replace(location.pathname + '?fresh=' + Date.now());
+    }
+  }catch(e){}
+})();
 </script>
 </body>
 </html>
