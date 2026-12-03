@@ -68,15 +68,24 @@
 
   #canvas{
     position:relative; height:min(64vh, 560px); border-radius:18px; overflow:hidden; overscroll-behavior:contain;
-    border:1px solid rgba(11,60,122,.18); background:#FFFFFF;
-    box-shadow:0 2px 18px rgba(0,0,0,.28) inset;
+    border:1px solid var(--line); background:
+      radial-gradient(600px 300px at 50% 0%, rgba(11,60,122,.30), transparent 70%),
+      rgba(2,10,20,.72);
     touch-action:none;
   }
+  #canvas.light{background:#FFFFFF; border-color:rgba(11,60,122,.18); box-shadow:0 2px 18px rgba(0,0,0,.18) inset}
+  @keyframes founderPulse{
+    0%,100%{filter:drop-shadow(0 0 5px rgba(46,111,184,.95))}
+    50%{filter:drop-shadow(0 0 15px rgba(240,225,196,.95))}
+  }
+  .node .ring.founder{animation:founderPulse 2.6s ease-in-out infinite}
+  .node .ic{opacity:.55; transition:opacity .15s}
+  .node:hover .ic{opacity:1}
   #tree{width:100%; height:100%; display:block; cursor:grab}
   #tree.drag{cursor:grabbing}
   .node rect{transition:stroke .18s, filter .18s}
   .node{cursor:pointer}
-  .node.sel rect{stroke-width:2.8; filter:drop-shadow(0 0 8px rgba(46,111,184,.35))}
+  .node.sel .ring{stroke-width:4}
   .node text{font-family:inherit; pointer-events:none}
   .edge{fill:none; stroke-width:1.6; opacity:.72}
   .spouse{stroke-dasharray:4 4; stroke-width:1.4; opacity:.6}
@@ -210,6 +219,7 @@
       <button class="btn" id="zoomOut" aria-label="تصغير">−</button>
       <button class="btn" id="zoomIn" aria-label="تكبير">+</button>
       <button class="btn ghost" id="fit">ملاءمة</button>
+      <button class="btn ghost" id="bgBtn" title="لون خلفية الشجرة">${settings.canvasBg === 'light' ? '☀️' : '🌙'}</button>
       <select id="adminPick" class="roleBox" title="أدمن الشجرة — صاحب الصلاحيات الكاملة"></select>
       <button class="btn gold" id="addTop">+ إضافة فرد</button>
     </div>
@@ -360,7 +370,7 @@ const SEED_EVENTS = [{id:'ev1', title:'غداء العائلة', date:'2026-06-0
 let trees = load(TREES_KEY, null);
 let curId = localStorage.getItem(CUR_KEY) || '';
 
-function blankSettings(){ return { hideFemale:false, role:'super', creatorId:null }; }
+function blankSettings(){ return { hideFemale:false, role:'super', creatorId:null, canvasBg:'dark' }; }
 
 function migrateLegacy(){
   // one-time move from the single-tree keys
@@ -408,7 +418,12 @@ function addLog(act, detail){ log.push({ t: Date.now(), role: settings.role, act
 
 /* ---------- helpers ---------- */
 const $ = s => document.querySelector(s);
-const GEN_COLORS = ['#8A6F1F','#3E7FBF','#3C77B4','#2F6497','#274F7C','#1E3F63','#17324E'];
+const GEN_DARK = ['#F0E1C4','#7FB2E5','#5B93D6','#3875B0','#2A5E93','#1E4A78','#173B60'];
+const GEN_LIGHT = ['#8A6F1F','#3E7FBF','#3C77B4','#2F6497','#274F7C','#1E3F63','#17324E'];
+const GEN_COLORS = GEN_DARK;
+const pal = () => settings.canvasBg === 'light'
+  ? { gen: GEN_LIGHT, m:'#2E6FB8', f:'#B85C86', out:'#2E8C74', dead:'#14171C', sub:'#5D6E85', av:'#EDF2F9', sil:'#8A9BB3' }
+  : { gen: GEN_DARK,  m:'#8FB9FF', f:'#F2A6C0', out:'#6FE0C4', dead:'#CFD6DF', sub:'#93A9C4', av:'#0A1D33', sil:'#7C8DA6' };
 const byId = id => people.find(p => p.id === id);
 const kidsOf = id => people.filter(p => p.parentId === id);
 const descendantsOf = id => {
@@ -482,7 +497,7 @@ function layout(){
     const base = pos[p.spouseOf];
     pos[p.id] = { x: base.x + (NW + 18) / 212, level: base.level, ghost:true };
   });
-  const CELL = 212, ROW = 172, PAD = 90;
+  const CELL = 214, ROW = 192, PAD = 90;
   const maxLvl = Math.max(...Object.values(pos).map(p => p.level));
   Object.keys(pos).forEach(id => {
     pos[id].px = PAD + pos[id].x * CELL;
@@ -502,62 +517,64 @@ const YEARS = (()=>{ const a=[]; for(let y=2026;y>=1920;y--) a.push(String(y)); 
 const opt = (arr, cur) => arr.map(v => `<option value="${v}"${v === cur ? ' selected' : ''}>${v}</option>`).join('');
 
 /* ---------- avatars ---------- */
+const NW = 176, NH = 158;
 const SIL_M = '<path d="M16 9.4a4.3 4.3 0 1 1 0 8.6 4.3 4.3 0 0 1 0-8.6Z" fill="#7C8DA6"/><path d="M6.6 27.4c1.3-4.7 5-7.2 9.4-7.2s8.1 2.5 9.4 7.2Z" fill="#7C8DA6"/>';
 const SIL_F = '<path d="M16 8.6c3.4 0 5.9 2.6 5.9 6.1 0 2.2-.7 4.2-1.7 5.9h-8.4c-1-1.7-1.7-3.7-1.7-5.9 0-3.5 2.5-6.1 5.9-6.1Z" fill="#C7AE86"/><path d="M16 8.6c-4.9 0-8.2 3.4-8.2 8.2 0 3.6 1.3 6.6 2.4 8.7h11.6c1.1-2.1 2.4-5.1 2.4-8.7 0-4.8-3.3-8.2-8.2-8.2Z" fill="none" stroke="#C7AE86" stroke-width="1.6" opacity=".85"/><path d="M7.4 27.4c1.5-4.4 4.7-6.9 8.6-6.9s7.1 2.5 8.6 6.9Z" fill="#C7AE86"/>';
 
 function avatarNode(p, color){
-  const x = NW/2 - 28, y = 8, S = 56;
+  const R = 36, cx = NW/2, cy = R + 12;
+  const P = pal();
   const female = p.gender === 'f';
   const showPhoto = p.photo && (!female || p.showPhoto);
+  const g = document.createElementNS('http://www.w3.org/2000/svg','g');
+  g.setAttribute('transform', `translate(${cx} ${cy})`);
+  const isFounder = settings.creatorId === p.id;
   if(showPhoto){
-    const g = document.createElementNS('http://www.w3.org/2000/svg','g');
-    g.setAttribute('transform', `translate(${NW/2} ${y + 28})`);
-    g.setAttribute('clip-path','url(#avclip)');
+    const cg = document.createElementNS('http://www.w3.org/2000/svg','g');
+    cg.setAttribute('clip-path','url(#avclip)');
     const img = document.createElementNS('http://www.w3.org/2000/svg','image');
-    img.setAttribute('x', -28); img.setAttribute('y', -28);
-    img.setAttribute('width', 56); img.setAttribute('height', 56);
+    img.setAttribute('x', -R); img.setAttribute('y', -R);
+    img.setAttribute('width', 2*R); img.setAttribute('height', 2*R);
     img.setAttribute('preserveAspectRatio','xMidYMid slice');
     img.setAttribute('href', p.photo);
-    g.appendChild(img);
-    const ring = document.createElementNS('http://www.w3.org/2000/svg','circle');
-    ring.setAttribute('r', 27.4); ring.setAttribute('fill','none');
-    ring.setAttribute('stroke', color); ring.setAttribute('stroke-width','1.3');
-    g.appendChild(ring);
-    return g;
+    cg.appendChild(img);
+    g.appendChild(cg);
+  } else {
+    const c = document.createElementNS('http://www.w3.org/2000/svg','circle');
+    c.setAttribute('r', R - 2); c.setAttribute('fill', P.av);
+    g.appendChild(c);
+    const inner = document.createElementNS('http://www.w3.org/2000/svg','svg');
+    inner.setAttribute('x', -R + 6); inner.setAttribute('y', -R + 6);
+    inner.setAttribute('width', 2*R - 12); inner.setAttribute('height', 2*R - 12);
+    inner.setAttribute('viewBox','0 0 32 32');
+    inner.innerHTML = (female ? SIL_F : SIL_M).replace(/#7990AD|#7C8DA6/g, P.sil);
+    g.appendChild(inner);
   }
-  const s = document.createElementNS('http://www.w3.org/2000/svg','svg');
-  s.setAttribute('x', x); s.setAttribute('y', y); s.setAttribute('width', S); s.setAttribute('height', S);
-  s.setAttribute('viewBox','0 0 32 32');
-  s.innerHTML = `<circle cx="16" cy="16" r="15.3" fill="#EDF2F9" stroke="${color}" stroke-width="1.6"/>` + (female ? SIL_F : SIL_M);
-  return s;
+  const ring = document.createElementNS('http://www.w3.org/2000/svg','circle');
+  ring.setAttribute('r', R); ring.setAttribute('fill','none');
+  ring.setAttribute('stroke', color);
+  ring.setAttribute('stroke-width', p.dead ? 4 : 3.4);
+  ring.setAttribute('class', 'ring' + (isFounder ? ' founder' : ''));
+  g.appendChild(ring);
+  return g;
 }
-function avatarHTML(p){
-  if(p.photo && (p.gender !== 'f' || p.showPhoto)) return `<img src="${p.photo}" alt="">`;
-  const inner = p.gender === 'f' ? SIL_F : SIL_M;
-  return `<svg viewBox="0 0 32 32" width="100%" height="100%">${inner}</svg>`;
-}
-
-/* ---------- render tree ---------- */
-const NW = 176, NH = 138;
-const FRAME = { m:'#2E6FB8', f:'#B85C86', dead:'#14171C', out:'#2E8C74' };
-/* نسب من فرع بنت: أي جدّ في الطريق أنثى يعني اللقب من عائلة ثانية */
-const lineFromDaughter = p => {
-  let cur = p, hops = 0;
-  while(cur && cur.parentId && hops < 40){
-    const par = people.find(x => x.id === cur.parentId);
-    if(!par) break;
-    if(par.gender === 'f') return true;
-    cur = par; hops++;
-  }
-  return false;
-};
 function frameColor(p){ return p.dead ? FRAME.dead : (lineFromDaughter(p) ? FRAME.out : (p.gender === 'f' ? FRAME.f : FRAME.m)); }
 const rootPerson = () => people.find(p => !p.parentId && !p.spouseOf) || people[0];
 let view = { s: window.innerWidth < 900 ? .72 : 1, tx: 0, ty: 0 };
 let selected = null;
 
+function removePerson(id){
+  const p = people.find(x => x.id === id); if(!p) return;
+  people.forEach(x => { if(x.parentId === id) x.parentId = p.parentId || null; if(x.spouseOf === id) x.spouseOf = null; if(x.motherId === id) x.motherId = null; if(x.partnerId === id) x.partnerId = null; });
+  people = people.filter(x => x.id !== id);
+  if(settings.creatorId === id) settings.creatorId = null;
+  saveP(); saveS(); addLog('حذف فرد', p.name); closePanel(); render(); toast('انحذف ' + displayName(p));
+}
+
 function render(){
   layout();
+  const cv = $('#canvas');
+  if(cv) cv.classList.toggle('light', settings.canvasBg === 'light');
   const eh = $('#emptyHint');
   if(eh) eh.style.display = people.length ? 'none' : 'grid';
   const svg = $('#tree');
@@ -570,7 +587,7 @@ function render(){
   const defs = document.createElementNS(NS,'defs');
   defs.innerHTML = `<filter id="glow" x="-60%" y="-60%" width="220%" height="220%">
       <feGaussianBlur stdDeviation="3.4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
-      <clipPath id="avclip"><circle cx="0" cy="0" r="15.2"/></clipPath>`;
+      <clipPath id="avclip"><circle cx="0" cy="0" r="34"/></clipPath>`;
   svg.appendChild(defs);
 
   const g = document.createElementNS(NS,'g');
@@ -581,12 +598,12 @@ function render(){
   people.forEach(p => {
     if(!p.parentId || !pos[p.id] || !pos[p.parentId]) return;
     const a = pos[p.parentId], b = pos[p.id];
-    const x1 = a.px + NW/2, y1 = a.py + NH, x2 = b.px + NW/2, y2 = b.py;
+    const x1 = a.px + NW/2, y1 = a.py + 86, x2 = b.px + NW/2, y2 = b.py - 4;
     const my = (y1 + y2) / 2;
     const path = document.createElementNS(NS,'path');
     path.setAttribute('d', `M${x1} ${y1} C${x1} ${my} ${x2} ${my} ${x2} ${y2}`);
     path.setAttribute('class','edge');
-    path.setAttribute('stroke', GEN_COLORS[Math.min(b.level, GEN_COLORS.length-1)]);
+    path.setAttribute('stroke', pal().gen[Math.min(b.level, pal().gen.length-1)]);
     g.appendChild(path);
   });
   // spouse links
@@ -594,10 +611,10 @@ function render(){
     if(!p.spouseOf || !pos[p.id] || !pos[p.spouseOf]) return;
     const a = pos[p.spouseOf], b = pos[p.id];
     const line = document.createElementNS(NS,'line');
-    line.setAttribute('x1', a.px + NW); line.setAttribute('y1', a.py + NH/2);
-    line.setAttribute('x2', b.px); line.setAttribute('y2', b.py + NH/2);
+    line.setAttribute('x1', a.px + NW/2 + 40); line.setAttribute('y1', a.py + 48);
+    line.setAttribute('x2', b.px + NW/2 - 40); line.setAttribute('y2', b.py + 48);
     line.setAttribute('class','edge spouse');
-    line.setAttribute('stroke', '#F0E1C4');
+    line.setAttribute('stroke', settings.canvasBg === 'light' ? '#C9A227' : '#F0E1C4');
     g.appendChild(line);
   });
 
@@ -646,9 +663,8 @@ function render(){
 
     const rect = document.createElementNS(NS,'rect');
     rect.setAttribute('width', NW); rect.setAttribute('height', NH); rect.setAttribute('rx', 13);
-    rect.setAttribute('fill', 'none');
-    rect.setAttribute('stroke', frameColor(p));
-    rect.setAttribute('stroke-width', selected === p.id ? 2.8 : 1.6);
+    rect.setAttribute('fill', 'transparent');
+    rect.setAttribute('stroke', 'none');
     node.appendChild(rect);
     if(p.dead) node.classList.add('dead');
     if(settings.creatorId === p.id) node.classList.add('founder');
@@ -657,17 +673,16 @@ function render(){
 
     const nm = document.createElementNS(NS,'text');
     nm.setAttribute('class','nm');
-    nm.setAttribute('x', NW/2); nm.setAttribute('y', 90); nm.setAttribute('text-anchor','middle');
-    nm.setAttribute('fill', frameColor(p)); nm.setAttribute('font-size','21'); nm.setAttribute('font-weight','800');
+    nm.setAttribute('x', NW/2); nm.setAttribute('y', 112); nm.setAttribute('text-anchor','middle');
+    nm.setAttribute('fill', frameColor(p)); nm.setAttribute('font-size','23'); nm.setAttribute('font-weight','800');
     const first = displayName(p).split(' ')[0];
     nm.textContent = first.length > 13 ? first.slice(0, 12) + '…' : first;
     node.appendChild(nm);
 
     const sub = document.createElementNS(NS,'text');
-    sub.setAttribute('x', NW/2); sub.setAttribute('y', 112); sub.setAttribute('text-anchor','middle');
-    sub.setAttribute('fill', '#5D6E85'); sub.setAttribute('font-size','12.5');
+    sub.setAttribute('x', NW/2); sub.setAttribute('y', 134); sub.setAttribute('text-anchor','middle');
+    sub.setAttribute('fill', pal().sub); sub.setAttribute('font-size','13');
     const bits = [];
-    if(p.birth) bits.push(String(p.birth));
     if(ageOf(p) !== null) bits.push(ageOf(p) + ' سنة');
     if(!bits.length && p.work) bits.push(p.work);
     sub.textContent = bits.join(' · ') || (q.level === 0 ? 'الجد الأعلى' : '');
@@ -675,8 +690,8 @@ function render(){
 
     if(p.dead){
       const t = document.createElementNS(NS,'text');
-      t.setAttribute('x', NW/2); t.setAttribute('y', 128); t.setAttribute('text-anchor','middle');
-      t.setAttribute('fill','#7A8798'); t.setAttribute('font-size','11.5');
+      t.setAttribute('x', NW/2); t.setAttribute('y', 152); t.setAttribute('text-anchor','middle');
+      t.setAttribute('fill', pal().sub); t.setAttribute('font-size','12');
       t.textContent = p.gender === 'f' ? 'رحمها الله' : 'رحمه الله';
       node.appendChild(t);
     }
@@ -686,6 +701,35 @@ function render(){
       hb.setAttribute('font-size','12'); hb.setAttribute('fill','#F2D98C');
       hb.textContent = '♥';
       node.appendChild(hb);
+    }
+    if(['super','admin'].includes(settings.role)){
+      const mk = (x, glyph, cls, act) => {
+        const ig = document.createElementNS(NS,'g');
+        ig.setAttribute('class','ic');
+        ig.setAttribute('transform', `translate(${x} 20)`);
+        const bg = document.createElementNS(NS,'circle');
+        bg.setAttribute('r', 13);
+        bg.setAttribute('fill', settings.canvasBg === 'light' ? 'rgba(255,255,255,.92)' : 'rgba(4,18,34,.9)');
+        bg.setAttribute('stroke', settings.canvasBg === 'light' ? 'rgba(11,60,122,.22)' : 'rgba(240,225,196,.35)');
+        ig.appendChild(bg);
+        const tx = document.createElementNS(NS,'text');
+        tx.setAttribute('text-anchor','middle'); tx.setAttribute('y', 5);
+        tx.setAttribute('font-size','14'); tx.setAttribute('fill', cls);
+        tx.textContent = glyph;
+        ig.appendChild(tx);
+        ig.style.cursor = 'pointer';
+        ig.addEventListener('click', e => { e.stopPropagation(); act(ig, tx); });
+        node.appendChild(ig);
+      };
+      mk(NW - 20, '✎', settings.canvasBg === 'light' ? '#2E6FB8' : '#8FB9FF', () => openPerson(p.id));
+      mk(26, '✕', '#E08A8A', (ig, tx) => {
+        if(!ig.dataset.arm){
+          ig.dataset.arm = '1'; tx.textContent = '!'; tx.setAttribute('fill', '#E05C5C');
+          setTimeout(() => { if(ig.dataset.arm){ delete ig.dataset.arm; tx.textContent = '✕'; tx.setAttribute('fill', '#E08A8A'); } }, 4000);
+          return;
+        }
+        removePerson(p.id);
+      });
     }
     node.addEventListener('click', e => { e.stopPropagation(); openPerson(p.id); });
     g.appendChild(node);
@@ -698,7 +742,7 @@ function render(){
   const lg = $('#legend'); lg.innerHTML = '';
   for(let i = 0; i <= Math.min(lv, GEN_COLORS.length - 1); i++){
     const s = document.createElement('span');
-    s.innerHTML = `<i style="background:${GEN_COLORS[i]}"></i>الجيل ${['الأول','الثاني','الثالث','الرابع','الخامس','السادس','السابع'][i] || (i+1)}`;
+    s.innerHTML = `<i style="background:${pal().gen[i]}"></i>الجيل ${['الأول','الثاني','الثالث','الرابع','الخامس','السادس','السابع'][i] || (i+1)}`;
     lg.appendChild(s);
   }
   const so = document.createElement('span');
@@ -809,6 +853,7 @@ function openPerson(id){
     <div class="card">
       <h3>بيانات إضافية</h3>
       <div class="field"><label>الاسم</label><input id="epName" value="${p.name}"></div>
+      <div class="field" style="margin-top:8px"><label>سنة الميلاد</label><select id="epBirth"><option value="">—</option>${opt(YEARS, p.birth ? String(p.birth) : '')}</select></div>
       <div class="field" style="margin-top:8px"><label>المدينة</label><select id="epCity"><option value="">—</option>${opt(CITIES, p.city)}</select></div>
       <div class="field" style="margin-top:8px"><label>الجنسية</label><select id="epNat">${opt(NATIONS, p.nationality || 'سعودي')}</select></div>
       <div class="field" style="margin-top:8px"><label>العمل</label><select id="epWork"><option value="">—</option>${opt(WORKS, p.work)}</select></div>
@@ -872,6 +917,8 @@ function openPerson(id){
     $('#epSave').onclick = () => {
       const newName = $('#epName').value.trim();
       if(newName) p.name = newName;
+      const by = $('#epBirth').value;
+      p.birth = by ? Number(by) : null;
       p.city = $('#epCity').value;
       p.nationality = $('#epNat').value;
       const wantPartner = $('#epPartner').value || null;
@@ -1156,7 +1203,13 @@ $('#zoomIn').onclick = () => { userZoomed = true; view.s = Math.min(view.s * 1.2
 $('#zoomOut').onclick = () => { userZoomed = true; view.s = Math.max(view.s / 1.25, .28); applyView(); };
 $('#fit').onclick = () => { userZoomed = true; fit(); };
 
-document.addEventListener('click', e => { if(e.target && e.target.id === 'emptyAdd') document.querySelector('nav.tabs [data-view="add"]').click(); });
+document.addEventListener('click', e => {
+  if(e.target && e.target.id === 'bgBtn'){
+    settings.canvasBg = settings.canvasBg === 'light' ? 'dark' : 'light';
+    saveS(); render(); e.target.textContent = settings.canvasBg === 'light' ? '☀️' : '🌙';
+    return;
+  }
+  if(e.target && e.target.id === 'emptyAdd') document.querySelector('nav.tabs [data-view="add"]').click(); });
 $('#addTop').onclick = () => {
   if(!canEdit()){ toast('دورك لا يسمح بالإضافة'); return; }
   const root = people.find(p => !p.parentId && !p.spouseOf);
