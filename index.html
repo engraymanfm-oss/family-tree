@@ -104,7 +104,7 @@
   .node .ringGold{ animation:goldRun 3.4s linear infinite; filter:drop-shadow(0 0 4px rgba(232,200,106,.9)) }
   /* قلوب العائلة: تنبض وتتوهج بلونها باستمرار */
   @keyframes heartGlow{
-    0%,100%{ opacity:.45 }
+    0%,100%{ opacity:.8 }
     50%{ opacity:1 }
   }
   @keyframes linkGlow{
@@ -673,8 +673,8 @@ function render(){
       <feGaussianBlur stdDeviation="2.4" result="gb"/>
       <feMerge><feMergeNode in="gb"/><feMergeNode in="gb"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
       <filter id="heartHalo" x="-200%" y="-200%" width="500%" height="500%">
-      <feGaussianBlur stdDeviation="3" result="b"/>
-      <feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+      <feGaussianBlur stdDeviation="2.1" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
       <clipPath id="avclip"><circle cx="0" cy="0" r="30"/></clipPath>`;
   svg.appendChild(defs);
 
