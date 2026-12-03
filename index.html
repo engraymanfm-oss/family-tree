@@ -558,6 +558,12 @@ function avatarNode(p, color){
   g.appendChild(ring);
   return g;
 }
+function avatarHTML(p){
+  if(p.photo && (p.gender !== 'f' || p.showPhoto)) return `<img src="${p.photo}" alt="">`;
+  const inner = p.gender === 'f' ? SIL_F : SIL_M;
+  return `<svg viewBox="0 0 32 32" width="100%" height="100%">${inner}</svg>`;
+}
+
 const FRAME = { get m(){return pal().m}, get f(){return pal().f}, get dead(){return pal().dead}, get out(){return pal().out} };
 const lineFromDaughter = p => {
   let cur = p, hops = 0;
