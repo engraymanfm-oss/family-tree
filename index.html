@@ -480,13 +480,18 @@ function layout(){
   let cursor = 0;
   const root = people.find(p => !p.parentId && !p.spouseOf) || people[0];
   if(!root) { treeW = 0; treeH = 0; return; }
+  const hasSpouse = id => people.some(x => x.spouseOf === id);
   const walk = (id, level) => {
     const kids = kidsOf(id);
     let x;
-    if(!kids.length){ x = cursor++; }
+    if(!kids.length){
+      x = cursor;
+      cursor += hasSpouse(id) ? 2 : 1;   // الزوجة تاخذ مكانها في الصف بدل ما تركب على الجار
+    }
     else {
       const xs = kids.map(k => walk(k.id, level + 1));
       x = (Math.min(...xs) + Math.max(...xs)) / 2;
+      if(hasSpouse(id)) cursor += 0;
     }
     pos[id] = { x, level };
     return x;
@@ -495,7 +500,7 @@ function layout(){
   // spouses sit beside their partner, outside the flow
   people.filter(p => p.spouseOf && pos[p.spouseOf]).forEach(p => {
     const base = pos[p.spouseOf];
-    pos[p.id] = { x: base.x + (NW + 18) / 212, level: base.level, ghost:true };
+    pos[p.id] = { x: base.x + 1, level: base.level, ghost:true };
   });
   const CELL = 214, ROW = 206, PAD = 90;
   const maxLvl = Math.max(...Object.values(pos).map(p => p.level));
@@ -641,6 +646,8 @@ function render(){
   people.forEach(p => {
     const pid = p.partnerId;
     if(!pid || donePair.has(p.id)) return;
+    const other = people.find(x => x.id === pid);
+    if(!other || other.partnerId !== p.id) return;   // يظهر فقط إذا كل واحد أضاف الثاني
     const a = pos[p.id], b = pos[pid];
     if(!a || !b) return;
     donePair.add(p.id); donePair.add(pid);
@@ -713,7 +720,8 @@ function render(){
       t.textContent = p.gender === 'f' ? 'رحمها الله' : 'رحمه الله';
       node.appendChild(t);
     }
-    if(p.partnerId){
+    const mutual = p.partnerId && (people.find(x => x.id === p.partnerId) || {}).partnerId === p.id;
+    if(mutual){
       const hb = document.createElementNS(NS,'text');
       hb.setAttribute('x', NW - 13); hb.setAttribute('y', 17);
       hb.setAttribute('font-size','12'); hb.setAttribute('fill','#F2D98C');
@@ -939,12 +947,7 @@ function openPerson(id){
       p.birth = by ? Number(by) : null;
       p.city = $('#epCity').value;
       p.nationality = $('#epNat').value;
-      const wantPartner = $('#epPartner').value || null;
-      if(wantPartner !== (p.partnerId || null)){
-        if(p.partnerId){ const old = people.find(x => x.id === p.partnerId); if(old) old.partnerId = null; }
-        p.partnerId = wantPartner;
-        if(wantPartner){ const nx = people.find(x => x.id === wantPartner); if(nx){ if(nx.partnerId && nx.partnerId !== p.id){ const t = people.find(y => y.id === nx.partnerId); if(t) t.partnerId = null; } nx.partnerId = p.id; } }
-      }
+      p.partnerId = $('#epPartner').value || null;
       p.parentId = $('#epParent').value || null;
       p.motherId = $('#epMother').value || null;
       p.dead = $('#epDead').checked;
