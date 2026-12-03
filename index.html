@@ -309,6 +309,9 @@
     <button class="btn ghost" id="treeCancel">إلغاء</button>
   </div>
   <div class="note">كل شجرة لها أفرادها ومناسباتها وسجلها وأدمنها مستقل تمامًا.</div>
+  <div class="acts" id="treeDangerRow" style="display:none">
+    <button class="btn ghost" id="treeDelete" style="color:#E6A0A0;border-color:rgba(230,160,160,.45)">حذف هذه الشجرة</button>
+  </div>
 </div>
 <div class="scrim" id="scrim"></div>
 <div class="toast"><div id="toastMsg"></div></div>
@@ -494,21 +497,21 @@ const SIL_M = '<path d="M16 9.4a4.3 4.3 0 1 1 0 8.6 4.3 4.3 0 0 1 0-8.6Z" fill="
 const SIL_F = '<path d="M16 8.6c3.4 0 5.9 2.6 5.9 6.1 0 2.2-.7 4.2-1.7 5.9h-8.4c-1-1.7-1.7-3.7-1.7-5.9 0-3.5 2.5-6.1 5.9-6.1Z" fill="#C7AE86"/><path d="M16 8.6c-4.9 0-8.2 3.4-8.2 8.2 0 3.6 1.3 6.6 2.4 8.7h11.6c1.1-2.1 2.4-5.1 2.4-8.7 0-4.8-3.3-8.2-8.2-8.2Z" fill="none" stroke="#C7AE86" stroke-width="1.6" opacity=".85"/><path d="M7.4 27.4c1.5-4.4 4.7-6.9 8.6-6.9s7.1 2.5 8.6 6.9Z" fill="#C7AE86"/>';
 
 function avatarNode(p, color){
-  const x = NW/2 - 16, y = 7, S = 32;
+  const x = NW/2 - 22, y = 6, S = 44;
   const female = p.gender === 'f';
   const showPhoto = p.photo && (!female || p.showPhoto);
   if(showPhoto){
     const g = document.createElementNS('http://www.w3.org/2000/svg','g');
-    g.setAttribute('transform', `translate(${NW/2} ${y + 16})`);
+    g.setAttribute('transform', `translate(${NW/2} ${y + 22})`);
     g.setAttribute('clip-path','url(#avclip)');
     const img = document.createElementNS('http://www.w3.org/2000/svg','image');
-    img.setAttribute('x', -16); img.setAttribute('y', -16);
-    img.setAttribute('width', 32); img.setAttribute('height', 32);
+    img.setAttribute('x', -22); img.setAttribute('y', -22);
+    img.setAttribute('width', 44); img.setAttribute('height', 44);
     img.setAttribute('preserveAspectRatio','xMidYMid slice');
     img.setAttribute('href', p.photo);
     g.appendChild(img);
     const ring = document.createElementNS('http://www.w3.org/2000/svg','circle');
-    ring.setAttribute('r', 15.4); ring.setAttribute('fill','none');
+    ring.setAttribute('r', 21.4); ring.setAttribute('fill','none');
     ring.setAttribute('stroke', color); ring.setAttribute('stroke-width','1.3');
     g.appendChild(ring);
     return g;
@@ -526,7 +529,7 @@ function avatarHTML(p){
 }
 
 /* ---------- render tree ---------- */
-const NW = 168, NH = 104;
+const NW = 152, NH = 100;
 const FRAME = { m:'#2E6FB8', f:'#C57F9C', dead:'#0A0A0C' };
 function frameColor(p){ return p.dead ? FRAME.dead : (p.gender === 'f' ? FRAME.f : FRAME.m); }
 const rootPerson = () => people.find(p => !p.parentId && !p.spouseOf) || people[0];
@@ -587,10 +590,10 @@ function render(){
     node.dataset.id = p.id;
 
     const rect = document.createElementNS(NS,'rect');
-    rect.setAttribute('width', NW); rect.setAttribute('height', NH); rect.setAttribute('rx', 16);
+    rect.setAttribute('width', NW); rect.setAttribute('height', NH); rect.setAttribute('rx', 13);
     rect.setAttribute('fill', 'rgba(3,14,26,.92)');
     rect.setAttribute('stroke', frameColor(p));
-    rect.setAttribute('stroke-width', selected === p.id ? 2.6 : 1.4);
+    rect.setAttribute('stroke-width', selected === p.id ? 2.4 : 1);
     node.appendChild(rect);
     if(p.dead) node.classList.add('dead');
     if(settings.creatorId === p.id) node.classList.add('founder');
@@ -599,13 +602,14 @@ function render(){
 
     const nm = document.createElementNS(NS,'text');
     nm.setAttribute('class','nm');
-    nm.setAttribute('x', NW/2); nm.setAttribute('y', 62); nm.setAttribute('text-anchor','middle');
-    nm.setAttribute('fill', p.dead ? '#CFD6DF' : frameColor(p)); nm.setAttribute('font-size','14'); nm.setAttribute('font-weight','700');
-    nm.textContent = displayName(p).length > 20 ? displayName(p).slice(0,19) + '…' : displayName(p);
+    nm.setAttribute('x', NW/2); nm.setAttribute('y', 78); nm.setAttribute('text-anchor','middle');
+    nm.setAttribute('fill', p.dead ? '#CFD6DF' : frameColor(p)); nm.setAttribute('font-size','17'); nm.setAttribute('font-weight','700');
+    const first = displayName(p).split(' ')[0];
+    nm.textContent = first.length > 11 ? first.slice(0, 10) + '…' : first;
     node.appendChild(nm);
 
     const sub = document.createElementNS(NS,'text');
-    sub.setAttribute('x', NW/2); sub.setAttribute('y', 80); sub.setAttribute('text-anchor','middle');
+    sub.setAttribute('x', NW/2); sub.setAttribute('y', 94); sub.setAttribute('text-anchor','middle');
     sub.setAttribute('fill', '#93A9C4'); sub.setAttribute('font-size','11.5');
     const bits = [];
     if(p.birth) bits.push(String(p.birth));
@@ -616,7 +620,7 @@ function render(){
 
     if(p.dead){
       const t = document.createElementNS(NS,'text');
-      t.setAttribute('x', NW/2); t.setAttribute('y', 96); t.setAttribute('text-anchor','middle');
+      t.setAttribute('x', NW/2); t.setAttribute('y', 95); t.setAttribute('text-anchor','middle');
       t.setAttribute('fill','#93A9C4'); t.setAttribute('font-size','10.5');
       t.textContent = p.gender === 'f' ? 'رحمها الله' : 'رحمه الله';
       node.appendChild(t);
@@ -739,7 +743,8 @@ function openPerson(id){
 
     <div class="card">
       <h3>بيانات إضافية</h3>
-      <div class="field"><label>المدينة</label><select id="epCity"><option value="">—</option>${opt(CITIES, p.city)}</select></div>
+      <div class="field"><label>الاسم الكامل</label><input id="epName" value="${p.name}"></div>
+      <div class="field" style="margin-top:8px"><label>المدينة</label><select id="epCity"><option value="">—</option>${opt(CITIES, p.city)}</select></div>
       <div class="field" style="margin-top:8px"><label>الجنسية</label><select id="epNat">${opt(NATIONS, p.nationality || 'سعودي')}</select></div>
       <div class="field" style="margin-top:8px"><label>العمل</label><select id="epWork"><option value="">—</option>${opt(WORKS, p.work)}</select></div>
       <div class="field" style="margin-top:8px"><label>الجوال</label><input id="epPhone" inputmode="tel" value="${p.phone || ''}" placeholder="05xxxxxxxx"></div>
@@ -761,6 +766,7 @@ function openPerson(id){
       <div id="photoBox" style="margin-top:10px;${female && !p.showPhoto ? 'display:none' : ''}">
         <input type="file" accept="image/*" id="pPhoto" style="font-size:12px">
         <div class="note">تُصغَّر الصورة وتُحفظ مع البطاقة.</div>
+        ${p.photo ? `<div class="acts"><button class="btn ghost" id="pPhotoDel" style="color:#E6A0A0;border-color:rgba(230,160,160,.45)">حذف الصورة</button></div>` : ''}
       </div>
     </div>
     ` : `<div class="note">دورك الحالي «مشاهدة» — التعديل غير متاح.</div>`}
@@ -792,17 +798,21 @@ function openPerson(id){
   if(canEditPerson(p.id)){
     panel.querySelectorAll('[data-add]').forEach(b => b.onclick = () => addRelation(p, b.dataset.add));
     $('#epSave').onclick = () => {
-      p.city = $('#epCity').value.trim() || p.city;
+      const newName = $('#epName').value.trim();
+      if(newName) p.name = newName;
+      p.city = $('#epCity').value;
       p.nationality = $('#epNat').value;
       p.motherId = $('#epMother').value || null;
       p.dead = $('#epDead').checked;
-      p.work = $('#epWork').value.trim() || '';
+      p.work = $('#epWork').value;
       p.phone = $('#epPhone').value.trim();
       p.email = $('#epMail').value.trim();
       saveP(); addLog('تعديل بيانات', p.name); render(); openPerson(p.id); toast('حُفظت البيانات');
     };
     const ph = $('#pPhoto');
     const show = $('#pShow');
+    const pd = $('#pPhotoDel');
+    if(pd) pd.onclick = () => { p.photo = null; saveP(); openPerson(p.id); render(); toast('انحذفت الصورة'); };
     if(show) show.onchange = () => {
       p.showPhoto = show.checked;
       if(!p.showPhoto) p.photo = null;
@@ -929,10 +939,15 @@ function renderTreeSel(){
   };
 }
 let treeMode = 'new';
+let armed = false;
 function openTreeModal(mode){
   treeMode = mode;
   const cur = trees.find(t => t.id === curId);
   $('#treeModalTitle').textContent = mode === 'rename' ? 'إعادة تسمية الشجرة' : 'شجرة جديدة';
+  const danger = $('#treeDangerRow');
+  danger.style.display = (mode === 'rename' && trees.length > 1) ? 'flex' : 'none';
+  armed = false;
+  $('#treeDelete').textContent = 'حذف هذه الشجرة';
   $('#treeName').value = mode === 'rename' ? (cur ? cur.name : '') : '';
   $('#treeModal').style.display = 'block';
   $('#treeScrim').classList.add('on');
@@ -945,6 +960,20 @@ function closeTreeModal(){
 $('#treeNew').onclick = () => openTreeModal('new');
 $('#treeRename').onclick = () => openTreeModal('rename');
 document.addEventListener('keydown', e => { if(e.key === 'Escape') closeTreeModal(); });
+$('#treeDelete').onclick = (e) => {
+  if(trees.length <= 1){ toast('لا يمكن حذف الشجرة الوحيدة'); return; }
+  if(!armed){
+    armed = true;
+    e.target.textContent = 'تأكيد الحذف النهائي؟';
+    setTimeout(() => { armed = false; e.target.textContent = 'حذف هذه الشجرة'; }, 5000);
+    return;
+  }
+  trees = trees.filter(t => t.id !== curId);
+  localStorage.setItem(TREES_KEY, JSON.stringify(trees));
+  localStorage.removeItem(TREE_PREFIX + curId);
+  localStorage.setItem(CUR_KEY, trees[0].id);
+  location.reload();
+};
 $('#treeCancel').onclick = closeTreeModal;
 $('#treeScrim').onclick = closeTreeModal;
 $('#treeSave').onclick = () => {
