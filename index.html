@@ -107,6 +107,11 @@
     0%,100%{ opacity:.45 }
     50%{ opacity:1 }
   }
+  @keyframes linkGlow{
+    0%,100%{ opacity:.86 }
+    50%{ opacity:1 }
+  }
+  #tree .spouseLink{ animation:linkGlow 3.6s ease-in-out infinite }
   .node .heartGlyph{
     animation:heartGlow 2.9s ease-in-out infinite;
     transform-box:fill-box; transform-origin:center;
@@ -540,8 +545,9 @@ const opt = (arr, cur) => arr.map(v => `<option value="${v}"${v === cur ? ' sele
 
 /* ---------- avatars ---------- */
 const NW = 176, NH = 156;
-const MOM_HEARTS = ['#F06292','#4DD0E1','#BA68C8','#FFB74D','#81C784','#9575CD','#FF8A65'];
-function momColor(id){ let h = 7; for(const ch of String(id)) h = (h * 31 + ch.charCodeAt(0)) % 9973; return MOM_HEARTS[h % MOM_HEARTS.length]; }
+/* ألوان القلوب: قلب الأم وأبنائها (SUNKIST CORAL) وقلب الزوجين (ROYAL GOLD) */
+const HEART_MOM = '#EA6676', HEART_SPOUSE = '#F5BD02';
+function momColor(){ return HEART_MOM; }
 /* قلوب الفرد: قلب لكل علاقة أمومة/زوجية — تُرسم فوق منتصف إطار الصورة */
 function heartsOf(p){
   if(!p) return [];
@@ -552,7 +558,7 @@ function heartsOf(p){
   const isMom = p.gender === 'f' && (kidsOf(p.id).length > 0 || people.some(k => k.motherId === p.id));
   if(!p.spouseOf && isMom) out.push({ color: momColor(p.id), title: 'أم' });
   const mutual = p.partnerId && (people.find(x => x.id === p.partnerId) || {}).partnerId === p.id;
-  if(mutual) out.push({ color: '#F2D98C', title: 'زوج/زوجة' });
+  if(mutual) out.push({ color: HEART_SPOUSE, title: 'زوج/زوجة' });
   return out;
 }
 
@@ -653,6 +659,9 @@ function render(){
   const defs = document.createElementNS(NS,'defs');
   defs.innerHTML = `<filter id="glow" x="-60%" y="-60%" width="220%" height="220%">
       <feGaussianBlur stdDeviation="3.4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+      <filter id="goldHalo" x="-40%" y="-120%" width="180%" height="340%">
+      <feGaussianBlur stdDeviation="2.4" result="gb"/>
+      <feMerge><feMergeNode in="gb"/><feMergeNode in="gb"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
       <filter id="heartHalo" x="-200%" y="-200%" width="500%" height="500%">
       <feGaussianBlur stdDeviation="3" result="b"/>
       <feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
@@ -714,15 +723,19 @@ function render(){
     const path = document.createElementNS(NS,'path');
     path.setAttribute('d', `M${ax} ${ay} Q${mx} ${my} ${bx} ${by}`);
     path.setAttribute('fill','none');
-    path.setAttribute('stroke','#E8C86A');
-    path.setAttribute('stroke-width','1.6');
+    path.setAttribute('stroke', HEART_SPOUSE);
+    path.setAttribute('stroke-width','1.8');
     path.setAttribute('stroke-dasharray','5 4');
     path.setAttribute('opacity','.95');
+    path.setAttribute('filter','url(#goldHalo)');
+    path.setAttribute('class','spouseLink');
     g.appendChild(path);
     const heart = document.createElementNS(NS,'text');
+    heart.setAttribute('class','heartGlyph');
     heart.setAttribute('x', mx); heart.setAttribute('y', my + 4);
     heart.setAttribute('text-anchor','middle');
-    heart.setAttribute('font-size','15'); heart.setAttribute('fill','#F2D98C');
+    heart.setAttribute('font-size','16'); heart.setAttribute('fill', HEART_SPOUSE);
+    heart.setAttribute('filter','url(#heartHalo)');
     heart.textContent = '♥';
     g.appendChild(heart);
   });
