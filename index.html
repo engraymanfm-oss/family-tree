@@ -540,8 +540,19 @@ function avatarHTML(p){
 
 /* ---------- render tree ---------- */
 const NW = 152, NH = 112;
-const FRAME = { m:'#2E6FB8', f:'#C57F9C', dead:'#0A0A0C' };
-function frameColor(p){ return p.dead ? FRAME.dead : (p.gender === 'f' ? FRAME.f : FRAME.m); }
+const FRAME = { m:'#2E6FB8', f:'#C57F9C', dead:'#0A0A0C', out:'#3FA98F' };
+/* نسب من فرع بنت: أي جدّ في الطريق أنثى يعني اللقب من عائلة ثانية */
+const lineFromDaughter = p => {
+  let cur = p, hops = 0;
+  while(cur && cur.parentId && hops < 40){
+    const par = people.find(x => x.id === cur.parentId);
+    if(!par) break;
+    if(par.gender === 'f') return true;
+    cur = par; hops++;
+  }
+  return false;
+};
+function frameColor(p){ return p.dead ? FRAME.dead : (lineFromDaughter(p) ? FRAME.out : (p.gender === 'f' ? FRAME.f : FRAME.m)); }
 const rootPerson = () => people.find(p => !p.parentId && !p.spouseOf) || people[0];
 let view = { s: window.innerWidth < 900 ? .72 : 1, tx: 0, ty: 0 };
 let selected = null;
@@ -591,6 +602,32 @@ function render(){
     g.appendChild(line);
   });
 
+  // زواج بين اثنين من داخل الشجرة: وصل ذهبي + قلب
+  const donePair = new Set();
+  people.forEach(p => {
+    const pid = p.partnerId;
+    if(!pid || donePair.has(p.id)) return;
+    const a = pos[p.id], b = pos[pid];
+    if(!a || !b) return;
+    donePair.add(p.id); donePair.add(pid);
+    const ax = a.px + NW/2, ay = a.py + NH/2, bx = b.px + NW/2, by = b.py + NH/2;
+    const mx = (ax + bx)/2, my = (ay + by)/2 - 26;
+    const path = document.createElementNS(NS,'path');
+    path.setAttribute('d', `M${ax} ${ay} Q${mx} ${my} ${bx} ${by}`);
+    path.setAttribute('fill','none');
+    path.setAttribute('stroke','#E8C86A');
+    path.setAttribute('stroke-width','1.6');
+    path.setAttribute('stroke-dasharray','5 4');
+    path.setAttribute('opacity','.95');
+    g.appendChild(path);
+    const heart = document.createElementNS(NS,'text');
+    heart.setAttribute('x', mx); heart.setAttribute('y', my + 4);
+    heart.setAttribute('text-anchor','middle');
+    heart.setAttribute('font-size','15'); heart.setAttribute('fill','#F2D98C');
+    heart.textContent = '♥';
+    g.appendChild(heart);
+  });
+
   // nodes
   people.forEach(p => {
     const q = pos[p.id]; if(!q) return;
@@ -635,6 +672,13 @@ function render(){
       t.textContent = p.gender === 'f' ? 'رحمها الله' : 'رحمه الله';
       node.appendChild(t);
     }
+    if(p.partnerId){
+      const hb = document.createElementNS(NS,'text');
+      hb.setAttribute('x', NW - 13); hb.setAttribute('y', 17);
+      hb.setAttribute('font-size','12'); hb.setAttribute('fill','#F2D98C');
+      hb.textContent = '♥';
+      node.appendChild(hb);
+    }
     node.addEventListener('click', e => { e.stopPropagation(); openPerson(p.id); });
     g.appendChild(node);
   });
@@ -649,6 +693,9 @@ function render(){
     s.innerHTML = `<i style="background:${GEN_COLORS[i]}"></i>الجيل ${['الأول','الثاني','الثالث','الرابع','الخامس','السادس','السابع'][i] || (i+1)}`;
     lg.appendChild(s);
   }
+  const so = document.createElement('span');
+  so.innerHTML = '<i style="background:' + FRAME.out + '"></i>نسب من فرع بنت';
+  lg.appendChild(so);
   applyView();
 }
 
@@ -763,6 +810,9 @@ function openPerson(id){
         <select id="epParent"><option value="">— بلا أب (جذر) —</option>${people.filter(x => x.id !== p.id && !descendantsOf(p.id).includes(x.id) && !x.spouseOf).map(x => `<option value="${x.id}"${p.parentId === x.id ? ' selected' : ''}>${displayName(x)}</option>`).join('')}</select>
       </div>
       <div class="acts"><button class="btn ghost" id="epNewFather">＋ أب جديد فوقه</button></div>
+      <div class="field" style="margin-top:8px"><label>الزوج/الزوجة داخل الشجرة — يظهر بينهما وصل ♥</label>
+        <select id="epPartner"><option value="">— لا —</option>${people.filter(x => x.id !== p.id && !descendantsOf(p.id).includes(x.id)).map(x => `<option value="${x.id}"${p.partnerId === x.id ? ' selected' : ''}>${displayName(x)}</option>`).join('')}</select>
+      </div>
       <div class="field" style="margin-top:8px"><label>الأم (اختياري)</label><select id="epMother"><option value="">—</option>${people.filter(x => x.gender === 'f' && x.id !== p.id).map(x => `<option value="${x.id}"${p.motherId === x.id ? ' selected' : ''}>${displayName(x)}</option>`).join('')}</select></div>
       <label style="display:flex;gap:8px;align-items:center;margin-top:10px;font-size:13px;color:var(--cream)"><input type="checkbox" id="epDead" ${p.dead ? 'checked' : ''} style="width:17px;height:17px"> متوفى — يظهر بإطار أسود</label>
       <div class="acts"><button class="btn gold" id="epSave">حفظ</button></div>
@@ -816,6 +866,12 @@ function openPerson(id){
       if(newName) p.name = newName;
       p.city = $('#epCity').value;
       p.nationality = $('#epNat').value;
+      const wantPartner = $('#epPartner').value || null;
+      if(wantPartner !== (p.partnerId || null)){
+        if(p.partnerId){ const old = people.find(x => x.id === p.partnerId); if(old) old.partnerId = null; }
+        p.partnerId = wantPartner;
+        if(wantPartner){ const nx = people.find(x => x.id === wantPartner); if(nx){ if(nx.partnerId && nx.partnerId !== p.id){ const t = people.find(y => y.id === nx.partnerId); if(t) t.partnerId = null; } nx.partnerId = p.id; } }
+      }
       p.parentId = $('#epParent').value || null;
       p.motherId = $('#epMother').value || null;
       p.dead = $('#epDead').checked;
