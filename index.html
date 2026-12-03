@@ -104,7 +104,7 @@
   .node .ringGold{ animation:goldRun 3.4s linear infinite; filter:drop-shadow(0 0 4px rgba(232,200,106,.9)) }
   /* قلوب العائلة: تنبض وتتوهج بلونها باستمرار */
   @keyframes heartGlow{
-    0%,100%{ opacity:.34 }
+    0%,100%{ opacity:.45 }
     50%{ opacity:1 }
   }
   .node .heartGlyph{
@@ -640,9 +640,9 @@ function render(){
   const defs = document.createElementNS(NS,'defs');
   defs.innerHTML = `<filter id="glow" x="-60%" y="-60%" width="220%" height="220%">
       <feGaussianBlur stdDeviation="3.4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
-      <filter id="heartHalo" x="-160%" y="-160%" width="420%" height="420%">
-      <feGaussianBlur stdDeviation="2.6" result="b"/>
-      <feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+      <filter id="heartHalo" x="-200%" y="-200%" width="500%" height="500%">
+      <feGaussianBlur stdDeviation="3" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
       <clipPath id="avclip"><circle cx="0" cy="0" r="30"/></clipPath>`;
   svg.appendChild(defs);
 
@@ -749,21 +749,16 @@ function render(){
     const mutual = p.partnerId && (people.find(x => x.id === p.partnerId) || {}).partnerId === p.id;
     if(mutual) hearts.push({ color: '#F2D98C', title: 'زوج/زوجة' });
     if(hearts.length){
-      const discFill = settings.canvasBg === 'light' ? '#FFFFFF' : '#061529';
-      const GAP = 21, HY = 1;
+      const GAP = 20, BY = 2;      // BY: خط قاعدة القلب — يستقر فوق إطار الصورة في المنتصف
       hearts.forEach((h, i) => {
         const hx = NW/2 + (i - (hearts.length - 1) / 2) * GAP;
         const badge = document.createElementNS(NS,'g');
         badge.setAttribute('class','heartBadge');
-        const disc = document.createElementNS(NS,'circle');
-        disc.setAttribute('cx', hx); disc.setAttribute('cy', HY); disc.setAttribute('r', 10.5);
-        disc.setAttribute('fill', discFill); disc.setAttribute('fill-opacity','.94');
-        badge.appendChild(disc);
         const ht = document.createElementNS(NS,'text');
         ht.setAttribute('class','heartGlyph');
-        ht.setAttribute('x', hx); ht.setAttribute('y', HY + 5);
+        ht.setAttribute('x', hx); ht.setAttribute('y', BY);
         ht.setAttribute('text-anchor','middle');
-        ht.setAttribute('font-size','15'); ht.setAttribute('fill', h.color);
+        ht.setAttribute('font-size','17'); ht.setAttribute('fill', h.color);
         ht.setAttribute('filter','url(#heartHalo)');
         ht.style.animationDelay = (i * .42).toFixed(2) + 's';
         ht.textContent = '♥';
