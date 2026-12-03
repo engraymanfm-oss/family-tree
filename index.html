@@ -727,11 +727,10 @@ function render(){
     const momOf = p.motherId ? byId(p.motherId) : null;
     if(momOf){
       const mh = document.createElementNS(NS,'text');
-      mh.setAttribute('y', 102); mh.setAttribute('font-size','13'); mh.setAttribute('fill', momColor(momOf.id));
-      mh.setAttribute('text-anchor','start');
+      mh.setAttribute('x', NW/2 + 27); mh.setAttribute('y', 78);
+      mh.setAttribute('font-size','13'); mh.setAttribute('fill', momColor(momOf.id));
       mh.textContent = '♥';
       node.appendChild(mh);
-      try{ const w = nm.getBBox().width; mh.setAttribute('x', NW/2 + w/2 + 6); }catch(e){ mh.setAttribute('x', NW - 16); }
     }
     const sub = document.createElementNS(NS,'text');
     sub.setAttribute('x', NW/2); sub.setAttribute('y', 122); sub.setAttribute('text-anchor','middle');
