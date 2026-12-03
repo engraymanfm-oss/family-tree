@@ -603,6 +603,21 @@ function applyView(){
   settings.zoom = view; saveS();
 }
 
+let userZoomed = false;
+function initialView(){
+  const box = $('#canvas').getBoundingClientRect();
+  if(!box.width) { setTimeout(initialView, 120); return; }
+  if(window.innerWidth >= 900){ fit(); return; }
+  const focus = people.find(p => p.id === settings.creatorId) || people.find(p => !p.parentId);
+  const q = focus && pos[focus.id];
+  view.s = .72;
+  if(q){
+    view.tx = box.width / 2 - (q.px + NW / 2) * view.s;
+    view.ty = 70 - q.py * view.s;
+  } else { view.tx = 24; view.ty = 24; }
+  applyView();
+}
+
 function fit(){
   const box = $('#canvas').getBoundingClientRect();
   if(!treeW || !treeH || !box.width) return;
@@ -840,7 +855,7 @@ $('#gMake').onclick = () => {
 document.querySelectorAll('nav.tabs button').forEach(b => b.onclick = () => {
   document.querySelectorAll('nav.tabs button').forEach(x => x.classList.toggle('on', x === b));
   document.querySelectorAll('section.view').forEach(v => v.classList.toggle('on', v.id === 'view-' + b.dataset.view));
-  if(b.dataset.view === 'tree'){ setTimeout(fit, 30); }
+  if(b.dataset.view === 'tree'){ setTimeout(() => { if(!userZoomed) initialView(); }, 40); }
   if(b.dataset.view === 'events') renderEvents();
   if(b.dataset.view === 'gifts') renderGifts();
   if(b.dataset.view === 'add') renderAdd();
@@ -906,9 +921,9 @@ $('#hideF').onclick = () => {
   toast(settings.hideFemale ? 'أسماء الإناث مخفية' : 'الأسماء ظاهرة');
 };
 
-$('#zoomIn').onclick = () => { view.s = Math.min(view.s * 1.25, 2.6); applyView(); };
-$('#zoomOut').onclick = () => { view.s = Math.max(view.s / 1.25, .28); applyView(); };
-$('#fit').onclick = fit;
+$('#zoomIn').onclick = () => { userZoomed = true; view.s = Math.min(view.s * 1.25, 2.6); applyView(); };
+$('#zoomOut').onclick = () => { userZoomed = true; view.s = Math.max(view.s / 1.25, .28); applyView(); };
+$('#fit').onclick = () => { userZoomed = true; fit(); };
 
 $('#addTop').onclick = () => {
   if(!canEdit()){ toast('دورك لا يسمح بالإضافة'); return; }
@@ -948,6 +963,7 @@ function spread(){
 }
 canvas.addEventListener('pointerdown', e => {
   if(e.target.closest('.node')) return;
+  userZoomed = true;
   pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
   if(pointers.size === 2){
     const box = canvas.getBoundingClientRect();
@@ -987,6 +1003,7 @@ canvas.addEventListener('pointercancel', endPointer);
 canvas.addEventListener('pointerleave', endPointer);
 canvas.addEventListener('wheel', e => {
   e.preventDefault();
+  userZoomed = true;
   const box = canvas.getBoundingClientRect();
   const mx = e.clientX - box.left, my = e.clientY - box.top;
   const factor = e.deltaY < 0 ? 1.12 : 1/1.12;
@@ -1005,22 +1022,8 @@ $('#roleBox').onchange = e => { settings.role = e.target.value; saveS(); render(
 if(settings.hideFemale) $('#hideF').classList.add('gold');
 
 render();
-requestAnimationFrame(()=>setTimeout(() => {
-  const narrow = window.innerWidth < 900;
-  if(!settings.zoom){
-    if(narrow){
-      view.s = .66;
-      const root = people.find(p => p.id === settings.creatorId) || people.find(p => !p.parentId);
-      if(root && pos[root.id]){
-        const box = $('#canvas').getBoundingClientRect();
-        view.tx = box.width / 2 - (pos[root.id].px + NW / 2) * view.s;
-        view.ty = 60 - pos[root.id].py * view.s;
-        applyView();
-      } else fit();
-    } else fit();
-  }
-}, 80));
-window.addEventListener('resize', () => { if(!settings.zoom) fit(); });
+requestAnimationFrame(() => setTimeout(initialView, 90));
+window.addEventListener('resize', () => { if(!userZoomed && window.innerWidth >= 900) fit(); });
 document.addEventListener('visibilitychange', () => { if(!document.hidden) render(); });
 </script>
 </body>
