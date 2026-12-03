@@ -89,6 +89,9 @@
   .node text{font-family:inherit; pointer-events:none}
   .edge{fill:none; stroke-width:1.6; opacity:.72}
   .spouse{stroke-dasharray:4 4; stroke-width:1.4; opacity:.6}
+  .kidsBox{display:flex;flex-direction:column;gap:5px;margin:2px 0 6px}
+  .kidRow{display:flex;justify-content:space-between;gap:10px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:9px;padding:6px 10px;color:inherit;font:inherit;font-size:13px;cursor:pointer}
+  .kidRow em{font-style:normal;font-size:12px;opacity:.72;color:var(--gold)}
   .linkbtn{background:none;border:0;color:var(--gold);font:inherit;cursor:pointer;padding:0;text-decoration:underline;text-underline-offset:3px}
   .genLegend{display:flex; gap:10px; flex-wrap:wrap; margin-top:10px; font-size:11.5px; color:var(--dim)}
   .genLegend i{display:inline-block;width:9px;height:9px;border-radius:3px; margin-inline-end:5px}
@@ -498,6 +501,12 @@ function layout(){
   };
   walk(root.id, 0);
   // الأزواج من خارج العائلة ما يرسمون في الشجرة — يظهرون في بطاقة الشخص فقط
+  // أي شخص ما وصله المشي (أبوه غير مرسوم مثلاً) ينزل في صف تحت، ما يختفي
+  const restList = people.filter(p => !p.spouseOf && !pos[p.id]);
+  if(restList.length){
+    const lvl = Object.values(pos).reduce((m,v) => Math.max(m, v.level), 0) + 1;
+    restList.forEach((p, i) => { pos[p.id] = { x: i, level: lvl }; });
+  }
   const CELL = 214, ROW = 208, PAD = 90;
   const maxLvl = Math.max(...Object.values(pos).map(p => p.level));
   Object.keys(pos).forEach(id => {
@@ -830,6 +839,11 @@ function openPerson(id){
     ${p.work ? `<div class="kv"><span>العمل</span><span>${p.work}</span></div>` : ''}
     ${sp ? `<div class="kv"><span>الزوج/الزوجة</span><span><button class="linkbtn" data-open="${sp.id}">${displayName(sp)} ›</button></span></div>` : ''}
     <div class="kv"><span>الأبناء</span><span>${kids.length || '—'}</span></div>
+    ${kids.length ? `<div class="kidsBox">${kids.map(k => {
+      const m = k.motherId ? byId(k.motherId) : null;
+      const mn = m ? displayName(m).split(' ')[0] : '';
+      return `<button class="kidRow" data-open="${k.id}"><span>${displayName(k)}</span><em>${mn ? 'من ' + mn : ''}</em></button>`;
+    }).join('')}</div>` : ''}
     ${p.motherId && byId(p.motherId) ? `<div class="kv"><span>الأم</span><span>${displayName(byId(p.motherId))}</span></div>` : ''}
     ${p.dead ? `<div class="kv"><span>الحالة</span><span class="pill">${p.gender === 'f' ? 'رحمها الله' : 'رحمه الله'}</span></div>` : ''}
 
@@ -997,10 +1011,17 @@ function addRelation(p, kind){
   if(kind === 'spouse' && spouseOf(p.id)){ toast('له زوج/زوجة مسجّلة'); return; }
   const motherId = $('#npMother')?.value || null;
   const dead = !!$('#npDead')?.checked;
+  // الابن/البنت ينسبون للأب المرسوم في الشجرة، والأم تُسجَّل في بطاقتهم
+  let parentId = p.id, mom = motherId;
+  if(kind !== 'spouse' && p.gender === 'f'){
+    const partner = [p.partnerId, p.spouseOf].map(byId).filter(Boolean).find(x => !x.spouseOf);
+    if(partner){ parentId = partner.id; mom = p.id; }
+  }
+  if(parentId !== p.id && !mom) mom = p.id;
   const np = {
-    id: uid(), name, birth, dead, motherId, nationality: 'سعودي',
+    id: uid(), name, birth, dead, motherId: mom, nationality: 'سعودي',
     gender: kind === 'daughter' || (kind === 'spouse' && p.gender === 'm') ? 'f' : (kind === 'son' ? 'm' : (p.gender === 'm' ? 'f' : 'm')),
-    parentId: kind === 'spouse' ? null : p.id,
+    parentId: kind === 'spouse' ? null : parentId,
     spouseOf: kind === 'spouse' ? p.id : null
   };
   people.push(np); saveP(); addLog('إضافة فرد', np.name + ' — تابع لـ ' + p.name); render(); openPerson(np.id); toast('أُضيف ' + np.name);
