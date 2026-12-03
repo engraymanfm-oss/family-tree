@@ -104,7 +104,7 @@
   .node .ringGold{ animation:goldRun 3.4s linear infinite; filter:drop-shadow(0 0 4px rgba(232,200,106,.9)) }
   /* قلوب العائلة: تنبض وتتوهج بلونها باستمرار */
   @keyframes heartGlow{
-    0%,100%{ opacity:.8 }
+    0%,100%{ opacity:.85 }
     50%{ opacity:1 }
   }
   @keyframes linkGlow{
@@ -673,7 +673,7 @@ function render(){
       <feGaussianBlur stdDeviation="2.4" result="gb"/>
       <feMerge><feMergeNode in="gb"/><feMergeNode in="gb"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
       <filter id="heartHalo" x="-200%" y="-200%" width="500%" height="500%">
-      <feGaussianBlur stdDeviation="2.1" result="b"/>
+      <feGaussianBlur stdDeviation="1.7" result="b"/>
       <feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
       <clipPath id="avclip"><circle cx="0" cy="0" r="30"/></clipPath>`;
   svg.appendChild(defs);
@@ -789,7 +789,7 @@ function render(){
         ht.setAttribute('class','heartGlyph');
         ht.setAttribute('x', hx); ht.setAttribute('y', BY);
         ht.setAttribute('text-anchor','middle');
-        ht.setAttribute('font-size','17'); ht.setAttribute('fill', h.color);
+        ht.setAttribute('font-size','20'); ht.setAttribute('fill', h.color);
         ht.setAttribute('filter','url(#heartHalo)');
         ht.style.animationDelay = (i * .42).toFixed(2) + 's';
         ht.textContent = '♥';
