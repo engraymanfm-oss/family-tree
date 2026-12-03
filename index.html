@@ -269,6 +269,9 @@
         <div class="field"><label>الأم</label><select id="fMother"></select></div>
       </div>
       <div class="row" style="margin-top:8px">
+        <div class="field"><label>أو اسم الأم من خارج الشجرة</label><input id="fExtMother" placeholder="مثال: سيادة — يُعرض في البطاقة فقط"></div>
+      </div>
+      <div class="row" style="margin-top:8px">
         <div class="field"><label>أو اسم الأب من خارج الشجرة</label><input id="fExtFather" placeholder="مثال: فهد بن سعد — يُعرض في البطاقة فقط"></div>
       </div>
       <div class="row" style="margin-top:8px">
@@ -561,6 +564,7 @@ function heartsOf(p){
   const outsideSpouse = x => !!x && people.some(s => s.spouseOf === x.id);   // له زوج/زوجة من خارج الشجرة
   const coupleInside = x => inTree(x) && !outsideSpouse(x);                   // الزوجان من داخل الشجرة
   const extDad = x => !!(x && (x.externalFatherName || '').trim());           // أب مسجّل بالاسم فقط (خارج الشجرة)
+  const extMom = x => !!(x && (x.externalMotherName || '').trim());           // أم مسجّلة بالاسم فقط (خارج الشجرة)
   const out = [];
   // قلب الزوجين: زواج بين اثنين داخل الشجرة (كل واحد مسجّل صاحبه)
   const partner = p.partnerId ? byId(p.partnerId) : null;
@@ -569,7 +573,7 @@ function heartsOf(p){
   // ولا زوج خارجي لأيّ منهما، ولا اسم أب من خارج الشجرة
   const mom = p.motherId ? byId(p.motherId) : null;
   const dad = p.parentId ? byId(p.parentId) : null;
-  const coralChild = !extDad(p)
+  const coralChild = !extDad(p) && !extMom(p)
     && inTree(mom) && inTree(dad)
     && dad.id !== mom.id && dad.gender !== 'f'
     && coupleInside(mom) && coupleInside(dad);
@@ -907,11 +911,14 @@ function openPerson(id){
   /* الأبناء: من يسجّله الأب عليه في الشجرة أو الأم عليها (motherId) — بلا تكرار */
   const kids = people.filter(k => !k.spouseOf && k.id !== p.id && (k.parentId === p.id || k.motherId === p.id));
   const mom = p.motherId ? byId(p.motherId) : null;
+  const extMom = (p.externalMotherName || '').trim();
   const par = p.parentId ? byId(p.parentId) : null;
   const dad = par && par.id !== (mom ? mom.id : null) && par.gender !== 'f' ? par : null;
   const treeUp = par && !dad && par.id !== (mom ? mom.id : null) ? par : null;
   const panel = $('#panel');
   const female = isFemale(p);
+  /* زوجة صاحب البطاقة تكون الأم الافتراضية في «أضف علاقة» (لو كان ذكراً) */
+  const defaultMomId = (!female && sp && isFemale(sp)) ? sp.id : '';
 
   panel.innerHTML = `
     <div class="pHead">
@@ -940,7 +947,7 @@ function openPerson(id){
       const note = mn ? 'من ' + mn : (k.birth ? String(k.birth) : '');
       return `<button class="kidRow" data-open="${k.id}"><span>${displayName(k)}</span><em>${note}</em></button>`;
     }).join('')}</div>` : ''}
-    ${mom ? `<div class="kv"><span>الأم</span><span><button class="linkbtn" data-open="${mom.id}">${displayName(mom)} ›</button></span></div>` : ''}
+    ${mom ? `<div class="kv"><span>الأم</span><span><button class="linkbtn" data-open="${mom.id}">${displayName(mom)} ›</button></span></div>` : (extMom ? `<div class="kv"><span>الأم (من خارج الشجرة)</span><span>${extMom}</span></div>` : '')}
     ${dad ? `<div class="kv"><span>الأب</span><span><button class="linkbtn" data-open="${dad.id}">${displayName(dad)} ›</button></span></div>` : ''}
     ${treeUp ? `<div class="kv"><span>الأصل في الشجرة</span><span><button class="linkbtn" data-open="${treeUp.id}">${displayName(treeUp)} ›</button></span></div>` : ''}
     ${p.externalFatherName ? `<div class="kv"><span>الأب (من خارج الشجرة)</span><span>${p.externalFatherName}</span></div>` : ''}
@@ -961,8 +968,11 @@ function openPerson(id){
         <div class="field" style="flex:0 0 100px"><label>سنة الميلاد</label><select id="npBirth"><option value="">—</option>${opt(YEARS)}</select></div>
       </div>
       <div class="row" style="margin-top:8px">
-        <div class="field"><label>الأم (اختياري)</label><select id="npMother"><option value="">—</option>${people.filter(x => x.gender === 'f' && !x.dead).map(x => `<option value="${x.id}">${displayName(x)}</option>`).join('')}</select></div>
+        <div class="field"><label>الأم (اختياري)</label><select id="npMother"><option value="">—</option>${people.filter(x => x.gender === 'f').map(x => `<option value="${x.id}"${defaultMomId === x.id ? ' selected' : ''}>${displayName(x)}</option>`).join('')}</select></div>
         <div class="field" style="flex:0 0 120px;justify-content:flex-end"><label style="display:flex;gap:7px;align-items:center"><input type="checkbox" id="npDead" style="width:17px;height:17px"> متوفى</label></div>
+      </div>
+      <div class="row" style="margin-top:8px">
+        <div class="field"><label>أو اكتب اسم الأم (اختياري)</label><input id="npMotherName" placeholder="اسم الأم إن لم تكن في القائمة — يُعرض في البطاقة فقط"></div>
       </div>
       <div class="acts">
         <button class="btn" data-add="son">+ ابن</button>
@@ -989,6 +999,7 @@ function openPerson(id){
         <select id="epPartner"><option value="">— لا —</option>${people.filter(x => x.id !== p.id && !descendantsOf(p.id).includes(x.id)).map(x => `<option value="${x.id}"${p.partnerId === x.id ? ' selected' : ''}>${displayName(x)}</option>`).join('')}</select>
       </div>
       <div class="field" style="margin-top:8px"><label>الأم (اختياري)</label><select id="epMother"><option value="">—</option>${people.filter(x => x.gender === 'f' && x.id !== p.id).map(x => `<option value="${x.id}"${p.motherId === x.id ? ' selected' : ''}>${displayName(x)}</option>`).join('')}</select></div>
+      <div class="field" style="margin-top:8px"><label>أو اكتب اسم الأم (اختياري)</label><input id="epMotherName" value="${p.externalMotherName || ''}" placeholder="اسم الأم إن لم تكن في القائمة — يُعرض في البطاقة فقط"></div>
       <label style="display:flex;gap:8px;align-items:center;margin-top:10px;font-size:13px;color:var(--cream)"><input type="checkbox" id="epDead" ${p.dead ? 'checked' : ''} style="width:17px;height:17px"> متوفى — يظهر بإطار أسود</label>
       <div class="acts"><button class="btn gold" id="epSave">حفظ</button></div>
     </div>
@@ -1055,6 +1066,9 @@ function openPerson(id){
       p.partnerId = $('#epPartner').value || null;
       p.parentId = $('#epParent').value || null;
       p.motherId = $('#epMother').value || null;
+      p.externalMotherName = $('#epMotherName').value.trim() || null;
+      if(p.motherId) p.externalMotherName = null;   // أم داخل الشجرة تغلب الاسم الحر
+      p.externalMotherName = p.externalMotherName || null;
       p.externalFatherName = ($('#epExtFather').value || '').trim() || null;
       p.dead = $('#epDead').checked;
       p.work = $('#epWork').value;
@@ -1112,17 +1126,19 @@ function addRelation(p, kind){
   if(!name){ toast('اكتب الاسم أول'); return; }
   if(kind === 'spouse' && spouseOf(p.id)){ toast('له زوج/زوجة مسجّلة'); return; }
   const motherId = $('#npMother')?.value || null;
+  const motherName = ($('#npMotherName')?.value || '').trim();
   const dead = !!$('#npDead')?.checked;
   // الابن/البنت ينسبون للأب المرسوم في الشجرة، والأم تُسجَّل في بطاقتهم
-  let parentId = p.id, mom = motherId, extDad = null;
+  let parentId = p.id, mom = motherId, extDad = null, extMom = null;
   if(kind !== 'spouse' && p.gender === 'f'){
     const partner = [p.partnerId, p.spouseOf].map(byId).filter(Boolean).find(x => !x.spouseOf);
     if(partner){ parentId = partner.id; mom = p.id; }
     else { const out = spouseOf(p.id); if(out) extDad = out.name; }   // زوج الأم من خارج الشجرة
-  }
+    mom = p.id;                                                       // أم البطاقة هي أم الابن/البنت دائماً
+  } else if(kind !== 'spouse' && motherName){ mom = null; extMom = motherName; }
   if(parentId !== p.id && !mom) mom = p.id;
   const np = {
-    id: uid(), name, birth, dead, motherId: mom, externalFatherName: extDad, nationality: 'سعودي',
+    id: uid(), name, birth, dead, motherId: mom, externalMotherName: extMom, externalFatherName: extDad, nationality: 'سعودي',
     gender: kind === 'daughter' || (kind === 'spouse' && p.gender === 'm') ? 'f' : (kind === 'son' ? 'm' : (p.gender === 'm' ? 'f' : 'm')),
     parentId: kind === 'spouse' ? null : parentId,
     spouseOf: kind === 'spouse' ? p.id : null
@@ -1300,6 +1316,7 @@ $('#fSave').onclick = () => {
     birth: parseInt($('#fBirth').value, 10) || null,
     parentId,
     motherId: $('#fMother').value || null,
+    externalMotherName: (($('#fMother').value || '') ? null : (($('#fExtMother').value || '').trim() || null)),
     externalFatherName: ($('#fExtFather').value || '').trim() || null,
     nationality: $('#fNat').value,
     city: $('#fCity').value,
@@ -1310,7 +1327,7 @@ $('#fSave').onclick = () => {
   };
   people.push(p); saveP();
   addLog('إضافة', `${p.name} — ${parentId ? displayName(byId(parentId)) : 'جذر الشجرة'}`);
-  $('#fName').value = ''; $('#fPhone').value = ''; $('#fMail').value = ''; $('#fDead').checked = false; $('#fExtFather').value = '';
+  $('#fName').value = ''; $('#fPhone').value = ''; $('#fMail').value = ''; $('#fDead').checked = false; $('#fExtFather').value = ''; $('#fExtMother').value = '';
   render(); toast('أُضيف ' + p.name);
 };
 
