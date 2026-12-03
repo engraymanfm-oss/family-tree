@@ -67,7 +67,7 @@
   .btn:active{transform:translateY(1px)}
 
   #canvas{
-    position:relative; height:min(64vh, 560px); border-radius:18px; overflow:hidden;
+    position:relative; height:min(64vh, 560px); border-radius:18px; overflow:hidden; overscroll-behavior:contain;
     border:1px solid var(--line); background:
       radial-gradient(600px 300px at 50% 0%, rgba(11,60,122,.30), transparent 70%),
       rgba(2,10,20,.72);
@@ -137,6 +137,24 @@
   .toast{position:fixed; inset-inline:0; bottom:calc(78px + env(safe-area-inset-bottom)); display:flex; justify-content:center; pointer-events:none; z-index:50}
   .toast div{background:rgba(240,225,196,.95); color:#1a1305; padding:9px 16px; border-radius:999px; font-size:13px; opacity:0; transition:opacity .2s}
   .toast div.on{opacity:1}
+  @media (max-width:640px){
+    body{font-size:14px}
+    header.top{padding:9px 11px 8px; gap:8px}
+    .brandTxt b{font-size:15px}
+    .brandTxt span{font-size:10px}
+    nav.tabs{top:56px; padding:8px 8px 0; gap:4px}
+    nav.tabs button{padding:8px 10px; font-size:12px}
+    main{padding:8px 9px 16px}
+    .tools{gap:6px; margin-bottom:8px}
+    .tools input[type=search]{flex:1 1 100%; order:-1}
+    .tools .btn{padding:8px 11px; font-size:12.5px}
+    #adminPick{max-width:44%; font-size:11.5px; padding:7px 8px}
+    #canvas{height:calc(100dvh - 300px); min-height:340px; border-radius:14px}
+    .genLegend{font-size:10.5px; gap:8px; margin-top:8px}
+    aside#panel{width:100vw; border-inline-end:none; border-radius:18px 18px 0 0; top:auto; height:88dvh; transform:translateY(102%)}
+    html[dir=rtl] aside#panel{transform:translateY(102%)}
+    aside#panel.on{transform:none!important}
+  }
   @media (min-width:900px){
     aside#panel{position:sticky; top:0; transform:none!important; height:100vh; width:360px; box-shadow:none}
     .scrim{display:none!important}
@@ -915,22 +933,58 @@ function centerOn(id){
   applyView();
 }
 
-/* pan & zoom */
+/* pan & zoom (mouse, touch drag, pinch) */
 const canvas = $('#canvas');
-let drag = null;
+const pointers = new Map();
+let drag = null, pinch = null;
+
+function midpoint(){
+  const pts = [...pointers.values()];
+  return { x: (pts[0].x + pts[1].x) / 2, y: (pts[0].y + pts[1].y) / 2 };
+}
+function spread(){
+  const pts = [...pointers.values()];
+  return Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y) || 1;
+}
 canvas.addEventListener('pointerdown', e => {
   if(e.target.closest('.node')) return;
-  drag = { x:e.clientX, y:e.clientY, tx:view.tx, ty:view.ty };
-  canvas.querySelector('#tree').classList.add('drag');
+  pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  if(pointers.size === 2){
+    const box = canvas.getBoundingClientRect();
+    pinch = { d: spread(), s: view.s, m: midpoint(), box };
+    drag = null;
+  } else if(pointers.size === 1){
+    drag = { x: e.clientX, y: e.clientY, tx: view.tx, ty: view.ty };
+    canvas.querySelector('#tree').classList.add('drag');
+  }
 });
 canvas.addEventListener('pointermove', e => {
+  if(!pointers.has(e.pointerId)) return;
+  pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  if(pinch && pointers.size >= 2){
+    const box = pinch.box;
+    const mx = pinch.m.x - box.left, my = pinch.m.y - box.top;
+    const ns = Math.min(Math.max(pinch.s * (spread() / pinch.d), .25), 3);
+    const cur = midpoint();
+    view.tx = (cur.x - box.left) - (mx - view.tx) * (ns / view.s);
+    view.ty = (cur.y - box.top) - (my - view.ty) * (ns / view.s);
+    view.s = ns;
+    applyView();
+    return;
+  }
   if(!drag) return;
   view.tx = drag.tx + (e.clientX - drag.x);
   view.ty = drag.ty + (e.clientY - drag.y);
   applyView();
 });
-canvas.addEventListener('pointerup', () => { drag = null; $('#tree').classList.remove('drag'); });
-canvas.addEventListener('pointercancel', () => { drag = null; $('#tree').classList.remove('drag'); });
+function endPointer(e){
+  pointers.delete(e.pointerId);
+  if(pointers.size < 2) pinch = null;
+  if(pointers.size === 0){ drag = null; $('#tree').classList.remove('drag'); }
+}
+canvas.addEventListener('pointerup', endPointer);
+canvas.addEventListener('pointercancel', endPointer);
+canvas.addEventListener('pointerleave', endPointer);
 canvas.addEventListener('wheel', e => {
   e.preventDefault();
   const box = canvas.getBoundingClientRect();
@@ -951,7 +1005,21 @@ $('#roleBox').onchange = e => { settings.role = e.target.value; saveS(); render(
 if(settings.hideFemale) $('#hideF').classList.add('gold');
 
 render();
-requestAnimationFrame(()=>setTimeout(fit, 60));
+requestAnimationFrame(()=>setTimeout(() => {
+  const narrow = window.innerWidth < 900;
+  if(!settings.zoom){
+    if(narrow){
+      view.s = .66;
+      const root = people.find(p => p.id === settings.creatorId) || people.find(p => !p.parentId);
+      if(root && pos[root.id]){
+        const box = $('#canvas').getBoundingClientRect();
+        view.tx = box.width / 2 - (pos[root.id].px + NW / 2) * view.s;
+        view.ty = 60 - pos[root.id].py * view.s;
+        applyView();
+      } else fit();
+    } else fit();
+  }
+}, 80));
 window.addEventListener('resize', () => { if(!settings.zoom) fit(); });
 document.addEventListener('visibilitychange', () => { if(!document.hidden) render(); });
 </script>
