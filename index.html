@@ -89,6 +89,7 @@
   .node text{font-family:inherit; pointer-events:none}
   .edge{fill:none; stroke-width:1.6; opacity:.72}
   .spouse{stroke-dasharray:4 4; stroke-width:1.4; opacity:.6}
+  .linkbtn{background:none;border:0;color:var(--gold);font:inherit;cursor:pointer;padding:0;text-decoration:underline;text-underline-offset:3px}
   .genLegend{display:flex; gap:10px; flex-wrap:wrap; margin-top:10px; font-size:11.5px; color:var(--dim)}
   .genLegend i{display:inline-block;width:9px;height:9px;border-radius:3px; margin-inline-end:5px}
   @keyframes founderPulse{
@@ -486,23 +487,17 @@ function layout(){
     const kids = kidsOf(id);
     let x;
     if(!kids.length){
-      x = cursor;
-      cursor += hasSpouse(id) ? 2 : 1;   // الزوجة تاخذ مكانها في الصف بدل ما تركب على الجار
+      x = cursor; cursor += 1;
     }
     else {
       const xs = kids.map(k => walk(k.id, level + 1));
       x = (Math.min(...xs) + Math.max(...xs)) / 2;
-      if(hasSpouse(id)) cursor += 0;
     }
     pos[id] = { x, level };
     return x;
   };
   walk(root.id, 0);
-  // spouses sit beside their partner, outside the flow
-  people.filter(p => p.spouseOf && pos[p.spouseOf]).forEach(p => {
-    const base = pos[p.spouseOf];
-    pos[p.id] = { x: base.x + 1, level: base.level, ghost:true };
-  });
+  // الأزواج من خارج العائلة ما يرسمون في الشجرة — يظهرون في بطاقة الشخص فقط
   const CELL = 214, ROW = 228, PAD = 90;
   const maxLvl = Math.max(...Object.values(pos).map(p => p.level));
   Object.keys(pos).forEach(id => {
@@ -642,6 +637,7 @@ function render(){
   });
   // spouse links
   people.forEach(p => {
+    if(true) return;                     // لم يعد هناك زوج مرسوم خارج الشجرة
     if(!p.spouseOf || !pos[p.id] || !pos[p.spouseOf]) return;
     const a = pos[p.spouseOf], b = pos[p.id];
     const line = document.createElementNS(NS,'line');
@@ -691,6 +687,7 @@ function render(){
 
   // nodes
   people.forEach(p => {
+    if(p.spouseOf) return;               // زوج/زوجة من خارج الشجرة
     const q = pos[p.id]; if(!q) return;
     const node = document.createElementNS(NS,'g');
     node.setAttribute('class', 'node' + (selected === p.id ? ' sel' : ''));
@@ -857,7 +854,7 @@ function openPerson(id){
     ${p.city ? `<div class="kv"><span>السكن</span><span>${p.city}</span></div>` : ''}
     <div class="kv"><span>الجنسية</span><span>${p.nationality || 'سعودي'}</span></div>
     ${p.work ? `<div class="kv"><span>العمل</span><span>${p.work}</span></div>` : ''}
-    ${sp ? `<div class="kv"><span>الزوج/الزوجة</span><span>${displayName(sp)}</span></div>` : ''}
+    ${sp ? `<div class="kv"><span>الزوج/الزوجة</span><span><button class="linkbtn" data-open="${sp.id}">${displayName(sp)} ›</button></span></div>` : ''}
     <div class="kv"><span>الأبناء</span><span>${kids.length || '—'}</span></div>
     ${p.motherId && byId(p.motherId) ? `<div class="kv"><span>الأم</span><span>${displayName(byId(p.motherId))}</span></div>` : ''}
     ${p.dead ? `<div class="kv"><span>الحالة</span><span class="pill">${p.gender === 'f' ? 'رحمها الله' : 'رحمه الله'}</span></div>` : ''}
@@ -929,6 +926,7 @@ function openPerson(id){
   $('#scrim').classList.add('on');
 
   $('#closeP').onclick = closePanel;
+  panel.querySelectorAll('[data-open]').forEach(b => b.onclick = () => openPerson(b.dataset.open));
 
   const delBtn = document.createElement('div');
   if(['super','admin'].includes(settings.role)){
