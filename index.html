@@ -179,6 +179,8 @@
     <span>The ∞ Engineer</span>
   </div>
   <div class="spacer"></div>
+  <select class="roleBox" id="treeSel" title="الشجرة الحالية"></select>
+  <button class="btn ghost" id="treeNew" style="padding:7px 11px" title="شجرة جديدة أو إعادة تسمية">＋</button>
   <select class="roleBox" id="roleBox" title="الدور — للعرض التجريبي">
     <option value="super">أدمن عام</option>
     <option value="admin">أدمن</option>
@@ -207,7 +209,12 @@
       <select id="adminPick" class="roleBox" title="أدمن الشجرة — صاحب الصلاحيات الكاملة"></select>
       <button class="btn gold" id="addTop">+ إضافة فرد</button>
     </div>
-    <div id="canvas"><svg id="tree"></svg></div>
+    <div id="canvas"><svg id="tree"></svg>
+      <div id="emptyHint" style="display:none; position:absolute; inset:0; place-items:center; text-align:center; color:var(--dim); font-size:13px; padding:24px">
+        <div>ما فيه أحد بعد في هذه الشجرة.<br><br>
+        <button class="btn gold" onclick="document.querySelector('[data-view=\"add\"]').click()">أضف أول فرد</button></div>
+      </div>
+    </div>
     <div class="genLegend" id="legend"></div>
   </section>
 
@@ -219,7 +226,10 @@
         <div class="field" style="flex:0 0 110px"><label>الجنس</label><select id="fGender"><option value="m">ذكر</option><option value="f">أنثى</option></select></div>
       </div>
       <div class="row" style="margin-top:8px">
-        <div class="field"><label>الأب / صلة النسب</label><select id="fParent"></select></div>
+        <div class="field"><label>الجد (لتصفية الأبناء)</label><select id="fGrand"></select></div>
+        <div class="field"><label>الأب</label><select id="fParent"></select></div>
+      </div>
+      <div class="row" style="margin-top:8px">
         <div class="field"><label>الأم</label><select id="fMother"></select></div>
       </div>
       <div class="row" style="margin-top:8px">
@@ -289,6 +299,16 @@
 </main>
 
 <aside id="panel" aria-hidden="true"></aside>
+<div class="scrim" id="treeScrim"></div>
+<div id="treeModal" class="card" style="position:fixed; z-index:70; inset-inline:12px; top:22vh; max-width:400px; margin:auto; display:none">
+  <h3 id="treeModalTitle">شجرة جديدة</h3>
+  <div class="field"><label>اسم الشجرة</label><input id="treeName" placeholder="مثال: شجرة آل فلان"></div>
+  <div class="acts">
+    <button class="btn gold" id="treeSave">حفظ</button>
+    <button class="btn ghost" id="treeCancel">إلغاء</button>
+  </div>
+  <div class="note">كل شجرة لها أفرادها ومناسباتها وسجلها وأدمنها مستقل تمامًا.</div>
+</div>
 <div class="scrim" id="scrim"></div>
 <div class="toast"><div id="toastMsg"></div></div>
 </div>
@@ -323,23 +343,61 @@ const SEED = [
 function load(key, fallback){
   try{ const v = JSON.parse(localStorage.getItem(key)); return v ?? fallback; }catch(e){ return fallback; }
 }
-let people = load(K.people, SEED);
-let events = load(K.events, [
-  {id:uid(), title:'غداء العيد', date:'2026-06-06', place:'استراحة العائلة — المدينة', attendees:['p_root','p_a1','p_a2','p_a4','p_b1','p_b4']}
-]);
-let settings = load(K.settings, { hideFemale:false, role:'super', zoom:null, creatorId:'p_b1' });
-if(settings.creatorId === undefined) settings.creatorId = 'p_b1';
-
-const saveP = () => localStorage.setItem(K.people, JSON.stringify(people));
-const saveE = () => localStorage.setItem(K.events, JSON.stringify(events));
-const saveS = () => localStorage.setItem(K.settings, JSON.stringify(settings));
-
+/* ---------- trees (multi) ---------- */
+const TREES_KEY = 'ft:trees:v1';
+const CUR_KEY = 'ft:current';
+const TREE_PREFIX = 'ft:tree:';
 const LOGK = 'ft:log:v1';
-let log = load(LOGK, []);
-const saveL = () => localStorage.setItem(LOGK, JSON.stringify(log.slice(-400)));
-function addLog(act, detail){ log.push({ t: Date.now(), role: settings.role, act, detail }); saveL(); }
+const SEED_EVENTS = [{id:'ev1', title:'غداء العائلة', date:'2026-06-06', place:'استراحة العائلة', attendees:['p_root','p_a1','p_a2','p_a4','p_b1','p_b4']}];
 
-if(!localStorage.getItem(K.people)) saveP();
+let trees = load(TREES_KEY, null);
+let curId = localStorage.getItem(CUR_KEY) || '';
+
+function blankSettings(){ return { hideFemale:false, role:'super', creatorId:null }; }
+
+function migrateLegacy(){
+  // one-time move from the single-tree keys
+  const legacyPeople = load(K.people, null);
+  const id = 't' + Date.now().toString(36);
+  const data = {
+    people: legacyPeople || SEED,
+    events: load(K.events, SEED_EVENTS),
+    log: load(LOGK, []),
+    settings: Object.assign(blankSettings(), load(K.settings, {}))
+  };
+  localStorage.setItem(TREE_PREFIX + id, JSON.stringify(data));
+  trees = [{ id, name: 'شجرة عائلتي', made: Date.now() }];
+  localStorage.setItem(TREES_KEY, JSON.stringify(trees));
+  ['ft:people:v1','ft:events:v1','ft:settings:v1', LOGK].forEach(k => localStorage.removeItem(k));
+  curId = id;
+  localStorage.setItem(CUR_KEY, id);
+}
+
+if(!trees || !trees.length) migrateLegacy();
+if(!curId || !trees.some(t => t.id === curId)) curId = trees[0].id;
+
+function readTree(id){
+  const raw = load(TREE_PREFIX + id, null);
+  if(raw && raw.people) return raw;
+  return { people: SEED, events: SEED_EVENTS, log: [], settings: blankSettings() };
+}
+let current = readTree(curId);
+
+let people = current.people;
+let events = current.events;
+let log = current.log || [];
+let settings = Object.assign(blankSettings(), current.settings || {});
+if(settings.creatorId === undefined || settings.creatorId === 'p_b1' && !people.some(p => p.id === 'p_b1')) settings.creatorId = null;
+
+function saveTree(){
+  current = { people, events, log: log.slice(-400), settings };
+  localStorage.setItem(TREE_PREFIX + curId, JSON.stringify(current));
+}
+const saveP = () => saveTree();
+const saveE = () => saveTree();
+const saveS = () => saveTree();
+const saveL = () => saveTree();
+function addLog(act, detail){ log.push({ t: Date.now(), role: settings.role, act, detail }); saveL(); }
 
 /* ---------- helpers ---------- */
 const $ = s => document.querySelector(s);
@@ -476,6 +534,8 @@ let selected = null;
 
 function render(){
   layout();
+  const eh = $('#emptyHint');
+  if(eh) eh.style.display = people.length ? 'none' : 'grid';
   const svg = $('#tree');
   svg.removeAttribute('viewBox');
   svg.setAttribute('width', '100%');
@@ -856,11 +916,68 @@ document.querySelectorAll('nav.tabs button').forEach(b => b.onclick = () => {
   if(b.dataset.view === 'log') renderLog();
 });
 
+/* ---------- trees UI ---------- */
+function renderTreeSel(){
+  const sel = $('#treeSel'); if(!sel) return;
+  sel.innerHTML = trees.map(t => `<option value="${t.id}"${t.id === curId ? ' selected' : ''}>${t.name}</option>`).join('');
+  sel.onchange = e => {
+    if(e.target.value === curId) return;
+    saveTree();
+    localStorage.setItem(CUR_KEY, e.target.value);
+    location.reload();
+  };
+}
+let treeMode = 'new';
+function openTreeModal(mode){
+  treeMode = mode;
+  const cur = trees.find(t => t.id === curId);
+  $('#treeModalTitle').textContent = mode === 'rename' ? 'إعادة تسمية الشجرة' : 'شجرة جديدة';
+  $('#treeName').value = mode === 'rename' ? (cur ? cur.name : '') : '';
+  $('#treeModal').style.display = 'block';
+  $('#treeScrim').classList.add('on');
+  setTimeout(() => $('#treeName').focus(), 60);
+}
+function closeTreeModal(){
+  $('#treeModal').style.display = 'none';
+  $('#treeScrim').classList.remove('on');
+}
+$('#treeNew').onclick = () => openTreeModal('new');
+document.addEventListener('keydown', e => { if(e.key === 'Escape') closeTreeModal(); });
+$('#treeCancel').onclick = closeTreeModal;
+$('#treeScrim').onclick = closeTreeModal;
+$('#treeSave').onclick = () => {
+  const name = $('#treeName').value.trim();
+  if(!name){ toast('اكتب اسم الشجرة'); return; }
+  if(treeMode === 'rename'){
+    const t = trees.find(x => x.id === curId);
+    if(t){ t.name = name; localStorage.setItem(TREES_KEY, JSON.stringify(trees)); }
+    closeTreeModal(); renderTreeSel(); toast('تغيّر الاسم');
+    return;
+  }
+  const id = 't' + Date.now().toString(36);
+  trees.push({ id, name, made: Date.now() });
+  localStorage.setItem(TREES_KEY, JSON.stringify(trees));
+  localStorage.setItem(TREE_PREFIX + id, JSON.stringify({ people: [], events: [], log: [], settings: blankSettings() }));
+  localStorage.setItem(CUR_KEY, id);
+  closeTreeModal();
+  location.reload();
+};
+renderTreeSel();
+
 /* ---------- full add page ---------- */
 function renderAdd(){
-  const par = $('#fParent'), mom = $('#fMother');
-  par.innerHTML = '<option value="">— جذر الشجرة (بلا أب) —</option>' +
-    people.filter(x => !x.spouseOf).map(x => `<option value="${x.id}">${displayName(x)} — ${chainOf(x)}</option>`).join('');
+  const par = $('#fParent'), mom = $('#fMother'), gr = $('#fGrand');
+  const fillParents = (grandId) => {
+    const pool = people.filter(x => !x.spouseOf && (!grandId || x.parentId === grandId));
+    par.innerHTML = '<option value="">— جذر الشجرة (بلا أب) —</option>' +
+      pool.map(x => `<option value="${x.id}">${displayName(x)} — ${chainOf(x)}</option>`).join('');
+  };
+  if(gr){
+    gr.innerHTML = '<option value="">— بلا تصفية —</option>' +
+      people.filter(x => !x.spouseOf && kidsOf(x.id).length).map(x => `<option value="${x.id}">${displayName(x)}</option>`).join('');
+    gr.onchange = e => fillParents(e.target.value);
+  }
+  fillParents('');
   mom.innerHTML = '<option value="">—</option>' +
     people.filter(x => x.gender === 'f').map(x => `<option value="${x.id}">${displayName(x)}</option>`).join('');
   $('#fBirth').innerHTML = '<option value="">—</option>' + opt(YEARS);
