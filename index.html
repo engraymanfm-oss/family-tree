@@ -743,7 +743,7 @@ function render(){
       const mk = (x, glyph, cls, act) => {
         const ig = document.createElementNS(NS,'g');
         ig.setAttribute('class','ic');
-        ig.setAttribute('transform', `translate(${x} 24)`);
+        ig.setAttribute('transform', `translate(${x} 166)`);
         const bg = document.createElementNS(NS,'circle');
         bg.setAttribute('r', 11);
         bg.setAttribute('fill', settings.canvasBg === 'light' ? 'rgba(255,255,255,.92)' : 'rgba(4,18,34,.9)');
@@ -758,8 +758,8 @@ function render(){
         ig.addEventListener('click', e => { e.stopPropagation(); act(ig, tx); });
         node.appendChild(ig);
       };
-      mk(NW/2 + 26, '✎', settings.canvasBg === 'light' ? '#2E6FB8' : '#8FB9FF', () => openPerson(p.id));
-      mk(NW/2 - 26, '✕', '#E08A8A', (ig, tx) => {
+      mk(NW/2 + 22, '✎', settings.canvasBg === 'light' ? '#2E6FB8' : '#8FB9FF', () => openPerson(p.id));
+      mk(NW/2 - 22, '✕', '#E08A8A', (ig, tx) => {
         if(!ig.dataset.arm){
           ig.dataset.arm = '1'; tx.textContent = '!'; tx.setAttribute('fill', '#E05C5C');
           setTimeout(() => { if(ig.dataset.arm){ delete ig.dataset.arm; tx.textContent = '✕'; tx.setAttribute('fill', '#E08A8A'); } }, 4000);
