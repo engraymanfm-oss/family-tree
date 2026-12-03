@@ -910,11 +910,15 @@ function openPerson(id){
            : (spouseOf(p.id) || (p.spouseOf ? byId(p.spouseOf) : null));
   /* الأبناء: من يسجّله الأب عليه في الشجرة أو الأم عليها (motherId) — بلا تكرار */
   const kids = people.filter(k => !k.spouseOf && k.id !== p.id && (k.parentId === p.id || k.motherId === p.id));
-  const mom = p.motherId ? byId(p.motherId) : null;
-  const extMom = (p.externalMotherName || '').trim();
+  /* الأم: motherId أولاً، وإلا فالجذر إن كان أنثى (ابن مسجّل تحت أمه في الشجرة) */
   const par = p.parentId ? byId(p.parentId) : null;
-  const dad = par && par.id !== (mom ? mom.id : null) && par.gender !== 'f' ? par : null;
-  const treeUp = par && !dad && par.id !== (mom ? mom.id : null) ? par : null;
+  const momNode = (p.motherId ? byId(p.motherId) : null)
+    || (par && par.gender === 'f' && par.id !== p.id ? par : null);
+  const extMom = (p.externalMotherName || '').trim();
+  /* الأب: الجذر إن كان ذكراً — وإلا فاسم الأب المكتوب من خارج الشجرة */
+  const dadNode = par && par.gender !== 'f' && par.id !== (momNode ? momNode.id : null) ? par : null;
+  /* جذر أنثوي ليس الأم نفسها (مثل جدة مسجّل تحتها) — يبقى ظاهراً بلا تكرار */
+  const extraRoot = par && par.gender === 'f' && par.id !== p.id && par.id !== (momNode ? momNode.id : null) ? par : null;
   const panel = $('#panel');
   const female = isFemale(p);
   /* زوجة صاحب البطاقة تكون الأم الافتراضية في «أضف علاقة» (لو كان ذكراً) */
@@ -947,10 +951,9 @@ function openPerson(id){
       const note = mn ? 'من ' + mn : (k.birth ? String(k.birth) : '');
       return `<button class="kidRow" data-open="${k.id}"><span>${displayName(k)}</span><em>${note}</em></button>`;
     }).join('')}</div>` : ''}
-    ${mom ? `<div class="kv"><span>الأم</span><span><button class="linkbtn" data-open="${mom.id}">${displayName(mom)} ›</button></span></div>` : (extMom ? `<div class="kv"><span>الأم (من خارج الشجرة)</span><span>${extMom}</span></div>` : '')}
-    ${dad ? `<div class="kv"><span>الأب</span><span><button class="linkbtn" data-open="${dad.id}">${displayName(dad)} ›</button></span></div>` : ''}
-    ${treeUp ? `<div class="kv"><span>الأصل في الشجرة</span><span><button class="linkbtn" data-open="${treeUp.id}">${displayName(treeUp)} ›</button></span></div>` : ''}
-    ${p.externalFatherName ? `<div class="kv"><span>الأب (من خارج الشجرة)</span><span>${p.externalFatherName}</span></div>` : ''}
+    ${momNode ? `<div class="kv"><span>الأم</span><span><button class="linkbtn" data-open="${momNode.id}">${displayName(momNode)} ›</button></span></div>` : (extMom ? `<div class="kv"><span>الأم (من خارج الشجرة)</span><span>${extMom}</span></div>` : '')}
+    ${dadNode ? `<div class="kv"><span>الأب</span><span><button class="linkbtn" data-open="${dadNode.id}">${displayName(dadNode)} ›</button></span></div>` : ((p.externalFatherName || '').trim() ? `<div class="kv"><span>الأب (من خارج الشجرة)</span><span>${p.externalFatherName}</span></div>` : '')}
+    ${extraRoot ? `<div class="kv"><span>الأصل في الشجرة</span><span><button class="linkbtn" data-open="${extraRoot.id}">${displayName(extraRoot)} ›</button></span></div>` : ''}
     ${p.dead ? `<div class="kv"><span>الحالة</span><span class="pill">${p.gender === 'f' ? 'رحمها الله' : 'رحمه الله'}</span></div>` : ''}
 
     <div class="acts">
