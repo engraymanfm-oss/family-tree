@@ -102,6 +102,18 @@
   .node.founder .ring{stroke:#1F6BFF; animation:founderPulse 3.2s ease-in-out infinite}
   @keyframes goldRun{ from{stroke-dashoffset:0} to{stroke-dashoffset:-204} }
   .node .ringGold{ animation:goldRun 3.4s linear infinite; filter:drop-shadow(0 0 4px rgba(232,200,106,.9)) }
+  /* قلوب العائلة: تنبض وتتوهج بلونها باستمرار */
+  @keyframes heartGlow{
+    0%,100%{ opacity:.34 }
+    50%{ opacity:1 }
+  }
+  .node .heartGlyph{
+    animation:heartGlow 2.9s ease-in-out infinite;
+    transform-box:fill-box; transform-origin:center;
+  }
+  @media (prefers-reduced-motion: reduce){
+    .node .heartGlyph{ animation:none; opacity:1 }
+  }
 
   .card{background:linear-gradient(180deg, rgba(8,59,113,.42), rgba(0,34,75,.28)); border:1px solid var(--line); border-radius:16px; padding:14px; margin-bottom:12px}
   .card h3{margin:0 0 10px; font-size:15px; color:var(--gold); font-weight:600}
@@ -628,6 +640,9 @@ function render(){
   const defs = document.createElementNS(NS,'defs');
   defs.innerHTML = `<filter id="glow" x="-60%" y="-60%" width="220%" height="220%">
       <feGaussianBlur stdDeviation="3.4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+      <filter id="heartHalo" x="-160%" y="-160%" width="420%" height="420%">
+      <feGaussianBlur stdDeviation="2.6" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
       <clipPath id="avclip"><circle cx="0" cy="0" r="30"/></clipPath>`;
   svg.appendChild(defs);
 
@@ -724,13 +739,39 @@ function render(){
     nm.textContent = first.length > 13 ? first.slice(0, 12) + '…' : first;
     node.appendChild(nm);
 
+    /* القلوب: فوق منتصف إطار الصورة، بنفس لونها متوهجة ونابضة */
+    const hearts = [];
     const momOf = p.motherId ? byId(p.motherId) : null;
-    if(momOf){
-      const mh = document.createElementNS(NS,'text');
-      mh.setAttribute('x', NW/2 + 38); mh.setAttribute('y', 56);
-      mh.setAttribute('font-size','13'); mh.setAttribute('fill', momColor(momOf.id));
-      mh.textContent = '♥';
-      node.appendChild(mh);
+    if(momOf) hearts.push({ color: momColor(momOf.id), title: 'الأم: ' + displayName(momOf) });
+    /* قلب الأم: يظهر لها متى كانت أمّاً لفرد مسجّل — بصلة الأم أو بصلة الأب — وليس للأبناء فقط */
+    const isMotherOfSomeone = p.gender === 'f' && (kidsOf(p.id).length > 0 || people.some(k => k.motherId === p.id));
+    if(!p.spouseOf && isMotherOfSomeone) hearts.push({ color: momColor(p.id), title: 'أم' });
+    const mutual = p.partnerId && (people.find(x => x.id === p.partnerId) || {}).partnerId === p.id;
+    if(mutual) hearts.push({ color: '#F2D98C', title: 'زوج/زوجة' });
+    if(hearts.length){
+      const discFill = settings.canvasBg === 'light' ? '#FFFFFF' : '#061529';
+      const GAP = 21, HY = 1;
+      hearts.forEach((h, i) => {
+        const hx = NW/2 + (i - (hearts.length - 1) / 2) * GAP;
+        const badge = document.createElementNS(NS,'g');
+        badge.setAttribute('class','heartBadge');
+        const disc = document.createElementNS(NS,'circle');
+        disc.setAttribute('cx', hx); disc.setAttribute('cy', HY); disc.setAttribute('r', 10.5);
+        disc.setAttribute('fill', discFill); disc.setAttribute('fill-opacity','.94');
+        badge.appendChild(disc);
+        const ht = document.createElementNS(NS,'text');
+        ht.setAttribute('class','heartGlyph');
+        ht.setAttribute('x', hx); ht.setAttribute('y', HY + 5);
+        ht.setAttribute('text-anchor','middle');
+        ht.setAttribute('font-size','15'); ht.setAttribute('fill', h.color);
+        ht.setAttribute('filter','url(#heartHalo)');
+        ht.style.animationDelay = (i * .42).toFixed(2) + 's';
+        ht.textContent = '♥';
+        const ti = document.createElementNS(NS,'title'); ti.textContent = h.title;
+        ht.appendChild(ti);
+        badge.appendChild(ht);
+        node.appendChild(badge);
+      });
     }
     const sub = document.createElementNS(NS,'text');
     sub.setAttribute('x', NW/2); sub.setAttribute('y', 122); sub.setAttribute('text-anchor','middle');
@@ -747,21 +788,6 @@ function render(){
       t.setAttribute('fill', pal().sub); t.setAttribute('font-size','12');
       t.textContent = p.gender === 'f' ? 'رحمها الله' : 'رحمه الله';
       node.appendChild(t);
-    }
-    if(!p.spouseOf && kidsOf(p.id).some(k => k.motherId === p.id)){
-      const own = document.createElementNS(NS,'text');
-      own.setAttribute('x', 14); own.setAttribute('y', 20);
-      own.setAttribute('font-size','13'); own.setAttribute('fill', momColor(p.id));
-      own.textContent = '♥';
-      node.appendChild(own);
-    }
-    const mutual = p.partnerId && (people.find(x => x.id === p.partnerId) || {}).partnerId === p.id;
-    if(mutual){
-      const hb = document.createElementNS(NS,'text');
-      hb.setAttribute('x', NW - 13); hb.setAttribute('y', 17);
-      hb.setAttribute('font-size','12'); hb.setAttribute('fill','#F2D98C');
-      hb.textContent = '♥';
-      node.appendChild(hb);
     }
     node.addEventListener('click', e => { e.stopPropagation(); openPerson(p.id); });
     g.appendChild(node);
