@@ -551,33 +551,40 @@ const NW = 176, NH = 156;
 /* ألوان القلوب: قلب الأم وأبنائها (SUNKIST CORAL) وقلب الزوجين (ROYAL GOLD) */
 const HEART_MOM = '#EA6676', HEART_SPOUSE = '#F5BD02';
 function momColor(){ return HEART_MOM; }
-/* قلوب الفرد: نوعان فقط — قلب الزوجين (ذهبي) وقلب الأم/الأبناء (كورال).
-   الكورال يظهر فقط إذا كان الأبوان كلاهما داخل الشجرة؛ لو أحد الزوجين من خارجها لا يظهر. */
+/* قلوب الفرد: نوعان فقط — قلب الزوجين (ذهبي) وقلب الأم/الأبناء (كورال)، ولكل شخص
+   قلب ذهبي واحد كحد أقصى + قلب كورال واحد كحد أقصى (لا يتكرر الكورال أبداً).
+   الكورال يظهر فقط إذا كان الأبوان/الزوجان كلاهما داخل الشجرة؛ لو أحد الزوجين من خارجها
+   أو غير مسجّل كأب داخل الشجرة فلا يظهر. */
 function heartsOf(p){
   if(!p || p.spouseOf) return [];
   const inTree = x => !!x && !x.spouseOf;                                   // فرد له أصل داخل الشجرة
   const outsideSpouse = x => !!x && people.some(s => s.spouseOf === x.id);   // له زوج/زوجة من خارج الشجرة
   const coupleInside = x => inTree(x) && !outsideSpouse(x);                   // الزوجان من داخل الشجرة
+  const extDad = x => !!(x && (x.externalFatherName || '').trim());           // أب مسجّل بالاسم فقط (خارج الشجرة)
   const out = [];
   // قلب الزوجين: زواج بين اثنين داخل الشجرة (كل واحد مسجّل صاحبه)
   const partner = p.partnerId ? byId(p.partnerId) : null;
   if(inTree(partner) && partner.partnerId === p.id) out.push({ color: HEART_SPOUSE, title: 'زوج/زوجة' });
-  // قلب الابن/البنت لأمه: كورال فقط إذا كان الأبوان كلاهما من داخل الشجرة
+  // قلب الابن/البنت: أم داخل الشجرة وأب داخل الشجرة (مختلفان، والأب ذكر)،
+  // ولا زوج خارجي لأيّ منهما، ولا اسم أب من خارج الشجرة
   const mom = p.motherId ? byId(p.motherId) : null;
   const dad = p.parentId ? byId(p.parentId) : null;
-  // أب مسجّل بالاسم فقط (خارج الشجرة): إما بلا أب داخل الشجرة، أو الأب داخل الشجرة هو الأم نفسها
-  const extDad = !!(p.externalFatherName || '').trim() && (!dad || (mom && dad.id === mom.id));
-  const coralChild = !!mom && coupleInside(mom) && !extDad && (!dad || dad.id === mom.id || coupleInside(dad));
-  if(coralChild) out.push({ color: HEART_MOM, title: 'الأم: ' + displayName(mom) });
-  // قلب الأم نفسها: بنفس الشرط، عبر أبنائها المسجّلين عليها
+  const coralChild = !extDad(p)
+    && inTree(mom) && inTree(dad)
+    && dad.id !== mom.id && dad.gender !== 'f'
+    && coupleInside(mom) && coupleInside(dad);
+  // قلب الأم نفسها: لازم زوج داخل الشجرة — شريك متبادل، أو أبو أبنائها المسجّلين عليها
   const kids = people.filter(k => k.motherId === p.id || (p.gender === 'f' && k.parentId === p.id));
-  const asMother = coupleInside(p) && kids.some(k => {
-    const other = k.motherId === p.id ? (k.parentId ? byId(k.parentId) : null) : (k.motherId ? byId(k.motherId) : null);
-    const ext = (k.externalFatherName || '').trim();
-    if(ext && (!other || other.id === p.id)) return false;   // الأب من خارج الشجرة
-    return !other || other.id === p.id || coupleInside(other);
-  });
-  if(asMother) out.push({ color: HEART_MOM, title: 'أم' });
+  const asMother = coupleInside(p) && (
+    (inTree(partner) && partner.partnerId === p.id)
+    || kids.some(k => {
+      if(extDad(k)) return false;                    // الأب من خارج الشجرة
+      const other = k.motherId === p.id ? (k.parentId ? byId(k.parentId) : null) : (k.motherId ? byId(k.motherId) : null);
+      return !!other && other.id !== p.id && coupleInside(other);
+    })
+  );
+  // كورال واحد فقط لكل شخص حتى لو تحقّق الشرطان معاً
+  if(coralChild || asMother) out.push({ color: HEART_MOM, title: coralChild ? 'الأم: ' + displayName(mom) : 'أم' });
   return out;
 }
 
