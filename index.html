@@ -734,7 +734,7 @@ function initialView(){
   if(window.innerWidth >= 900){ fit(); return; }
   const focus = people.find(p => !p.parentId && !p.spouseOf) || people[0];
   const q = focus && pos[focus.id];
-  view.s = .58;
+  view.s = window.innerWidth < 700 ? .72 : .9;
   if(q){
     view.tx = box.width / 2 - (q.px + NW / 2) * view.s;
     view.ty = -24;
