@@ -213,7 +213,7 @@
     <div id="canvas"><svg id="tree"></svg>
       <div id="emptyHint" style="display:none; position:absolute; inset:0; place-items:center; text-align:center; color:var(--dim); font-size:13px; padding:24px">
         <div>ما فيه أحد بعد في هذه الشجرة.<br><br>
-        <button class="btn gold" onclick="document.querySelector('[data-view=\"add\"]').click()">أضف أول فرد</button></div>
+        <button class="btn gold" id="emptyAdd">أضف أول فرد</button></div>
       </div>
     </div>
     <div class="genLegend" id="legend"></div>
@@ -1038,6 +1038,7 @@ $('#zoomIn').onclick = () => { userZoomed = true; view.s = Math.min(view.s * 1.2
 $('#zoomOut').onclick = () => { userZoomed = true; view.s = Math.max(view.s / 1.25, .28); applyView(); };
 $('#fit').onclick = () => { userZoomed = true; fit(); };
 
+document.addEventListener('click', e => { if(e.target && e.target.id === 'emptyAdd') document.querySelector('nav.tabs [data-view="add"]').click(); });
 $('#addTop').onclick = () => {
   if(!canEdit()){ toast('دورك لا يسمح بالإضافة'); return; }
   const root = people.find(p => !p.parentId && !p.spouseOf);
