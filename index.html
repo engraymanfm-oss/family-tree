@@ -68,16 +68,15 @@
 
   #canvas{
     position:relative; height:min(64vh, 560px); border-radius:18px; overflow:hidden; overscroll-behavior:contain;
-    border:1px solid var(--line); background:
-      radial-gradient(600px 300px at 50% 0%, rgba(11,60,122,.30), transparent 70%),
-      rgba(2,10,20,.72);
+    border:1px solid rgba(11,60,122,.18); background:#FFFFFF;
+    box-shadow:0 2px 18px rgba(0,0,0,.28) inset;
     touch-action:none;
   }
   #tree{width:100%; height:100%; display:block; cursor:grab}
   #tree.drag{cursor:grabbing}
   .node rect{transition:stroke .18s, filter .18s}
   .node{cursor:pointer}
-  .node.sel rect{stroke-width:3; filter:drop-shadow(0 0 10px rgba(240,225,196,.45))}
+  .node.sel rect{stroke-width:2.8; filter:drop-shadow(0 0 8px rgba(46,111,184,.35))}
   .node text{font-family:inherit; pointer-events:none}
   .edge{fill:none; stroke-width:1.6; opacity:.72}
   .spouse{stroke-dasharray:4 4; stroke-width:1.4; opacity:.6}
@@ -215,7 +214,7 @@
       <button class="btn gold" id="addTop">+ إضافة فرد</button>
     </div>
     <div id="canvas"><svg id="tree"></svg>
-      <div id="emptyHint" style="display:none; position:absolute; inset:0; place-items:center; text-align:center; color:var(--dim); font-size:13px; padding:24px">
+      <div id="emptyHint" style="display:none; position:absolute; inset:0; place-items:center; text-align:center; color:#46586E; font-size:13px; padding:24px">
         <div>ما فيه أحد بعد في هذه الشجرة.<br><br>
         <button class="btn gold" id="emptyAdd">أضف أول فرد</button></div>
       </div>
@@ -409,7 +408,7 @@ function addLog(act, detail){ log.push({ t: Date.now(), role: settings.role, act
 
 /* ---------- helpers ---------- */
 const $ = s => document.querySelector(s);
-const GEN_COLORS = ['#F0E1C4','#7FB2E5','#5B93D6','#3875B0','#2A5E93','#1E4A78','#173B60'];
+const GEN_COLORS = ['#8A6F1F','#3E7FBF','#3C77B4','#2F6497','#274F7C','#1E3F63','#17324E'];
 const byId = id => people.find(p => p.id === id);
 const kidsOf = id => people.filter(p => p.parentId === id);
 const descendantsOf = id => {
@@ -503,25 +502,25 @@ const YEARS = (()=>{ const a=[]; for(let y=2026;y>=1920;y--) a.push(String(y)); 
 const opt = (arr, cur) => arr.map(v => `<option value="${v}"${v === cur ? ' selected' : ''}>${v}</option>`).join('');
 
 /* ---------- avatars ---------- */
-const SIL_M = '<path d="M16 9.4a4.3 4.3 0 1 1 0 8.6 4.3 4.3 0 0 1 0-8.6Z" fill="#7990AD"/><path d="M6.6 27.4c1.3-4.7 5-7.2 9.4-7.2s8.1 2.5 9.4 7.2Z" fill="#7990AD"/>';
+const SIL_M = '<path d="M16 9.4a4.3 4.3 0 1 1 0 8.6 4.3 4.3 0 0 1 0-8.6Z" fill="#7C8DA6"/><path d="M6.6 27.4c1.3-4.7 5-7.2 9.4-7.2s8.1 2.5 9.4 7.2Z" fill="#7C8DA6"/>';
 const SIL_F = '<path d="M16 8.6c3.4 0 5.9 2.6 5.9 6.1 0 2.2-.7 4.2-1.7 5.9h-8.4c-1-1.7-1.7-3.7-1.7-5.9 0-3.5 2.5-6.1 5.9-6.1Z" fill="#C7AE86"/><path d="M16 8.6c-4.9 0-8.2 3.4-8.2 8.2 0 3.6 1.3 6.6 2.4 8.7h11.6c1.1-2.1 2.4-5.1 2.4-8.7 0-4.8-3.3-8.2-8.2-8.2Z" fill="none" stroke="#C7AE86" stroke-width="1.6" opacity=".85"/><path d="M7.4 27.4c1.5-4.4 4.7-6.9 8.6-6.9s7.1 2.5 8.6 6.9Z" fill="#C7AE86"/>';
 
 function avatarNode(p, color){
-  const x = NW/2 - 22, y = 6, S = 44;
+  const x = NW/2 - 28, y = 8, S = 56;
   const female = p.gender === 'f';
   const showPhoto = p.photo && (!female || p.showPhoto);
   if(showPhoto){
     const g = document.createElementNS('http://www.w3.org/2000/svg','g');
-    g.setAttribute('transform', `translate(${NW/2} ${y + 22})`);
+    g.setAttribute('transform', `translate(${NW/2} ${y + 28})`);
     g.setAttribute('clip-path','url(#avclip)');
     const img = document.createElementNS('http://www.w3.org/2000/svg','image');
-    img.setAttribute('x', -22); img.setAttribute('y', -22);
-    img.setAttribute('width', 44); img.setAttribute('height', 44);
+    img.setAttribute('x', -28); img.setAttribute('y', -28);
+    img.setAttribute('width', 56); img.setAttribute('height', 56);
     img.setAttribute('preserveAspectRatio','xMidYMid slice');
     img.setAttribute('href', p.photo);
     g.appendChild(img);
     const ring = document.createElementNS('http://www.w3.org/2000/svg','circle');
-    ring.setAttribute('r', 21.4); ring.setAttribute('fill','none');
+    ring.setAttribute('r', 27.4); ring.setAttribute('fill','none');
     ring.setAttribute('stroke', color); ring.setAttribute('stroke-width','1.3');
     g.appendChild(ring);
     return g;
@@ -529,7 +528,7 @@ function avatarNode(p, color){
   const s = document.createElementNS('http://www.w3.org/2000/svg','svg');
   s.setAttribute('x', x); s.setAttribute('y', y); s.setAttribute('width', S); s.setAttribute('height', S);
   s.setAttribute('viewBox','0 0 32 32');
-  s.innerHTML = `<circle cx="16" cy="16" r="15.3" fill="#0A1D33" stroke="${color}" stroke-width="1.3"/>` + (female ? SIL_F : SIL_M);
+  s.innerHTML = `<circle cx="16" cy="16" r="15.3" fill="#EDF2F9" stroke="${color}" stroke-width="1.6"/>` + (female ? SIL_F : SIL_M);
   return s;
 }
 function avatarHTML(p){
@@ -539,8 +538,8 @@ function avatarHTML(p){
 }
 
 /* ---------- render tree ---------- */
-const NW = 152, NH = 112;
-const FRAME = { m:'#2E6FB8', f:'#C57F9C', dead:'#0A0A0C', out:'#3FA98F' };
+const NW = 176, NH = 138;
+const FRAME = { m:'#2E6FB8', f:'#B85C86', dead:'#14171C', out:'#2E8C74' };
 /* نسب من فرع بنت: أي جدّ في الطريق أنثى يعني اللقب من عائلة ثانية */
 const lineFromDaughter = p => {
   let cur = p, hops = 0;
@@ -647,9 +646,9 @@ function render(){
 
     const rect = document.createElementNS(NS,'rect');
     rect.setAttribute('width', NW); rect.setAttribute('height', NH); rect.setAttribute('rx', 13);
-    rect.setAttribute('fill', 'rgba(3,14,26,.92)');
+    rect.setAttribute('fill', 'none');
     rect.setAttribute('stroke', frameColor(p));
-    rect.setAttribute('stroke-width', selected === p.id ? 2.4 : 1);
+    rect.setAttribute('stroke-width', selected === p.id ? 2.8 : 1.6);
     node.appendChild(rect);
     if(p.dead) node.classList.add('dead');
     if(settings.creatorId === p.id) node.classList.add('founder');
@@ -658,15 +657,15 @@ function render(){
 
     const nm = document.createElementNS(NS,'text');
     nm.setAttribute('class','nm');
-    nm.setAttribute('x', NW/2); nm.setAttribute('y', 74); nm.setAttribute('text-anchor','middle');
-    nm.setAttribute('fill', p.dead ? '#CFD6DF' : frameColor(p)); nm.setAttribute('font-size','17'); nm.setAttribute('font-weight','700');
+    nm.setAttribute('x', NW/2); nm.setAttribute('y', 90); nm.setAttribute('text-anchor','middle');
+    nm.setAttribute('fill', frameColor(p)); nm.setAttribute('font-size','21'); nm.setAttribute('font-weight','800');
     const first = displayName(p).split(' ')[0];
     nm.textContent = first.length > 13 ? first.slice(0, 12) + '…' : first;
     node.appendChild(nm);
 
     const sub = document.createElementNS(NS,'text');
-    sub.setAttribute('x', NW/2); sub.setAttribute('y', 93); sub.setAttribute('text-anchor','middle');
-    sub.setAttribute('fill', '#93A9C4'); sub.setAttribute('font-size','11.5');
+    sub.setAttribute('x', NW/2); sub.setAttribute('y', 112); sub.setAttribute('text-anchor','middle');
+    sub.setAttribute('fill', '#5D6E85'); sub.setAttribute('font-size','12.5');
     const bits = [];
     if(p.birth) bits.push(String(p.birth));
     if(ageOf(p) !== null) bits.push(ageOf(p) + ' سنة');
@@ -676,8 +675,8 @@ function render(){
 
     if(p.dead){
       const t = document.createElementNS(NS,'text');
-      t.setAttribute('x', NW/2); t.setAttribute('y', 105); t.setAttribute('text-anchor','middle');
-      t.setAttribute('fill','#93A9C4'); t.setAttribute('font-size','10.5');
+      t.setAttribute('x', NW/2); t.setAttribute('y', 128); t.setAttribute('text-anchor','middle');
+      t.setAttribute('fill','#7A8798'); t.setAttribute('font-size','11.5');
       t.textContent = p.gender === 'f' ? 'رحمها الله' : 'رحمه الله';
       node.appendChild(t);
     }
