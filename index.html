@@ -219,7 +219,7 @@
       <button class="btn" id="zoomOut" aria-label="تصغير">−</button>
       <button class="btn" id="zoomIn" aria-label="تكبير">+</button>
       <button class="btn ghost" id="fit">ملاءمة</button>
-      <button class="btn ghost" id="bgBtn" title="لون خلفية الشجرة">${settings.canvasBg === 'light' ? '☀️' : '🌙'}</button>
+      <button class="btn ghost" id="bgBtn" title="لون خلفية الشجرة">🌙</button>
       <select id="adminPick" class="roleBox" title="أدمن الشجرة — صاحب الصلاحيات الكاملة"></select>
       <button class="btn gold" id="addTop">+ إضافة فرد</button>
     </div>
@@ -575,6 +575,7 @@ function render(){
   layout();
   const cv = $('#canvas');
   if(cv) cv.classList.toggle('light', settings.canvasBg === 'light');
+  const bb = $('#bgBtn'); if(bb) bb.textContent = settings.canvasBg === 'light' ? '☀️' : '🌙';
   const eh = $('#emptyHint');
   if(eh) eh.style.display = people.length ? 'none' : 'grid';
   const svg = $('#tree');
