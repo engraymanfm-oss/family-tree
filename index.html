@@ -897,11 +897,19 @@ function fit(){
 
 /* ---------- person panel ---------- */
 function openPerson(id){
+  const samePerson = selected === id;
   selected = id;
   render();
   const p = byId(id); if(!p) return;
-  const sp = spouseOf(p.id) || (p.spouseOf ? byId(p.spouseOf) : null);
-  const kids = kidsOf(p.id);
+  const partner = p.partnerId ? byId(p.partnerId) : null;
+  const sp = (partner && partner.partnerId === p.id) ? partner
+           : (spouseOf(p.id) || (p.spouseOf ? byId(p.spouseOf) : null));
+  /* الأبناء: من يسجّله الأب عليه في الشجرة أو الأم عليها (motherId) — بلا تكرار */
+  const kids = people.filter(k => !k.spouseOf && k.id !== p.id && (k.parentId === p.id || k.motherId === p.id));
+  const mom = p.motherId ? byId(p.motherId) : null;
+  const par = p.parentId ? byId(p.parentId) : null;
+  const dad = par && par.id !== (mom ? mom.id : null) && par.gender !== 'f' ? par : null;
+  const treeUp = par && !dad && par.id !== (mom ? mom.id : null) ? par : null;
   const panel = $('#panel');
   const female = isFemale(p);
 
@@ -928,10 +936,13 @@ function openPerson(id){
     <div class="kv"><span>الأبناء</span><span>${kids.length || '—'}</span></div>
     ${kids.length ? `<div class="kidsBox">${kids.map(k => {
       const m = k.motherId ? byId(k.motherId) : null;
-      const mn = m ? displayName(m).split(' ')[0] : '';
-      return `<button class="kidRow" data-open="${k.id}"><span>${displayName(k)}</span><em>${mn ? 'من ' + mn : ''}</em></button>`;
+      const mn = m && m.id !== p.id ? displayName(m).split(' ')[0] : '';
+      const note = mn ? 'من ' + mn : (k.birth ? String(k.birth) : '');
+      return `<button class="kidRow" data-open="${k.id}"><span>${displayName(k)}</span><em>${note}</em></button>`;
     }).join('')}</div>` : ''}
-    ${p.motherId && byId(p.motherId) ? `<div class="kv"><span>الأم</span><span>${displayName(byId(p.motherId))}</span></div>` : ''}
+    ${mom ? `<div class="kv"><span>الأم</span><span><button class="linkbtn" data-open="${mom.id}">${displayName(mom)} ›</button></span></div>` : ''}
+    ${dad ? `<div class="kv"><span>الأب</span><span><button class="linkbtn" data-open="${dad.id}">${displayName(dad)} ›</button></span></div>` : ''}
+    ${treeUp ? `<div class="kv"><span>الأصل في الشجرة</span><span><button class="linkbtn" data-open="${treeUp.id}">${displayName(treeUp)} ›</button></span></div>` : ''}
     ${p.externalFatherName ? `<div class="kv"><span>الأب (من خارج الشجرة)</span><span>${p.externalFatherName}</span></div>` : ''}
     ${p.dead ? `<div class="kv"><span>الحالة</span><span class="pill">${p.gender === 'f' ? 'رحمها الله' : 'رحمه الله'}</span></div>` : ''}
 
@@ -1001,6 +1012,7 @@ function openPerson(id){
   `;
   panel.classList.add('on'); panel.setAttribute('aria-hidden','false');
   $('#scrim').classList.add('on');
+  if(!samePerson) panel.scrollTop = 0;
 
   $('#closeP').onclick = closePanel;
   const eb = $('#editP'), ebox = $('#editBox');
