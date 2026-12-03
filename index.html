@@ -180,7 +180,8 @@
   </div>
   <div class="spacer"></div>
   <select class="roleBox" id="treeSel" title="الشجرة الحالية"></select>
-  <button class="btn ghost" id="treeNew" style="padding:7px 11px" title="شجرة جديدة أو إعادة تسمية">＋</button>
+  <button class="btn ghost" id="treeNew" style="padding:7px 10px" title="شجرة جديدة">＋</button>
+  <button class="btn ghost" id="treeRename" style="padding:7px 10px" title="إعادة تسمية الشجرة الحالية">✎</button>
   <select class="roleBox" id="roleBox" title="الدور — للعرض التجريبي">
     <option value="super">أدمن عام</option>
     <option value="admin">أدمن</option>
@@ -942,6 +943,7 @@ function closeTreeModal(){
   $('#treeScrim').classList.remove('on');
 }
 $('#treeNew').onclick = () => openTreeModal('new');
+$('#treeRename').onclick = () => openTreeModal('rename');
 document.addEventListener('keydown', e => { if(e.key === 'Escape') closeTreeModal(); });
 $('#treeCancel').onclick = closeTreeModal;
 $('#treeScrim').onclick = closeTreeModal;
