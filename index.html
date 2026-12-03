@@ -912,7 +912,7 @@ function fit(){
 function motherOptionsHTML(personId, selectedId){
   const wives = wivesOf(personId);
   const wifeIds = new Set(wives.map(w => w.id));
-  const rest = people.filter(x => x.gender === 'f' && !wifeIds.has(x.id));
+  const rest = people.filter(x => x.gender === 'f' && x.id !== personId && !wifeIds.has(x.id));
   const row = x => `<option value="${x.id}"${selectedId === x.id ? ' selected' : ''}>${displayName(x)}</option>`;
   return (wives.length ? `<optgroup label="الزوجات">${wives.map(row).join('')}</optgroup>` : '') + rest.map(row).join('');
 }
