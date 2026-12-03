@@ -208,11 +208,6 @@
       <button class="btn gold" id="addTop">+ إضافة فرد</button>
     </div>
     <div id="canvas"><svg id="tree"></svg></div>
-    <div class="tools" style="margin-top:10px">
-      <span style="font-size:12px;color:var(--dim)">أدمن الشجرة</span>
-      <select id="adminPick" class="roleBox" style="flex:1;max-width:230px"></select>
-      <span style="font-size:11.5px;color:#9CC4FF">إطاره أزرق رويال متحرك</span>
-    </div>
     <div class="genLegend" id="legend"></div>
   </section>
 
@@ -607,13 +602,13 @@ function initialView(){
   const box = $('#canvas').getBoundingClientRect();
   if(!box.width) { setTimeout(initialView, 120); return; }
   if(window.innerWidth >= 900){ fit(); return; }
-  const focus = people.find(p => p.id === settings.creatorId) || people.find(p => !p.parentId);
+  const focus = people.find(p => !p.parentId && !p.spouseOf) || people[0];
   const q = focus && pos[focus.id];
-  view.s = .72;
+  view.s = .58;
   if(q){
     view.tx = box.width / 2 - (q.px + NW / 2) * view.s;
-    view.ty = 70 - q.py * view.s;
-  } else { view.tx = 24; view.ty = 24; }
+    view.ty = 56;
+  } else { view.tx = 20; view.ty = 20; }
   applyView();
 }
 
