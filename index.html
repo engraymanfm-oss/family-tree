@@ -90,8 +90,13 @@
   .edge{fill:none; stroke-width:1.6; opacity:.72}
   .spouse{stroke-dasharray:4 4; stroke-width:1.4; opacity:.6}
   .kidsBox{display:flex;flex-direction:column;gap:5px;margin:2px 0 6px}
-  .kidRow{display:flex;justify-content:space-between;gap:10px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:9px;padding:6px 10px;color:inherit;font:inherit;font-size:13px;cursor:pointer}
+  .kidRow{display:flex;align-items:center;gap:7px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:9px;padding:5px 8px}
+  .kidRow .kidOpen{flex:1;display:flex;align-items:center;justify-content:space-between;gap:10px;background:none;border:0;padding:3px 2px;margin:0;color:inherit;font:inherit;font-size:13px;text-align:start;cursor:pointer}
   .kidRow em{font-style:normal;font-size:12px;opacity:.72;color:var(--gold)}
+  .kidRow .kidMove{display:flex;gap:5px;flex:0 0 auto}
+  .kidRow .mvBtn{width:34px;height:34px;padding:0;border-radius:10px;border:1px solid var(--line2);background:rgba(11,60,122,.42);color:var(--gold);font-size:15px;line-height:1;display:grid;place-items:center;cursor:pointer}
+  .kidRow .mvBtn:active{transform:translateY(1px)}
+  .kidRow .mvBtn[disabled]{opacity:.25;pointer-events:none}
   .linkbtn{background:none;border:0;color:var(--gold);font:inherit;cursor:pointer;padding:0;text-decoration:underline;text-underline-offset:3px}
   .genLegend{display:flex; gap:10px; flex-wrap:wrap; margin-top:10px; font-size:11.5px; color:var(--dim)}
   .genLegend i{display:inline-block;width:9px;height:9px;border-radius:3px; margin-inline-end:5px}
@@ -453,7 +458,13 @@ const pal = () => settings.canvasBg === 'light'
   ? { gen: GEN_LIGHT, m:'#2E6FB8', f:'#B85C86', out:'#2E8C74', dead:'#14171C', sub:'#5D6E85', av:'#EDF2F9', sil:'#8A9BB3' }
   : { gen: GEN_DARK,  m:'#8FB9FF', f:'#F2A6C0', out:'#6FE0C4', dead:'#CFD6DF', sub:'#93A9C4', av:'#0A1D33', sil:'#7C8DA6' };
 const byId = id => people.find(p => p.id === id);
-const kidsOf = id => people.filter(p => p.parentId === id);
+const kidsOf = id => people.filter(p => p.parentId === id).sort(byOrder);
+/* ترتيب الإخوة: sortOrder إن وُجد، وإلا ترتيب الإضافة في المصفوفة */
+function byOrder(a, b){
+  const ra = typeof a.sortOrder === 'number' ? a.sortOrder : Number.MAX_SAFE_INTEGER;
+  const rb = typeof b.sortOrder === 'number' ? b.sortOrder : Number.MAX_SAFE_INTEGER;
+  return (ra - rb) || (people.indexOf(a) - people.indexOf(b));
+}
 const descendantsOf = id => {
   const out = [];
   const walk = (i) => kidsOf(i).forEach(c => { out.push(c.id); walk(c.id); });
@@ -971,7 +982,7 @@ function openPerson(id){
         ? (spouses.every(isFemale) ? `الزوجات (${spouses.length})` : `الزوج/الزوجة (${spouses.length})`)
         : (isFemale(spouses[0]) ? 'الزوجة' : 'الزوج'));
   /* الأبناء: من يسجّله الأب عليه في الشجرة أو الأم عليها (motherId) — بلا تكرار */
-  const kids = people.filter(k => !k.spouseOf && k.id !== p.id && (k.parentId === p.id || k.motherId === p.id));
+  const kids = people.filter(k => !k.spouseOf && k.id !== p.id && (k.parentId === p.id || k.motherId === p.id)).sort(byOrder);
   /* النسب الواسع: الإخوة، أعمام/عمات الأب، أخوال/خالات الأم، الجد والجدة */
   const sibs = siblingsOf(p);
   const dadP = dadIdOf(p) ? byId(dadIdOf(p)) : null;
@@ -1014,11 +1025,14 @@ function openPerson(id){
     ${p.work ? `<div class="kv"><span>العمل</span><span>${p.work}</span></div>` : ''}
     ${spouses.length ? `<div class="kv"><span>${spouseLabel}</span><span style="display:flex;gap:3px;flex-wrap:wrap;justify-content:flex-start">${spouses.map(s => `<button class="linkbtn" data-open="${s.id}">${displayName(s)} ›</button>`).join('<em style="font-style:normal;opacity:.35">·</em>')}</span></div>` : ''}
     <div class="kv"><span>الأبناء</span><span>${kids.length || '—'}</span></div>
-    ${kids.length ? `<div class="kidsBox">${kids.map(k => {
+    ${kids.length ? `<div class="kidsBox">${kids.map((k, idx) => {
       const m = k.motherId ? byId(k.motherId) : null;
       const mn = m && m.id !== p.id ? displayName(m).split(' ')[0] : '';
       const note = mn ? 'من ' + mn : (k.birth ? String(k.birth) : '');
-      return `<button class="kidRow" data-open="${k.id}"><span>${displayName(k)}</span><em>${note}</em></button>`;
+      return `<div class="kidRow"><button class="kidOpen" data-open="${k.id}"><span>${displayName(k)}</span><em>${note}</em></button>${canEditPerson(p.id) ? `<span class="kidMove">
+        <button class="mvBtn" data-mv="${k.id}" data-dir="-1" title="قدّم في الترتيب" aria-label="قدّم ${displayName(k)}"${idx === 0 ? ' disabled' : ''}>↑</button>
+        <button class="mvBtn" data-mv="${k.id}" data-dir="1" title="أخّر في الترتيب" aria-label="أخّر ${displayName(k)}"${idx === kids.length - 1 ? ' disabled' : ''}>↓</button>
+      </span>` : ''}</div>`;
     }).join('')}</div>` : ''}
     ${momNode ? `<div class="kv"><span>الأم</span><span><button class="linkbtn" data-open="${momNode.id}">${displayName(momNode)} ›</button></span></div>` : (extMom ? `<div class="kv"><span>الأم (من خارج الشجرة)</span><span>${extMom}</span></div>` : '')}
     ${dadNode ? `<div class="kv"><span>الأب</span><span><button class="linkbtn" data-open="${dadNode.id}">${displayName(dadNode)} ›</button></span></div>` : ((p.externalFatherName || '').trim() ? `<div class="kv"><span>الأب (من خارج الشجرة)</span><span>${p.externalFatherName}</span></div>` : '')}
@@ -1116,6 +1130,11 @@ function openPerson(id){
     if(open) ebox.scrollIntoView({behavior:'smooth', block:'start'});
   };
   panel.querySelectorAll('[data-open]').forEach(b => b.onclick = () => openPerson(b.dataset.open));
+  /* أسهم ترتيب الأبناء: ↑/↓ بدون فتح بطاقة الابن */
+  panel.querySelectorAll('[data-mv]').forEach(b => b.onclick = (e) => {
+    e.stopPropagation(); e.preventDefault();
+    moveKid(p.id, b.dataset.mv, Number(b.dataset.dir));
+  });
 
   const delBtn = document.createElement('div');
   if(['super','admin'].includes(settings.role)){
@@ -1200,6 +1219,21 @@ function closePanel(){
   $('#panel').setAttribute('aria-hidden','true');
   $('#scrim').classList.remove('on');
   selected = null; render();
+}
+
+/* ترتيب الأبناء: ↑/↓ يبدّل الابن مع جاره، وينتقل هو وفرعه كله في الخريطة */
+function moveKid(parentId, kidId, dir){
+  const list = kidsOf(parentId);
+  const i = list.findIndex(k => k.id === kidId);
+  const j = i + dir;
+  if(i < 0 || j < 0 || j >= list.length) return;
+  list.forEach((k, n) => { k.sortOrder = n; });          // تثبيت الترتيب الحالي أولاً
+  const a = list[i], b = list[j];
+  const t = a.sortOrder; a.sortOrder = b.sortOrder; b.sortOrder = t;
+  saveP();
+  addLog('ترتيب الأبناء', a.name + (dir < 0 ? ' ↑' : ' ↓') + (byId(parentId) ? ' — ' + byId(parentId).name : ''));
+  render(); openPerson(parentId);
+  toast('تغيّر الترتيب');
 }
 
 function addRelation(p, kind){
