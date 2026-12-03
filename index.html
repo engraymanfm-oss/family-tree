@@ -1,0 +1,959 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-wide>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>شجرة العائلة</title>
+<style>
+  :root{
+    --navy:#0B3C7A; --dark:#00224B; --mid:#083B71; --light:#3875B0;
+    --bright:#7FB2E5; --gold:#F0E1C4; --cream:#DED6C2; --black:#050506;
+    --bg:#04070d; --panel:#061529; --line:rgba(127,178,229,.22); --line2:rgba(240,225,196,.28);
+    --txt:#EAF1FA; --dim:#93A9C4;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+  html,body{margin:0;height:100%}
+  body{
+    background:
+      radial-gradient(900px 500px at 80% -10%, rgba(11,60,122,.55), transparent 60%),
+      radial-gradient(700px 400px at 0% 100%, rgba(8,59,113,.35), transparent 60%),
+      var(--bg);
+    color:var(--txt);
+    font-family:"STC Forward","Segoe UI",Tahoma,system-ui,sans-serif;
+    font-size:15px; line-height:1.45;
+    padding-bottom:calc(64px + env(safe-area-inset-bottom));
+  }
+  button,input,select,textarea{font:inherit; color:inherit}
+
+  header.top{
+    display:flex; align-items:center; gap:10px; padding:12px 14px 10px;
+    border-bottom:1px solid var(--line);
+    background:linear-gradient(180deg, rgba(0,34,75,.85), rgba(0,34,75,.25));
+    position:sticky; top:0; z-index:30; backdrop-filter:blur(6px);
+  }
+  .mark{width:38px;height:38px;flex:0 0 auto;filter:drop-shadow(0 0 8px rgba(127,178,229,.55))}
+  .brandTxt b{display:block;font-size:16px;letter-spacing:.2px;color:var(--gold)}
+  .brandTxt span{display:block;font-size:11px;color:var(--dim);letter-spacing:.4px}
+  header .spacer{flex:1}
+  select.roleBox{
+    background:rgba(4,18,34,.9); border:1px solid var(--line2); color:var(--cream);
+    border-radius:999px; padding:6px 10px; font-size:12px;
+  }
+
+  nav.tabs{display:flex; gap:5px; padding:10px 10px 0; position:sticky; top:60px; z-index:25; background:linear-gradient(180deg, rgba(4,7,13,.95), rgba(4,7,13,.6)); overflow-x:auto}
+  nav.tabs button{
+    flex:1 0 auto; padding:9px 12px; border-radius:12px 12px 0 0; border:1px solid transparent;
+    background:transparent; color:var(--dim); font-size:12.5px; cursor:pointer; white-space:nowrap;
+  }
+  nav.tabs button.on{color:var(--gold); border-color:var(--line2); border-bottom-color:transparent; background:linear-gradient(180deg, rgba(8,59,113,.6), rgba(8,59,113,.15))}
+
+  main{padding:10px 12px 20px}
+  section.view{display:none}
+  section.view.on{display:block}
+
+  .tools{display:flex; gap:8px; align-items:center; margin-bottom:10px; flex-wrap:wrap}
+  .tools input[type=search]{
+    flex:1 1 160px; min-width:140px; padding:9px 12px; border-radius:999px;
+    background:rgba(4,18,34,.9); border:1px solid var(--line); color:var(--txt);
+  }
+  .tools input[type=search]::placeholder{color:#6C82A0}
+  .btn{
+    padding:9px 13px; border-radius:999px; border:1px solid var(--line2);
+    background:rgba(11,60,122,.35); color:var(--gold); cursor:pointer; font-size:13px;
+    display:inline-flex; align-items:center; gap:6px;
+  }
+  .btn.ghost{background:transparent; color:var(--cream); border-color:var(--line)}
+  .btn.gold{background:linear-gradient(180deg,#F3E6CC,#D9C49A); color:#20180A; border-color:#E9D9B4; font-weight:600}
+  .btn:active{transform:translateY(1px)}
+
+  #canvas{
+    position:relative; height:min(64vh, 560px); border-radius:18px; overflow:hidden;
+    border:1px solid var(--line); background:
+      radial-gradient(600px 300px at 50% 0%, rgba(11,60,122,.30), transparent 70%),
+      rgba(2,10,20,.72);
+    touch-action:none;
+  }
+  #tree{width:100%; height:100%; display:block; cursor:grab}
+  #tree.drag{cursor:grabbing}
+  .node rect{transition:stroke .18s, filter .18s}
+  .node{cursor:pointer}
+  .node.sel rect{stroke-width:3; filter:drop-shadow(0 0 10px rgba(240,225,196,.45))}
+  .node text{font-family:inherit; pointer-events:none}
+  .edge{fill:none; stroke-width:1.6; opacity:.72}
+  .spouse{stroke-dasharray:4 4; stroke-width:1.4; opacity:.6}
+  .genLegend{display:flex; gap:10px; flex-wrap:wrap; margin-top:10px; font-size:11.5px; color:var(--dim)}
+  .genLegend i{display:inline-block;width:9px;height:9px;border-radius:3px; margin-inline-end:5px}
+  @keyframes founderPulse{
+    0%,100%{filter:drop-shadow(0 0 5px rgba(31,107,255,.55)) drop-shadow(0 0 12px rgba(58,140,255,.28))}
+    50%{filter:drop-shadow(0 0 13px rgba(58,140,255,.95)) drop-shadow(0 0 26px rgba(31,107,255,.5))}
+  }
+  .node.founder rect{stroke:#1F6BFF; stroke-width:2.2; animation:founderPulse 3.4s ease-in-out infinite}
+  .node.founder text.nm{fill:#9CC4FF; filter:drop-shadow(0 0 6px rgba(58,140,255,.8))}
+
+  .card{background:linear-gradient(180deg, rgba(8,59,113,.42), rgba(0,34,75,.28)); border:1px solid var(--line); border-radius:16px; padding:14px; margin-bottom:12px}
+  .card h3{margin:0 0 10px; font-size:15px; color:var(--gold); font-weight:600}
+  .row{display:flex; gap:8px; flex-wrap:wrap}
+  .field{display:flex; flex-direction:column; gap:4px; flex:1 1 140px}
+  .field label{font-size:11.5px; color:var(--dim)}
+  .field input,.field select,.field textarea{
+    padding:9px 11px; border-radius:11px; background:rgba(2,10,20,.85);
+    border:1px solid var(--line); color:var(--txt); width:100%;
+  }
+  .empty{color:var(--dim); font-size:13px; text-align:center; padding:18px}
+
+  /* person drawer */
+  aside#panel{
+    position:fixed; z-index:40; inset-inline-start:0; top:0; bottom:0; width:min(420px,92vw);
+    background:linear-gradient(180deg,#06172c,#030a14);
+    border-inline-end:1px solid var(--line2);
+    transform:translateX(-102%); transition:transform .26s ease;
+    overflow-y:auto; padding:16px 16px calc(24px + env(safe-area-inset-bottom));
+    box-shadow:16px 0 40px rgba(0,0,0,.5);
+  }
+  html[dir=rtl] aside#panel{transform:translateX(-102%)}
+  aside#panel.on{transform:none}
+  .scrim{position:fixed; inset:0; background:rgba(2,6,12,.55); z-index:35; display:none}
+  .scrim.on{display:block}
+  .pHead{display:flex; align-items:flex-start; gap:10px; margin-bottom:12px}
+  .pHead .avatar{width:54px;height:54px;border-radius:16px;border:1px solid var(--line2); background:rgba(11,60,122,.5); display:grid; place-items:center; overflow:hidden; flex:0 0 auto}
+  .pHead .avatar img{width:100%;height:100%;object-fit:cover}
+  .pHead h2{margin:0; font-size:17px; color:var(--gold)}
+  .pHead .sub{font-size:11.5px; color:var(--dim); margin-top:2px}
+  .kv{display:flex; justify-content:space-between; gap:10px; padding:7px 0; border-bottom:1px dashed rgba(127,178,229,.16); font-size:13px}
+  .kv span:first-child{color:var(--dim)}
+  .chain{font-size:12.5px; color:var(--cream); background:rgba(11,60,122,.28); border:1px solid var(--line); border-radius:11px; padding:8px 10px; margin:10px 0}
+  .acts{display:flex; gap:8px; flex-wrap:wrap; margin-top:12px}
+  .note{font-size:11.5px; color:var(--dim); margin-top:8px; line-height:1.5}
+  .pill{display:inline-block; padding:3px 9px; border-radius:999px; font-size:11px; border:1px solid var(--line2); color:var(--cream)}
+
+  .listItem{display:flex; gap:10px; align-items:flex-start; padding:11px 0; border-bottom:1px dashed rgba(127,178,229,.16)}
+  .listItem b{color:var(--gold); font-weight:600}
+  .listItem .meta{font-size:11.5px; color:var(--dim)}
+  .chipSelect{display:flex; flex-wrap:wrap; gap:6px; max-height:170px; overflow:auto; padding:4px}
+  .chip{padding:5px 10px; border-radius:999px; border:1px solid var(--line); font-size:12px; color:var(--cream); cursor:pointer; background:rgba(4,18,34,.6)}
+  .chip.on{border-color:var(--gold); color:var(--gold); background:rgba(240,225,196,.10)}
+  .links{display:flex; flex-direction:column; gap:6px; margin-top:8px}
+  .links a{color:var(--bright); font-size:12.5px; text-decoration:none; border-bottom:1px dotted rgba(127,178,229,.35); padding-bottom:2px}
+  .toast{position:fixed; inset-inline:0; bottom:calc(78px + env(safe-area-inset-bottom)); display:flex; justify-content:center; pointer-events:none; z-index:50}
+  .toast div{background:rgba(240,225,196,.95); color:#1a1305; padding:9px 16px; border-radius:999px; font-size:13px; opacity:0; transition:opacity .2s}
+  .toast div.on{opacity:1}
+  @media (min-width:900px){
+    aside#panel{position:sticky; top:0; transform:none!important; height:100vh; width:360px; box-shadow:none}
+    .scrim{display:none!important}
+    .layout{display:grid; grid-template-columns:1fr 360px; gap:14px}
+  }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <svg class="mark" viewBox="0 0 200 120" aria-hidden="true">
+    <defs>
+      <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="#9FCBFF"/><stop offset=".5" stop-color="#3875B0"/><stop offset="1" stop-color="#F0E1C4"/>
+      </linearGradient>
+    </defs>
+    <path d="M100 60 C100 18 160 18 160 60 C160 102 100 102 100 60 C100 18 40 18 40 60 C40 102 100 102 100 60 Z"
+          fill="none" stroke="url(#g)" stroke-width="9" stroke-linecap="round"/>
+  </svg>
+  <div class="brandTxt">
+    <b>شجرة العائلة</b>
+    <span>The ∞ Engineer</span>
+  </div>
+  <div class="spacer"></div>
+  <select class="roleBox" id="roleBox" title="الدور — للعرض التجريبي">
+    <option value="super">أدمن عام</option>
+    <option value="admin">أدمن</option>
+    <option value="editor">محرر</option>
+    <option value="viewer">مشاهدة</option>
+  </select>
+</header>
+
+<nav class="tabs">
+  <button data-view="tree" class="on">الشجرة</button>
+  <button data-view="add">إضافة</button>
+  <button data-view="events">المناسبات</button>
+  <button data-view="gifts">الإهداءات</button>
+  <button data-view="log">السجل</button>
+</nav>
+
+<div class="layout">
+<main>
+  <section class="view on" id="view-tree">
+    <div class="tools">
+      <input type="search" id="search" placeholder="ابحث عن اسم…">
+      <button class="btn ghost" id="hideF">إخفاء أسماء الإناث</button>
+      <button class="btn" id="zoomOut" aria-label="تصغير">−</button>
+      <button class="btn" id="zoomIn" aria-label="تكبير">+</button>
+      <button class="btn ghost" id="fit">ملاءمة</button>
+      <select id="adminPick" class="roleBox" title="أدمن الشجرة — صاحب الصلاحيات الكاملة"></select>
+      <button class="btn gold" id="addTop">+ إضافة فرد</button>
+    </div>
+    <div id="canvas"><svg id="tree"></svg></div>
+    <div class="tools" style="margin-top:10px">
+      <span style="font-size:12px;color:var(--dim)">أدمن الشجرة</span>
+      <select id="adminPick" class="roleBox" style="flex:1;max-width:230px"></select>
+      <span style="font-size:11.5px;color:#9CC4FF">إطاره أزرق رويال متحرك</span>
+    </div>
+    <div class="genLegend" id="legend"></div>
+  </section>
+
+  <section class="view" id="view-add">
+    <div class="card">
+      <h3>إضافة فرد</h3>
+      <div class="row">
+        <div class="field"><label>الاسم</label><input id="fName" placeholder="ثلاثي إن أمكن"></div>
+        <div class="field" style="flex:0 0 110px"><label>الجنس</label><select id="fGender"><option value="m">ذكر</option><option value="f">أنثى</option></select></div>
+      </div>
+      <div class="row" style="margin-top:8px">
+        <div class="field"><label>الأب / صلة النسب</label><select id="fParent"></select></div>
+        <div class="field"><label>الأم</label><select id="fMother"></select></div>
+      </div>
+      <div class="row" style="margin-top:8px">
+        <div class="field"><label>سنة الميلاد</label><select id="fBirth"><option value="">—</option></select></div>
+        <div class="field"><label>الجنسية</label><select id="fNat"></select></div>
+      </div>
+      <div class="row" style="margin-top:8px">
+        <div class="field"><label>المدينة</label><select id="fCity"><option value="">—</option></select></div>
+        <div class="field"><label>العمل</label><select id="fWork"><option value="">—</option></select></div>
+      </div>
+      <div class="row" style="margin-top:8px">
+        <div class="field"><label>الجوال</label><input id="fPhone" inputmode="tel" placeholder="05xxxxxxxx"></div>
+        <div class="field"><label>البريد</label><input id="fMail" inputmode="email" placeholder="name@mail.com"></div>
+      </div>
+      <label style="display:flex;gap:8px;align-items:center;margin-top:10px;font-size:13px;color:var(--cream)"><input type="checkbox" id="fDead" style="width:17px;height:17px"> متوفى — يظهر بإطار أسود</label>
+      <div class="acts"><button class="btn gold" id="fSave">حفظ الفرد</button></div>
+      <div class="note">الصلاحيات: الزائر لا يضيف، والمحرر يضيف داخل فرعه فقط.</div>
+    </div>
+  </section>
+
+  <section class="view" id="view-log">
+    <div class="card"><h3>سجل التعديلات</h3><div id="logList"></div></div>
+  </section>
+
+  <section class="view" id="view-events">
+    <div class="card">
+      <h3>مناسبة جديدة</h3>
+      <div class="row">
+        <div class="field"><label>المناسبة</label><select id="evTitle"><option value="">— اختر —</option>${opt(EVENT_KINDS)}</select></div>
+        <div class="field"><label>التاريخ</label><input id="evDate" type="date"></div>
+      </div>
+      <div class="row" style="margin-top:8px">
+        <div class="field"><label>المكان</label><select id="evPlace"><option value="">—</option>${opt(PLACES)}</select></div>
+      </div>
+      <div style="margin-top:10px"><label style="font-size:11.5px;color:var(--dim)">الحضور</label>
+        <div class="chipSelect" id="evPeople"></div>
+      </div>
+      <div class="acts"><button class="btn gold" id="evSave">حفظ المناسبة</button></div>
+    </div>
+    <div class="card"><h3>المناسبات المسجّلة</h3><div id="evList"></div></div>
+  </section>
+
+  <section class="view" id="view-gifts">
+    <div class="card">
+      <h3>إهداء أو دعوة</h3>
+      <div class="field"><label>القالب</label>
+        <select id="gTpl">
+          <option value="">— اختر قالبًا —</option>
+          <option value="بمناسبة زواجكم المبارك، نبارك لكم ونسأل الله أن يبارك لكما ويبارك عليكما ويجمع بينكما في خير. الدعوة عامة للاحتفال.">زواج</option>
+          <option value="الحمد لله على السلامة، جعله الله من مواليد السعادة وأقر به عيونكم.">مولود</option>
+          <option value="نبارك لكم التخرج، جعله الله فاتحة خير ورفعة.">تخرج</option>
+          <option value="يسرّنا دعوتكم إلى غداء العائلة، حضوركم يشرفنا.">غداء عائلة</option>
+          <option value="عظم الله أجركم وأحسن عزاءكم، نسأل الله أن يتغمد الفقيد بواسع رحمته.">عزاء</option>
+        </select>
+      </div>
+      <div class="field" style="margin-top:10px"><label>النص</label>
+        <textarea id="gText" rows="3" placeholder="اختر قالبًا فوق ويظهر هنا — وتقدر تعدّل"></textarea>
+      </div>
+      <div style="margin-top:10px"><label style="font-size:11.5px;color:var(--dim)">المستلمون</label>
+        <div class="chipSelect" id="gPeople"></div>
+      </div>
+      <div class="acts"><button class="btn gold" id="gMake">تجهيز الإرسال</button></div>
+      <div class="links" id="gLinks"></div>
+      <div class="note">كل رابط يفتح واتساب برسالة جاهزة لهذا الشخص — ترسلها بضغطة. ما فيه إرسال تلقائي ولا رسوم.</div>
+    </div>
+  </section>
+</main>
+
+<aside id="panel" aria-hidden="true"></aside>
+<div class="scrim" id="scrim"></div>
+<div class="toast"><div id="toastMsg"></div></div>
+</div>
+
+<script>
+/* ---------- state ---------- */
+const K = { people:'ft:people:v1', events:'ft:events:v1', settings:'ft:settings:v1' };
+const uid = () => 'p' + Math.random().toString(36).slice(2,9);
+
+const SEED = [
+  {id:'p_root', name:'عبدالله بن محمد', gender:'m', birth:1938, city:'المدينة المنورة', work:'مزارع', parentId:null, dead:true},
+  {id:'p_s1', name:'منيرة بنت سالم', gender:'f', birth:1945, spouseOf:'p_root', city:'المدينة المنورة'},
+  {id:'p_a1', name:'محمد بن عبدالله', gender:'m', birth:1964, city:'الرياض', work:'مهندس', parentId:'p_root'},
+  {id:'p_a1w', name:'نورة بنت فهد', gender:'f', birth:1968, spouseOf:'p_a1', city:'الرياض'},
+  {id:'p_a2', name:'سالم بن عبدالله', gender:'m', birth:1968, city:'جدة', work:'مدير مدرسة', parentId:'p_root'},
+  {id:'p_a3', name:'خديجة بنت عبدالله', gender:'f', birth:1971, parentId:'p_root', city:'المدينة المنورة'},
+  {id:'p_a4', name:'فهد بن عبدالله', gender:'m', birth:1974, parentId:'p_root', city:'الرياض', work:'رجل أعمال'},
+  {id:'p_b1', name:'عبدالله بن محمد', gender:'m', birth:1990, parentId:'p_a1', city:'الرياض', work:'مهندس برمجيات'},
+  {id:'p_b1w', name:'ريم بنت سعد', gender:'f', birth:1993, spouseOf:'p_b1', city:'الرياض'},
+  {id:'p_b2', name:'سارة بنت محمد', gender:'f', birth:1993, parentId:'p_a1', city:'الرياض'},
+  {id:'p_b3', name:'فيصل بن محمد', gender:'m', birth:1996, parentId:'p_a1', city:'الرياض', work:'طالب طب'},
+  {id:'p_b4', name:'عمر بن سالم', gender:'m', birth:1995, parentId:'p_a2', city:'جدة'},
+  {id:'p_b5', name:'هند بنت سالم', gender:'f', birth:1998, parentId:'p_a2', city:'جدة'},
+  {id:'p_b6', name:'لينا بنت فهد', gender:'f', birth:2001, parentId:'p_a4', city:'الرياض'},
+  {id:'p_b7', name:'تركي بن فهد', gender:'m', birth:2004, parentId:'p_a4', city:'الرياض'},
+  {id:'p_c1', name:'محمد بن عبدالله', gender:'m', birth:2016, parentId:'p_b1', city:'الرياض'},
+  {id:'p_c2', name:'دانة بنت عبدالله', gender:'f', birth:2019, parentId:'p_b1', city:'الرياض'},
+  {id:'p_c3', name:'عبدالعزيز بن عبدالله', gender:'m', birth:2022, parentId:'p_b1', city:'الرياض'},
+  {id:'p_c4', name:'سالمان بن عمر', gender:'m', birth:2021, parentId:'p_b4', city:'جدة'}
+];
+
+function load(key, fallback){
+  try{ const v = JSON.parse(localStorage.getItem(key)); return v ?? fallback; }catch(e){ return fallback; }
+}
+let people = load(K.people, SEED);
+let events = load(K.events, [
+  {id:uid(), title:'غداء العيد', date:'2026-06-06', place:'استراحة العائلة — المدينة', attendees:['p_root','p_a1','p_a2','p_a4','p_b1','p_b4']}
+]);
+let settings = load(K.settings, { hideFemale:false, role:'super', zoom:null, creatorId:'p_b1' });
+if(settings.creatorId === undefined) settings.creatorId = 'p_b1';
+
+const saveP = () => localStorage.setItem(K.people, JSON.stringify(people));
+const saveE = () => localStorage.setItem(K.events, JSON.stringify(events));
+const saveS = () => localStorage.setItem(K.settings, JSON.stringify(settings));
+
+const LOGK = 'ft:log:v1';
+let log = load(LOGK, []);
+const saveL = () => localStorage.setItem(LOGK, JSON.stringify(log.slice(-400)));
+function addLog(act, detail){ log.push({ t: Date.now(), role: settings.role, act, detail }); saveL(); }
+
+if(!localStorage.getItem(K.people)) saveP();
+
+/* ---------- helpers ---------- */
+const $ = s => document.querySelector(s);
+const GEN_COLORS = ['#F0E1C4','#7FB2E5','#5B93D6','#3875B0','#2A5E93','#1E4A78','#173B60'];
+const byId = id => people.find(p => p.id === id);
+const kidsOf = id => people.filter(p => p.parentId === id);
+const spouseOf = id => people.find(p => p.spouseOf === id);
+const isFemale = p => p.gender === 'f';
+const ageOf = p => p.birth ? (2026 - p.birth) : null;
+const isAdmin = () => ['super','admin'].includes(settings.role);
+const inMyBranch = id => {
+  let cur = id, guard = 0;
+  while(cur && guard++ < 60){
+    if(cur === settings.creatorId) return true;
+    const p = byId(cur); cur = p ? p.parentId : null;
+  }
+  return false;
+};
+const canEdit = () => settings.role !== 'viewer';
+const canEditPerson = id => isAdmin() || (settings.role === 'editor' && inMyBranch(id));
+
+function displayName(p){
+  if(!p) return '';
+  if(isFemale(p) && settings.hideFemale){
+    const par = byId(p.parentId) || byId(p.spouseOf);
+    return par ? 'ابنة ' + par.name.split(' ')[0] : 'ابنة العائلة';
+  }
+  return p.name;
+}
+function chainOf(p){
+  const parts = [];
+  let cur = p;
+  let guard = 0;
+  while(cur && cur.parentId && guard++ < 12){
+    const par = byId(cur.parentId);
+    if(!par) break;
+    parts.push(cur.gender === 'f' ? 'بنت' : 'ابن');
+    cur = par;
+  }
+  return parts.length ? parts.join(' ← ') : 'الجد الأعلى';
+}
+function toast(msg){
+  const t = $('#toastMsg');
+  t.textContent = msg; t.classList.add('on');
+  clearTimeout(toast._t); toast._t = setTimeout(()=>t.classList.remove('on'), 1600);
+}
+
+/* ---------- tree layout ---------- */
+let pos = {}, treeW = 0, treeH = 0;
+function layout(){
+  pos = {};
+  let cursor = 0;
+  const root = people.find(p => !p.parentId && !p.spouseOf) || people[0];
+  if(!root) { treeW = 0; treeH = 0; return; }
+  const walk = (id, level) => {
+    const kids = kidsOf(id);
+    let x;
+    if(!kids.length){ x = cursor++; }
+    else {
+      const xs = kids.map(k => walk(k.id, level + 1));
+      x = (Math.min(...xs) + Math.max(...xs)) / 2;
+    }
+    pos[id] = { x, level };
+    return x;
+  };
+  walk(root.id, 0);
+  // spouses sit beside their partner, outside the flow
+  people.filter(p => p.spouseOf && pos[p.spouseOf]).forEach(p => {
+    const base = pos[p.spouseOf];
+    pos[p.id] = { x: base.x + 0.68, level: base.level, ghost:true };
+  });
+  const CELL = 200, ROW = 150, PAD = 90;
+  const maxLvl = Math.max(...Object.values(pos).map(p => p.level));
+  Object.keys(pos).forEach(id => {
+    pos[id].px = PAD + pos[id].x * CELL;
+    pos[id].py = PAD + pos[id].level * ROW;
+  });
+  const xs = Object.values(pos).map(p => p.px);
+  treeW = Math.max(...xs) + PAD + 60;
+  treeH = PAD * 2 + maxLvl * ROW + 60;
+}
+
+const CITIES = ['الرياض','جدة','مكة المكرمة','المدينة المنورة','الدمام','الخبر','الطائف','أبها','بريدة','حائل','تبوك','جيزان','نجران','الأحساء','خارج المملكة'];
+const NATIONS = ['سعودي','إماراتي','كويتي','قطري','بحريني','عماني','يمني','مصري','سوداني','أردني','سوري','لبناني','عراقي','فلسطيني','أخرى'];
+const WORKS = ['طالب','موظف حكومي','قطاع خاص','مهندس','طبيب','معلم','رجل أعمال','متقاعد','عمل حر','ربة منزل'];
+const EVENT_KINDS = ['غداء العائلة','عشاء العائلة','زواج','مولود','تخرج','عقيقة','عزاء','لقاء سنوي'];
+const PLACES = ['استراحة العائلة','منزل الجد','قاعة أفراح','مزرعة','مطعم','مسجد','أخرى'];
+const YEARS = (()=>{ const a=[]; for(let y=2026;y>=1920;y--) a.push(String(y)); return a; })();
+const opt = (arr, cur) => arr.map(v => `<option value="${v}"${v === cur ? ' selected' : ''}>${v}</option>`).join('');
+
+/* ---------- avatars ---------- */
+const SIL_M = '<path d="M16 9.4a4.3 4.3 0 1 1 0 8.6 4.3 4.3 0 0 1 0-8.6Z" fill="#7990AD"/><path d="M6.6 27.4c1.3-4.7 5-7.2 9.4-7.2s8.1 2.5 9.4 7.2Z" fill="#7990AD"/>';
+const SIL_F = '<path d="M16 8.6c3.4 0 5.9 2.6 5.9 6.1 0 2.2-.7 4.2-1.7 5.9h-8.4c-1-1.7-1.7-3.7-1.7-5.9 0-3.5 2.5-6.1 5.9-6.1Z" fill="#C7AE86"/><path d="M16 8.6c-4.9 0-8.2 3.4-8.2 8.2 0 3.6 1.3 6.6 2.4 8.7h11.6c1.1-2.1 2.4-5.1 2.4-8.7 0-4.8-3.3-8.2-8.2-8.2Z" fill="none" stroke="#C7AE86" stroke-width="1.6" opacity=".85"/><path d="M7.4 27.4c1.5-4.4 4.7-6.9 8.6-6.9s7.1 2.5 8.6 6.9Z" fill="#C7AE86"/>';
+
+function avatarNode(p, color){
+  const x = NW/2 - 16, y = 7, S = 32;
+  const female = p.gender === 'f';
+  const showPhoto = p.photo && (!female || p.showPhoto);
+  if(showPhoto){
+    const g = document.createElementNS('http://www.w3.org/2000/svg','g');
+    g.setAttribute('transform', `translate(${NW/2} ${y + 16})`);
+    g.setAttribute('clip-path','url(#avclip)');
+    const img = document.createElementNS('http://www.w3.org/2000/svg','image');
+    img.setAttribute('x', -16); img.setAttribute('y', -16);
+    img.setAttribute('width', 32); img.setAttribute('height', 32);
+    img.setAttribute('preserveAspectRatio','xMidYMid slice');
+    img.setAttribute('href', p.photo);
+    g.appendChild(img);
+    const ring = document.createElementNS('http://www.w3.org/2000/svg','circle');
+    ring.setAttribute('r', 15.4); ring.setAttribute('fill','none');
+    ring.setAttribute('stroke', color); ring.setAttribute('stroke-width','1.3');
+    g.appendChild(ring);
+    return g;
+  }
+  const s = document.createElementNS('http://www.w3.org/2000/svg','svg');
+  s.setAttribute('x', x); s.setAttribute('y', y); s.setAttribute('width', S); s.setAttribute('height', S);
+  s.setAttribute('viewBox','0 0 32 32');
+  s.innerHTML = `<circle cx="16" cy="16" r="15.3" fill="#0A1D33" stroke="${color}" stroke-width="1.3"/>` + (female ? SIL_F : SIL_M);
+  return s;
+}
+function avatarHTML(p){
+  if(p.photo && (p.gender !== 'f' || p.showPhoto)) return `<img src="${p.photo}" alt="">`;
+  const inner = p.gender === 'f' ? SIL_F : SIL_M;
+  return `<svg viewBox="0 0 32 32" width="100%" height="100%">${inner}</svg>`;
+}
+
+/* ---------- render tree ---------- */
+const NW = 168, NH = 104;
+const FRAME = { m:'#2E6FB8', f:'#C57F9C', dead:'#0A0A0C' };
+function frameColor(p){ return p.dead ? FRAME.dead : (p.gender === 'f' ? FRAME.f : FRAME.m); }
+const rootPerson = () => people.find(p => !p.parentId && !p.spouseOf) || people[0];
+let view = settings.zoom || { s:1, tx:0, ty:0 };
+let selected = null;
+
+function render(){
+  layout();
+  const svg = $('#tree');
+  svg.setAttribute('viewBox', `0 0 ${treeW} ${treeH}`);
+  svg.setAttribute('width', treeW);
+  svg.setAttribute('height', treeH);
+  const NS = 'http://www.w3.org/2000/svg';
+  svg.innerHTML = '';
+
+  const defs = document.createElementNS(NS,'defs');
+  defs.innerHTML = `<filter id="glow" x="-60%" y="-60%" width="220%" height="220%">
+      <feGaussianBlur stdDeviation="3.4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+      <clipPath id="avclip"><circle cx="0" cy="0" r="15.2"/></clipPath>`;
+  svg.appendChild(defs);
+
+  const g = document.createElementNS(NS,'g');
+  g.setAttribute('transform', `translate(${view.tx} ${view.ty}) scale(${view.s})`);
+  svg.appendChild(g);
+
+  // edges
+  people.forEach(p => {
+    if(!p.parentId || !pos[p.id] || !pos[p.parentId]) return;
+    const a = pos[p.parentId], b = pos[p.id];
+    const x1 = a.px + NW/2, y1 = a.py + NH, x2 = b.px + NW/2, y2 = b.py;
+    const my = (y1 + y2) / 2;
+    const path = document.createElementNS(NS,'path');
+    path.setAttribute('d', `M${x1} ${y1} C${x1} ${my} ${x2} ${my} ${x2} ${y2}`);
+    path.setAttribute('class','edge');
+    path.setAttribute('stroke', GEN_COLORS[Math.min(b.level, GEN_COLORS.length-1)]);
+    g.appendChild(path);
+  });
+  // spouse links
+  people.forEach(p => {
+    if(!p.spouseOf || !pos[p.id] || !pos[p.spouseOf]) return;
+    const a = pos[p.spouseOf], b = pos[p.id];
+    const line = document.createElementNS(NS,'line');
+    line.setAttribute('x1', a.px + NW); line.setAttribute('y1', a.py + NH/2);
+    line.setAttribute('x2', b.px); line.setAttribute('y2', b.py + NH/2);
+    line.setAttribute('class','edge spouse');
+    line.setAttribute('stroke', '#F0E1C4');
+    g.appendChild(line);
+  });
+
+  // nodes
+  people.forEach(p => {
+    const q = pos[p.id]; if(!q) return;
+    const node = document.createElementNS(NS,'g');
+    node.setAttribute('class', 'node' + (selected === p.id ? ' sel' : ''));
+    node.setAttribute('transform', `translate(${q.px} ${q.py})`);
+    node.dataset.id = p.id;
+
+    const rect = document.createElementNS(NS,'rect');
+    rect.setAttribute('width', NW); rect.setAttribute('height', NH); rect.setAttribute('rx', 16);
+    rect.setAttribute('fill', 'rgba(3,14,26,.92)');
+    rect.setAttribute('stroke', frameColor(p));
+    rect.setAttribute('stroke-width', selected === p.id ? 2.6 : 1.4);
+    node.appendChild(rect);
+    if(p.dead) node.classList.add('dead');
+    if(settings.creatorId === p.id) node.classList.add('founder');
+
+    node.appendChild(avatarNode(p, frameColor(p)));
+
+    const nm = document.createElementNS(NS,'text');
+    nm.setAttribute('class','nm');
+    nm.setAttribute('x', NW/2); nm.setAttribute('y', 62); nm.setAttribute('text-anchor','middle');
+    nm.setAttribute('fill', p.dead ? '#CFD6DF' : frameColor(p)); nm.setAttribute('font-size','14'); nm.setAttribute('font-weight','700');
+    nm.textContent = displayName(p).length > 20 ? displayName(p).slice(0,19) + '…' : displayName(p);
+    node.appendChild(nm);
+
+    const sub = document.createElementNS(NS,'text');
+    sub.setAttribute('x', NW/2); sub.setAttribute('y', 80); sub.setAttribute('text-anchor','middle');
+    sub.setAttribute('fill', '#93A9C4'); sub.setAttribute('font-size','11.5');
+    const bits = [];
+    if(p.birth) bits.push(String(p.birth));
+    if(ageOf(p) !== null) bits.push(ageOf(p) + ' سنة');
+    if(!bits.length && p.work) bits.push(p.work);
+    sub.textContent = bits.join(' · ') || (q.level === 0 ? 'الجد الأعلى' : '');
+    node.appendChild(sub);
+
+    if(p.dead){
+      const t = document.createElementNS(NS,'text');
+      t.setAttribute('x', NW/2); t.setAttribute('y', 96); t.setAttribute('text-anchor','middle');
+      t.setAttribute('fill','#93A9C4'); t.setAttribute('font-size','10.5');
+      t.textContent = p.gender === 'f' ? 'رحمها الله' : 'رحمه الله';
+      node.appendChild(t);
+    }
+    node.addEventListener('click', e => { e.stopPropagation(); openPerson(p.id); });
+    g.appendChild(node);
+  });
+
+  syncAdminPick();
+
+  // legend
+  const lv = Math.max(0, ...Object.values(pos).map(p => p.level));
+  const lg = $('#legend'); lg.innerHTML = '';
+  for(let i = 0; i <= Math.min(lv, GEN_COLORS.length - 1); i++){
+    const s = document.createElement('span');
+    s.innerHTML = `<i style="background:${GEN_COLORS[i]}"></i>الجيل ${['الأول','الثاني','الثالث','الرابع','الخامس','السادس','السابع'][i] || (i+1)}`;
+    lg.appendChild(s);
+  }
+  applyView();
+}
+
+function syncAdminPick(){
+  const ap = $('#adminPick');
+  if(!ap) return;
+  const cur = settings.creatorId || '';
+  ap.innerHTML = '<option value="">— أدمن الشجرة —</option>' + people
+    .filter(x => !x.spouseOf)
+    .map(x => `<option value="${x.id}"${x.id === cur ? ' selected' : ''}>${displayName(x)}</option>`).join('');
+  ap.onchange = e => {
+    settings.creatorId = e.target.value || null;
+    const who = byId(settings.creatorId);
+    saveS(); addLog('تعيين أدمن', who ? who.name : 'بلا أدمن');
+    render(); toast(who ? 'أدمن الشجرة: ' + who.name : 'أُزيل الأدمن');
+  };
+}
+
+function applyView(){
+  const g = $('#tree g');
+  if(g) g.setAttribute('transform', `translate(${view.tx} ${view.ty}) scale(${view.s})`);
+  settings.zoom = view; saveS();
+}
+
+function fit(){
+  const box = $('#canvas').getBoundingClientRect();
+  if(!treeW || !treeH || !box.width) return;
+  const s = Math.min(box.width / treeW, box.height / treeH, 1.1);
+  view = { s, tx: (box.width - treeW * s) / 2, ty: (box.height - treeH * s) / 2 };
+  applyView();
+}
+
+/* ---------- person panel ---------- */
+function openPerson(id){
+  selected = id;
+  render();
+  const p = byId(id); if(!p) return;
+  const sp = spouseOf(p.id) || (p.spouseOf ? byId(p.spouseOf) : null);
+  const kids = kidsOf(p.id);
+  const panel = $('#panel');
+  const female = isFemale(p);
+
+  panel.innerHTML = `
+    <div class="pHead">
+      <div class="avatar">${avatarHTML(p)}</div>
+      <div style="flex:1">
+        <h2>${displayName(p)}</h2>
+        <div class="sub">${chainOf(p)} · الجيل ${['الأول','الثاني','الثالث','الرابع','الخامس'][pos[p.id]?.level ?? 0] || ''}</div>
+      </div>
+      <button class="btn ghost" id="closeP" aria-label="إغلاق">✕</button>
+    </div>
+
+    <div class="chain">خط النسب: ${p.parentId ? chainOf(p) : 'الجد الأعلى للعائلة'}</div>
+
+    ${p.birth ? `<div class="kv"><span>الميلاد</span><span>${p.birth} · ${ageOf(p)} سنة</span></div>` : ''}
+    ${p.city ? `<div class="kv"><span>السكن</span><span>${p.city}</span></div>` : ''}
+    <div class="kv"><span>الجنسية</span><span>${p.nationality || 'سعودي'}</span></div>
+    ${p.work ? `<div class="kv"><span>العمل</span><span>${p.work}</span></div>` : ''}
+    ${sp ? `<div class="kv"><span>الزوج/الزوجة</span><span>${displayName(sp)}</span></div>` : ''}
+    <div class="kv"><span>الأبناء</span><span>${kids.length || '—'}</span></div>
+    ${p.motherId && byId(p.motherId) ? `<div class="kv"><span>الأم</span><span>${displayName(byId(p.motherId))}</span></div>` : ''}
+    ${p.dead ? `<div class="kv"><span>الحالة</span><span class="pill">${p.gender === 'f' ? 'رحمها الله' : 'رحمه الله'}</span></div>` : ''}
+
+    <div class="acts">
+      ${p.phone ? `<a class="btn" href="tel:${p.phone}">اتصال</a>` : ''}
+      ${p.phone ? `<a class="btn ghost" href="https://wa.me/${p.phone.replace(/[^0-9]/g,'')}" target="_blank" rel="noopener noreferrer">واتساب</a>` : ''}
+      ${p.email ? `<a class="btn ghost" href="mailto:${p.email}">بريد</a>` : ''}
+    </div>
+    ${''}
+
+    ${canEditPerson(p.id) ? `
+    <div class="card" style="margin-top:14px">
+      <h3>أضف علاقة</h3>
+      <div class="row">
+        <div class="field"><label>الاسم</label><input id="npName" placeholder="ثلاثي إن أمكن"></div>
+        <div class="field" style="flex:0 0 100px"><label>سنة الميلاد</label><select id="npBirth"><option value="">—</option>${opt(YEARS)}</select></div>
+      </div>
+      <div class="row" style="margin-top:8px">
+        <div class="field"><label>الأم (اختياري)</label><select id="npMother"><option value="">—</option>${people.filter(x => x.gender === 'f' && !x.dead).map(x => `<option value="${x.id}">${displayName(x)}</option>`).join('')}</select></div>
+        <div class="field" style="flex:0 0 120px;justify-content:flex-end"><label style="display:flex;gap:7px;align-items:center"><input type="checkbox" id="npDead" style="width:17px;height:17px"> متوفى</label></div>
+      </div>
+      <div class="acts">
+        <button class="btn" data-add="son">+ ابن</button>
+        <button class="btn" data-add="daughter">+ بنت</button>
+        <button class="btn ghost" data-add="spouse">+ زوج/زوجة</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>بيانات إضافية</h3>
+      <div class="field"><label>المدينة</label><select id="epCity"><option value="">—</option>${opt(CITIES, p.city)}</select></div>
+      <div class="field" style="margin-top:8px"><label>الجنسية</label><select id="epNat">${opt(NATIONS, p.nationality || 'سعودي')}</select></div>
+      <div class="field" style="margin-top:8px"><label>العمل</label><select id="epWork"><option value="">—</option>${opt(WORKS, p.work)}</select></div>
+      <div class="field" style="margin-top:8px"><label>الجوال</label><input id="epPhone" inputmode="tel" value="${p.phone || ''}" placeholder="05xxxxxxxx"></div>
+      <div class="field" style="margin-top:8px"><label>البريد</label><input id="epMail" inputmode="email" value="${p.email || ''}" placeholder="name@mail.com"></div>
+      <div class="field" style="margin-top:8px"><label>الأم (اختياري)</label><select id="epMother"><option value="">—</option>${people.filter(x => x.gender === 'f' && x.id !== p.id).map(x => `<option value="${x.id}"${p.motherId === x.id ? ' selected' : ''}>${displayName(x)}</option>`).join('')}</select></div>
+      <label style="display:flex;gap:8px;align-items:center;margin-top:10px;font-size:13px;color:var(--cream)"><input type="checkbox" id="epDead" ${p.dead ? 'checked' : ''} style="width:17px;height:17px"> متوفى — يظهر بإطار أسود</label>
+      <div class="acts"><button class="btn gold" id="epSave">حفظ</button></div>
+    </div>
+
+    <div class="card">
+      <h3>الصورة الشخصية</h3>
+      ${female ? `
+        <label style="display:flex;gap:9px;align-items:center;font-size:13px;color:var(--cream)">
+          <input type="checkbox" id="pShow" ${p.showPhoto ? 'checked' : ''} style="width:18px;height:18px">
+          تسمح بعرض صورتها في الشجرة
+        </label>
+        <div class="note">الافتراضي مخفي — تظهر ظلّ أنثوي. لو وافقت، يفتح الرفع لها فقط.</div>
+      ` : ''}
+      <div id="photoBox" style="margin-top:10px;${female && !p.showPhoto ? 'display:none' : ''}">
+        <input type="file" accept="image/*" id="pPhoto" style="font-size:12px">
+        <div class="note">تُصغَّر الصورة وتُحفظ مع البطاقة.</div>
+      </div>
+    </div>
+    ` : `<div class="note">دورك الحالي «مشاهدة» — التعديل غير متاح.</div>`}
+  `;
+  panel.classList.add('on'); panel.setAttribute('aria-hidden','false');
+  $('#scrim').classList.add('on');
+
+  $('#closeP').onclick = closePanel;
+
+  const delBtn = document.createElement('div');
+  if(['super','admin'].includes(settings.role)){
+    delBtn.className = 'acts';
+    delBtn.innerHTML = '<button class="btn ghost" id="delP" style="color:#E6A0A0;border-color:rgba(230,160,160,.45)">حذف الفرد</button>';
+    $('#panel').appendChild(delBtn);
+    let armed = false;
+    delBtn.querySelector('#delP').onclick = (e) => {
+      if(!armed){
+        armed = true;
+        e.target.textContent = 'تأكيد الحذف؟ أبناؤه ينتقلون لأبيه';
+        setTimeout(()=>{ armed = false; if(e.target) e.target.textContent = 'حذف الفرد'; }, 4000);
+        return;
+      }
+      people.forEach(x => { if(x.parentId === p.id) x.parentId = p.parentId || null; if(x.spouseOf === p.id) x.spouseOf = null; if(x.motherId === p.id) x.motherId = null; });
+      people = people.filter(x => x.id !== p.id);
+      if(settings.creatorId === p.id) settings.creatorId = null;
+      saveP(); saveS(); addLog('حذف فرد', p.name); closePanel(); render(); toast('انحذف');
+    };
+  }
+  if(canEditPerson(p.id)){
+    panel.querySelectorAll('[data-add]').forEach(b => b.onclick = () => addRelation(p, b.dataset.add));
+    $('#epSave').onclick = () => {
+      p.city = $('#epCity').value.trim() || p.city;
+      p.nationality = $('#epNat').value;
+      p.motherId = $('#epMother').value || null;
+      p.dead = $('#epDead').checked;
+      p.work = $('#epWork').value.trim() || '';
+      p.phone = $('#epPhone').value.trim();
+      p.email = $('#epMail').value.trim();
+      saveP(); addLog('تعديل بيانات', p.name); render(); openPerson(p.id); toast('حُفظت البيانات');
+    };
+    const ph = $('#pPhoto');
+    const show = $('#pShow');
+    if(show) show.onchange = () => {
+      p.showPhoto = show.checked;
+      if(!p.showPhoto) p.photo = null;
+      saveP(); openPerson(p.id); render();
+      toast(p.showPhoto ? 'صار بإمكانها عرض صورتها' : 'رجعت الصورة مخفية');
+    };
+    if(ph) ph.onchange = e => {
+      const f = e.target.files[0]; if(!f) return;
+      const img = new Image();
+      const fr = new FileReader();
+      fr.onload = () => { img.onload = () => {
+        const c = document.createElement('canvas');
+        const m = 260; const r = Math.min(m / img.width, m / img.height, 1);
+        c.width = img.width * r; c.height = img.height * r;
+        c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+        p.photo = c.toDataURL('image/jpeg', 0.72);
+        saveP(); openPerson(p.id); toast('أُضيفت الصورة');
+      }; img.src = fr.result; };
+      fr.readAsDataURL(f);
+    };
+  }
+}
+
+function closePanel(){
+  $('#panel').classList.remove('on');
+  $('#panel').setAttribute('aria-hidden','true');
+  $('#scrim').classList.remove('on');
+  selected = null; render();
+}
+
+function addRelation(p, kind){
+  const name = ($('#npName')?.value || '').trim();
+  const birth = parseInt(($('#npBirth')?.value || '').trim(), 10) || null;
+  if(!name){ toast('اكتب الاسم أول'); return; }
+  if(kind === 'spouse' && spouseOf(p.id)){ toast('له زوج/زوجة مسجّلة'); return; }
+  const motherId = $('#npMother')?.value || null;
+  const dead = !!$('#npDead')?.checked;
+  const np = {
+    id: uid(), name, birth, dead, motherId, nationality: 'سعودي',
+    gender: kind === 'daughter' || (kind === 'spouse' && p.gender === 'm') ? 'f' : (kind === 'son' ? 'm' : (p.gender === 'm' ? 'f' : 'm')),
+    parentId: kind === 'spouse' ? null : p.id,
+    spouseOf: kind === 'spouse' ? p.id : null
+  };
+  people.push(np); saveP(); addLog('إضافة فرد', np.name + ' — تابع لـ ' + p.name); render(); openPerson(np.id); toast('أُضيف ' + np.name);
+}
+
+/* ---------- events ---------- */
+function renderEvents(){
+  const box = $('#evPeople');
+  if(box){
+    box.innerHTML = people.filter(p => !p.spouseOf).map(p =>
+      `<span class="chip" data-id="${p.id}">${displayName(p)}</span>`).join('');
+    box.querySelectorAll('.chip').forEach(c => c.onclick = () => c.classList.toggle('on'));
+  }
+  const list = $('#evList');
+  if(!list) return;
+  if(!events.length){ list.innerHTML = '<div class="empty">ما فيه مناسبات بعد.</div>'; return; }
+  list.innerHTML = events.slice().sort((a,b)=> (b.date||'').localeCompare(a.date||'')).map(ev => {
+    const att = (ev.attendees || []).map(id => displayName(byId(id))).filter(Boolean);
+    return `<div class="listItem">
+      <div style="flex:1">
+        <b>${ev.title}</b>
+        <div class="meta">${ev.date || '—'} ${ev.place ? '· ' + ev.place : ''}</div>
+        <div class="meta">الحضور: ${att.length ? att.join('، ') : 'لم يُسجّل'}</div>
+      </div>
+      ${canEdit() ? `<button class="btn ghost" data-del="${ev.id}">حذف</button>` : ''}
+    </div>`;
+  }).join('');
+  list.querySelectorAll('[data-del]').forEach(b => b.onclick = () => {
+    events = events.filter(e => e.id !== b.dataset.del); saveE(); renderEvents(); toast('حُذفت');
+  });
+}
+$('#evSave').onclick = () => {
+  const title = $('#evTitle').value.trim();
+  if(!title){ toast('اسم المناسبة مطلوب'); return; }
+  const att = [...$('#evPeople').querySelectorAll('.chip.on')].map(c => c.dataset.id);
+  events.push({ id: uid(), title, date: $('#evDate').value, place: $('#evPlace').value.trim(), attendees: att });
+  saveE();
+  $('#evTitle').value = ''; $('#evDate').value = ''; $('#evPlace').value = '';
+  addLog('مناسبة', title); renderEvents(); toast('سُجّلت المناسبة');
+};
+
+/* ---------- gifts ---------- */
+function renderGifts(){
+  const box = $('#gPeople');
+  box.innerHTML = people.filter(p => p.phone && !p.spouseOf)
+    .map(p => `<span class="chip" data-id="${p.id}">${displayName(p)}</span>`).join('');
+  box.querySelectorAll('.chip').forEach(c => c.onclick = () => c.classList.toggle('on'));
+}
+$('#gTpl').onchange = e => { $('#gText').value = e.target.value; };
+$('#gMake').onclick = () => {
+  const text = $('#gText').value.trim();
+  const ids = [...$('#gPeople').querySelectorAll('.chip.on')].map(c => c.dataset.id);
+  if(!text){ toast('اكتب نص الإهداء'); return; }
+  if(!ids.length){ toast('اختر مستلم واحد على الأقل'); return; }
+  const links = ids.map(id => {
+    const p = byId(id);
+    const phone = (p.phone || '').replace(/[^0-9]/g, '');
+    return `<a href="https://wa.me/${phone}?text=${encodeURIComponent(text)}" target="_blank" rel="noopener noreferrer">إرسال إلى ${displayName(p)} على واتساب</a>`;
+  }).join('');
+  $('#gLinks').innerHTML = links;
+};
+
+/* ---------- chrome ---------- */
+document.querySelectorAll('nav.tabs button').forEach(b => b.onclick = () => {
+  document.querySelectorAll('nav.tabs button').forEach(x => x.classList.toggle('on', x === b));
+  document.querySelectorAll('section.view').forEach(v => v.classList.toggle('on', v.id === 'view-' + b.dataset.view));
+  if(b.dataset.view === 'tree'){ setTimeout(fit, 30); }
+  if(b.dataset.view === 'events') renderEvents();
+  if(b.dataset.view === 'gifts') renderGifts();
+  if(b.dataset.view === 'add') renderAdd();
+  if(b.dataset.view === 'log') renderLog();
+});
+
+/* ---------- full add page ---------- */
+function renderAdd(){
+  const par = $('#fParent'), mom = $('#fMother');
+  par.innerHTML = '<option value="">— جذر الشجرة (بلا أب) —</option>' +
+    people.filter(x => !x.spouseOf).map(x => `<option value="${x.id}">${displayName(x)} — ${chainOf(x)}</option>`).join('');
+  mom.innerHTML = '<option value="">—</option>' +
+    people.filter(x => x.gender === 'f').map(x => `<option value="${x.id}">${displayName(x)}</option>`).join('');
+  $('#fBirth').innerHTML = '<option value="">—</option>' + opt(YEARS);
+  $('#fNat').innerHTML = opt(NATIONS, 'سعودي');
+  $('#fCity').innerHTML = '<option value="">—</option>' + opt(CITIES);
+  $('#fWork').innerHTML = '<option value="">—</option>' + opt(WORKS);
+}
+
+$('#fSave').onclick = () => {
+  if(!canEdit()){ toast('دورك لا يسمح بالإضافة'); return; }
+  const name = $('#fName').value.trim();
+  if(!name){ toast('الاسم مطلوب'); return; }
+  const parentId = $('#fParent').value || null;
+  if(settings.role === 'editor' && !inMyBranch(parentId || settings.creatorId)){ toast('فرعك فقط'); return; }
+  const p = {
+    id: uid(), name,
+    gender: $('#fGender').value,
+    birth: parseInt($('#fBirth').value, 10) || null,
+    parentId,
+    motherId: $('#fMother').value || null,
+    nationality: $('#fNat').value,
+    city: $('#fCity').value,
+    work: $('#fWork').value,
+    phone: $('#fPhone').value.trim(),
+    email: $('#fMail').value.trim(),
+    dead: $('#fDead').checked
+  };
+  people.push(p); saveP();
+  addLog('إضافة', `${p.name} — ${parentId ? displayName(byId(parentId)) : 'جذر الشجرة'}`);
+  $('#fName').value = ''; $('#fPhone').value = ''; $('#fMail').value = ''; $('#fDead').checked = false;
+  render(); toast('أُضيف ' + p.name);
+};
+
+/* ---------- audit log ---------- */
+function renderLog(){
+  const box = $('#logList');
+  if(!log.length){ box.innerHTML = '<div class="empty">ما فيه تعديلات بعد.</div>'; return; }
+  const roleName = { super:'أدمن عام', admin:'أدمن', editor:'محرر', viewer:'مشاهدة' };
+  box.innerHTML = log.slice().reverse().map(e => {
+    const d = new Date(e.t);
+    const when = d.toLocaleDateString('ar-SA') + ' · ' + d.toLocaleTimeString('ar-SA', {hour:'2-digit', minute:'2-digit'});
+    return `<div class="listItem"><div style="flex:1"><b>${e.act}</b>
+      <div class="meta">${e.detail}</div>
+      <div class="meta">${when} · ${roleName[e.role] || e.role}</div></div></div>`;
+  }).join('');
+}
+
+$('#hideF').onclick = () => {
+  settings.hideFemale = !settings.hideFemale; saveS();
+  $('#hideF').classList.toggle('gold', settings.hideFemale);
+  render(); if(selected) openPerson(selected);
+  toast(settings.hideFemale ? 'أسماء الإناث مخفية' : 'الأسماء ظاهرة');
+};
+
+$('#zoomIn').onclick = () => { view.s = Math.min(view.s * 1.25, 2.6); applyView(); };
+$('#zoomOut').onclick = () => { view.s = Math.max(view.s / 1.25, .28); applyView(); };
+$('#fit').onclick = fit;
+
+$('#addTop').onclick = () => {
+  if(!canEdit()){ toast('دورك لا يسمح بالإضافة'); return; }
+  const root = people.find(p => !p.parentId && !p.spouseOf);
+  if(!root){ toast('ما فيه جذر'); return; }
+  openPerson(root.id);
+  setTimeout(()=>{ $('#npName')?.focus(); }, 260);
+};
+
+$('#search').oninput = e => {
+  const q = e.target.value.trim();
+  if(!q){ selected = null; render(); return; }
+  const hit = people.find(p => p.name.includes(q) || displayName(p).includes(q));
+  if(hit){ selected = hit.id; render(); centerOn(hit.id); }
+};
+
+function centerOn(id){
+  const q = pos[id]; if(!q) return;
+  const box = $('#canvas').getBoundingClientRect();
+  view.tx = box.width/2 - (q.px + NW/2) * view.s;
+  view.ty = box.height/2 - (q.py + NH/2) * view.s;
+  applyView();
+}
+
+/* pan & zoom */
+const canvas = $('#canvas');
+let drag = null;
+canvas.addEventListener('pointerdown', e => {
+  if(e.target.closest('.node')) return;
+  drag = { x:e.clientX, y:e.clientY, tx:view.tx, ty:view.ty };
+  canvas.querySelector('#tree').classList.add('drag');
+});
+canvas.addEventListener('pointermove', e => {
+  if(!drag) return;
+  view.tx = drag.tx + (e.clientX - drag.x);
+  view.ty = drag.ty + (e.clientY - drag.y);
+  applyView();
+});
+canvas.addEventListener('pointerup', () => { drag = null; $('#tree').classList.remove('drag'); });
+canvas.addEventListener('pointercancel', () => { drag = null; $('#tree').classList.remove('drag'); });
+canvas.addEventListener('wheel', e => {
+  e.preventDefault();
+  const box = canvas.getBoundingClientRect();
+  const mx = e.clientX - box.left, my = e.clientY - box.top;
+  const factor = e.deltaY < 0 ? 1.12 : 1/1.12;
+  const ns = Math.min(Math.max(view.s * factor, .28), 2.6);
+  view.tx = mx - (mx - view.tx) * (ns / view.s);
+  view.ty = my - (my - view.ty) * (ns / view.s);
+  view.s = ns;
+  applyView();
+}, { passive:false });
+
+$('#scrim').onclick = closePanel;
+document.addEventListener('keydown', e => { if(e.key === 'Escape') closePanel(); });
+
+$('#roleBox').value = settings.role;
+$('#roleBox').onchange = e => { settings.role = e.target.value; saveS(); render(); toast('الدور: ' + e.target.selectedOptions[0].textContent); };
+if(settings.hideFemale) $('#hideF').classList.add('gold');
+
+render();
+requestAnimationFrame(()=>setTimeout(fit, 60));
+window.addEventListener('resize', () => { if(!settings.zoom) fit(); });
+document.addEventListener('visibilitychange', () => { if(!document.hidden) render(); });
+</script>
+</body>
+</html>
