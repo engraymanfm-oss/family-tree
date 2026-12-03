@@ -12,7 +12,7 @@
     --txt:#EAF1FA; --dim:#93A9C4;
   }
   *{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
-  html,body{margin:0;height:100%}
+  html,body{margin:0;height:100%; overflow-x:hidden}
   body{
     background:
       radial-gradient(900px 500px at 80% -10%, rgba(11,60,122,.55), transparent 60%),
@@ -139,7 +139,11 @@
   .toast div.on{opacity:1}
   @media (max-width:640px){
     body{font-size:14px}
-    header.top{padding:9px 11px 8px; gap:8px}
+    header.top{padding:8px 10px 8px; gap:6px; flex-wrap:wrap; row-gap:6px}
+    header.top .brandTxt{flex:1 1 auto}
+    #treeSel{order:8; flex:1 1 45%; max-width:46%; font-size:11.5px}
+    #treeNew,#treeRename{order:9; padding:6px 9px; font-size:12px}
+    #roleBox{order:10; flex:0 0 auto; font-size:11px; padding:5px 8px}
     .brandTxt b{font-size:15px}
     .brandTxt span{font-size:10px}
     nav.tabs{top:56px; padding:8px 8px 0; gap:4px}
@@ -529,7 +533,7 @@ function avatarHTML(p){
 }
 
 /* ---------- render tree ---------- */
-const NW = 152, NH = 100;
+const NW = 152, NH = 112;
 const FRAME = { m:'#2E6FB8', f:'#C57F9C', dead:'#0A0A0C' };
 function frameColor(p){ return p.dead ? FRAME.dead : (p.gender === 'f' ? FRAME.f : FRAME.m); }
 const rootPerson = () => people.find(p => !p.parentId && !p.spouseOf) || people[0];
@@ -602,14 +606,14 @@ function render(){
 
     const nm = document.createElementNS(NS,'text');
     nm.setAttribute('class','nm');
-    nm.setAttribute('x', NW/2); nm.setAttribute('y', 78); nm.setAttribute('text-anchor','middle');
+    nm.setAttribute('x', NW/2); nm.setAttribute('y', 74); nm.setAttribute('text-anchor','middle');
     nm.setAttribute('fill', p.dead ? '#CFD6DF' : frameColor(p)); nm.setAttribute('font-size','17'); nm.setAttribute('font-weight','700');
     const first = displayName(p).split(' ')[0];
-    nm.textContent = first.length > 11 ? first.slice(0, 10) + '…' : first;
+    nm.textContent = first.length > 13 ? first.slice(0, 12) + '…' : first;
     node.appendChild(nm);
 
     const sub = document.createElementNS(NS,'text');
-    sub.setAttribute('x', NW/2); sub.setAttribute('y', 94); sub.setAttribute('text-anchor','middle');
+    sub.setAttribute('x', NW/2); sub.setAttribute('y', 93); sub.setAttribute('text-anchor','middle');
     sub.setAttribute('fill', '#93A9C4'); sub.setAttribute('font-size','11.5');
     const bits = [];
     if(p.birth) bits.push(String(p.birth));
@@ -620,7 +624,7 @@ function render(){
 
     if(p.dead){
       const t = document.createElementNS(NS,'text');
-      t.setAttribute('x', NW/2); t.setAttribute('y', 95); t.setAttribute('text-anchor','middle');
+      t.setAttribute('x', NW/2); t.setAttribute('y', 105); t.setAttribute('text-anchor','middle');
       t.setAttribute('fill','#93A9C4'); t.setAttribute('font-size','10.5');
       t.textContent = p.gender === 'f' ? 'رحمها الله' : 'رحمه الله';
       node.appendChild(t);
