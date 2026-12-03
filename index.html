@@ -627,7 +627,7 @@ function render(){
   people.forEach(p => {
     if(!p.parentId || !pos[p.id] || !pos[p.parentId]) return;
     const a = pos[p.parentId], b = pos[p.id];
-    const x1 = a.px + NW/2, y1 = a.py + 80, x2 = b.px + NW/2, y2 = b.py + 8;
+    const x1 = a.px + NW/2, y1 = a.py + NH - 2, x2 = b.px + NW/2, y2 = b.py + 10;
     const my = (y1 + y2) / 2;
     const path = document.createElementNS(NS,'path');
     path.setAttribute('d', `M${x1} ${y1} C${x1} ${my} ${x2} ${my} ${x2} ${y2}`);
