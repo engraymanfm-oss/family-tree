@@ -917,6 +917,45 @@ function motherOptionsHTML(personId, selectedId){
   return (wives.length ? `<optgroup label="الزوجات">${wives.map(row).join('')}</optgroup>` : '') + rest.map(row).join('');
 }
 
+/* أب/أم الشخص: parentId يكون أباً، وإذا كان أنثى فهو الأم (ابن مسجّل تحت أمه كجذر) */
+const dadIdOf = p => { const par = p && p.parentId ? byId(p.parentId) : null; return (par && par.gender !== 'f') ? par.id : null; };
+const momIdOf = p => {
+  if(!p) return null;
+  if(p.motherId && byId(p.motherId)) return p.motherId;
+  const par = p.parentId ? byId(p.parentId) : null;
+  return (par && par.gender === 'f') ? par.id : null;
+};
+/* الإخوة والأخوات: من يشترك في نفس الأب أو نفس الأم — بلا الشخص نفسه وبلا أزواج/زوجات */
+function siblingsOf(p){
+  if(!p) return [];
+  const dad = dadIdOf(p), mom = momIdOf(p);
+  if(!dad && !mom) return [];
+  return people.filter(x => x.id !== p.id && !x.spouseOf
+    && ((!!dad && dadIdOf(x) === dad) || (!!mom && momIdOf(x) === mom)));
+}
+const malesIn = list => list.filter(x => x.gender !== 'f').length;
+const femalesIn = list => list.filter(x => x.gender === 'f').length;
+/* أجداد الشخص: أبو الأب/أبو الأم وأم الأب/أم الأم — داخل الشجرة كزر، وخارجها بالاسم */
+function grandparentsOf(p){
+  const grandpas = [], grandmas = [];
+  const add = (list, label, node, extName) => {
+    if(node) list.push({ label, node });
+    else if((extName || '').trim()) list.push({ label, name: extName.trim() });
+  };
+  const sides = [
+    { pLabel: 'أبو الأب', mLabel: 'أم الأب', par: dadIdOf(p) ? byId(dadIdOf(p)) : null },
+    { pLabel: 'أبو الأم', mLabel: 'أم الأم', par: momIdOf(p) ? byId(momIdOf(p)) : null }
+  ];
+  sides.forEach(s => {
+    const par = s.par; if(!par) return;
+    const gp = par.parentId ? byId(par.parentId) : null;
+    add(grandpas, s.pLabel, (gp && gp.gender !== 'f') ? gp : null, par.externalFatherName);
+    const gm = (par.motherId ? byId(par.motherId) : null) || ((gp && gp.gender === 'f') ? gp : null);
+    add(grandmas, s.mLabel, gm, par.externalMotherName);
+  });
+  return { grandpas, grandmas };
+}
+
 /* ---------- person panel ---------- */
 function openPerson(id){
   const samePerson = selected === id;
@@ -933,6 +972,14 @@ function openPerson(id){
         : (isFemale(spouses[0]) ? 'الزوجة' : 'الزوج'));
   /* الأبناء: من يسجّله الأب عليه في الشجرة أو الأم عليها (motherId) — بلا تكرار */
   const kids = people.filter(k => !k.spouseOf && k.id !== p.id && (k.parentId === p.id || k.motherId === p.id));
+  /* النسب الواسع: الإخوة، أعمام/عمات الأب، أخوال/خالات الأم، الجد والجدة */
+  const sibs = siblingsOf(p);
+  const dadP = dadIdOf(p) ? byId(dadIdOf(p)) : null;
+  const momP = momIdOf(p) ? byId(momIdOf(p)) : null;
+  const dadSibs = dadP ? siblingsOf(dadP) : [];
+  const momSibs = momP ? siblingsOf(momP) : [];
+  const kinCount = (mLabel, fLabel, m, f) => (m || f) ? `${mLabel}: ${m} · ${fLabel}: ${f}` : '—';
+  const grand = grandparentsOf(p);
   /* الأم: motherId أولاً، وإلا فالجذر إن كان أنثى (ابن مسجّل تحت أمه في الشجرة) */
   const par = p.parentId ? byId(p.parentId) : null;
   const momNode = (p.motherId ? byId(p.motherId) : null)
@@ -975,6 +1022,15 @@ function openPerson(id){
     }).join('')}</div>` : ''}
     ${momNode ? `<div class="kv"><span>الأم</span><span><button class="linkbtn" data-open="${momNode.id}">${displayName(momNode)} ›</button></span></div>` : (extMom ? `<div class="kv"><span>الأم (من خارج الشجرة)</span><span>${extMom}</span></div>` : '')}
     ${dadNode ? `<div class="kv"><span>الأب</span><span><button class="linkbtn" data-open="${dadNode.id}">${displayName(dadNode)} ›</button></span></div>` : ((p.externalFatherName || '').trim() ? `<div class="kv"><span>الأب (من خارج الشجرة)</span><span>${p.externalFatherName}</span></div>` : '')}
+    <div class="kv"><span>الإخوة والأخوات${sibs.length ? ` (${sibs.length})` : ''}</span><span style="display:flex;gap:3px;flex-wrap:wrap;justify-content:flex-start">${sibs.length ? sibs.map(s => `<button class="linkbtn" data-open="${s.id}">${displayName(s)} ›</button>`).join('<em style="font-style:normal;opacity:.35">·</em>') : '—'}</span></div>
+    <div class="kv"><span>الأعمام / العمات</span><span>${kinCount('الأعمام', 'العمات', malesIn(dadSibs), femalesIn(dadSibs))}</span></div>
+    <div class="kv"><span>الأخوال / الخالات</span><span>${kinCount('الأخوال', 'الخالات', malesIn(momSibs), femalesIn(momSibs))}</span></div>
+    ${grand.grandpas.length ? `<div class="kv"><span>الجد</span><span style="display:flex;gap:3px;flex-wrap:wrap;justify-content:flex-start">${grand.grandpas.map(g => g.node
+      ? `<button class="linkbtn" data-open="${g.node.id}">${displayName(g.node)} <em style="font-style:normal;font-size:10.5px;opacity:.6">${g.label}</em> ›</button>`
+      : `<span>${g.name} <em style="font-style:normal;font-size:10.5px;opacity:.6">${g.label} · خارج الشجرة</em></span>`).join('<em style="font-style:normal;opacity:.35">·</em>')}</span></div>` : ''}
+    ${grand.grandmas.length ? `<div class="kv"><span>الجدة</span><span style="display:flex;gap:3px;flex-wrap:wrap;justify-content:flex-start">${grand.grandmas.map(g => g.node
+      ? `<button class="linkbtn" data-open="${g.node.id}">${displayName(g.node)} <em style="font-style:normal;font-size:10.5px;opacity:.6">${g.label}</em> ›</button>`
+      : `<span>${g.name} <em style="font-style:normal;font-size:10.5px;opacity:.6">${g.label} · خارج الشجرة</em></span>`).join('<em style="font-style:normal;opacity:.35">·</em>')}</span></div>` : ''}
     ${extraRoot ? `<div class="kv"><span>الأصل في الشجرة</span><span><button class="linkbtn" data-open="${extraRoot.id}">${displayName(extraRoot)} ›</button></span></div>` : ''}
     ${p.dead ? `<div class="kv"><span>الحالة</span><span class="pill">${p.gender === 'f' ? 'رحمها الله' : 'رحمه الله'}</span></div>` : ''}
 
