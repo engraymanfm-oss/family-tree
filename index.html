@@ -482,9 +482,9 @@ let selected = null;
 function render(){
   layout();
   const svg = $('#tree');
-  svg.setAttribute('viewBox', `0 0 ${treeW} ${treeH}`);
-  svg.setAttribute('width', treeW);
-  svg.setAttribute('height', treeH);
+  svg.removeAttribute('viewBox');
+  svg.setAttribute('width', '100%');
+  svg.setAttribute('height', '100%');
   const NS = 'http://www.w3.org/2000/svg';
   svg.innerHTML = '';
 
