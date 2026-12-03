@@ -558,6 +558,17 @@ function avatarNode(p, color){
   g.appendChild(ring);
   return g;
 }
+const FRAME = { get m(){return pal().m}, get f(){return pal().f}, get dead(){return pal().dead}, get out(){return pal().out} };
+const lineFromDaughter = p => {
+  let cur = p, hops = 0;
+  while(cur && cur.parentId && hops < 40){
+    const par = people.find(x => x.id === cur.parentId);
+    if(!par) break;
+    if(par.gender === 'f') return true;
+    cur = par; hops++;
+  }
+  return false;
+};
 function frameColor(p){ return p.dead ? FRAME.dead : (lineFromDaughter(p) ? FRAME.out : (p.gender === 'f' ? FRAME.f : FRAME.m)); }
 const rootPerson = () => people.find(p => !p.parentId && !p.spouseOf) || people[0];
 let view = { s: window.innerWidth < 900 ? .72 : 1, tx: 0, ty: 0 };
