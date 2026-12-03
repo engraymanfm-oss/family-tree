@@ -573,14 +573,14 @@ function heartsOf(p){
     && inTree(mom) && inTree(dad)
     && dad.id !== mom.id && dad.gender !== 'f'
     && coupleInside(mom) && coupleInside(dad);
-  // قلب الأم نفسها: لازم زوج داخل الشجرة — شريك متبادل، أو أبو أبنائها المسجّلين عليها
+  // قلب الأم نفسها: لأم فقط، ولازم زوج داخل الشجرة — شريك متبادل، أو أبو أبنائها المسجّلين عليها
   const kids = people.filter(k => k.motherId === p.id || (p.gender === 'f' && k.parentId === p.id));
-  const asMother = coupleInside(p) && (
-    (inTree(partner) && partner.partnerId === p.id)
+  const asMother = p.gender === 'f' && coupleInside(p) && (
+    (coupleInside(partner) && partner.partnerId === p.id)
     || kids.some(k => {
       if(extDad(k)) return false;                    // الأب من خارج الشجرة
       const other = k.motherId === p.id ? (k.parentId ? byId(k.parentId) : null) : (k.motherId ? byId(k.motherId) : null);
-      return !!other && other.id !== p.id && coupleInside(other);
+      return !!other && other.id !== p.id && other.gender !== 'f' && coupleInside(other);
     })
   );
   // كورال واحد فقط لكل شخص حتى لو تحقّق الشرطان معاً
