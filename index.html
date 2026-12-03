@@ -565,14 +565,16 @@ function heartsOf(p){
   // قلب الابن/البنت لأمه: كورال فقط إذا كان الأبوان كلاهما من داخل الشجرة
   const mom = p.motherId ? byId(p.motherId) : null;
   const dad = p.parentId ? byId(p.parentId) : null;
-  const extDad = !dad && !!(p.externalFatherName || '').trim();   // أب من خارج الشجرة = ليس من داخل الشجرة
+  // أب مسجّل بالاسم فقط (خارج الشجرة): إما بلا أب داخل الشجرة، أو الأب داخل الشجرة هو الأم نفسها
+  const extDad = !!(p.externalFatherName || '').trim() && (!dad || (mom && dad.id === mom.id));
   const coralChild = !!mom && coupleInside(mom) && !extDad && (!dad || dad.id === mom.id || coupleInside(dad));
   if(coralChild) out.push({ color: HEART_MOM, title: 'الأم: ' + displayName(mom) });
   // قلب الأم نفسها: بنفس الشرط، عبر أبنائها المسجّلين عليها
   const kids = people.filter(k => k.motherId === p.id || (p.gender === 'f' && k.parentId === p.id));
   const asMother = coupleInside(p) && kids.some(k => {
     const other = k.motherId === p.id ? (k.parentId ? byId(k.parentId) : null) : (k.motherId ? byId(k.motherId) : null);
-    if(!other && (k.externalFatherName || '').trim()) return false;   // الأب خارج الشجرة
+    const ext = (k.externalFatherName || '').trim();
+    if(ext && (!other || other.id === p.id)) return false;   // الأب من خارج الشجرة
     return !other || other.id === p.id || coupleInside(other);
   });
   if(asMother) out.push({ color: HEART_MOM, title: 'أم' });
