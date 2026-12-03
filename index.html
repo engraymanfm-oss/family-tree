@@ -498,7 +498,7 @@ function layout(){
   };
   walk(root.id, 0);
   // الأزواج من خارج العائلة ما يرسمون في الشجرة — يظهرون في بطاقة الشخص فقط
-  const CELL = 214, ROW = 228, PAD = 90;
+  const CELL = 214, ROW = 198, PAD = 90;
   const maxLvl = Math.max(...Object.values(pos).map(p => p.level));
   Object.keys(pos).forEach(id => {
     pos[id].px = PAD + pos[id].x * CELL;
@@ -518,7 +518,7 @@ const YEARS = (()=>{ const a=[]; for(let y=2026;y>=1920;y--) a.push(String(y)); 
 const opt = (arr, cur) => arr.map(v => `<option value="${v}"${v === cur ? ' selected' : ''}>${v}</option>`).join('');
 
 /* ---------- avatars ---------- */
-const NW = 176, NH = 198;
+const NW = 176, NH = 172;
 const SIL_M = '<path d="M16 9.4a4.3 4.3 0 1 1 0 8.6 4.3 4.3 0 0 1 0-8.6Z" fill="#7C8DA6"/><path d="M6.6 27.4c1.3-4.7 5-7.2 9.4-7.2s8.1 2.5 9.4 7.2Z" fill="#7C8DA6"/>';
 const SIL_F = '<path d="M16 8.6c3.4 0 5.9 2.6 5.9 6.1 0 2.2-.7 4.2-1.7 5.9h-8.4c-1-1.7-1.7-3.7-1.7-5.9 0-3.5 2.5-6.1 5.9-6.1Z" fill="#C7AE86"/><path d="M16 8.6c-4.9 0-8.2 3.4-8.2 8.2 0 3.6 1.3 6.6 2.4 8.7h11.6c1.1-2.1 2.4-5.1 2.4-8.7 0-4.8-3.3-8.2-8.2-8.2Z" fill="none" stroke="#C7AE86" stroke-width="1.6" opacity=".85"/><path d="M7.4 27.4c1.5-4.4 4.7-6.9 8.6-6.9s7.1 2.5 8.6 6.9Z" fill="#C7AE86"/>';
 
@@ -735,35 +735,6 @@ function render(){
       hb.setAttribute('font-size','12'); hb.setAttribute('fill','#F2D98C');
       hb.textContent = '♥';
       node.appendChild(hb);
-    }
-    if(['super','admin'].includes(settings.role)){
-      const mk = (x, glyph, cls, act) => {
-        const ig = document.createElementNS(NS,'g');
-        ig.setAttribute('class','ic');
-        ig.setAttribute('transform', `translate(${x} 182)`);
-        const bg = document.createElementNS(NS,'circle');
-        bg.setAttribute('r', 11);
-        bg.setAttribute('fill', settings.canvasBg === 'light' ? 'rgba(255,255,255,.92)' : 'rgba(4,18,34,.9)');
-        bg.setAttribute('stroke', settings.canvasBg === 'light' ? 'rgba(11,60,122,.22)' : 'rgba(240,225,196,.35)');
-        ig.appendChild(bg);
-        const tx = document.createElementNS(NS,'text');
-        tx.setAttribute('text-anchor','middle'); tx.setAttribute('y', 5);
-        tx.setAttribute('font-size','12.5'); tx.setAttribute('fill', cls);
-        tx.textContent = glyph;
-        ig.appendChild(tx);
-        ig.style.cursor = 'pointer';
-        ig.addEventListener('click', e => { e.stopPropagation(); act(ig, tx); });
-        node.appendChild(ig);
-      };
-      mk(NW/2 + 22, '✎', settings.canvasBg === 'light' ? '#2E6FB8' : '#8FB9FF', () => openPerson(p.id));
-      mk(NW/2 - 22, '✕', '#E08A8A', (ig, tx) => {
-        if(!ig.dataset.arm){
-          ig.dataset.arm = '1'; tx.textContent = '!'; tx.setAttribute('fill', '#E05C5C');
-          setTimeout(() => { if(ig.dataset.arm){ delete ig.dataset.arm; tx.textContent = '✕'; tx.setAttribute('fill', '#E08A8A'); } }, 4000);
-          return;
-        }
-        removePerson(p.id);
-      });
     }
     node.addEventListener('click', e => { e.stopPropagation(); openPerson(p.id); });
     g.appendChild(node);
