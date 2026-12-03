@@ -816,7 +816,10 @@ function openPerson(id){
         <h2>${displayName(p)}</h2>
         <div class="sub">${chainOf(p)} · الجيل ${['الأول','الثاني','الثالث','الرابع','الخامس'][pos[p.id]?.level ?? 0] || ''}</div>
       </div>
-      <button class="btn ghost" id="closeP" aria-label="إغلاق">✕</button>
+      <div style="display:flex;gap:6px;align-items:flex-start">
+        ${canEditPerson(p.id) ? `<button class="btn ghost" id="editP" style="font-size:12px;padding:6px 10px">✎ تعديل</button>` : ''}
+        <button class="btn ghost" id="closeP" aria-label="إغلاق">✕</button>
+      </div>
     </div>
 
     <div class="chain">خط النسب: ${p.parentId ? chainOf(p) : 'الجد الأعلى للعائلة'}</div>
@@ -855,8 +858,8 @@ function openPerson(id){
       </div>
     </div>
 
-    <div class="card">
-      <h3>بيانات إضافية</h3>
+    <div class="card" id="editBox" style="display:none">
+      <h3>تعديل البيانات</h3>
       <div class="field"><label>الاسم</label><input id="epName" value="${p.name}"></div>
       <div class="field" style="margin-top:8px"><label>سنة الميلاد</label><select id="epBirth"><option value="">—</option>${opt(YEARS, p.birth ? String(p.birth) : '')}</select></div>
       <div class="field" style="margin-top:8px"><label>المدينة</label><select id="epCity"><option value="">—</option>${opt(CITIES, p.city)}</select></div>
@@ -897,6 +900,13 @@ function openPerson(id){
   $('#scrim').classList.add('on');
 
   $('#closeP').onclick = closePanel;
+  const eb = $('#editP'), ebox = $('#editBox');
+  if(eb && ebox) eb.onclick = () => {
+    const open = ebox.style.display === 'none';
+    ebox.style.display = open ? 'block' : 'none';
+    eb.textContent = open ? '✎ إخفاء التعديل' : '✎ تعديل';
+    if(open) ebox.scrollIntoView({behavior:'smooth', block:'start'});
+  };
   panel.querySelectorAll('[data-open]').forEach(b => b.onclick = () => openPerson(b.dataset.open));
 
   const delBtn = document.createElement('div');
