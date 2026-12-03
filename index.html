@@ -227,7 +227,7 @@
     <div class="card">
       <h3>إضافة فرد</h3>
       <div class="row">
-        <div class="field"><label>الاسم</label><input id="fName" placeholder="ثلاثي إن أمكن"></div>
+        <div class="field"><label>الاسم</label><input id="fName" placeholder="الاسم — يكفي الاسم الأول"></div>
         <div class="field" style="flex:0 0 110px"><label>الجنس</label><select id="fGender"><option value="m">ذكر</option><option value="f">أنثى</option></select></div>
       </div>
       <div class="row" style="margin-top:8px">
@@ -412,6 +412,12 @@ const $ = s => document.querySelector(s);
 const GEN_COLORS = ['#F0E1C4','#7FB2E5','#5B93D6','#3875B0','#2A5E93','#1E4A78','#173B60'];
 const byId = id => people.find(p => p.id === id);
 const kidsOf = id => people.filter(p => p.parentId === id);
+const descendantsOf = id => {
+  const out = [];
+  const walk = (i) => kidsOf(i).forEach(c => { out.push(c.id); walk(c.id); });
+  walk(id);
+  return out;
+};
 const spouseOf = id => people.find(p => p.spouseOf === id);
 const isFemale = p => p.gender === 'f';
 const ageOf = p => p.birth ? (2026 - p.birth) : null;
@@ -731,7 +737,7 @@ function openPerson(id){
     <div class="card" style="margin-top:14px">
       <h3>أضف علاقة</h3>
       <div class="row">
-        <div class="field"><label>الاسم</label><input id="npName" placeholder="ثلاثي إن أمكن"></div>
+        <div class="field"><label>الاسم</label><input id="npName" placeholder="الاسم"></div>
         <div class="field" style="flex:0 0 100px"><label>سنة الميلاد</label><select id="npBirth"><option value="">—</option>${opt(YEARS)}</select></div>
       </div>
       <div class="row" style="margin-top:8px">
@@ -747,12 +753,16 @@ function openPerson(id){
 
     <div class="card">
       <h3>بيانات إضافية</h3>
-      <div class="field"><label>الاسم الكامل</label><input id="epName" value="${p.name}"></div>
+      <div class="field"><label>الاسم</label><input id="epName" value="${p.name}"></div>
       <div class="field" style="margin-top:8px"><label>المدينة</label><select id="epCity"><option value="">—</option>${opt(CITIES, p.city)}</select></div>
       <div class="field" style="margin-top:8px"><label>الجنسية</label><select id="epNat">${opt(NATIONS, p.nationality || 'سعودي')}</select></div>
       <div class="field" style="margin-top:8px"><label>العمل</label><select id="epWork"><option value="">—</option>${opt(WORKS, p.work)}</select></div>
       <div class="field" style="margin-top:8px"><label>الجوال</label><input id="epPhone" inputmode="tel" value="${p.phone || ''}" placeholder="05xxxxxxxx"></div>
       <div class="field" style="margin-top:8px"><label>البريد</label><input id="epMail" inputmode="email" value="${p.email || ''}" placeholder="name@mail.com"></div>
+      <div class="field" style="margin-top:8px"><label>الأب — ينتقل فوقه في الشجرة</label>
+        <select id="epParent"><option value="">— بلا أب (جذر) —</option>${people.filter(x => x.id !== p.id && !descendantsOf(p.id).includes(x.id) && !x.spouseOf).map(x => `<option value="${x.id}"${p.parentId === x.id ? ' selected' : ''}>${displayName(x)}</option>`).join('')}</select>
+      </div>
+      <div class="acts"><button class="btn ghost" id="epNewFather">＋ أب جديد فوقه</button></div>
       <div class="field" style="margin-top:8px"><label>الأم (اختياري)</label><select id="epMother"><option value="">—</option>${people.filter(x => x.gender === 'f' && x.id !== p.id).map(x => `<option value="${x.id}"${p.motherId === x.id ? ' selected' : ''}>${displayName(x)}</option>`).join('')}</select></div>
       <label style="display:flex;gap:8px;align-items:center;margin-top:10px;font-size:13px;color:var(--cream)"><input type="checkbox" id="epDead" ${p.dead ? 'checked' : ''} style="width:17px;height:17px"> متوفى — يظهر بإطار أسود</label>
       <div class="acts"><button class="btn gold" id="epSave">حفظ</button></div>
@@ -806,12 +816,23 @@ function openPerson(id){
       if(newName) p.name = newName;
       p.city = $('#epCity').value;
       p.nationality = $('#epNat').value;
+      p.parentId = $('#epParent').value || null;
       p.motherId = $('#epMother').value || null;
       p.dead = $('#epDead').checked;
       p.work = $('#epWork').value;
       p.phone = $('#epPhone').value.trim();
       p.email = $('#epMail').value.trim();
       saveP(); addLog('تعديل بيانات', p.name); render(); openPerson(p.id); toast('حُفظت البيانات');
+    };
+    const nf = $('#epNewFather');
+    if(nf) nf.onclick = () => {
+      const g = { id: uid(), name: 'الأب', gender: 'm', parentId: p.parentId || null };
+      people.push(g);
+      p.parentId = g.id;
+      if(p.gender === 'f') { /* keep her name as is */ }
+      saveP(); addLog('أب جديد', p.name); render(); openPerson(g.id);
+      const inp = $('#epName'); if(inp){ inp.focus(); inp.select(); }
+      toast('أُضيف فوقه — اكتب اسمه واحفظ');
     };
     const ph = $('#pPhoto');
     const show = $('#pShow');
