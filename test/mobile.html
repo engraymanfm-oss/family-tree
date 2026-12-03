@@ -1,11 +1,13 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head><meta charset="utf-8"><title>معاينة الجوال</title>
-<style>body{margin:0;background:#101418;display:flex;gap:24px;justify-content:center;padding:20px;font-family:sans-serif}
+<style>body{margin:0;background:#101418;display:flex;gap:20px;justify-content:center;padding:16px;font-family:sans-serif}
 iframe{border:1px solid #333;border-radius:12px;background:#000}</style></head>
 <body>
-<iframe id="a" width="390" height="844"></iframe>
-<iframe id="b" width="390" height="844"></iframe>
-<script>var q="?cb="+Date.now();document.getElementById("a").src="../index.html"+q;document.getElementById("b").src="../index.html"+q+"#2";</script>
+<iframe id="m1" width="390" height="844"></iframe>
+<script>
+  var q = '?cb=' + Date.now();
+  document.getElementById('m1').src = '../index.html' + q;
+</script>
 </body>
 </html>

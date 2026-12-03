@@ -476,7 +476,7 @@ const NW = 168, NH = 104;
 const FRAME = { m:'#2E6FB8', f:'#C57F9C', dead:'#0A0A0C' };
 function frameColor(p){ return p.dead ? FRAME.dead : (p.gender === 'f' ? FRAME.f : FRAME.m); }
 const rootPerson = () => people.find(p => !p.parentId && !p.spouseOf) || people[0];
-let view = settings.zoom || { s:1, tx:0, ty:0 };
+let view = { s: window.innerWidth < 900 ? .72 : 1, tx: 0, ty: 0 };
 let selected = null;
 
 function render(){
@@ -600,7 +600,6 @@ function syncAdminPick(){
 function applyView(){
   const g = $('#tree g');
   if(g) g.setAttribute('transform', `translate(${view.tx} ${view.ty}) scale(${view.s})`);
-  settings.zoom = view; saveS();
 }
 
 let userZoomed = false;
