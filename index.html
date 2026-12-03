@@ -95,8 +95,9 @@
     0%,100%{filter:drop-shadow(0 0 5px rgba(31,107,255,.55)) drop-shadow(0 0 12px rgba(58,140,255,.28))}
     50%{filter:drop-shadow(0 0 13px rgba(58,140,255,.95)) drop-shadow(0 0 26px rgba(31,107,255,.5))}
   }
-  .node.founder rect{stroke:#1F6BFF; stroke-width:2.2; animation:founderPulse 3.4s ease-in-out infinite}
-  .node.founder text.nm{fill:#9CC4FF; filter:drop-shadow(0 0 6px rgba(58,140,255,.8))}
+  .node.founder .ring{stroke:#1F6BFF; animation:founderPulse 3.2s ease-in-out infinite}
+  @keyframes goldRun{ from{stroke-dashoffset:0} to{stroke-dashoffset:-204} }
+  .node .ringGold{ animation:goldRun 3.4s linear infinite; filter:drop-shadow(0 0 4px rgba(232,200,106,.9)) }
 
   .card{background:linear-gradient(180deg, rgba(8,59,113,.42), rgba(0,34,75,.28)); border:1px solid var(--line); border-radius:16px; padding:14px; margin-bottom:12px}
   .card h3{margin:0 0 10px; font-size:15px; color:var(--gold); font-weight:600}
@@ -557,10 +558,20 @@ function avatarNode(p, color){
   }
   const ring = document.createElementNS('http://www.w3.org/2000/svg','circle');
   ring.setAttribute('r', R); ring.setAttribute('fill','none');
-  ring.setAttribute('stroke', color);
+  ring.setAttribute('stroke', isFounder ? '#1F6BFF' : color);
   ring.setAttribute('stroke-width', p.dead ? 4 : 3.4);
   ring.setAttribute('class', 'ring' + (isFounder ? ' founder' : ''));
   g.appendChild(ring);
+  if(isFounder){
+    const arc = document.createElementNS('http://www.w3.org/2000/svg','circle');
+    arc.setAttribute('r', R); arc.setAttribute('fill','none');
+    arc.setAttribute('stroke', '#E8C86A');
+    arc.setAttribute('stroke-width', 3.6);
+    arc.setAttribute('stroke-linecap','round');
+    arc.setAttribute('stroke-dasharray','52 157');
+    arc.setAttribute('class','ringGold');
+    g.appendChild(arc);
+  }
   return g;
 }
 function avatarHTML(p){
@@ -732,23 +743,23 @@ function render(){
       const mk = (x, glyph, cls, act) => {
         const ig = document.createElementNS(NS,'g');
         ig.setAttribute('class','ic');
-        ig.setAttribute('transform', `translate(${x} 20)`);
+        ig.setAttribute('transform', `translate(${x} 24)`);
         const bg = document.createElementNS(NS,'circle');
-        bg.setAttribute('r', 13);
+        bg.setAttribute('r', 11);
         bg.setAttribute('fill', settings.canvasBg === 'light' ? 'rgba(255,255,255,.92)' : 'rgba(4,18,34,.9)');
         bg.setAttribute('stroke', settings.canvasBg === 'light' ? 'rgba(11,60,122,.22)' : 'rgba(240,225,196,.35)');
         ig.appendChild(bg);
         const tx = document.createElementNS(NS,'text');
         tx.setAttribute('text-anchor','middle'); tx.setAttribute('y', 5);
-        tx.setAttribute('font-size','14'); tx.setAttribute('fill', cls);
+        tx.setAttribute('font-size','12.5'); tx.setAttribute('fill', cls);
         tx.textContent = glyph;
         ig.appendChild(tx);
         ig.style.cursor = 'pointer';
         ig.addEventListener('click', e => { e.stopPropagation(); act(ig, tx); });
         node.appendChild(ig);
       };
-      mk(NW - 20, '✎', settings.canvasBg === 'light' ? '#2E6FB8' : '#8FB9FF', () => openPerson(p.id));
-      mk(26, '✕', '#E08A8A', (ig, tx) => {
+      mk(NW/2 + 26, '✎', settings.canvasBg === 'light' ? '#2E6FB8' : '#8FB9FF', () => openPerson(p.id));
+      mk(NW/2 - 26, '✕', '#E08A8A', (ig, tx) => {
         if(!ig.dataset.arm){
           ig.dataset.arm = '1'; tx.textContent = '!'; tx.setAttribute('fill', '#E05C5C');
           setTimeout(() => { if(ig.dataset.arm){ delete ig.dataset.arm; tx.textContent = '✕'; tx.setAttribute('fill', '#E08A8A'); } }, 4000);
