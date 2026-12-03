@@ -4,7 +4,8 @@
 <style>body{margin:0;background:#101418;display:flex;gap:24px;justify-content:center;padding:20px;font-family:sans-serif}
 iframe{border:1px solid #333;border-radius:12px;background:#000}</style></head>
 <body>
-<iframe src="../index.html" width="390" height="844"></iframe>
-<iframe src="../index.html#2" width="390" height="844"></iframe>
+<iframe id="a" width="390" height="844"></iframe>
+<iframe id="b" width="390" height="844"></iframe>
+<script>var q="?cb="+Date.now();document.getElementById("a").src="../index.html"+q;document.getElementById("b").src="../index.html"+q+"#2";</script>
 </body>
 </html>
