@@ -542,6 +542,19 @@ const opt = (arr, cur) => arr.map(v => `<option value="${v}"${v === cur ? ' sele
 const NW = 176, NH = 156;
 const MOM_HEARTS = ['#F06292','#4DD0E1','#BA68C8','#FFB74D','#81C784','#9575CD','#FF8A65'];
 function momColor(id){ let h = 7; for(const ch of String(id)) h = (h * 31 + ch.charCodeAt(0)) % 9973; return MOM_HEARTS[h % MOM_HEARTS.length]; }
+/* قلوب الفرد: قلب لكل علاقة أمومة/زوجية — تُرسم فوق منتصف إطار الصورة */
+function heartsOf(p){
+  if(!p) return [];
+  const out = [];
+  const momOf = p.motherId ? byId(p.motherId) : null;
+  if(momOf) out.push({ color: momColor(momOf.id), title: 'الأم: ' + displayName(momOf) });
+  // قلب الأم يظهر لها متى كانت أمّاً لفرد مسجّل — بصلة الأم أو بصلة الأب — لا للأبناء وحدهم
+  const isMom = p.gender === 'f' && (kidsOf(p.id).length > 0 || people.some(k => k.motherId === p.id));
+  if(!p.spouseOf && isMom) out.push({ color: momColor(p.id), title: 'أم' });
+  const mutual = p.partnerId && (people.find(x => x.id === p.partnerId) || {}).partnerId === p.id;
+  if(mutual) out.push({ color: '#F2D98C', title: 'زوج/زوجة' });
+  return out;
+}
 
 const SIL_M = '<path d="M16 9.4a4.3 4.3 0 1 1 0 8.6 4.3 4.3 0 0 1 0-8.6Z" fill="#7C8DA6"/><path d="M6.6 27.4c1.3-4.7 5-7.2 9.4-7.2s8.1 2.5 9.4 7.2Z" fill="#7C8DA6"/>';
 const SIL_F = '<path d="M16 8.6c3.4 0 5.9 2.6 5.9 6.1 0 2.2-.7 4.2-1.7 5.9h-8.4c-1-1.7-1.7-3.7-1.7-5.9 0-3.5 2.5-6.1 5.9-6.1Z" fill="#C7AE86"/><path d="M16 8.6c-4.9 0-8.2 3.4-8.2 8.2 0 3.6 1.3 6.6 2.4 8.7h11.6c1.1-2.1 2.4-5.1 2.4-8.7 0-4.8-3.3-8.2-8.2-8.2Z" fill="none" stroke="#C7AE86" stroke-width="1.6" opacity=".85"/><path d="M7.4 27.4c1.5-4.4 4.7-6.9 8.6-6.9s7.1 2.5 8.6 6.9Z" fill="#C7AE86"/>';
@@ -654,7 +667,9 @@ function render(){
   people.forEach(p => {
     if(!p.parentId || !pos[p.id] || !pos[p.parentId]) return;
     const a = pos[p.parentId], b = pos[p.id];
-    const x1 = a.px + NW/2, y1 = a.py + NH - 4, x2 = b.px + NW/2, y2 = b.py + 6;
+    const x1 = a.px + NW/2, y1 = a.py + NH - 4, x2 = b.px + NW/2;
+    // الطفل الذي فوق إطاره قلوب: ينتهي الخط فوقها حتى لا يتعارض معها
+    const y2 = b.py + (heartsOf(p).length ? -14 : 6);
     const my = (y1 + y2) / 2;
     const path = document.createElementNS(NS,'path');
     path.setAttribute('d', `M${x1} ${y1} C${x1} ${my} ${x2} ${my} ${x2} ${y2}`);
@@ -740,14 +755,7 @@ function render(){
     node.appendChild(nm);
 
     /* القلوب: فوق منتصف إطار الصورة، بنفس لونها متوهجة ونابضة */
-    const hearts = [];
-    const momOf = p.motherId ? byId(p.motherId) : null;
-    if(momOf) hearts.push({ color: momColor(momOf.id), title: 'الأم: ' + displayName(momOf) });
-    /* قلب الأم: يظهر لها متى كانت أمّاً لفرد مسجّل — بصلة الأم أو بصلة الأب — وليس للأبناء فقط */
-    const isMotherOfSomeone = p.gender === 'f' && (kidsOf(p.id).length > 0 || people.some(k => k.motherId === p.id));
-    if(!p.spouseOf && isMotherOfSomeone) hearts.push({ color: momColor(p.id), title: 'أم' });
-    const mutual = p.partnerId && (people.find(x => x.id === p.partnerId) || {}).partnerId === p.id;
-    if(mutual) hearts.push({ color: '#F2D98C', title: 'زوج/زوجة' });
+    const hearts = heartsOf(p);
     if(hearts.length){
       const GAP = 20, BY = 2;      // BY: خط قاعدة القلب — يستقر فوق إطار الصورة في المنتصف
       hearts.forEach((h, i) => {
