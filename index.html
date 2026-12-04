@@ -1657,7 +1657,7 @@ $('#evSave').onclick = () => {
   events.push({ id: uid(), title, date: $('#evDate').value, place, attendees: att });
   saveE();
   $('#evTitle').value = ''; $('#evDate').value = ''; $('#evPlace').value = '';
-  addLog('مناسبة', title + (place ? ' — ' + place : '')); renderEvents(); toast('سُجّلت المناسبة');
+  addLog('مناسبة', title + (place ? ' · ' + place : '')); renderEvents(); toast('سُجّلت المناسبة');
 };
 
 /* ---------- gifts ---------- */
@@ -1690,6 +1690,7 @@ function renderGifts(){
   box.innerHTML = people.filter(p => p.phone && !p.spouseOf)
     .map(p => `<span class="chip" data-id="${p.id}">${displayName(p)}</span>`).join('');
   box.querySelectorAll('.chip').forEach(c => c.onclick = () => c.classList.toggle('on'));
+  if(!box.children.length) box.innerHTML = '<div class="empty">ما فيه أفراد مسجّل لهم رقم جوال — أضف الرقم من بطاقة الفرد ليظهر هنا.</div>';
   const sel = $('#gSender');
   if(sel){
     const keep = sel.value;
