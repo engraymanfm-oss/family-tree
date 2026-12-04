@@ -6384,22 +6384,28 @@ const payloadCount = p => {
 };
 /* هل تسمح السحابة بالرفع فوق مالك آخر؟ (يفكّ التشفير إن كان مفتوحًا فقط) */
 async function ownerUploadBlock(rowPayload){
-  if(!rowPayload || typeof rowPayload !== 'object') return '';
+  if(!rowPayload || typeof rowPayload !== 'object') return { block:'' };
   let rp = rowPayload;
   if(rp.enc === '1'){
-    if(!ENC_KEY) return 'النسخة السحابية مشفّرة وتحمل حساب مالك — افتح التشفير بكلمة المرور أولًا (لوحة الأدمن ← Supabase) ثم أعد المزامنة';
+    /* نسخة مشفّرة: لا يُرفع فوقها إلا بعد فتح التشفير بكلمة المرور (إثبات الانتماء للعائلة) */
+    if(!ENC_KEY) return { block:'النسخة السحابية مشفّرة وتحمل حساب مالك — افتح التشفير بكلمة المرور أولًا (لوحة الأدمن ← المزامنة) ثم أعد المزامنة' };
     try{ rp = await encUnpack(rp); }
-    catch(e){ return 'تعذّر فك تشفير النسخة السحابية — لم يُرفع شيء'; }
+    catch(e){ return { block:'تعذّر فك تشفير النسخة السحابية — لم يُرفع شيء' }; }
+    const ro = rp && rp.auth && rp.auth.owner;
+    const lo = AUTH.owner;
+    if(ro && ro.hash && !(lo && lo.hash && String(lo.hash) === String(ro.hash))){
+      return { block:'', warn:'النسخة السحابية كانت تحمل مالكًا آخر — تُستبدل الآن بحساب المالك في هذا الجهاز بعد فتح التشفير بكلمة المرور' };
+    }
+    return { block:'' };
   }
+  /* نسخة غير مشفّرة: لا يُرفع فوق مالك آخر أبدًا */
   const ro = rp && rp.auth && rp.auth.owner;
   const lo = AUTH.owner;
   const roHash = ro && ro.hash ? String(ro.hash) : '';
-  if(!roHash) return '';
-  if(lo && lo.hash && String(lo.hash) === roHash) return '';
+  if(!roHash) return { block:'' };
+  if(lo && lo.hash && String(lo.hash) === roHash) return { block:'' };
   const who = ro.name ? '«' + ro.name + '»' : 'آخر';
-  return lo && lo.hash
-    ? 'النسخة السحابية تحمل حساب مالك ' + who + ' — لا يُرفع فوقه من هذا الجهاز. سجّل الدخول بحساب المالك السحابي، أو استخدم مساحة عمل أخرى.'
-    : 'النسخة السحابية تحمل حساب مالك ' + who + ' — أعدّ حساب المالك على هذا الجهاز ومطابقته، أو سجّل الدخول بحساب المالك، ولا يُرفع فوقه بلا ذلك.';
+  return { block:'النسخة السحابية تحمل حساب مالك ' + who + ' — لا يُرفع فوقه من هذا الجهاز. سجّل الدخول بحساب المالك السحابي، أو فعّل التشفير وافتحه بكلمة المرور ثم أعد المزامنة، أو استخدم مساحة عمل أخرى.' };
 }
 /* نافذة اختيار بين نسخة السحابة ونسخة الجهاز (B2) */
 function askSyncChoice(p, remoteAt, localAt){
@@ -6534,11 +6540,13 @@ async function cloudPush(opts){
     if(got.error) throw new Error(got.error);
     /* لا يُرفع فوق مالك آخر في السحابة (B4): إن كانت النسخة مشفّرة فلا بد من فتحها
        بكلمة المرور أولًا حتى نتأكد أن المالك نفسه، وإلا يُرفض الرفع برسالة واضحة. */
-    const ownBlock = await ownerUploadBlock(got.row && got.row.payload);
-    if(ownBlock){
-      SYNC.ok = false; SYNC.msg = ownBlock; saveSync(); paintCloud();
-      return { ok:false, error: ownBlock };
+    const guard = await ownerUploadBlock(got.row && got.row.payload);
+    if(guard && guard.block){
+      SYNC.ok = false; SYNC.msg = guard.block; saveSync(); paintCloud();
+      if(!SYNC.ownerWarned){ SYNC.ownerWarned = true; toast(guard.block); }
+      return { ok:false, error: guard.block };
     }
+    if(guard && guard.warn && !SYNC.ownerWarned){ SYNC.ownerWarned = true; toast(guard.warn); }
     let res;
     if(got.row && got.row.id != null){
       res = await sbFetch(target + '?workspace_key=eq.' + encodeURIComponent(cloudWs()), {
@@ -6558,7 +6566,7 @@ async function cloudPush(opts){
     const changedDuringPush = Number(SYNC.at) > p.updatedAt;
     if(!changedDuringPush){ SYNC.at = p.updatedAt; SYNC.dirty = false; }
     SYNC.uploadAt = Date.now();
-    SYNC.ok = true; SYNC.msg = '';
+    SYNC.ok = true; SYNC.msg = ''; SYNC.ownerWarned = false;
     saveSync(); paintCloud();
     if(SYNC.dirty) scheduleCloudPush();
     return { ok:true };
