@@ -409,9 +409,9 @@
       <div class="field" style="margin-top:10px"><label>النص</label>
         <textarea id="gText" rows="6" placeholder="اختر قالبًا فوق ويظهر هنا — وتقدر تعدّل"></textarea>
       </div>
-      <div class="field" style="margin-top:10px"><label>مرسل الدعوة</label>
-        <select id="gSender"><option value="">— بلا —</option></select>
-        <div class="note" style="margin-top:6px">يُضاف تلقائيًا أسفل الرسالة بعد سطرين فارغين: «مرسل الدعوة: الاسم».</div>
+      <div style="margin-top:10px"><label style="font-size:11.5px;color:var(--dim)">مرسل الدعوة — اختر شخصًا أو أكثر</label>
+        <div class="chipSelect" id="gSender"></div>
+        <div class="note" style="margin-top:6px">يُضاف تلقائيًا أسفل الرسالة بعد سطرين فارغين: «مرسل الدعوة: الاسم» لشخص واحد، و«مرسلو الدعوة: الاسم ١، الاسم ٢» لأكثر من شخص.</div>
       </div>
       <div style="margin-top:10px"><label style="font-size:11.5px;color:var(--dim)">المستلمون</label>
         <div class="chipSelect" id="gPeople"></div>
@@ -1662,27 +1662,35 @@ $('#evSave').onclick = () => {
 
 /* ---------- gifts ---------- */
 const SENDER_TAG = 'مرسل الدعوة:';
-/* حذف سطر التوقيع إن وُجد في آخر النص، حتى لا يتكرر عند تغيير المرسل أو القالب */
+const SENDER_TAG_PL = 'مرسلو الدعوة:';
+/* حذف سطر التوقيع (المفرد أو الجماعي) إن وُجد في آخر النص، حتى لا يتكرر عند تغيير المرسل أو القالب */
 function stripSenderTag(text){
   return String(text == null ? '' : text)
-    .replace(/(?:^|\n+)[ \t]*مرسل الدعوة:[^\n]*\s*$/, '')
+    .replace(/(?:^|\n+)[ \t]*مرسلو? الدعوة:[^\n]*\s*$/, '')
     .replace(/\s+$/, '');
 }
-function senderPickHTML(keep){
+function senderChipsHTML(keepIds){
+  const keep = new Set(keepIds || []);
   const counts = {};
   people.forEach(p => { const n = displayName(p); counts[n] = (counts[n] || 0) + 1; });
   return people.map(p => {
     const n = displayName(p);
     const label = counts[n] > 1 && p.birth ? n + ' (' + p.birth + ')' : n;
-    return `<option value="${p.id}"${keep === p.id ? ' selected' : ''}>${label}</option>`;
+    return `<span class="chip${keep.has(p.id) ? ' on' : ''}" data-id="${p.id}">${label}</span>`;
   }).join('');
 }
-/* سطران فارغان ثم «مرسل الدعوة: الاسم» أسفل نص الرسالة */
+/* المرسلون المختارون بترتيب ظهورهم في القائمة */
+function senderIds(){
+  const box = $('#gSender'); if(!box) return [];
+  return [...box.querySelectorAll('.chip.on')].map(c => c.dataset.id).filter(id => byId(id));
+}
+/* سطران فارغان ثم «مرسل الدعوة: الاسم» — أو «مرسلو الدعوة: اسم، اسم» لأكثر من مرسل */
 function applySenderTag(){
-  const ta = $('#gText'), sel = $('#gSender'); if(!ta) return;
+  const ta = $('#gText'); if(!ta) return;
+  const names = senderIds().map(id => displayName(byId(id))).filter(Boolean);
   const base = stripSenderTag(ta.value);
-  const p = sel && sel.value ? byId(sel.value) : null;
-  const line = p ? SENDER_TAG + ' ' + displayName(p) : '';
+  const line = !names.length ? ''
+    : (names.length === 1 ? SENDER_TAG + ' ' + names[0] : SENDER_TAG_PL + ' ' + names.join('، '));
   ta.value = line ? (base ? base + '\n\n\n' + line : line) : base;
 }
 function renderGifts(){
@@ -1694,13 +1702,13 @@ function renderGifts(){
   const gl = $("#gLinks"); if(gl) gl.innerHTML = ""; /* روابط قديمة لمستلمين غير مختارين */
   const sel = $('#gSender');
   if(sel){
-    const keep = sel.value;
-    sel.innerHTML = '<option value="">— بلا —</option>' + senderPickHTML(keep);
-    if(keep && byId(keep)) sel.value = keep; else sel.value = '';
+    const keep = senderIds();
+    sel.innerHTML = senderChipsHTML(keep);
+    sel.querySelectorAll('.chip').forEach(c => c.onclick = () => { c.classList.toggle('on'); applySenderTag(); });
+    if(!sel.children.length) sel.innerHTML = '<div class="empty">ما فيه أفراد في هذه الشجرة بعد.</div>';
   }
 }
 $('#gTpl').onchange = e => { $('#gText').value = e.target.value; applySenderTag(); };
-$('#gSender').onchange = () => applySenderTag();
 $('#gMake').onclick = () => {
   const text = $('#gText').value.trim();
   const ids = [...$('#gPeople').querySelectorAll('.chip.on')].map(c => c.dataset.id);
