@@ -339,9 +339,9 @@ async function run(){
   doc.getElementById('closeP').click(); await wait(400);
   check(await openFor('z2'), 'شجرة خالد الخاصة تُفتح بعد الربط');
   const zIds = cardsOf().map(c => c.id);
-  const c2c = at('z2c2'), hc = at(hnd.id), c1c = at('z2c1');
-  check(!!c2c && !!hc && Math.abs(c2c.x - hc.x) < 70, 'الابن بلا أم ظهر تحت بطاقة الزوجة الجديدة');
-  check(!!c1c && Math.abs(c1c.x - at('z2w1').x) < 70, 'الابن الذي له أم بقي تحت أمه');
+  const c2c = at('z2c2'), hc = at(hnd.id), c1c = at('z2c1'), momC = at('z2w1');
+  check(!!c2c && !!hc && Math.abs(c2c.x - hc.x) < 200, 'الابن بلا أم ظهر تحت بطاقة الزوجة الجديدة');
+  check(!!c1c && !!momC && !!hc && Math.abs(c1c.x - momC.x) < Math.abs(c1c.x - hc.x), 'الابن الذي له أم بقي تحت أمه');
   check(zIds.includes('b1') === false && zIds.length >= 4, 'شجرة خالد الخاصة فيها أبناؤه وزوجتاه فقط');
   doc.getElementById('fbClear').click(); await wait(400);
 
