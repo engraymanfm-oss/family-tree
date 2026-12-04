@@ -53,6 +53,20 @@
   }
 
   const q = location.search ? location.search + '&' : '?';
+  /* ?frame=390x844: تُفتح الشجرة داخل إطار بعرض محدّد لاختبار التخطيط الضيّق */
+  const fr = P.get('frame');
+  if(fr){
+    const [fw, fh] = fr.split('x').map(Number);
+    document.body.style.margin = '0';
+    document.body.style.padding = '0';
+    document.body.innerHTML = '';
+    const f = document.createElement('iframe');
+    f.id = 'fr';
+    f.style.cssText = 'border:0;display:block;margin:0 auto;background:#000;width:' + (fw || 390) + 'px;height:' + (fh || 844) + 'px';
+    f.src = '../index.html' + q + 't=' + Date.now();
+    document.body.appendChild(f);
+    return;
+  }
   location.replace('../index.html' + q + 't=' + Date.now());
 })();
 </script>
