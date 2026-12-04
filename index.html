@@ -8,6 +8,20 @@
 <link rel="icon" type="image/png" sizes="192x192" href="assets/icon-192.png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <meta name="theme-color" content="#00224B">
+<!-- سياسة أمان المحتوى: تُحدِّد مصادر الصفحة الحقيقية فقط — قوقل للدخول، Supabase للمزامنة، وwa.me لا يُحمَّل منه شيء.
+     كل السكربت والأنماط مضمّنة في هذا الملف، فيلزم 'unsafe-inline' لها. أي إضافة مصدر جديد للصفحة يجب أن تُضاف هنا. -->
+<meta http-equiv="Content-Security-Policy" content="
+  default-src 'self';
+  script-src 'self' 'unsafe-inline' https://accounts.google.com https://www.gstatic.com;
+  style-src 'self' 'unsafe-inline' https://accounts.google.com https://fonts.googleapis.com;
+  font-src 'self' data: https://fonts.gstatic.com https://accounts.google.com;
+  img-src 'self' data: blob: https://accounts.google.com https://*.gstatic.com https://*.googleusercontent.com;
+  connect-src 'self' https://accounts.google.com https://oauth2.googleapis.com https://gyufbddujnllmmahysdz.supabase.co https://*.supabase.co;
+  frame-src https://accounts.google.com;
+  object-src 'none';
+  base-uri 'self';
+  form-action 'self'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <style>
   :root{
     --navy:#0B3C7A; --dark:#00224B; --mid:#083B71; --light:#3875B0;
@@ -909,6 +923,25 @@
     <div class="genLegend" id="legend"></div>
   </section>
 
+  <div class="modalWrap" id="encModal" aria-hidden="true">
+    <div class="modalBox" role="dialog" aria-modal="true" aria-labelledby="encTitle" style="max-width:420px">
+      <div class="modalHead">
+        <div>
+          <h3 id="encTitle">🔒 فتح النسخة المشفّرة</h3>
+          <div class="modalSub">اكتب كلمة مرور التشفير الخاصة بعائلتك</div>
+        </div>
+        <button class="btn ghost closeBtn" id="encClose" aria-label="إغلاق">✕</button>
+      </div>
+      <div class="field" style="margin-top:6px"><label>كلمة مرور التشفير</label>
+        <input id="encPass" type="password" dir="ltr" autocomplete="current-password" spellcheck="false"></div>
+      <div class="note" id="encHint" style="margin-top:8px">تُستخدم في هذا المتصفح فقط، ولا تُرسل إلى أي مكان.</div>
+      <div class="acts" style="margin-top:10px">
+        <button class="btn gold" id="encUnlock">فتح</button>
+        <button class="btn ghost" id="encLater">لاحقًا</button>
+      </div>
+    </div>
+  </div>
+
   <div class="modalWrap" id="addModal" aria-hidden="true">
     <div class="modalBox" role="dialog" aria-modal="true" aria-labelledby="addTitle">
       <div class="modalHead">
@@ -1223,6 +1256,21 @@
           <input id="sbKey" dir="ltr" autocomplete="off" spellcheck="false" placeholder="sb_publishable_…"></div>
         <div class="field" style="margin-bottom:8px"><label>معرّف مساحة العمل (workspace_key)</label>
           <input id="sbWs" dir="ltr" autocomplete="off" spellcheck="false" placeholder="the-infinity-engineer"></div>
+        <div class="swRow" style="margin-top:6px">
+          <div class="swTxt">🔒 تشفير البيانات قبل الرفع<small>كلمة مرور التشفير تُشتق منها بالمتصفح ولا تُرفع ولا تُحفظ في السحابة. مع تشغيلها، الحمولة المرفوعة تصير نصًا مشفّرًا لا يُقرأ ولا يُعدّل من خارج العائلة.</small></div>
+          <button class="sw" id="sbEnc" role="switch" aria-checked="false" aria-label="تشفير البيانات قبل الرفع"></button>
+        </div>
+        <div id="sbEncBox" style="display:none;margin-top:6px">
+          <div class="field" style="margin-bottom:8px"><label>كلمة مرور التشفير</label>
+            <input id="sbEncPass" type="password" dir="ltr" autocomplete="new-password" spellcheck="false" placeholder="٨ أحرف على الأقل — احفظها في مكان آمن"></div>
+          <div class="field" style="margin-bottom:8px"><label>تأكيد كلمة المرور</label>
+            <input id="sbEncPass2" type="password" dir="ltr" autocomplete="new-password" spellcheck="false"></div>
+          <div class="acts" style="margin-top:4px">
+            <button class="btn gold" id="sbEncSave">تفعيل التشفير</button>
+            <button class="btn ghost" id="sbEncCancel">إلغاء</button>
+          </div>
+          <div class="note">لو نسيت كلمة المرور، البيانات المحفوظة على أجهزتك تبقى كما هي، لكن النسخة السحابية لا تُفتح — احفظها عندك.</div>
+        </div>
         <div class="acts" style="margin-top:10px">
           <button class="btn gold" id="sbSave">حفظ واختبار الاتصال</button>
           <button class="btn" id="sbNow">مزامنة الآن</button>
@@ -1605,9 +1653,16 @@ function findAccounts(){
 /* يقبل البصمة أياً كانت بيئة إنشائها: SHA-256 في https، أو البصمة البديلة في file:// */
 async function verifyPassword(pw, salt, hash){
   if(!hash) return false;
+  const h = String(hash);
   try{
-    if((await hashPassword(pw, salt || '')) === hash) return true;
-    return fnvPassword(pw, salt || '') === hash;
+    if(h.indexOf('pbkdf2:') === 0){
+      const parts = h.split(':');
+      const iter = parseInt(parts[1], 10) || PBKDF2_ITER;
+      const got = await pbkdf2Hex(pw, salt || '', iter);
+      return sameHash(got, parts.slice(2).join(':'));
+    }
+    if(h.indexOf('sha256:') === 0) return sameHash(await legacySha256(pw, salt || ''), h);
+    return sameHash(fnvPassword(pw, salt || ''), h);
   }catch(e){ return false; }
 }
 
@@ -1942,7 +1997,7 @@ const motherChoices = (excludeRoots, keepId, excludeId) => people.filter(x => x.
   && x.id !== excludeId
   && (!excludeRoots || !isRootPerson(x) || x.id === keepId));
 const motherPickHTML = (excludeRoots, keepId, excludeId) => motherChoices(excludeRoots, keepId, excludeId)
-  .map(x => `<option value="${x.id}"${keepId === x.id ? ' selected' : ''}>${displayName(x)}</option>`).join('');
+  .map(x => `<option value="${esc(x.id)}"${keepId === x.id ? ' selected' : ''}>${esc(displayName(x))}</option>`).join('');
 const showRow = (sel, on) => { const el = typeof sel === 'string' ? $(sel) : sel; if(el) el.style.display = on ? '' : 'none'; };
 const ageOf = p => p.birth ? (2026 - p.birth) : null;
 const isAdmin = () => ['super','admin'].includes(myRole());
@@ -2139,7 +2194,7 @@ function avatarNode(p, color, clipId){
   return g;
 }
 function avatarHTML(p){
-  if(p.photo && (p.gender !== 'f' || (p.showPhoto && !settings.hideFemalePhotos))) return `<img src="${p.photo}" alt="">`;
+  if(p.photo && (p.gender !== 'f' || (p.showPhoto && !settings.hideFemalePhotos))) return `<img src="${esc(p.photo)}" alt="">`;
   const inner = p.gender === 'f' ? SIL_F : SIL_M;
   return `<svg viewBox="0 0 32 32" width="100%" height="100%">${inner}</svg>`;
 }
@@ -2421,7 +2476,7 @@ function syncAdminPick(){
   const cur = settings.creatorId || '';
   ap.innerHTML = '<option value="">— بلا أدمن —</option>' + people
     .filter(x => !x.spouseOf)
-    .map(x => `<option value="${x.id}"${x.id === cur ? ' selected' : ''}>${displayName(x)}</option>`).join('');
+    .map(x => `<option value="${esc(x.id)}"${x.id === cur ? ' selected' : ''}>${esc(displayName(x))}</option>`).join('');
   ap.onchange = e => {
     settings.creatorId = e.target.value || null;
     const who = byId(settings.creatorId);
@@ -2653,7 +2708,7 @@ function motherOptionsHTML(personId, selectedId, excludeRoots){
   const wives = wivesOf(personId).filter(ok);
   const wifeIds = new Set(wives.map(w => w.id));
   const rest = people.filter(x => x.gender === 'f' && x.id !== personId && !wifeIds.has(x.id) && ok(x));
-  const row = x => `<option value="${x.id}"${selectedId === x.id ? ' selected' : ''}>${displayName(x)}</option>`;
+  const row = x => `<option value="${esc(x.id)}"${selectedId === x.id ? ' selected' : ''}>${esc(displayName(x))}</option>`;
   return (wives.length ? `<optgroup label="الزوجات">${wives.map(row).join('')}</optgroup>` : '') + rest.map(row).join('');
 }
 
@@ -2704,7 +2759,7 @@ function parentChoicesHTML(p, keepId){
   const motherChosen = !!keepObj && keepObj.gender === 'f';
   return people.filter(x => x.id !== p.id && !descendantsOf(p.id).includes(x.id) && !x.spouseOf
       && !(motherChosen && x.gender !== 'f' && isRootPerson(x)))
-    .map(x => `<option value="${x.id}"${keep === x.id ? ' selected' : ''}>${displayName(x)}</option>`).join('');
+    .map(x => `<option value="${esc(x.id)}"${keep === x.id ? ' selected' : ''}>${esc(displayName(x))}</option>`).join('');
 }
 
 /* حقول التعديل تتغيّر حسب الجذر: إن كان الأب هو الجذر ⇒ يختفي «اسم الأب من خارج الشجرة»
@@ -3540,7 +3595,7 @@ function openPerson(id){
   const spouseBtn = s => {
     const st = spouseStateOf(p.id, s.id);
     const cls = st === 'divorced' ? 'ex' : st === 'deceased' ? 'late' : 'now';
-    return `<span class="spPill ${cls}"><button class="linkbtn" data-open="${s.id}">${displayName(s)} ›</button><em>${spouseStateTag(p, s)}</em></span>`;
+    return `<span class="spPill ${cls}"><button class="linkbtn" data-open="${esc(s.id)}">${esc(displayName(s))} ›</button><em>${esc(spouseStateTag(p, s))}</em></span>`;
   };
   /* الأبناء: من يسجّله الأب عليه في الشجرة أو الأم عليها (motherId) أو الأب الخارجي (fatherId) */
   const kids = people.filter(k => !k.spouseOf && k.id !== p.id
@@ -3585,8 +3640,8 @@ function openPerson(id){
     <div class="pHead">
       <div class="avatar">${avatarHTML(p)}</div>
       <div style="flex:1">
-        <h2>${displayName(p)}</h2>
-        <div class="sub">${chainOf(p)} · الجيل ${['الأول','الثاني','الثالث','الرابع','الخامس'][pos[p.id]?.level ?? 0] || ''}</div>
+        <h2>${esc(displayName(p))}</h2>
+        <div class="sub">${esc(chainOf(p))} · الجيل ${['الأول','الثاني','الثالث','الرابع','الخامس'][pos[p.id]?.level ?? 0] || ''}</div>
       </div>
       <div style="display:flex;gap:6px;align-items:flex-start">
         ${p.spouseOf ? `<button class="btn ghost" id="openMiniBtn" style="font-size:12px;padding:6px 10px">${p.gender === 'f' ? 'شجرتها' : 'شجرته'}</button>` : ''}
@@ -3595,12 +3650,12 @@ function openPerson(id){
       </div>
     </div>
 
-    <div class="chain">خط النسب: ${p.parentId ? chainOf(p) : (p.gender === 'f' ? 'الأصل الأعلى للعائلة' : 'الجد الأعلى للعائلة')}</div>
+    <div class="chain">خط النسب: ${p.parentId ? esc(chainOf(p)) : (p.gender === 'f' ? 'الأصل الأعلى للعائلة' : 'الجد الأعلى للعائلة')}</div>
 
-    ${p.birth ? `<div class="kv"><span>الميلاد</span><span>${p.birth} · ${ageOf(p)} سنة</span></div>` : ''}
-    ${p.city ? `<div class="kv"><span>السكن</span><span>${p.city}</span></div>` : ''}
-    <div class="kv"><span>الجنسية</span><span>${p.nationality || 'سعودي'}</span></div>
-    ${p.work ? `<div class="kv"><span>العمل</span><span>${p.work}</span></div>` : ''}
+    ${p.birth ? `<div class="kv"><span>الميلاد</span><span>${esc(p.birth)} · ${esc(ageOf(p))} سنة</span></div>` : ''}
+    ${p.city ? `<div class="kv"><span>السكن</span><span>${esc(p.city)}</span></div>` : ''}
+    <div class="kv"><span>الجنسية</span><span>${esc(p.nationality || 'سعودي')}</span></div>
+    ${p.work ? `<div class="kv"><span>العمل</span><span>${esc(p.work)}</span></div>` : ''}
     ${curSpouses.length ? `<div class="kv"><span>${spouseLabel}</span><span class="spList">${curSpouses.map(spouseBtn).join('')}</span></div>` : ''}
     ${exSpouses.length ? `<div class="kv"><span>${female ? 'الطلاق' : 'الطليقات'}</span><span class="spList">${exSpouses.map(spouseBtn).join('')}</span></div>` : ''}
     <div class="kv"><span>الأبناء</span><span>${kids.length || '—'}</span></div>
@@ -3608,26 +3663,26 @@ function openPerson(id){
       const m = k.motherId ? byId(k.motherId) : null;
       const mn = m && m.id !== p.id ? displayName(m).split(' ')[0] : '';
       const note = mn ? 'من ' + mn : (k.birth ? String(k.birth) : '');
-      return `<div class="kidRow"><button class="kidOpen" data-open="${k.id}"><span>${displayName(k)}</span><em>${note}</em></button></div>`;
+      return `<div class="kidRow"><button class="kidOpen" data-open="${esc(k.id)}"><span>${esc(displayName(k))}</span><em>${esc(note)}</em></button></div>`;
     }).join('')}</div>` : ''}
-    ${momNode ? `<div class="kv"><span>الأم</span><span><button class="linkbtn" data-open="${momNode.id}">${displayName(momNode)} ›</button></span></div>` : (extMom ? `<div class="kv"><span>الأم (من خارج الشجرة)</span><span>${extMom}</span></div>` : '')}
-    ${dadNode ? `<div class="kv"><span>الأب</span><span><button class="linkbtn" data-open="${dadNode.id}">${displayName(dadNode)} ›</button></span></div>` : ((p.externalFatherName || '').trim() ? `<div class="kv"><span>الأب (من خارج الشجرة)</span><span>${p.externalFatherName}</span></div>` : '')}
-    <div class="kv"><span>الإخوة والأخوات${sibs.length ? ` (${sibs.length})` : ''}</span><span style="display:flex;gap:3px;flex-wrap:wrap;justify-content:flex-start">${sibs.length ? sibs.map(s => `<button class="linkbtn" data-open="${s.id}">${displayName(s)} ›</button>`).join('<em style="font-style:normal;opacity:.35">·</em>') : '—'}</span></div>
+    ${momNode ? `<div class="kv"><span>الأم</span><span><button class="linkbtn" data-open="${esc(momNode.id)}">${esc(displayName(momNode))} ›</button></span></div>` : (extMom ? `<div class="kv"><span>الأم (من خارج الشجرة)</span><span>${esc(extMom)}</span></div>` : '')}
+    ${dadNode ? `<div class="kv"><span>الأب</span><span><button class="linkbtn" data-open="${esc(dadNode.id)}">${esc(displayName(dadNode))} ›</button></span></div>` : ((p.externalFatherName || '').trim() ? `<div class="kv"><span>الأب (من خارج الشجرة)</span><span>${esc(p.externalFatherName)}</span></div>` : '')}
+    <div class="kv"><span>الإخوة والأخوات${sibs.length ? ` (${sibs.length})` : ''}</span><span style="display:flex;gap:3px;flex-wrap:wrap;justify-content:flex-start">${sibs.length ? sibs.map(s => `<button class="linkbtn" data-open="${esc(s.id)}">${esc(displayName(s))} ›</button>`).join('<em style="font-style:normal;opacity:.35">·</em>') : '—'}</span></div>
     <div class="kv"><span>الأعمام / العمات</span><span>${kinCount('الأعمام', 'العمات', malesIn(dadSibs), femalesIn(dadSibs))}</span></div>
     <div class="kv"><span>الأخوال / الخالات</span><span>${kinCount('الأخوال', 'الخالات', malesIn(momSibs), femalesIn(momSibs))}</span></div>
     ${grand.grandpas.length ? `<div class="kv"><span>الجد</span><span style="display:flex;gap:3px;flex-wrap:wrap;justify-content:flex-start">${grand.grandpas.map(g => g.node
-      ? `<button class="linkbtn" data-open="${g.node.id}">${displayName(g.node)} <em style="font-style:normal;font-size:10.5px;opacity:.6">${g.label}</em> ›</button>`
-      : `<span>${g.name} <em style="font-style:normal;font-size:10.5px;opacity:.6">${g.label} · خارج الشجرة</em></span>`).join('<em style="font-style:normal;opacity:.35">·</em>')}</span></div>` : ''}
+      ? `<button class="linkbtn" data-open="${esc(g.node.id)}">${esc(displayName(g.node))} <em style="font-style:normal;font-size:10.5px;opacity:.6">${esc(g.label)}</em> ›</button>`
+      : `<span>${esc(g.name)} <em style="font-style:normal;font-size:10.5px;opacity:.6">${esc(g.label)} · خارج الشجرة</em></span>`).join('<em style="font-style:normal;opacity:.35">·</em>')}</span></div>` : ''}
     ${grand.grandmas.length ? `<div class="kv"><span>الجدة</span><span style="display:flex;gap:3px;flex-wrap:wrap;justify-content:flex-start">${grand.grandmas.map(g => g.node
-      ? `<button class="linkbtn" data-open="${g.node.id}">${displayName(g.node)} <em style="font-style:normal;font-size:10.5px;opacity:.6">${g.label}</em> ›</button>`
-      : `<span>${g.name} <em style="font-style:normal;font-size:10.5px;opacity:.6">${g.label} · خارج الشجرة</em></span>`).join('<em style="font-style:normal;opacity:.35">·</em>')}</span></div>` : ''}
-    ${extraRoot ? `<div class="kv"><span>الأصل في الشجرة</span><span><button class="linkbtn" data-open="${extraRoot.id}">${displayName(extraRoot)} ›</button></span></div>` : ''}
+      ? `<button class="linkbtn" data-open="${esc(g.node.id)}">${esc(displayName(g.node))} <em style="font-style:normal;font-size:10.5px;opacity:.6">${esc(g.label)}</em> ›</button>`
+      : `<span>${esc(g.name)} <em style="font-style:normal;font-size:10.5px;opacity:.6">${esc(g.label)} · خارج الشجرة</em></span>`).join('<em style="font-style:normal;opacity:.35">·</em>')}</span></div>` : ''}
+    ${extraRoot ? `<div class="kv"><span>الأصل في الشجرة</span><span><button class="linkbtn" data-open="${esc(extraRoot.id)}">${esc(displayName(extraRoot))} ›</button></span></div>` : ''}
     ${p.dead ? `<div class="kv"><span>الحالة</span><span class="pill">${p.gender === 'f' ? 'رحمها الله' : 'رحمه الله'}</span></div>` : ''}
 
     <div class="acts">
-      ${p.phone ? `<a class="btn" href="tel:${p.phone}">اتصال</a>` : ''}
-      ${p.phone ? `<a class="btn ghost" href="https://wa.me/${p.phone.replace(/[^0-9]/g,'')}" target="_blank" rel="noopener noreferrer">واتساب</a>` : ''}
-      ${p.email ? `<a class="btn ghost" href="mailto:${p.email}">بريد</a>` : ''}
+      ${p.phone ? `<a class="btn" href="tel:${esc(p.phone)}">اتصال</a>` : ''}
+      ${p.phone ? `<a class="btn ghost" href="https://wa.me/${esc(String(p.phone).replace(/[^0-9]/g,''))}" target="_blank" rel="noopener noreferrer">واتساب</a>` : ''}
+      ${p.email ? `<a class="btn ghost" href="mailto:${esc(p.email)}">بريد</a>` : ''}
     </div>
     ${''}
 
@@ -3642,12 +3697,12 @@ function openPerson(id){
         ${female ? '' : `<div class="field"><label>الأم (اختياري)</label><select id="npMother"><option value="">—</option>${motherOptionsHTML(p.id, defaultMomId, true)}</select></div>`}
         <div class="field" style="flex:0 0 120px;justify-content:flex-end"><label style="display:flex;gap:7px;align-items:center"><input type="checkbox" id="npDead" style="width:17px;height:17px"> متوفى</label></div>
       </div>
-      ${(!female && wifeList.length) ? `<div class="note">الأم تُسجَّل تلقائياً: ${displayName(wifeList.find(w => spouseStateOf(p.id, w.id) === 'active') || wifeList[0])}${wifeList.length > 1 ? ' (أولى ' + wifeList.length + ' زوجات)' : ''} — غيّرها إن كانت أم الابن/البنت مختلفة.</div>` : ''}
+      ${(!female && wifeList.length) ? `<div class="note">الأم تُسجَّل تلقائياً: ${esc(displayName(wifeList.find(w => spouseStateOf(p.id, w.id) === 'active') || wifeList[0]))}${wifeList.length > 1 ? ' (أولى ' + wifeList.length + ' زوجات)' : ''} — غيّرها إن كانت أم الابن/البنت مختلفة.</div>` : ''}
       ${female ? `
         ${husList.length
-          ? `<div class="note">أبناؤها يُسجَّلون تلقائياً على زوجها: ${displayName(husList[0])} — لا حاجة لتسجيل الأب في كل بطاقة.</div>`
-          : `<div class="row" style="margin-top:8px"><div class="field"><label>الأب (من خارج الشجرة) — اختياري</label><input id="npExtDad" value="${defaultExtDad}" placeholder="اسم الأب — يُسجَّل في بطاقة الابن/البنت"></div></div>`}` : `<div class="row" style="margin-top:8px">
-        <div class="field"><label>أو اكتب اسم الأم (اختياري)</label><input id="npMotherName" value="${defaultExtMom}" placeholder="اسم الأم إن لم تكن في القائمة — يُسجَّل في بطاقة الابن/البنت"></div>
+          ? `<div class="note">أبناؤها يُسجَّلون تلقائياً على زوجها: ${esc(displayName(husList[0]))} — لا حاجة لتسجيل الأب في كل بطاقة.</div>`
+          : `<div class="row" style="margin-top:8px"><div class="field"><label>الأب (من خارج الشجرة) — اختياري</label><input id="npExtDad" value="${esc(defaultExtDad)}" placeholder="اسم الأب — يُسجَّل في بطاقة الابن/البنت"></div></div>`}` : `<div class="row" style="margin-top:8px">
+        <div class="field"><label>أو اكتب اسم الأم (اختياري)</label><input id="npMotherName" value="${esc(defaultExtMom)}" placeholder="اسم الأم إن لم تكن في القائمة — يُسجَّل في بطاقة الابن/البنت"></div>
       </div>`}
       <div class="acts">
         <button class="btn" data-add="son">+ ابن</button>
@@ -3663,8 +3718,8 @@ function openPerson(id){
       ${spouses.map(s => {
         const st = spouseStateOf(p.id, s.id), f = isFemale(s);
         return `<div class="spStateRow">
-          <button class="linkbtn" data-open="${s.id}">${displayName(s)}</button>
-          <select data-spstate="${s.id}" aria-label="حالة ${displayName(s)}">
+          <button class="linkbtn" data-open="${esc(s.id)}">${esc(displayName(s))}</button>
+          <select data-spstate="${esc(s.id)}" aria-label="حالة ${esc(displayName(s))}">
             <option value="active"${st === 'active' ? ' selected' : ''}>${f ? 'حالية' : 'حالي'}</option>
             <option value="divorced"${st === 'divorced' ? ' selected' : ''}>${f ? 'طليقة' : 'طليق'}</option>
             <option value="deceased"${st === 'deceased' ? ' selected' : ''}>${f ? 'متوفاة' : 'متوفى'}</option>
@@ -3675,31 +3730,31 @@ function openPerson(id){
 
     <div class="card" id="editBox" style="display:none">
       <h3>تعديل البيانات</h3>
-      <div class="field"><label>الاسم</label><input id="epName" value="${p.name}"></div>
+      <div class="field"><label>الاسم</label><input id="epName" value="${esc(p.name)}"></div>
       <div class="field" style="margin-top:8px"><label>سنة الميلاد</label><select id="epBirth"><option value="">—</option>${opt(YEARS, p.birth ? String(p.birth) : '')}</select></div>
       <div class="field" style="margin-top:8px"><label>المدينة</label><select id="epCity"><option value="">—</option>${opt(CITIES, p.city)}</select></div>
       <div class="field" style="margin-top:8px"><label>الجنسية</label><select id="epNat">${opt(NATIONS, p.nationality || 'سعودي')}</select></div>
       <div class="field" style="margin-top:8px"><label>العمل</label><select id="epWork"><option value="">—</option>${opt(WORKS, p.work)}</select></div>
-      <div class="field" style="margin-top:8px"><label>الجوال</label><input id="epPhone" inputmode="tel" value="${p.phone || ''}" placeholder="05xxxxxxxx"></div>
-      <div class="field" style="margin-top:8px"><label>البريد</label><input id="epMail" inputmode="email" value="${p.email || ''}" placeholder="name@mail.com"></div>
+      <div class="field" style="margin-top:8px"><label>الجوال</label><input id="epPhone" inputmode="tel" value="${esc(p.phone || '')}" placeholder="05xxxxxxxx"></div>
+      <div class="field" style="margin-top:8px"><label>البريد</label><input id="epMail" inputmode="email" value="${esc(p.email || '')}" placeholder="name@mail.com"></div>
       <div class="field" style="margin-top:8px"><label>الأب/الأم داخل الشجرة — ينتقل فوقه في الشجرة</label>
         <select id="epParent"><option value="">— بلا أب/أم داخل الشجرة (جذر) —</option>${parentChoicesHTML(p)}</select>
       </div>
-      <div class="field" id="epExtFatherField" style="margin-top:8px"><label>اسم الأب من خارج الشجرة (اختياري)</label><input id="epExtFather" value="${p.externalFatherName || ''}" placeholder="يُعرض في البطاقة فقط — لا يدخل الشجرة"></div>
+      <div class="field" id="epExtFatherField" style="margin-top:8px"><label>اسم الأب من خارج الشجرة (اختياري)</label><input id="epExtFather" value="${esc(p.externalFatherName || '')}" placeholder="يُعرض في البطاقة فقط — لا يدخل الشجرة"></div>
       <div class="acts" id="epNewFatherRow"><button class="btn ghost" id="epNewFather">＋ أب جديد فوقه</button></div>
       <div class="field" style="margin-top:8px"><label>الزوج/الزوجة داخل الشجرة — يظهر بينهما وصل ♥ (إلا أن كانت الحالة «طليقة/طليق»)</label>
-        <select id="epPartner"><option value="">— لا —</option>${people.filter(x => x.id !== p.id && !descendantsOf(p.id).includes(x.id)).map(x => `<option value="${x.id}"${p.partnerId === x.id ? ' selected' : ''}>${displayName(x)}</option>`).join('')}</select>
+        <select id="epPartner"><option value="">— لا —</option>${people.filter(x => x.id !== p.id && !descendantsOf(p.id).includes(x.id)).map(x => `<option value="${esc(x.id)}"${p.partnerId === x.id ? ' selected' : ''}>${esc(displayName(x))}</option>`).join('')}</select>
       </div>
       <div class="field" id="epMotherField" style="margin-top:8px"><label>الأم (اختياري)</label><select id="epMother"><option value="">—</option>${motherPickHTML(!!par && par.gender !== 'f', p.motherId || '', p.id)}</select></div>
-      <div class="field" id="epMotherNameField" style="margin-top:8px"><label>أو اكتب اسم الأم (اختياري)</label><input id="epMotherName" value="${p.externalMotherName || ''}" placeholder="اسم الأم إن لم تكن في القائمة — يُعرض في البطاقة فقط"></div>
+      <div class="field" id="epMotherNameField" style="margin-top:8px"><label>أو اكتب اسم الأم (اختياري)</label><input id="epMotherName" value="${esc(p.externalMotherName || '')}" placeholder="اسم الأم إن لم تكن في القائمة — يُعرض في البطاقة فقط"></div>
       ${kids.length ? `<div class="field" style="margin-top:12px"><label>ترتيب الأبناء — الأسهم تغيّره في البطاقة والخريطة</label>
         <div class="kidsBox" id="epKidsOrder">${kids.map((k, idx) => {
           const m = k.motherId ? byId(k.motherId) : null;
           const mn = m && m.id !== p.id ? displayName(m).split(' ')[0] : '';
           const note = mn ? 'من ' + mn : (k.birth ? String(k.birth) : '');
-          return `<div class="kidRow"><div class="kidOpen" style="cursor:default"><span>${displayName(k)}</span><em>${note}</em></div><span class="kidMove">
-            <button class="mvBtn" data-mv="${k.id}" data-dir="-1" title="قدّم في الترتيب" aria-label="قدّم ${displayName(k)}"${idx === 0 ? ' disabled' : ''}>↑</button>
-            <button class="mvBtn" data-mv="${k.id}" data-dir="1" title="أخّر في الترتيب" aria-label="أخّر ${displayName(k)}"${idx === kids.length - 1 ? ' disabled' : ''}>↓</button>
+          return `<div class="kidRow"><div class="kidOpen" style="cursor:default"><span>${esc(displayName(k))}</span><em>${esc(note)}</em></div><span class="kidMove">
+            <button class="mvBtn" data-mv="${esc(k.id)}" data-dir="-1" title="قدّم في الترتيب" aria-label="قدّم ${esc(displayName(k))}"${idx === 0 ? ' disabled' : ''}>↑</button>
+            <button class="mvBtn" data-mv="${esc(k.id)}" data-dir="1" title="أخّر في الترتيب" aria-label="أخّر ${esc(displayName(k))}"${idx === kids.length - 1 ? ' disabled' : ''}>↓</button>
           </span></div>`;
         }).join('')}</div></div>` : ''}
       <label style="display:flex;gap:8px;align-items:center;margin-top:10px;font-size:13px;color:var(--cream)"><input type="checkbox" id="epDead" ${p.dead ? 'checked' : ''} style="width:17px;height:17px"> متوفى — يظهر بإطار أسود</label>
@@ -4074,7 +4129,7 @@ function renderEvents(){
   const box = $('#evPeople');
   if(box){
     box.innerHTML = people.filter(p => !p.spouseOf).map(p =>
-      `<span class="chip" data-id="${p.id}">${personNameLabel(p, counts)}</span>`).join('');
+      `<span class="chip" data-id="${esc(p.id)}">${esc(personNameLabel(p, counts))}</span>`).join('');
     box.querySelectorAll('.chip').forEach(c => c.onclick = () => c.classList.toggle('on'));
   }
   const list = $('#evList');
@@ -4090,9 +4145,9 @@ function renderEvents(){
         <div class="meta">الحضور: ${att.length ? esc(att.join('، ')) : 'لم يُسجّل'}</div>
       </div>
       <div style="display:flex; flex-direction:column; gap:6px">
-        <button class="btn ghost" data-invite="${ev.id}">دعوة الحضور</button>
-        ${canEdit() ? `<button class="btn ghost" data-edit="${ev.id}">تعديل</button>` : ''}
-        ${canEdit() ? `<button class="btn ghost" data-del="${ev.id}">حذف</button>` : ''}
+        <button class="btn ghost" data-invite="${esc(ev.id)}">دعوة الحضور</button>
+        ${canEdit() ? `<button class="btn ghost" data-edit="${esc(ev.id)}">تعديل</button>` : ''}
+        ${canEdit() ? `<button class="btn ghost" data-del="${esc(ev.id)}">حذف</button>` : ''}
       </div>
     </div>`;
   }).join('');
@@ -4138,7 +4193,7 @@ function senderChipsHTML(keepIds){
   const counts = nameCounts();
   return people.map(p => {
     const label = personNameLabel(p, counts);
-    return `<span class="chip${keep.has(p.id) ? ' on' : ''}" data-id="${p.id}">${label}</span>`;
+    return `<span class="chip${keep.has(p.id) ? ' on' : ''}" data-id="${esc(p.id)}">${esc(label)}</span>`;
   }).join('');
 }
 /* المرسلون المختارون بترتيب ظهورهم في القائمة */
@@ -4161,7 +4216,7 @@ function renderGifts(){
   box.innerHTML = people.filter(p => !p.spouseOf)
     .map(p => {
       const miss = [!p.email ? 'بريد' : '', !p.phone ? 'جوال' : ''].filter(Boolean);
-      return `<span class="chip" data-id="${p.id}" title="${miss.length ? 'لا يوجد لديه: ' + miss.join(' ولا ') : 'بريد وجوال مسجّلين'}">${personNameLabel(p, counts)}</span>`;
+      return `<span class="chip" data-id="${esc(p.id)}" title="${miss.length ? 'لا يوجد لديه: ' + miss.join(' ولا ') : 'بريد وجوال مسجّلين'}">${esc(personNameLabel(p, counts))}</span>`;
     }).join('');
   box.querySelectorAll('.chip').forEach(c => c.onclick = () => c.classList.toggle('on'));
   if(!box.children.length) box.innerHTML = '<div class="empty">ما فيه أفراد في هذه الشجرة بعد.</div>';
@@ -4275,7 +4330,7 @@ function renderTreeSel(){
     list = trees.filter(t => t.id === only);
     if(!list.length) list = trees.filter(t => t.id === curId);
   }
-  sel.innerHTML = list.map(t => `<option value="${t.id}"${t.id === curId ? ' selected' : ''}>${t.name}</option>`).join('');
+  sel.innerHTML = list.map(t => `<option value="${esc(t.id)}"${t.id === curId ? ' selected' : ''}>${esc(t.name)}</option>`).join('');
   sel.onchange = e => {
     if(e.target.value === curId) return;
     saveTree();
@@ -4988,11 +5043,11 @@ function renderAdd(){
   const fillParents = (grandId) => {
     const pool = people.filter(x => !x.spouseOf && (!grandId || x.parentId === grandId));
     par.innerHTML = '<option value="">— جذر الشجرة (بلا أب/أم داخل الشجرة) —</option>' +
-      pool.map(x => `<option value="${x.id}">${displayName(x)} — ${chainOf(x)}</option>`).join('');
+      pool.map(x => `<option value="${esc(x.id)}">${esc(displayName(x))} — ${esc(chainOf(x))}</option>`).join('');
   };
   if(gr){
     gr.innerHTML = '<option value="">— بلا تصفية —</option>' +
-      people.filter(x => !x.spouseOf && kidsOf(x.id).length).map(x => `<option value="${x.id}">${displayName(x)}</option>`).join('');
+      people.filter(x => !x.spouseOf && kidsOf(x.id).length).map(x => `<option value="${esc(x.id)}">${esc(displayName(x))}</option>`).join('');
     gr.onchange = e => { fillParents(e.target.value); syncAddFields(); };
   }
   fillParents('');
@@ -5160,13 +5215,32 @@ function fnvPassword(pw, salt){
   for(const b of data){ h ^= b; h = Math.imul(h, 0x01000193) >>> 0; }
   return 'fnv:' + h.toString(16).padStart(8, '0');
 }
-async function hashPassword(pw, salt){
+/* البصمات القديمة (SHA-256 مرة واحدة) تبقى قابلة للتحقق، ولا تُنشأ جديدة */
+async function legacySha256(pw, salt){
   const data = new TextEncoder().encode('ft-pass:' + salt + ':' + pw);
+  const buf = await crypto.subtle.digest('SHA-256', data);
+  return 'sha256:' + Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+}
+/* PBKDF2-SHA256 بتكرار عالٍ — يبطئ التخمين على من حصل على البصمة، بدل SHA-256 مرة واحدة */
+const PW_MIN = 8;
+const PBKDF2_ITER = 150000;
+async function pbkdf2Hex(pw, salt, iter){
+  const enc = new TextEncoder();
+  const base = await crypto.subtle.importKey('raw', enc.encode(String(pw)), 'PBKDF2', false, ['deriveBits']);
+  const bits = await crypto.subtle.deriveBits({ name:'PBKDF2', salt: enc.encode('ft-pass:' + String(salt || '')),
+    iterations: iter || PBKDF2_ITER, hash:'SHA-256' }, base, 256);
+  return Array.from(new Uint8Array(bits)).map(b => b.toString(16).padStart(2, '0')).join('');
+}
+function sameHash(a, b){
+  a = String(a || ''); b = String(b || '');
+  if(a.length !== b.length) return false;
+  let d = 0;
+  for(let i = 0; i < a.length; i++) d |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  return d === 0;
+}
+async function hashPassword(pw, salt){
   try{
-    if(window.crypto && crypto.subtle){
-      const buf = await crypto.subtle.digest('SHA-256', data);
-      return 'sha256:' + Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
-    }
+    if(window.crypto && crypto.subtle) return 'pbkdf2:' + PBKDF2_ITER + ':' + await pbkdf2Hex(pw, salt, PBKDF2_ITER);
   }catch(e){ /* بيئة غير آمنة: نستخدم بصمة بديلة */ }
   return fnvPassword(pw, salt);
 }
@@ -5294,7 +5368,7 @@ function renderMembers(){
     const sub = p ? (p.birth ? 'الميلاد ' + p.birth : chainOf(p)) : 'احذف صلاحيته أو أعد إضافته للشجرة';
     const scope = m.role === 'global' ? ' · كل الأشجار' : (m.role === 'family' ? ' · ' + treeNameOf(m.treeId || curId) : '');
     const pw = m.password ? '<span class="pwTag set">🔑 مضبوطة</span>' : '<span class="pwTag">بلا كلمة مرور</span>';
-    return `<div class="memberRow" data-id="${id}">
+    return `<div class="memberRow" data-id="${esc(id)}">
       <div class="mMain"><b>${esc(nm)}</b><div class="meta">${esc(sub)}${esc(scope)}</div></div>
       <span class="badge ${m.role}">${ROLE_LABELS[m.role]}</span>
       ${pw}
@@ -5951,12 +6025,107 @@ function applyPayload(p){
   }
 }
 let pushing = false;
+
+/* ================= تشفير الحمولة قبل الرفع =================
+   تُشفّر الحمولة كاملة (أشجار، أفراد، مناسبات، صلاحيات، بصمات كلمات المرور)
+   بمفتاح مشتق من كلمة مرور العائلة: PBKDF2-SHA256 ثم AES-GCM.
+   المفتاح يبقى في الذاكرة لهذه الجلسة فقط، والملح وحده يُحفظ على الجهاز. */
+const ENC_IT = 250000;
+const encStoreKey = () => 'ft:enc:v1:' + cloudWs();
+let ENC_KEY = null;
+let encResolver = null;
+function encCfg(){
+  try{ return JSON.parse(localStorage.getItem(encStoreKey()) || 'null') || { on:false, salt:'' }; }
+  catch(e){ return { on:false, salt:'' }; }
+}
+function encCfgSave(c){ try{ localStorage.setItem(encStoreKey(), JSON.stringify(c)); }catch(e){} }
+const encOn = () => { try { return !!(encCfg().on && cloudOn()); } catch(e){ return false; } };
+function encB64(buf){
+  const b = new Uint8Array(buf); let s = '';
+  for(let i = 0; i < b.length; i++) s += String.fromCharCode(b[i]);
+  return btoa(s);
+}
+function encUnb64(str){
+  const s = atob(String(str || ''));
+  const b = new Uint8Array(s.length);
+  for(let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i);
+  return b;
+}
+function encRand(n){ return crypto.getRandomValues(new Uint8Array(n)); }
+async function encDerive(pass, saltB64, it){
+  const salt = saltB64 ? encUnb64(saltB64) : encRand(16);
+  const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(pass), 'PBKDF2', false, ['deriveKey']);
+  const key = await crypto.subtle.deriveKey(
+    { name:'PBKDF2', salt, iterations: it || ENC_IT, hash:'SHA-256' },
+    base, { name:'AES-GCM', length:256 }, false, ['encrypt', 'decrypt']);
+  return { key, salt: saltB64 || encB64(salt) };
+}
+async function encPack(payload){
+  if(!ENC_KEY) throw new Error('مفتاح التشفير غير مفتوح');
+  const iv = encRand(12);
+  const ct = await crypto.subtle.encrypt({ name:'AES-GCM', iv }, ENC_KEY,
+    new TextEncoder().encode(JSON.stringify(payload)));
+  const c = encCfg();
+  return { enc:'1', v:3, ws: cloudWs(), updatedAt: payload.updatedAt || Date.now(), seq: payload.updatedAt || Date.now(),
+    kdf:{ alg:'PBKDF2-SHA256', it: c.it || ENC_IT, salt: c.salt }, iv: encB64(iv), ct: encB64(ct) };
+}
+async function encUnpack(obj){
+  if(!ENC_KEY) throw new Error('locked');
+  const buf = await crypto.subtle.decrypt({ name:'AES-GCM', iv: encUnb64(obj.iv) }, ENC_KEY, encUnb64(obj.ct));
+  return JSON.parse(new TextDecoder().decode(buf));
+}
+/* نافذة كلمة المرور: تُعيد المفتاح أو null */
+function encAsk(){
+  if(ENC_KEY) return Promise.resolve(ENC_KEY);
+  if(encResolver) return encResolver.promise;
+  const box = $('#encModal');
+  if(!box) return Promise.resolve(null);
+  let resolveFn;
+  const promise = new Promise(r => { resolveFn = r; });
+  encResolver = { promise, resolve: resolveFn };
+  const note = $('#encHint');
+  if(note) note.textContent = 'تُستخدم في هذا المتصفح فقط، ولا تُرسل إلى أي مكان.';
+  box.classList.add('on'); box.setAttribute('aria-hidden', 'false');
+  const inp = $('#encPass'); if(inp){ inp.value = ''; setTimeout(() => { try{ inp.focus(); }catch(e){} }, 60); }
+  return promise;
+}
+function encFinish(key){
+  const box = $('#encModal');
+  if(box){ box.classList.remove('on'); box.setAttribute('aria-hidden', 'true'); }
+  const r = encResolver && encResolver.resolve;
+  encResolver = null;
+  if(r) r(key || null);
+}
+async function encTryUnlock(){
+  const pass = ($('#encPass') && $('#encPass').value) || '';
+  const note = $('#encHint');
+  if(pass.length < 4){ if(note) note.textContent = 'اكتب كلمة المرور كاملة.'; return; }
+  const c = encCfg();
+  try{
+    const d = await encDerive(pass, c.salt, c.it || ENC_IT);
+    ENC_KEY = d.key;
+    if(!c.salt){ c.salt = d.salt; encCfgSave(c); }
+    encFinish(ENC_KEY);
+    toast('فُتحت النسخة المشفّرة');
+    cloudPull().then(r => { if(r === 'applied') location.reload(); });
+  }catch(e){
+    if(note) note.textContent = 'كلمة المرور غير صحيحة — جرّب مرة ثانية.';
+    const inp = $('#encPass'); if(inp) inp.select();
+  }
+}
+
 async function cloudPush(opts){
   if(!cloudOn()) return { ok:false, off:true };
   if(pushing) return { ok:true, queued:true };
   if(!SYNC.dirty && !(opts && opts.force)) return { ok:true, skipped:true };
   pushing = true;
   const p = buildPayload();
+  let body = p;
+  if(encOn()){
+    if(!ENC_KEY){ pushing = false; encAsk(); return { ok:false, locked:true, error:'التشفير مفعّل — اكتب كلمة المرور' }; }
+    try{ body = await encPack(p); }
+    catch(e){ pushing = false; SYNC.ok = false; SYNC.msg = 'تعذّر تشفير البيانات'; saveSync(); paintCloud(); return { ok:false, error:SYNC.msg }; }
+  }
   const target = cloudBase() + '/rest/v1/' + SYNC_TABLE;
   try{
     const got = await sbGetRow();
@@ -5964,12 +6133,12 @@ async function cloudPush(opts){
     let res;
     if(got.row && got.row.id != null){
       res = await sbFetch(target + '?workspace_key=eq.' + encodeURIComponent(cloudWs()), {
-        method: 'PATCH', headers: sbHeaders({ Prefer:'return=minimal' }), body: JSON.stringify({ payload: p })
+        method: 'PATCH', headers: sbHeaders({ Prefer:'return=minimal' }), body: JSON.stringify({ payload: body })
       });
     }else{
       res = await sbFetch(target, {
         method: 'POST', headers: sbHeaders({ Prefer:'return=minimal' }),
-        body: JSON.stringify({ workspace_key: cloudWs(), payload: p })
+        body: JSON.stringify({ workspace_key: cloudWs(), payload: body })
       });
     }
     if(!res.ok){
@@ -6004,7 +6173,19 @@ async function cloudPull(){
     SYNC.pullAt = Date.now(); SYNC.ok = true; SYNC.msg = ''; saveSync(); paintCloud();
     return 'empty';
   }
-  const p = got.row.payload;
+  let p = got.row.payload;
+  if(p && typeof p === 'object' && p.enc === '1'){
+    if(!ENC_KEY){
+      const k = await encAsk();
+      if(!k){ SYNC.ok = false; SYNC.msg = 'النسخة السحابية مشفّرة — اكتب كلمة مرور التشفير'; saveSync(); paintCloud(); return 'locked'; }
+    }
+    try{ p = await encUnpack(p); }
+    catch(e){ SYNC.ok = false; SYNC.msg = 'تعذّر فك التشفير — كلمة المرور لا تطابق النسخة'; saveSync(); paintCloud(); return 'badkey'; }
+  }else if(encOn()){
+    SYNC.ok = false; SYNC.msg = 'النسخة السحابية غير مشفّرة — تم تجاهلها';
+    saveSync(); paintCloud(); return 'plain';
+  }
+  if(!p || typeof p !== 'object'){ SYNC.pullAt = Date.now(); saveSync(); return 'empty'; }
   const remoteAt = Number(p.updatedAt) || 0;
   if((remoteAt > (Number(SYNC.at) || 0) + 400) || isLocalDefault()){
     if(applyPayload(p)) return 'applied';
@@ -6061,6 +6242,7 @@ function paintCloud(){
   else if(SYNC.uploadAt) { txt = 'متصل · آخر مزامنة ' + syncTime(SYNC.uploadAt); cls = 'ok'; }
   else if(SYNC.pullAt) { txt = 'متصل · آخر جلب ' + syncTime(SYNC.pullAt); cls = 'ok'; }
   else if(cloudOn()) txt = 'جاهز — لم يُزامن بعد';
+  if(encCfg().on) txt += ' · 🔒 مشفّر';
   dot.className = 'stDot' + (cls ? ' ' + cls : '');
   st.textContent = txt;
 }
@@ -6089,6 +6271,46 @@ async function sbSave(){
   if(SYNC.ok && !got.row) cloudPush({ force:true });
 }
 $('#sbSave').onclick = sbSave;
+/* ===== تشفير المزامنة: التبديل والإعداد ===== */
+$('#sbEnc').onclick = () => {
+  const c = encCfg();
+  if(c.on){
+    if(!confirm('إيقاف التشفير؟ النسخة القادمة ستُرفع غير مشفّرة، ويقدر أي أحد يقرأها من سوبابيز.')) return;
+    c.on = false; encCfgSave(c); ENC_KEY = null;
+    setSw('#sbEnc', false); paintCloud();
+    toast('أُوقف التشفير — النسخة القادمة غير مشفّرة');
+    addLog('إعدادات', 'إيقاف تشفير المزامنة');
+    return;
+  }
+  const box = $('#sbEncBox');
+  if(box){ box.style.display = ''; const i = $('#sbEncPass'); if(i) i.focus(); }
+};
+$('#sbEncCancel').onclick = () => { const box = $('#sbEncBox'); if(box) box.style.display = 'none'; };
+$('#sbEncSave').onclick = async () => {
+  const p1 = ($('#sbEncPass').value || ''), p2 = ($('#sbEncPass2').value || '');
+  if(p1.length < 8){ toast('كلمة المرور قصيرة — ٨ أحرف على الأقل'); return; }
+  if(p1 !== p2){ toast('التأكيد لا يطابق كلمة المرور'); return; }
+  const btn = $('#sbEncSave'), lbl = btn.textContent;
+  btn.disabled = true; btn.textContent = 'يشتق المفتاح…';
+  try{
+    const d = await encDerive(p1, '', ENC_IT);
+    ENC_KEY = d.key;
+    encCfgSave({ on:true, salt:d.salt, it:ENC_IT, setAt: Date.now() });
+    const box = $('#sbEncBox'); if(box) box.style.display = 'none';
+    $('#sbEncPass').value = ''; $('#sbEncPass2').value = '';
+    setSw('#sbEnc', true);
+    addLog('إعدادات', 'تشغيل تشفير المزامنة السحابية');
+    SYNC.dirty = true; saveSync(); paintCloud();
+    toast('التشفير مفعّل — تُرفع البيانات الآن مشفّرة');
+    await cloudPush({ force:true });
+  }catch(e){
+    toast('تعذّر تشغيل التشفير: ' + (e.message || 'خطأ'));
+  }finally{ btn.disabled = false; btn.textContent = lbl; }
+};
+$('#encUnlock').onclick = encTryUnlock;
+$('#encPass').addEventListener('keydown', e => { if(e.key === 'Enter') encTryUnlock(); });
+$('#encLater').onclick = () => encFinish(null);
+$('#encClose').onclick = () => encFinish(null);
 $('#sbNow').onclick = async () => {
   const b = $('#sbNow'), l = b.textContent;
   b.disabled = true; b.textContent = 'جارٍ المزامنة…';
