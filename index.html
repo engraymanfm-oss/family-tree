@@ -1326,6 +1326,11 @@ function ownerEmails(){
   return String(CFG.gOwnerEmails || '').split(/[,;\s]+/).map(x => normMail(x)).filter(Boolean);
 }
 function gClientId(){ return String(CFG.gClientId || '').trim(); }
+/* داخل تطبيق أندرويد Infinity Family: نافذة WebView لا تسمح بنافذة قوقل المنبثقة،
+   فنوضح أن الدخول بقوقل للمتصفح ويبقى الدخول بالاسم وكلمة المرور */
+function inFamilyApp(){
+  try{ return /InfinityFamilyApp\//.test(navigator.userAgent || '') || typeof window.AndroidDownload !== 'undefined'; }catch(e){ return false; }
+}
 function loginCodeValue(){
   const el = $('#lgCode');
   return el ? String(el.value || '').trim() : '';
@@ -1385,6 +1390,10 @@ async function initGoogleLogin(){
     return;
   }
   if(note) note.textContent = '';
+  if(inFamilyApp()){
+    if(note) note.textContent = 'دخول قوقل يفتح من المتصفح (Chrome/Safari). داخل التطبيق سجّل باسم الحساب وكلمة المرور.';
+    return;
+  }
   const ok = await loadGsi();
   if(!ok){
     if(note) note.textContent = 'تعذّر تحميل خدمة قوقل — تحقق من الاتصال، أو سجّل الدخول باسم الحساب وكلمة المرور.';
@@ -1411,6 +1420,7 @@ async function initGoogleLink(){
   const host = $('#gBtnHost');
   const cid = gClientId();
   if(!cid){ toast('أضف Google Client ID أولاً'); return false; }
+  if(inFamilyApp()){ toast('ربط قوقل يفتح من المتصفح (Chrome/Safari)'); return false; }
   if(!host) return false;
   const ok = await loadGsi();
   if(!ok){ toast('تعذّر تحميل خدمة قوقل — تحقق من الاتصال'); return false; }
@@ -5495,6 +5505,10 @@ if($('#lgCode')){
 $('#lgGoogle').onclick = async () => {
   if($('#authScr').dataset.preview === '1') return;
   authErr('');
+  if(inFamilyApp()){
+    authErr('دخول قوقل يفتح من المتصفح (Chrome/Safari). داخل التطبيق سجّل باسم الحساب وكلمة المرور، أو افتح الموقع في المتصفح للدخول بحساب قوقل.');
+    return;
+  }
   if(!gClientId()){
     authErr('الدخول بحساب قوقل غير مفعّل بعد. يضبطه الأدمن من لوحة الأدمن ← «الحسابات» ← «ربط الدخول بحساب قوقل» (Google Client ID)، أو سجّل الدخول باسم الحساب وكلمة المرور.');
     return;
