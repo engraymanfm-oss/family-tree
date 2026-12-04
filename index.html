@@ -4238,7 +4238,7 @@ function showAuth(preview){
   if($('#authTitle')) $('#authTitle').textContent = CFG.title || 'أهلاً بعودتك';
   const sub = $('#authSub');
   if(sub){ sub.textContent = CFG.sub || ''; sub.style.display = CFG.sub ? '' : 'none'; }
-  const has = ownerReady() || findAccounts().length > 0;
+  const has = ownerReady();
   const g = $('#lgGuest');
   if(g){ g.textContent = preview ? 'إغلاق المعاينة' : 'متابعة كمشاهد'; g.style.display = (preview || CFG.allowGuest !== false) ? '' : 'none'; }
   if($('#lgBoot')) $('#lgBoot').style.display = (!has && !preview) ? '' : 'none';
