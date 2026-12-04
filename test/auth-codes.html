@@ -58,6 +58,12 @@ const goodClaims = () => ({ iss:'https://accounts.google.com', aud: W().gClientI
   ok('الأكواد محفوظة في التخزين المحلي',
      (() => { const s = JSON.parse(localStorage.getItem('ft:trees:v1') || '[]'); return s.length && s.every(t => /^INF-[A-Z0-9]{4}$/.test(String(t.code))); })());
   ok('الأكواد فريدة', E('new Set(trees.map(t => t.code)).size') === E('trees.length'));
+  ok('شجرة قديمة بلا كود تتولد لها تلقائياً', (() => {
+    E("trees.push({ id: 'tz' + Date.now().toString(36), name: 'شجرة بلا كود', made: Date.now() }); localStorage.setItem(TREES_KEY, JSON.stringify(trees));");
+    const n = E('ensureTreeCodes()');
+    const c = E('trees[trees.length-1].code');
+    return n >= 1 && /^INF-[A-Z0-9]{4}$/.test(String(c));
+  })());
   ok('توليد 200 كود بلا تكرار', E('new Set(Array.from({length:200}, () => genTreeCode())).size') === 200);
   ok('قراءة الكود بحروف صغيرة وبلا شرطة',
      E("!!treeByCode(trees[0].code.toLowerCase().replace('-', ' ')) && treeByCode(trees[0].code.toLowerCase().replace('-', ' ')).id === trees[0].id") === true);
@@ -107,7 +113,6 @@ const goodClaims = () => ({ iss:'https://accounts.google.com', aud: W().gClientI
   W().location.href = W().location.pathname;
   await sleep(1500); await poll(() => W().document && W().document.readyState === 'complete'); hookErrors(); await sleep(500);
   ok('جلسة قوقل للعضو تبقى بعد إعادة التحميل', E('SESS && SESS.role') === 'editor' && E('SESS && SESS.src') === 'google', String(E('SESS && SESS.role')));
-  ok('تشخيص الجلسة', false, String(E("JSON.stringify({ href: location.href, ready: document.readyState, sess: localStorage.getItem('ft:session:v1'), cur: curId, ppl: people.length })")));
   E('gTokenInfo = async () => ({ skipped:true })');
 
   E("SESS = null; saveSess(); showAuth();"); await sleep(120);
