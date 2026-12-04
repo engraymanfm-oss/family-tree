@@ -355,6 +355,12 @@
     <button class="btn ghost" id="treeCancel">إلغاء</button>
   </div>
   <div class="note">كل شجرة لها أفرادها ومناسباتها وسجلها وأدمنها مستقل تمامًا.</div>
+  <div class="note" style="margin-top:10px">نسخة احتياطية — كل بياناتك محفوظة في هذا المتصفح وحده. لو مسحت بيانات المتصفح أو غيّرت الجوال، ترجع كل شيء من ملف.</div>
+  <div class="acts" style="margin-top:6px">
+    <button class="btn ghost" id="treeExport">تصدير ملف</button>
+    <button class="btn ghost" id="treeImport">استيراد ملف</button>
+  </div>
+  <input type="file" id="treeImportFile" accept="application/json,.json" style="display:none">
   <div class="acts" id="treeDangerRow" style="display:none">
     <button class="btn ghost" id="treeDelete" style="color:#E6A0A0;border-color:rgba(230,160,160,.45)">حذف هذه الشجرة</button>
   </div>
@@ -1402,6 +1408,45 @@ $('#treeSave').onclick = () => {
   localStorage.setItem(CUR_KEY, id);
   closeTreeModal();
   location.reload();
+};
+$('#treeExport').onclick = () => {
+  saveTree();
+  const data = {};
+  trees.forEach(t => { const raw = load(TREE_PREFIX + t.id, null); if(raw) data[t.id] = raw; });
+  data[curId] = current;
+  const payload = { app:'family-tree', version:1, exportedAt:new Date().toISOString(), trees, current:curId, data };
+  const blob = new Blob([JSON.stringify(payload, null, 1)], {type:'application/json'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'family-tree-' + new Date().toISOString().slice(0,10) + '.json';
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  toast('نزّل الملف — احفظه في درايف أو أرسله لنفسك');
+};
+$('#treeImport').onclick = () => { $('#treeImportFile').value = ''; $('#treeImportFile').click(); };
+$('#treeImportFile').onchange = (e) => {
+  const f = e.target.files && e.target.files[0];
+  if(!f) return;
+  const r = new FileReader();
+  r.onload = () => {
+    let j = null;
+    try{ j = JSON.parse(r.result); }catch(err){ toast('الملف مو نسخة صالحة'); return; }
+    if(!j || j.app !== 'family-tree' || !j.data || !Array.isArray(j.trees)){ toast('الملف مو نسخة من شجرة العائلة'); return; }
+    const ids = Object.keys(j.data).filter(id => j.data[id] && Array.isArray(j.data[id].people));
+    if(!ids.length){ toast('الملف فاضي'); return; }
+    const count = ids.reduce((a,id) => a + j.data[id].people.length, 0);
+    if(!confirm('استيراد ' + ids.length + ' شجرة و' + count + ' فرد؟ يبي يستبدل اللي عندك بنفس المعرّفات.')) return;
+    ids.forEach(id => localStorage.setItem(TREE_PREFIX + id, JSON.stringify(j.data[id])));
+    const seen = new Set();
+    trees = j.trees.filter(t => t && t.id && j.data[t.id] && !seen.has(t.id) && seen.add(t.id))
+      .map(t => ({ id:t.id, name:t.name || 'شجرة', made:t.made || Date.now() }));
+    ids.forEach(id => { if(!trees.some(t => t.id === id)) trees.push({ id, name:'شجرة مستوردة', made:Date.now() }); });
+    localStorage.setItem(TREES_KEY, JSON.stringify(trees));
+    const next = j.current && trees.some(t => t.id === j.current) ? j.current : trees[0].id;
+    localStorage.setItem(CUR_KEY, next);
+    location.reload();
+  };
+  r.readAsText(f);
 };
 renderTreeSel();
 
