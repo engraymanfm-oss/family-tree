@@ -370,12 +370,19 @@
     <div class="card">
       <h3>مناسبة جديدة</h3>
       <div class="row">
-        <div class="field"><label>المناسبة</label><select id="evTitle"><option value="">— اختر —</option>${opt(EVENT_KINDS)}</select></div>
+        <div class="field"><label>المناسبة</label>
+          <input id="evTitle" list="evKindList" placeholder="اكتب اسم المناسبة — أو اختر من القائمة" autocomplete="off" maxlength="90">
+          <datalist id="evKindList"></datalist>
+        </div>
         <div class="field"><label>التاريخ</label><input id="evDate" type="date"></div>
       </div>
       <div class="row" style="margin-top:8px">
-        <div class="field"><label>المكان</label><select id="evPlace"><option value="">—</option>${opt(PLACES)}</select></div>
+        <div class="field"><label>المكان</label>
+          <input id="evPlace" list="evPlaceList" placeholder="اكتب المكان — أو اختر من القائمة" autocomplete="off" maxlength="90">
+          <datalist id="evPlaceList"></datalist>
+        </div>
       </div>
+      <div class="note">الكتابة حرّة: اكتب أي اسم مناسبة وأي مكان، والقائمة مجرد اقتراحات (وتتذكر ما كتبته سابقًا).</div>
       <div style="margin-top:10px"><label style="font-size:11.5px;color:var(--dim)">الحضور</label>
         <div class="chipSelect" id="evPeople"></div>
       </div>
@@ -395,10 +402,16 @@
           <option value="نبارك لكم التخرج، جعله الله فاتحة خير ورفعة.">تخرج</option>
           <option value="يسرّنا دعوتكم إلى غداء العائلة، حضوركم يشرفنا.">غداء عائلة</option>
           <option value="عظم الله أجركم وأحسن عزاءكم، نسأل الله أن يتغمد الفقيد بواسع رحمته.">عزاء</option>
+          <option value="كل عام وأنتم بخير، تقبّل الله منا ومنكم صالح الأعمال، وجعل أيامكم فرحًا وسعادة. عيد فطر مبارك عليكم وعلى أحبابكم.">عيد الفطر</option>
+          <option value="عيد أضحى مبارك، تقبّل الله منا ومنكم، أعاده الله عليكم باليمن والبركات، وكل عام وأنتم وأحبابكم بخير.">عيد الأضحى</option>
         </select>
       </div>
       <div class="field" style="margin-top:10px"><label>النص</label>
-        <textarea id="gText" rows="3" placeholder="اختر قالبًا فوق ويظهر هنا — وتقدر تعدّل"></textarea>
+        <textarea id="gText" rows="6" placeholder="اختر قالبًا فوق ويظهر هنا — وتقدر تعدّل"></textarea>
+      </div>
+      <div class="field" style="margin-top:10px"><label>مرسل الدعوة</label>
+        <select id="gSender"><option value="">— بلا —</option></select>
+        <div class="note" style="margin-top:6px">يُضاف تلقائيًا أسفل الرسالة بعد سطرين فارغين: «مرسل الدعوة: الاسم».</div>
       </div>
       <div style="margin-top:10px"><label style="font-size:11.5px;color:var(--dim)">المستلمون</label>
         <div class="chipSelect" id="gPeople"></div>
@@ -640,8 +653,19 @@ function layout(){
 const CITIES = ['الرياض','جدة','مكة المكرمة','المدينة المنورة','الدمام','الخبر','الطائف','أبها','بريدة','حائل','تبوك','جيزان','نجران','الأحساء','خارج المملكة'];
 const NATIONS = ['سعودي','إماراتي','كويتي','قطري','بحريني','عماني','يمني','مصري','سوداني','أردني','سوري','لبناني','عراقي','فلسطيني','أخرى'];
 const WORKS = ['طالب','موظف حكومي','قطاع خاص','مهندس','طبيب','معلم','رجل أعمال','متقاعد','عمل حر','ربة منزل'];
-const EVENT_KINDS = ['غداء العائلة','عشاء العائلة','زواج','مولود','تخرج','عقيقة','عزاء','لقاء سنوي'];
+const EVENT_KINDS = ['غداء العائلة','عشاء العائلة','زواج','مولود','تخرج','عقيقة','عزاء','لقاء سنوي','عيد الفطر','عيد الأضحى','عقد قران'];
 const PLACES = ['استراحة العائلة','منزل الجد','قاعة أفراح','مزرعة','مطعم','مسجد','أخرى'];
+/* اقتراحات الكتابة الحرة: القوالب الجاهزة + ما كتبه المستخدم سابقًا، بلا تكرار */
+function fillDatalist(sel, base, extra){
+  const el = typeof sel === 'string' ? $(sel) : sel; if(!el) return;
+  const seen = new Set(), vals = [];
+  [...(extra || []), ...(base || [])].forEach(v => {
+    const s = String(v == null ? '' : v).trim();
+    if(s && !seen.has(s)){ seen.add(s); vals.push(s); }
+  });
+  const escAttr = v => v.replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  el.innerHTML = vals.map(v => `<option value="${escAttr(v)}"></option>`).join('');
+}
 const YEARS = (()=>{ const a=[]; for(let y=2026;y>=1920;y--) a.push(String(y)); return a; })();
 const opt = (arr, cur) => arr.map(v => `<option value="${v}"${v === cur ? ' selected' : ''}>${v}</option>`).join('');
 
@@ -1599,6 +1623,8 @@ function addRelation(p, kind){
 
 /* ---------- events ---------- */
 function renderEvents(){
+  fillDatalist('#evKindList', EVENT_KINDS, events.map(e => e.title));
+  fillDatalist('#evPlaceList', PLACES, events.map(e => e.place));
   const box = $('#evPeople');
   if(box){
     box.innerHTML = people.filter(p => !p.spouseOf).map(p =>
@@ -1626,21 +1652,53 @@ function renderEvents(){
 $('#evSave').onclick = () => {
   const title = $('#evTitle').value.trim();
   if(!title){ toast('اسم المناسبة مطلوب'); return; }
+  const place = $('#evPlace').value.trim();
   const att = [...$('#evPeople').querySelectorAll('.chip.on')].map(c => c.dataset.id);
-  events.push({ id: uid(), title, date: $('#evDate').value, place: $('#evPlace').value.trim(), attendees: att });
+  events.push({ id: uid(), title, date: $('#evDate').value, place, attendees: att });
   saveE();
   $('#evTitle').value = ''; $('#evDate').value = ''; $('#evPlace').value = '';
-  addLog('مناسبة', title); renderEvents(); toast('سُجّلت المناسبة');
+  addLog('مناسبة', title + (place ? ' — ' + place : '')); renderEvents(); toast('سُجّلت المناسبة');
 };
 
 /* ---------- gifts ---------- */
+const SENDER_TAG = 'مرسل الدعوة:';
+/* حذف سطر التوقيع إن وُجد في آخر النص، حتى لا يتكرر عند تغيير المرسل أو القالب */
+function stripSenderTag(text){
+  return String(text == null ? '' : text)
+    .replace(/(?:^|\n+)[ \t]*مرسل الدعوة:[^\n]*\s*$/, '')
+    .replace(/\s+$/, '');
+}
+function senderPickHTML(keep){
+  const counts = {};
+  people.forEach(p => { const n = displayName(p); counts[n] = (counts[n] || 0) + 1; });
+  return people.map(p => {
+    const n = displayName(p);
+    const label = counts[n] > 1 && p.birth ? n + ' (' + p.birth + ')' : n;
+    return `<option value="${p.id}"${keep === p.id ? ' selected' : ''}>${label}</option>`;
+  }).join('');
+}
+/* سطران فارغان ثم «مرسل الدعوة: الاسم» أسفل نص الرسالة */
+function applySenderTag(){
+  const ta = $('#gText'), sel = $('#gSender'); if(!ta) return;
+  const base = stripSenderTag(ta.value);
+  const p = sel && sel.value ? byId(sel.value) : null;
+  const line = p ? SENDER_TAG + ' ' + displayName(p) : '';
+  ta.value = line ? (base ? base + '\n\n\n' + line : line) : base;
+}
 function renderGifts(){
   const box = $('#gPeople');
   box.innerHTML = people.filter(p => p.phone && !p.spouseOf)
     .map(p => `<span class="chip" data-id="${p.id}">${displayName(p)}</span>`).join('');
   box.querySelectorAll('.chip').forEach(c => c.onclick = () => c.classList.toggle('on'));
+  const sel = $('#gSender');
+  if(sel){
+    const keep = sel.value;
+    sel.innerHTML = '<option value="">— بلا —</option>' + senderPickHTML(keep);
+    if(keep && byId(keep)) sel.value = keep; else sel.value = '';
+  }
 }
-$('#gTpl').onchange = e => { $('#gText').value = e.target.value; };
+$('#gTpl').onchange = e => { $('#gText').value = e.target.value; applySenderTag(); };
+$('#gSender').onchange = () => applySenderTag();
 $('#gMake').onclick = () => {
   const text = $('#gText').value.trim();
   const ids = [...$('#gPeople').querySelectorAll('.chip.on')].map(c => c.dataset.id);
@@ -1955,6 +2013,7 @@ $('#roleBox').onchange = e => { settings.role = e.target.value; saveS(); render(
 if(settings.hideFemale) $('#hideF').classList.add('gold');
 
 render();
+renderEvents(); renderGifts();
 requestAnimationFrame(() => setTimeout(initialView, 90));
 window.addEventListener('resize', () => { if(!userZoomed && window.innerWidth >= 900) fit(); });
 document.addEventListener('visibilitychange', () => { if(!document.hidden) render(); });
