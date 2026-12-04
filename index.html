@@ -3511,8 +3511,8 @@ function closeTreeModal(){
   $('#treeModal').style.display = 'none';
   $('#treeScrim').classList.remove('on');
 }
-$('#treeNew').onclick = () => openTreeModal('new');
-$('#treeRename').onclick = () => openTreeModal('rename');
+$('#treeNew').onclick = () => { if(!isSuper()){ toast('الشجرة: للمالك أو الأدمن العام'); return; } openTreeModal('new'); };
+$('#treeRename').onclick = () => { if(!isSuper()){ toast('تعديل الشجرة: للمالك أو الأدمن العام'); return; } openTreeModal('rename'); };
 document.addEventListener('keydown', e => { if(e.key === 'Escape') closeTreeModal(); });
 $('#treeDelete').onclick = (e) => {
   if(trees.length <= 1){ toast('لا يمكن حذف الشجرة الوحيدة'); return; }
@@ -5024,6 +5024,8 @@ function bootAuthUI(){
 })();
 setTimeout(() => { bootAuthUI(); }, 6500);
 
+/* إخفاء أزرار الصلاحيات فورًا (قبل انتظار الشبكة) حتى لا تظهر لزائر أو مشاهد */
+applyAuthChrome();
 render(); renderEvents(); renderGifts(); renderLog();
 requestAnimationFrame(() => setTimeout(initialView, 90));
 window.addEventListener('resize', () => {
