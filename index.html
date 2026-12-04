@@ -186,6 +186,7 @@
   }
   #mini.on{display:block}
   #mini.show{opacity:1}
+  @media (min-width:900px){ #canvas.miniMode{height:min(78vh, 760px)} }
   #canvas.light #mini{background:radial-gradient(700px 360px at 50% 0%, rgba(11,60,122,.07), transparent 72%), #FFFFFF}
   #miniTree{width:100%; height:100%; display:block; cursor:grab}
   #miniTree.drag{cursor:grabbing}
@@ -1411,8 +1412,8 @@ function buildMini(){
     lastCardX = X[who];
     if(g !== groups[0] && firstCardX === null) firstCardX = X[who];
   });
-  /* الشخص نفسه: إن لم يكن أبناؤه في مجموعته يجلس ملاصقاً لأول زوجة */
-  if(!groups[0].kids.length && firstCardX !== null) X[miniId] = firstCardX - 1.05;
+  /* الشخص نفسه: ملاصق لأول زوجة/زوج — الزوجان دائماً في بطاقتين متجاورتين */
+  if(firstCardX !== null) X[miniId] = firstCardX - 1.05;
 
   /* الإخوة والأخوات على طرف واحد — بلا أعمام ولا أخوال ولا أبناء عم */
   const sibs = siblingsOf(F).filter(s => s.id !== miniId && !s.spouseOf).sort(byOrder);
@@ -1545,7 +1546,10 @@ function renderMini(){
     const d = `M${sx} ${ay} Q${(sx + ex) / 2} ${my} ${ex} ${by}`;
     g.appendChild(el('path', { d, fill: 'none', stroke: '#F5BD02', 'stroke-width': 1.9,
       'stroke-dasharray': '6 5', opacity: .95, filter: 'url(#mGold)', class: 'spouseLink' }));
-    const hx = (sx + ex) / 2, hy = 0.25 * ay + 0.5 * my + 0.25 * by + 5;
+    const far = Math.abs(ex - sx) > CW * 1.4;
+    const t = far ? .26 : .5, mq = (sx + ex) / 2;
+    const hx = (1 - t) * (1 - t) * sx + 2 * t * (1 - t) * mq + t * t * ex;
+    const hy = (1 - t) * (1 - t) * ay + 2 * t * (1 - t) * my + t * t * by + 5;
     g.appendChild(el('text', { x: hx, y: hy, 'text-anchor': 'middle', 'font-size': '17',
       fill: '#F5BD02', filter: 'url(#mHeart)', class: 'heartGlyph' }, '♥'));
   });
@@ -1691,6 +1695,7 @@ function openMini(id){
   miniId = id;
   renderMini();
   const el = $('#mini'); if(!el) return;
+  $('#canvas').classList.add('miniMode');
   el.classList.add('on');
   requestAnimationFrame(() => el.classList.add('show'));
   const box = el.getBoundingClientRect();
@@ -1715,6 +1720,7 @@ function closeMini(opts){
   const el = $('#mini');
   miniId = null; miniCount = 0; mMeta = null;
   stopMAnim();
+  $('#canvas').classList.remove('miniMode');
   if(el){
     el.classList.remove('show');
     if(opts && opts.instant) el.classList.remove('on');
