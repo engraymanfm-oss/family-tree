@@ -4635,7 +4635,7 @@ if($('#cmdExport')) $('#cmdExport').onclick = () => {
   if(box) setTimeout(() => box.scrollIntoView({ block:'nearest' }), 80);
 };
 if($('#cmdSettings')) $('#cmdSettings').onclick = () => {
-  if(!gateOpen()){ showAuth(); return; }
+  if(!gateOpen() && ownerReady()){ showAuth(); return; }
   if(isAdmin() || !ownerReady()) openAdmin('perm'); else openAccount();
 };
 const enNum = n => Number(n || 0).toLocaleString('en-US');
@@ -5539,7 +5539,8 @@ async function hashPassword(pw, salt){
 }
 
 function openAdmin(tab){
-  if(!gateOpen()){ showAuth(); return; }
+  /* قبل الدخول لا تُفتح اللوحة إلا لإعداد أول مالك (جهاز بلا مالك) */
+  if(!gateOpen() && ownerReady()){ showAuth(); return; }
   const box = $('#adminModal'); if(!box) return;
   box.classList.add('on'); box.setAttribute('aria-hidden', 'false');
   document.body.style.overflow = 'hidden';
