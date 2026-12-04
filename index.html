@@ -402,6 +402,20 @@
     header.top .brandTxt b{font-size:14px}
     header.top .brandTxt span{font-size:9px}
   }
+
+  /* ---------- تصدير الشجرة: اختيار الصيغة ---------- */
+  #treeModal{max-height:82vh; overflow-y:auto; overscroll-behavior:contain}
+  .expBox{margin-top:10px; padding:10px 11px 11px; border-radius:14px; border:1px solid var(--line); background:rgba(4,18,34,.6)}
+  .expTop{display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:8px}
+  .expTop b{font-size:12.5px; color:var(--gold); font-weight:700}
+  .expTop span{font-size:11px; color:var(--dim)}
+  .expFmts{display:grid; grid-template-columns:repeat(5,1fr); gap:5px}
+  .expFmts .fmt{
+    padding:8px 2px; border-radius:10px; border:1px solid var(--line); background:rgba(11,60,122,.3);
+    color:var(--cream); font-size:11.5px; font-weight:700; letter-spacing:.3px; cursor:pointer; font-family:inherit;
+  }
+  .expFmts .fmt.on{border-color:#E9D9B4; background:linear-gradient(180deg,#F3E6CC,#D9C49A); color:#20180A}
+  .expHint{margin-top:8px; font-size:11px; color:var(--dim); line-height:1.5; min-height:2.9em; text-align:start}
 </style>
 </head>
 <body>
@@ -610,9 +624,20 @@
   </div>
   <div class="note">كل شجرة لها أفرادها ومناسباتها وسجلها وأدمنها مستقل تمامًا.</div>
   <div class="note" style="margin-top:10px">نسخة احتياطية — كل بياناتك محفوظة في هذا المتصفح وحده. لو مسحت بيانات المتصفح أو غيّرت الجوال، ترجع كل شيء من ملف.</div>
-  <div class="acts" style="margin-top:6px">
-    <button class="btn ghost" id="treeExport">تصدير ملف</button>
-    <button class="btn ghost" id="treeImport">استيراد ملف</button>
+  <div class="expBox">
+    <div class="expTop"><b>تصدير الشجرة</b><span>اختر الصيغة</span></div>
+    <div class="expFmts" id="treeFmt" role="group" aria-label="صيغة التصدير">
+      <button type="button" class="fmt on" data-fmt="json">JSON</button>
+      <button type="button" class="fmt" data-fmt="png">PNG</button>
+      <button type="button" class="fmt" data-fmt="jpg">JPG</button>
+      <button type="button" class="fmt" data-fmt="pdf">PDF</button>
+      <button type="button" class="fmt" data-fmt="svg">SVG</button>
+    </div>
+    <div class="expHint" id="treeFmtHint">نسخة احتياطية كاملة للبيانات — تُسترجع عبر «استيراد ملف»</div>
+    <div class="acts" style="margin-top:9px">
+      <button class="btn gold" id="treeExport">تصدير JSON</button>
+      <button class="btn ghost" id="treeImport">استيراد ملف</button>
+    </div>
   </div>
   <input type="file" id="treeImportFile" accept="application/json,.json" style="display:none">
   <div class="acts" id="treeDangerRow" style="display:none">
@@ -3187,6 +3212,7 @@ function openTreeModal(mode){
   armed = false;
   $('#treeDelete').textContent = 'حذف هذه الشجرة';
   $('#treeName').value = mode === 'rename' ? (cur ? cur.name : '') : '';
+  syncExportUI();
   $('#treeModal').style.display = 'block';
   $('#treeScrim').classList.add('on');
   setTimeout(() => $('#treeName').focus(), 60);
@@ -3231,19 +3257,252 @@ $('#treeSave').onclick = () => {
   closeTreeModal();
   location.reload();
 };
-$('#treeExport').onclick = () => {
+/* ================= تصدير الشجرة: JSON · PNG · JPG · PDF · SVG =================
+   JSON = نسخة احتياطية كاملة (نفس صيغة «استيراد ملف»)
+   PNG/JPG/PDF = صورة للشجرة كاملة تُرسم من بيانات الشجرة لا من الشاشة، بكل العقد والخطوط والأسماء
+   SVG = نفس الرسم كملف متجهي                                                     */
+const EXPORT_FMTS = {
+  json:{ name:'JSON', hint:'نسخة احتياطية كاملة للبيانات — تُسترجع عبر «استيراد ملف»' },
+  png :{ name:'PNG',  hint:'صورة عالية الدقة للشجرة كاملة — واضحة للمشاركة والطباعة' },
+  jpg :{ name:'JPG',  hint:'صورة أخف وأصغر — للمشاركة السريعة' },
+  pdf :{ name:'PDF',  hint:'ملف PDF حقيقي جاهز للطباعة بمقاس A4' },
+  svg :{ name:'SVG',  hint:'ملف متجهي لا يضبب بأي تكبير — للطباعة الكبيرة والبوسترات' }
+};
+let exportFmt = 'json';
+
+const curTreeName = () => { const t = trees.find(x => x.id === curId); return ((t && t.name) || 'شجرة العائلة').trim(); };
+function fileBase(){
+  const s = curTreeName().replace(/[\\/:*?"<>|\r\n\t]+/g, '-').replace(/\s+/g, ' ').trim();
+  const d = new Date(), p = n => String(n).padStart(2, '0');
+  return (s || 'شجرة-العائلة') + '-' + d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate());
+}
+function saveBlob(blob, name){
+  const a = document.createElement('a');
+  const url = URL.createObjectURL(blob);
+  a.href = url; a.download = name; a.rel = 'noopener';
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 20000);
+}
+const kb = n => Math.max(1, Math.round(n / 1024)) + ' KB';
+
+/* ---- نسخة JSON الاحتياطية (كل الأشجار) ---- */
+function exportJSON(){
   saveTree();
   const data = {};
   trees.forEach(t => { const raw = load(TREE_PREFIX + t.id, null); if(raw) data[t.id] = raw; });
   data[curId] = current;
   const payload = { app:'family-tree', version:1, exportedAt:new Date().toISOString(), trees, current:curId, data };
-  const blob = new Blob([JSON.stringify(payload, null, 1)], {type:'application/json'});
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob);
-  a.download = 'family-tree-' + new Date().toISOString().slice(0,10) + '.json';
-  document.body.appendChild(a); a.click(); a.remove();
-  setTimeout(() => URL.revokeObjectURL(a.href), 4000);
-  toast('نزّل الملف — احفظه في درايف أو أرسله لنفسك');
+  const blob = new Blob([JSON.stringify(payload, null, 1)], { type:'application/json' });
+  saveBlob(blob, fileBase() + '.json');
+  toast('نزّل JSON — احفظه في درايف أو أرسله لنفسك');
+}
+
+/* ---- رسم الشجرة كاملًا في SVG مستقل (بلا اعتماد على الشاشة أو التكبير) ---- */
+function treeSVGMarkup(pxW){
+  layout();
+  const svgEl = $('#tree');
+  const srcG = svgEl && svgEl.querySelector('g');
+  const srcDefs = svgEl && svgEl.querySelector('defs');
+  if(!srcG || !Object.keys(pos).length) return null;
+
+  const g = srcG.cloneNode(true);
+  g.removeAttribute('transform');
+  ['dim','lit','sel','focusRoot'].forEach(c => g.querySelectorAll('.' + c).forEach(el => el.classList.remove(c)));
+  g.querySelectorAll('.focusBox').forEach(el => el.remove());
+  g.querySelectorAll('.heartGlyph,.ringGold').forEach(el => el.removeAttribute('style'));
+  const gMarkup = new XMLSerializer().serializeToString(g);
+
+  const dark = settings.canvasBg !== 'light';
+  const bg = dark ? '#04070D' : '#FFFFFF';
+  const ink = dark ? '#F0E1C4' : '#0B3C7A';
+  const subC = dark ? '#93A9C4' : '#5D6E85';
+  const rule = dark ? 'rgba(240,225,196,.28)' : 'rgba(11,60,122,.20)';
+  const markStroke = dark ? 'url(#exMark)' : '#0B3C7A';
+
+  const qs = Object.values(pos);
+  const minX = Math.min(...qs.map(q => q.px));
+  const maxX = Math.max(...qs.map(q => q.px)) + NW;
+  const minY = Math.min(...qs.map(q => q.py)) - 26;    /* فوق الرأس قلوب */
+  const maxY = Math.max(...qs.map(q => q.py)) + NH + 24; /* تحت الاسم «رحمه الله» */
+  const HEAD = 152, FOOT = 88, MX = 54;
+  const W = Math.ceil((maxX - minX) + MX * 2);
+  const H = Math.ceil(HEAD + (maxY - minY) + FOOT);
+
+  const members = people.filter(p => !p.spouseOf).length;
+  const gens = Math.max(0, ...qs.map(q => q.level)) + 1;
+  const d = new Date(), today = d.getDate() + '/' + (d.getMonth() + 1) + '/' + d.getFullYear();
+
+  const defsExtra = '<radialGradient id="exGlow" cx="50%" cy="-8%" r="92%">' +
+    '<stop offset="0" stop-color="#0B3C7A" stop-opacity="' + (dark ? '.62' : '.10') + '"/>' +
+    '<stop offset="1" stop-color="' + bg + '" stop-opacity="0"/></radialGradient>' +
+    '<linearGradient id="exMark" x1="0" y1="0" x2="1" y2="1">' +
+    '<stop offset="0" stop-color="#9FCBFF"/><stop offset=".5" stop-color="#3875B0"/>' +
+    '<stop offset="1" stop-color="#F0E1C4"/></linearGradient>';
+  const defsInner = (srcDefs ? srcDefs.innerHTML : '') + defsExtra;
+
+  const style = '<style type="text/css"><![CDATA[' +
+    "text{font-family:'STC Forward','Segoe UI',Tahoma,system-ui,sans-serif}" +
+    '.edge{fill:none;stroke-width:1.6;opacity:.72}' +
+    '.spouseLink{opacity:.95}' +
+    '.node .ringGold{filter:drop-shadow(0 0 4px rgba(232,200,106,.9))}' +
+    ']]></style>';
+
+  const outW = pxW ? Math.round(pxW) : W;
+  const outH = pxW ? Math.round(pxW * H / W) : H;
+  const title = esc(curTreeName());
+  const nl = '\n';
+
+  const markup =
+'<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" dir="rtl" width="' + outW + '" height="' + outH + '" viewBox="0 0 ' + W + ' ' + H + '">' + nl +
+'<defs>' + defsInner + '</defs>' + nl +
+style + nl +
+'<rect x="0" y="0" width="' + W + '" height="' + H + '" fill="' + bg + '"/>' + nl +
+'<rect x="0" y="0" width="' + W + '" height="' + Math.ceil(HEAD + 240) + '" fill="url(#exGlow)"/>' + nl +
+'<g transform="translate(' + MX + ' 32) scale(.3)"><path d="M100 60 C100 18 160 18 160 60 C160 102 100 102 100 60 C100 18 40 18 40 60 C40 102 100 102 100 60 Z" fill="none" stroke="' + markStroke + '" stroke-width="9" stroke-linecap="round"/></g>' + nl +
+'<text x="' + (W - MX) + '" y="74" text-anchor="start" direction="rtl" font-size="42" font-weight="800" fill="' + ink + '">' + title + '</text>' + nl +
+'<text x="' + (W - MX) + '" y="112" text-anchor="start" direction="rtl" font-size="18" fill="' + subC + '">' + arCount(members) + ' · ' + gens + ' أجيال</text>' + nl +
+'<line x1="' + MX + '" y1="' + (HEAD - 22) + '" x2="' + (W - MX) + '" y2="' + (HEAD - 22) + '" stroke="' + rule + '" stroke-width="1.4"/>' + nl +
+'<line x1="' + MX + '" y1="' + (H - FOOT + 26) + '" x2="' + (W - MX) + '" y2="' + (H - FOOT + 26) + '" stroke="' + rule + '" stroke-width="1"/>' + nl +
+'<text x="' + MX + '" y="' + (H - 36) + '" text-anchor="start" font-size="19" font-weight="700" fill="' + ink + '" letter-spacing="1.2">The ∞ Engineer</text>' + nl +
+'<text x="' + (W - MX) + '" y="' + (H - 36) + '" text-anchor="start" direction="rtl" font-size="16" fill="' + subC + '">' + today + '</text>' + nl +
+'<g transform="translate(' + (MX - minX) + ' ' + (HEAD - minY) + ')">' + gMarkup + '</g>' + nl +
+'</svg>';
+  return { markup, w: outW, h: outH, units: W, unitsH: H };
+}
+
+function loadSVGImage(markup){
+  return new Promise((res, rej) => {
+    const url = URL.createObjectURL(new Blob([markup], { type:'image/svg+xml;charset=utf-8' }));
+    const img = new Image();
+    img.onload = () => { URL.revokeObjectURL(url); res(img); };
+    img.onerror = () => { URL.revokeObjectURL(url); rej(new Error('svg-render')); };
+    img.src = url;
+  });
+}
+const canvasBlob = (cv, type, q) => new Promise(res => cv.toBlob(res, type, q));
+
+/* ---- PDF حقيقي بلا مكتبات: صفحة A4 فيها صورة الشجرة بجودة عالية ---- */
+function utf16hex(s){
+  const h = n => n.toString(16).toUpperCase().padStart(4, '0');
+  let out = 'FEFF';
+  for(const ch of String(s || '')){
+    let cp = ch.codePointAt(0);
+    if(cp > 0xFFFF){ cp -= 0x10000; out += h(0xD800 + (cp >> 10)) + h(0xDC00 + (cp & 0x3FF)); }
+    else out += h(cp);
+  }
+  return out;
+}
+function jpegPDF(jpeg, iw, ih, title){
+  const enc = new TextEncoder();
+  const chunks = [];
+  let len = 0;
+  const put = u => { chunks.push(u); len += u.length; };
+  const putS = s => put(enc.encode(s));
+  const NL = '\n';
+
+  put(new Uint8Array([0x25,0x50,0x44,0x46,0x2D,0x31,0x2E,0x34,0x0A,0x25,0xE2,0xE3,0xCF,0xD3,0x0A]));
+
+  const land = iw >= ih, MG = 22;
+  const PW = land ? 842 : 595, PH = land ? 595 : 842;
+  const sc = Math.min((PW - MG * 2) / iw, (PH - MG * 2) / ih);
+  const dw = +(iw * sc).toFixed(2), dh = +(ih * sc).toFixed(2);
+  const ox = +((PW - dw) / 2).toFixed(2), oy = +((PH - dh) / 2).toFixed(2);
+  const content = 'q' + NL + dw + ' 0 0 ' + dh + ' ' + ox + ' ' + oy + ' cm' + NL + '/Im0 Do' + NL + 'Q' + NL;
+
+  const off = [];
+  off[1] = len; putS('1 0 obj' + NL + '<< /Type /Catalog /Pages 2 0 R >>' + NL + 'endobj' + NL);
+  off[2] = len; putS('2 0 obj' + NL + '<< /Type /Pages /Kids [3 0 R] /Count 1 >>' + NL + 'endobj' + NL);
+  off[3] = len; putS('3 0 obj' + NL + '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ' + PW + ' ' + PH + '] /Resources << /XObject << /Im0 4 0 R >> /ProcSet [/PDF /ImageC] >> /Contents 5 0 R >>' + NL + 'endobj' + NL);
+  off[4] = len; putS('4 0 obj' + NL + '<< /Type /XObject /Subtype /Image /Width ' + iw + ' /Height ' + ih + ' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ' + jpeg.length + ' >>' + NL + 'stream' + NL);
+  put(jpeg);
+  putS(NL + 'endstream' + NL + 'endobj' + NL);
+  off[5] = len; putS('5 0 obj' + NL + '<< /Length ' + content.length + ' >>' + NL + 'stream' + NL + content + 'endstream' + NL + 'endobj' + NL);
+  off[6] = len; putS('6 0 obj' + NL + '<< /Title <' + utf16hex(title) + '> /Creator (family-tree) >>' + NL + 'endobj' + NL);
+
+  const xref = len;
+  putS('xref' + NL + '0 7' + NL + '0000000000 65535 f ' + NL);
+  for(let i = 1; i <= 6; i++) putS(String(off[i]).padStart(10, '0') + ' 00000 n ' + NL);
+  putS('trailer' + NL + '<< /Size 7 /Root 1 0 R /Info 6 0 R >>' + NL + 'startxref' + NL + xref + NL + '%%EOF' + NL);
+
+  const out = new Uint8Array(len);
+  let p = 0; chunks.forEach(c => { out.set(c, p); p += c.length; });
+  return out;
+}
+
+async function exportVisual(fmt){
+  if(!people.some(p => !p.spouseOf)){ toast('الشجرة فاضية — أضف فردًا أولًا'); return; }
+  const base = fileBase();
+  const probe = treeSVGMarkup();
+  if(!probe){ toast('ما فيه شجرة للتصدير'); return; }
+
+  if(fmt === 'svg'){
+    saveBlob(new Blob([probe.markup], { type:'image/svg+xml;charset=utf-8' }), base + '.svg');
+    toast('نزّل SVG — متجهي وواضح بأي مقاس · ' + kb(probe.markup.length));
+    return;
+  }
+
+  const mult = fmt === 'png' ? 1.9 : fmt === 'pdf' ? 1.7 : 1.15;
+  const ratio = probe.unitsH / probe.units;
+  let pxW = Math.round(Math.min(5200, Math.max(1500, probe.units * mult)));
+  const MAXX = 24e6;                                   /* حماية ذاكرة الجوال */
+  if(pxW * pxW * ratio > MAXX) pxW = Math.round(Math.sqrt(MAXX / ratio));
+  const built = (pxW === probe.units) ? probe : treeSVGMarkup(pxW);
+
+  const img = await loadSVGImage(built.markup);
+  const cv = document.createElement('canvas');
+  cv.width = built.w; cv.height = built.h;
+  const ctx = cv.getContext('2d');
+  ctx.fillStyle = settings.canvasBg === 'light' ? '#FFFFFF' : '#04070D';
+  ctx.fillRect(0, 0, cv.width, cv.height);
+  ctx.drawImage(img, 0, 0, cv.width, cv.height);
+
+  if(fmt === 'png'){
+    const blob = await canvasBlob(cv, 'image/png');
+    if(!blob) throw new Error('png-blob');
+    saveBlob(blob, base + '.png');
+    toast('نزّل PNG ' + cv.width + '×' + cv.height + ' · ' + kb(blob.size));
+    return;
+  }
+  const jpg = await canvasBlob(cv, 'image/jpeg', 0.93);
+  if(!jpg) throw new Error('jpeg-blob');
+  if(fmt === 'jpg'){
+    saveBlob(jpg, base + '.jpg');
+    toast('نزّل JPG ' + cv.width + '×' + cv.height + ' · ' + kb(jpg.size));
+    return;
+  }
+  const pdf = jpegPDF(new Uint8Array(await jpg.arrayBuffer()), cv.width, cv.height, curTreeName());
+  saveBlob(new Blob([pdf], { type:'application/pdf' }), base + '.pdf');
+  toast('نزّل PDF — جاهز للطباعة · ' + kb(pdf.length));
+}
+
+function syncExportUI(){
+  const f = EXPORT_FMTS[exportFmt] || EXPORT_FMTS.json;
+  document.querySelectorAll('#treeFmt .fmt').forEach(b => b.classList.toggle('on', b.dataset.fmt === exportFmt));
+  const h = $('#treeFmtHint'); if(h) h.textContent = f.hint;
+  const btn = $('#treeExport'); if(btn) btn.textContent = 'تصدير ' + f.name;
+}
+document.querySelectorAll('#treeFmt .fmt').forEach(b => {
+  b.onclick = () => { exportFmt = b.dataset.fmt; syncExportUI(); };
+});
+
+$('#treeExport').onclick = async () => {
+  const btn = $('#treeExport');
+  if(btn.dataset.busy) return;
+  btn.dataset.busy = '1';
+  const fmt = exportFmt, label = btn.textContent;
+  btn.textContent = 'جاري التصدير…';
+  try{
+    if(fmt === 'json') exportJSON();
+    else await exportVisual(fmt);
+    addLog('تصدير', EXPORT_FMTS[fmt].name + ' — ' + curTreeName());
+  }catch(err){
+    console.error('export ' + fmt, err);
+    toast('ما قدر يصدّر ' + EXPORT_FMTS[fmt].name + ' — جرّب مرة ثانية');
+    addLog('تصدير فشل', EXPORT_FMTS[fmt].name + ' — ' + ((err && err.message) || 'خطأ'));
+  }finally{
+    delete btn.dataset.busy;
+    btn.textContent = label;
+  }
 };
 $('#treeImport').onclick = () => { $('#treeImportFile').value = ''; $('#treeImportFile').click(); };
 $('#treeImportFile').onchange = (e) => {
