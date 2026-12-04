@@ -113,7 +113,7 @@ const ok = (name, cond, extra) => R.push({ name, pass: !!cond, extra: extra == n
       /* ② حاسبة القرابة */
       const kl = (a, b) => w.kinshipOf(a, b).label;
       ok('قرابة: أب', kl('p_b1', 'p_c1') === 'أب', kl('p_b1', 'p_c1'));
-      ok('قرابة: ابن', kl('p_root', 'p_a1') === 'ابن', kl('p_root', 'p_a1'));
+      ok('قرابة: أب من الجذر', kl('p_root', 'p_a1') === 'أب', kl('p_root', 'p_a1'));
       ok('قرابة: الجد الأكبر', kl('p_root', 'p_c1') === 'الجد الأكبر', kl('p_root', 'p_c1'));
       ok('قرابة: أخ شقيق', kl('p_b1', 'p_b2') === 'أخ', kl('p_b1', 'p_b2'));
       ok('قرابة: أخ من الأب', kl('p_a1', 'p_a2') === 'أخ من الأب', kl('p_a1', 'p_a2'));
