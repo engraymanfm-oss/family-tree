@@ -418,7 +418,7 @@
       </div>
       <div class="acts"><button class="btn gold" id="gMake">تجهيز الإرسال</button></div>
       <div class="links" id="gLinks"></div>
-      <div class="note">كل رابط يفتح واتساب برسالة جاهزة لهذا الشخص — ترسلها بضغطة. ما فيه إرسال تلقائي ولا رسوم.</div>
+      <div class="note">كل رابط يفتح واتساب برسالة جاهزة لهذا الشخص — ترسلها بضغطة. ما فيه إرسال تلقائي ولا رسوم. ومن بلا رقم جوال يُفتح واتساب لاختيار المحادثة بنفسه.</div>
     </div>
   </section>
 </main>
@@ -1687,10 +1687,10 @@ function applySenderTag(){
 }
 function renderGifts(){
   const box = $('#gPeople');
-  box.innerHTML = people.filter(p => p.phone && !p.spouseOf)
-    .map(p => `<span class="chip" data-id="${p.id}">${displayName(p)}</span>`).join('');
+  box.innerHTML = people.filter(p => !p.spouseOf)
+    .map(p => `<span class="chip" data-id="${p.id}"${p.phone ? '' : ' title="بلا رقم جوال — يُفتح واتساب لاختيار المحادثة"'}>${displayName(p)}${p.phone ? '' : ' <em style="font-style:normal;opacity:.55;font-size:10px">بلا جوال</em>'}</span>`).join('');
   box.querySelectorAll('.chip').forEach(c => c.onclick = () => c.classList.toggle('on'));
-  if(!box.children.length) box.innerHTML = '<div class="empty">ما فيه أفراد مسجّل لهم رقم جوال — أضف الرقم من بطاقة الفرد ليظهر هنا.</div>';
+  if(!box.children.length) box.innerHTML = '<div class="empty">ما فيه أفراد في هذه الشجرة بعد.</div>';
   const sel = $('#gSender');
   if(sel){
     const keep = sel.value;
@@ -1708,7 +1708,9 @@ $('#gMake').onclick = () => {
   const links = ids.map(id => {
     const p = byId(id);
     const phone = (p.phone || '').replace(/[^0-9]/g, '');
-    return `<a href="https://wa.me/${phone}?text=${encodeURIComponent(text)}" target="_blank" rel="noopener noreferrer">إرسال إلى ${displayName(p)} على واتساب</a>`;
+    const href = phone ? `https://wa.me/${phone}?text=${encodeURIComponent(text)}` : `https://wa.me/?text=${encodeURIComponent(text)}`;
+    const label = phone ? `إرسال إلى ${displayName(p)} على واتساب` : `إرسال إلى ${displayName(p)} — اختيار المحادثة في واتساب`;
+    return `<a href="${href}" target="_blank" rel="noopener noreferrer">${label}</a>`;
   }).join('');
   $('#gLinks').innerHTML = links;
 };
