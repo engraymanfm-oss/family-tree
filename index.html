@@ -1022,15 +1022,13 @@ let focusId = null;
 let camAnim = null;
 let lastTap = { id: null, t: 0 };
 
-/* كل أفراد الفرع: الشخص + أزواجه/زوجاته + الأبناء والأحفاد وكل الذرية (+ أزواجهم) */
+/* كل أفراد الفرع: الشخص + أزواجه/زوجاته + الأبناء والأحفاد وكل الذرية */
 function branchOf(id){
   const out = new Set([id]);
-  const addSpouses = pid => spousesOf(pid).forEach(s => out.add(s.id));
-  addSpouses(id);
+  spousesOf(id).forEach(s => out.add(s.id));      // الزوج/الزوجات مع صاحب الفرع
   const walk = pid => kidsOf(pid).forEach(k => {
     if(out.has(k.id)) return;
     out.add(k.id);
-    addSpouses(k.id);
     walk(k.id);
   });
   walk(id);
