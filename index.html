@@ -1100,9 +1100,13 @@ function findAccounts(){
   });
   return out;
 }
+/* يقبل البصمة أياً كانت بيئة إنشائها: SHA-256 في https، أو البصمة البديلة في file:// */
 async function verifyPassword(pw, salt, hash){
   if(!hash) return false;
-  try{ return (await hashPassword(pw, salt || '')) === hash; }catch(e){ return false; }
+  try{
+    if((await hashPassword(pw, salt || '')) === hash) return true;
+    return fnvPassword(pw, salt || '') === hash;
+  }catch(e){ return false; }
 }
 
 /* ---------- helpers ---------- */
@@ -4024,6 +4028,12 @@ function randomSalt(){
   return Math.random().toString(36).slice(2) + Math.random().toString(36).slice(2);
 }
 
+function fnvPassword(pw, salt){
+  const data = new TextEncoder().encode('ft-pass:' + salt + ':' + pw);
+  let h = 0x811c9dc5;
+  for(const b of data){ h ^= b; h = Math.imul(h, 0x01000193) >>> 0; }
+  return 'fnv:' + h.toString(16).padStart(8, '0');
+}
 async function hashPassword(pw, salt){
   const data = new TextEncoder().encode('ft-pass:' + salt + ':' + pw);
   try{
@@ -4032,9 +4042,7 @@ async function hashPassword(pw, salt){
       return 'sha256:' + Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
     }
   }catch(e){ /* بيئة غير آمنة: نستخدم بصمة بديلة */ }
-  let h = 0x811c9dc5;
-  for(const b of data){ h ^= b; h = Math.imul(h, 0x01000193) >>> 0; }
-  return 'fnv:' + h.toString(16).padStart(8, '0');
+  return fnvPassword(pw, salt);
 }
 
 function openAdmin(tab){
