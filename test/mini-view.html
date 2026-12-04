@@ -36,38 +36,38 @@ const check = (cond, txt) => { if(!cond) fails++; line((cond ? '✅ ' : '❌ ') 
    ٣) أم من خارج الشجرة لابنٍ ذكر · وزوجة من خارج الشجرة لأبي الأبناء */
 const PEOPLE = [
   /* ١) الأجداد صعوداً من جهة الأب */
-  {id:'ggp', name:'محمد بن عبدالعزيز', gender:'m', birth:1912},
-  {id:'gp',  name:'عبدالله بن محمد', gender:'m', birth:1938, parentId:'ggp', externalMotherName:'لطيفة'},
-  {id:'gpw', name:'منيرة بنت سالم', gender:'f', birth:1945, spouseOf:'gp'},
-  {id:'g1',  name:'محمد بن عبدالله', gender:'m', birth:1964, parentId:'gp', motherId:'gpw'},
-  {id:'g1w', name:'هيا بنت سالم', gender:'f', birth:1968, spouseOf:'g1'},
-  {id:'a1',  name:'محمد بن محمد', gender:'m', birth:1990, parentId:'g1', motherId:'g1w'},
-  {id:'a1w1', name:'نورة بنت فهد', gender:'f', birth:1993, spouseOf:'a1'},
-  {id:'a1w2', name:'هيا بنت عمر', gender:'f', birth:1996, spouseOf:'a1'},
-  {id:'a2',  name:'سالم بن محمد', gender:'m', birth:1994, parentId:'g1', motherId:'g1w'},
-  {id:'a3',  name:'خديجة بنت محمد', gender:'f', birth:1997, parentId:'g1', motherId:'g1w'},
-  {id:'b1',  name:'عبدالله بن محمد', gender:'m', birth:2016, parentId:'a1', motherId:'a1w1'},
-  {id:'b2',  name:'سارة بنت محمد', gender:'f', birth:2018, parentId:'a1', motherId:'a1w1'},
-  {id:'b3',  name:'فيصل بن محمد', gender:'m', birth:2020, parentId:'a1', motherId:'a1w2'},
-  {id:'b4',  name:'ماجد بن محمد', gender:'m', birth:2021, parentId:'a1', externalMotherName:'هند'},
-  {id:'b1w', name:'ريم بنت سعد', gender:'f', birth:2016, spouseOf:'b1'},
-  {id:'c1',  name:'محمد بن عبدالله', gender:'m', birth:2017, parentId:'b1', motherId:'b1w'},
-  {id:'c2',  name:'دانة بنت عبدالله', gender:'f', birth:2019, parentId:'b1', motherId:'b1w'},
-  {id:'c3',  name:'عبدالعزيز بن عبدالله', gender:'m', birth:2021, parentId:'b1', motherId:'b1w'},
-  {id:'d1',  name:'سعد بن محمد', gender:'m', birth:2044, parentId:'c1', motherId:'b1w'},
+  {id:'ggp', name:'محمد بن عبدالعزيز', gender:'m', birth:1874},
+  {id:'gp',  name:'عبدالله بن محمد', gender:'m', birth:1900, parentId:'ggp', externalMotherName:'لطيفة'},
+  {id:'gpw', name:'منيرة بنت سالم', gender:'f', birth:1905, spouseOf:'gp'},
+  {id:'g1',  name:'محمد بن عبدالله', gender:'m', birth:1928, parentId:'gp', motherId:'gpw'},
+  {id:'g1w', name:'هيا بنت سالم', gender:'f', birth:1930, spouseOf:'g1'},
+  {id:'a1',  name:'محمد بن محمد', gender:'m', birth:1955, parentId:'g1', motherId:'g1w'},
+  {id:'a1w1', name:'نورة بنت فهد', gender:'f', birth:1958, spouseOf:'a1'},
+  {id:'a1w2', name:'هيا بنت عمر', gender:'f', birth:1962, spouseOf:'a1'},
+  {id:'a2',  name:'سالم بن محمد', gender:'m', birth:1958, parentId:'g1', motherId:'g1w'},
+  {id:'a3',  name:'خديجة بنت محمد', gender:'f', birth:1961, parentId:'g1', motherId:'g1w'},
+  {id:'b1',  name:'عبدالله بن محمد', gender:'m', birth:1978, parentId:'a1', motherId:'a1w1'},
+  {id:'b2',  name:'سارة بنت محمد', gender:'f', birth:1980, parentId:'a1', motherId:'a1w1'},
+  {id:'b3',  name:'فيصل بن محمد', gender:'m', birth:1985, parentId:'a1', motherId:'a1w2'},
+  {id:'b4',  name:'ماجد بن محمد', gender:'m', birth:1988, parentId:'a1', externalMotherName:'هند'},
+  {id:'b1w', name:'ريم بنت سعد', gender:'f', birth:1980, spouseOf:'b1'},
+  {id:'c1',  name:'محمد بن عبدالله', gender:'m', birth:2002, parentId:'b1', motherId:'b1w'},
+  {id:'c2',  name:'دانة بنت عبدالله', gender:'f', birth:2005, parentId:'b1', motherId:'b1w'},
+  {id:'c3',  name:'عبدالعزيز بن عبدالله', gender:'m', birth:2008, parentId:'b1', motherId:'b1w'},
+  {id:'d1',  name:'سعد بن محمد', gender:'m', birth:2025, parentId:'c1', motherId:'b1w'},
 
   /* ٢) أبناء الأنثى: ابرار ← سيادة ← حمد ومنيرة ← سالم */
-  {id:'hgd', name:'سالم بن حمد', gender:'m', birth:1920},
-  {id:'hd',  name:'حمد بن سالم', gender:'m', birth:1948, parentId:'hgd'},
-  {id:'mnr', name:'منيرة بنت ناصر', gender:'f', birth:1952, spouseOf:'hd'},
-  {id:'sid', name:'سيادة بنت حمد', gender:'f', birth:1975, parentId:'hd', motherId:'mnr'},
-  {id:'abr', name:'ابرار بنت فهد', gender:'f', birth:2003, parentId:'sid', externalFatherName:'فهد بن سعد'},
-  {id:'abrS', name:'فيصل بن فهد', gender:'m', birth:2006, parentId:'sid'},
-  {id:'abrC', name:'غيث', gender:'m', birth:2022, parentId:'abr', externalFatherName:'ماجد'},
+  {id:'hgd', name:'سالم بن حمد', gender:'m', birth:1902},
+  {id:'hd',  name:'حمد بن سالم', gender:'m', birth:1930, parentId:'hgd'},
+  {id:'mnr', name:'منيرة بنت ناصر', gender:'f', birth:1935, spouseOf:'hd'},
+  {id:'sid', name:'سيادة بنت حمد', gender:'f', birth:1958, parentId:'hd', motherId:'mnr'},
+  {id:'abr', name:'ابرار بنت فهد', gender:'f', birth:1995, parentId:'sid', externalFatherName:'فهد بن سعد'},
+  {id:'abrS', name:'فيصل بن فهد', gender:'m', birth:1998, parentId:'sid'},
+  {id:'abrC', name:'غيث', gender:'m', birth:2020, parentId:'abr', externalFatherName:'ماجد'},
 
   /* ٣) أم من خارج الشجرة لابن ذكر */
-  {id:'w1', name:'سعود بن ناصر', gender:'m', birth:1958},
-  {id:'w2', name:'ناصر بن سعود', gender:'m', birth:1985, parentId:'w1', externalMotherName:'عائشة'}
+  {id:'w1', name:'سعود بن ناصر', gender:'m', birth:1940},
+  {id:'w2', name:'ناصر بن سعود', gender:'m', birth:1968, parentId:'w1', externalMotherName:'عائشة'}
 ];
 
 function seed(){
