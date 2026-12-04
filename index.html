@@ -5766,7 +5766,7 @@ function showAuth(preview){
   if($('#lgBoot')) $('#lgBoot').style.display = (!has && !preview) ? '' : 'none';
   if($('#lgHint')) $('#lgHint').textContent = preview
     ? 'هذه معاينة فقط، ولا يُسجّل الدخول منها.'
-    : (has ? '' : 'ما فيه حساب مالك بعد. أنشئه من لوحة الأدمن ← تبويب «الحسابات»، أو سجّل بحساب قوقل.');
+    : (has ? '' : 'ما فيه حساب مالك بعد. اضغط «إعداد حساب المالك» أسفل الشاشة لإنشائه على هذا الجهاز، أو سجّل بحساب قوقل.');
   const go = $('#lgGo');
   if(go){ go.textContent = preview ? 'معاينة الشاشة' : 'تسجيل الدخول'; go.disabled = !!preview; }
   if($('#lgNewBox')) $('#lgNewBox').style.display = 'none';
