@@ -1535,33 +1535,33 @@ function renderMini(){
   }
 
   /* وصل الزوجين: خط ذهبي متوهج + قلب ملكي */
-  M.groups.forEach(gr => {
-    if(!gr.wife) return;
-    const wQ = mPos[gr.wife.id];
-    if(!wQ) return;
-    const ax = fQ.px + CW / 2, bx = wQ.px + CW / 2;
-    const dir = (bx < ax) ? -1 : 1;
-    const link = at => g.appendChild(el('path', Object.assign({ fill: 'none', stroke: '#F5BD02',
-      'stroke-width': 1.9, 'stroke-dasharray': '6 5', opacity: .95, filter: 'url(#mGold)',
-      class: 'spouseLink' }, at)));
-    if(Math.abs(bx - ax) > CW * 1.45){
-      /* زوجة بعيدة عن بطاقة الزوجة الأولى: جسر أعلى البطاقات لا يمر فوقها */
-      const y = fQ.py - 15;
-      link({ d: `M${ax} ${fQ.py + 6} L${ax} ${y} L${bx} ${y} L${bx} ${wQ.py + 6}` });
-      g.appendChild(el('text', { x: bx - dir * 12, y: y + 5, 'text-anchor': 'middle', 'font-size': '16',
-        fill: '#F5BD02', filter: 'url(#mHeart)', class: 'heartGlyph' }, '♥'));
-    } else {
-      const sx = ax + dir * CW * .27, ex = bx - dir * CW * .27;
-      const ay = fQ.py + 2, by = wQ.py + 2, my = Math.min(ay, by) - 42;
-      link({ d: `M${sx} ${ay} Q${(sx + ex) / 2} ${my} ${ex} ${by}` });
-      g.appendChild(el('text', { x: (sx + ex) / 2, y: 0.25 * ay + 0.5 * my + 0.25 * by + 5,
-        'text-anchor': 'middle', 'font-size': '17', fill: '#F5BD02',
-        filter: 'url(#mHeart)', class: 'heartGlyph' }, '♥'));
-    }
-  });
+  const wives = M.groups.filter(gr => gr.wife && mPos[gr.wife.id]).map(gr => mPos[gr.wife.id].px + CW / 2);
+  const link = at => g.appendChild(el('path', Object.assign({ fill: 'none', stroke: '#F5BD02',
+    'stroke-width': 1.9, 'stroke-dasharray': '6 5', opacity: .95, filter: 'url(#mGold)',
+    class: 'spouseLink' }, at)));
+  const heart = (x, y, size) => g.appendChild(el('text', { x, y, 'text-anchor': 'middle',
+    'font-size': size || 17, fill: '#F5BD02', filter: 'url(#mHeart)', class: 'heartGlyph' }, '♥'));
+  const ax = fQ.px + CW / 2;
+  if(wives.length === 1){
+    /* زوجة واحدة: قوس ذهبي فوق البطاقتين */
+    const bx = wives[0], dir = (bx < ax) ? -1 : 1;
+    const sx = ax + dir * CW * .27, ex = bx - dir * CW * .27;
+    const ay = fQ.py + 2, by = fQ.py + 2, my = fQ.py - 42;
+    link({ d: `M${sx} ${ay} Q${(sx + ex) / 2} ${my} ${ex} ${by}` });
+    heart((sx + ex) / 2, 0.25 * ay + 0.5 * my + 0.25 * by + 5);
+  } else if(wives.length > 1){
+    /* أكثر من زوجة: عارضة ذهبية واحدة أعلى البطاقات، وقلب عند كل وصلة */
+    const ry = fQ.py - 15;
+    const lo = Math.min(ax, ...wives), hi = Math.max(ax, ...wives);
+    link({ d: `M${ax} ${fQ.py + 6} L${ax} ${ry} L${hi} ${ry} M${lo} ${ry} L${ax} ${ry}` });
+    wives.forEach(bx => {
+      link({ d: `M${bx} ${ry} L${bx} ${fQ.py + 6}` });
+      heart(bx + (ax > bx ? 13 : -13), ry + 5, 15);
+    });
+  }
 
   /* أبناء كل أم من وصلتها/تحتها، ثم ذرية الأبناء */
-  M.groups.forEach(gr => {
+  M.groups.forEach((gr, gi) => {
     const whoId = gr.wife ? gr.wife.id : miniId;
     const q = mPos[whoId];
     if(!q || !gr.kids.length) return;
