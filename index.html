@@ -2339,20 +2339,22 @@ function layout(expandAll){
     restList.forEach((p, i) => { pos[p.id] = { x: i, level: lvl }; });
   }
   const CELL = 214, ROW = 182, PAD = 90;
+  /* الأفقي: مسافة الأجيال تسع عرض البطاقة (176)، ومسافة الإخوة تسع ارتفاعها (156) */
+  const HROW = 238, HCELL = 196;
   const maxLvl = Math.max(...Object.values(pos).map(p => p.level));
   const maxX = Math.max(...Object.values(pos).map(p => p.x));
   /* التخطيط الأفقي RTL: الجذر في أقصى اليمين والأجيال تتقدّم يسارًا */
   const horiz = FX.orient === 'h';
   Object.keys(pos).forEach(id => {
     if(horiz){
-      pos[id].px = PAD + (maxLvl - pos[id].level) * ROW;
-      pos[id].py = PAD + pos[id].x * CELL;
+      pos[id].px = PAD + (maxLvl - pos[id].level) * HROW;
+      pos[id].py = PAD + pos[id].x * HCELL;
     } else {
       pos[id].px = PAD + pos[id].x * CELL;
       pos[id].py = PAD + pos[id].level * ROW;
     }
   });
-  if(horiz){ treeW = PAD * 2 + maxLvl * ROW + 60; treeH = PAD * 2 + maxX * CELL + 60; }
+  if(horiz){ treeW = PAD * 2 + maxLvl * HROW + 60; treeH = PAD * 2 + maxX * HCELL + 60; }
   else { treeW = PAD + maxX * CELL + PAD + 60; treeH = PAD * 2 + maxLvl * ROW + 60; }
 }
 
