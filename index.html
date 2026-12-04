@@ -163,6 +163,7 @@
   #canvas.light .fbTxt b{color:#8A6A1C}
   .fbTxt em{font-style:normal; color:var(--dim); font-size:11px}
   #canvas.light .fbTxt em{color:#6B6350}
+  @media (max-width:640px){ .fbFam{display:none} }
   .fbBtn{
     flex:0 0 auto; padding:6px 11px; border-radius:999px; font-size:11.5px; cursor:pointer;
     border:1px solid rgba(240,225,196,.45); background:rgba(11,60,122,.5); color:var(--gold);
@@ -926,15 +927,10 @@ function render(){
     node.addEventListener('click', e => {
       e.stopPropagation();
       if(bgMoved){ bgMoved = false; return; }   // سحب وليس نقرة
-      const now = performance.now();
-      /* ضغطتان على نفس الشخص = بطاقته مباشرة، وضغطة واحدة = تركيز وزووم على فرعه */
-      if(lastTap.id === p.id && now - lastTap.t < 340){
-        lastTap = { id: null, t: 0 };
-        openPerson(p.id);
-        return;
-      }
-      lastTap = { id: p.id, t: now };
-      focusBranch(p.id);
+      const hit = doubleTapHit(p.id, e.clientX, e.clientY);
+      if(hit){ openPerson(hit); return; }        // ضغطتان = البطاقة مباشرة
+      lastTap = { id: p.id, t: performance.now(), x: e.clientX, y: e.clientY };
+      focusBranch(p.id);                          // ضغطة واحدة = تركيز وزووم على الفرع
     });
     node.addEventListener('keydown', e => {
       if(e.key !== 'Enter') return;
@@ -1020,7 +1016,8 @@ function fit(smooth){
    ضغطتان = فتح بطاقة الشخص مباشرة */
 let focusId = null;
 let camAnim = null;
-let lastTap = { id: null, t: 0 };
+let camDelay = null;
+let lastTap = { id: null, t: 0, x: 0, y: 0 };
 
 /* كل أفراد الفرع: الشخص + أزواجه/زوجاته + الأبناء والأحفاد وكل الذرية */
 function branchOf(id){
@@ -1036,7 +1033,7 @@ function branchOf(id){
 }
 const arCount = n => n === 1 ? 'فرد واحد' : n === 2 ? 'فردان' : (n <= 10 ? n + ' أفراد' : n + ' فرداً');
 
-function stopCam(){ if(camAnim){ cancelAnimationFrame(camAnim); camAnim = null; } }
+function stopCam(){ if(camAnim){ cancelAnimationFrame(camAnim); camAnim = null; } if(camDelay){ clearTimeout(camDelay); camDelay = null; } }
 function camNow(){
   const box = canvas.getBoundingClientRect();
   return { cx: (box.width/2 - view.tx) / view.s, cy: (box.height/2 - view.ty) / view.s, s: view.s, w: box.width, h: box.height };
@@ -1086,13 +1083,28 @@ function focusBranch(id, dur){
   const bw = Math.max(48, x1 - x0), bh = Math.max(48, y1 - y0);
   const s = Math.max(.18, Math.min(availW / bw, availH / bh, 1.3));
   const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
-  animateCam({ s, tx: box.width/2 - cx * s, ty: padTop + availH/2 - cy * s }, dur || 380);
+  const target = { s, tx: box.width/2 - cx * s, ty: padTop + availH/2 - cy * s };
+  /* تأخير بسيط قبل حركة الكاميرا: يبقى الإبراز فورياً، وتستقر الضغطة الثانية في مكانها */
+  if(camDelay) clearTimeout(camDelay);
+  camDelay = setTimeout(() => { camDelay = null; animateCam(target, dur || 380); }, 190);
+}
+
+/* تمييز الضغطة الثانية: نفس العقدة، أو نقطة قريبة من موضع الضغطة الأولى */
+function doubleTapHit(id, x, y){
+  const now = performance.now();
+  if(!lastTap.id || now - lastTap.t > 380) return null;
+  const near = Math.hypot((x || 0) - lastTap.x, (y || 0) - lastTap.y) < 56;
+  if(lastTap.id !== id && !near) return null;
+  const hit = lastTap.id;
+  lastTap = { id: null, t: 0, x: 0, y: 0 };
+  return hit;
 }
 
 function clearFocus(opts){
   if(focusId === null) return;
   focusId = null;
-  lastTap = { id: null, t: 0 };
+  lastTap = { id: null, t: 0, x: 0, y: 0 };
+  stopCam();
   applyFocus();
   syncFocusBar();
   if(opts && opts.refit){
@@ -1138,7 +1150,9 @@ function syncFocusBar(){
   const p = byId(focusId);
   if(!p) return;
   txt.textContent = '';
-  txt.appendChild(document.createTextNode('تركيز: عائلة '));
+  txt.appendChild(document.createTextNode('تركيز: '));
+  const fam = document.createElement('span'); fam.className = 'fbFam'; fam.textContent = 'عائلة ';
+  txt.appendChild(fam);
   const b = document.createElement('b'); b.textContent = displayName(p);
   txt.appendChild(b);
   const em = document.createElement('em'); em.textContent = ' (' + arCount(branchOf(focusId).size) + ')';
@@ -1894,6 +1908,9 @@ canvas.addEventListener('click', e => {
   if(e.target.closest('.node') || e.target.closest('#focusBar') || e.target.closest('#emptyHint')) return;
   const moved = bgMoved; bgMoved = false; downPt = null;
   if(moved) return;
+  /* ضغطة ثانية قريبة من الأولى حتى لو تحركت العقدة أثناء الزووم = بطاقة الشخص */
+  const hit = doubleTapHit(null, e.clientX, e.clientY);
+  if(hit){ openPerson(hit); return; }
   if(focusId) clearFocus({ refit: true });
 });
 canvas.addEventListener('wheel', e => {
