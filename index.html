@@ -507,6 +507,44 @@
   .tools .btn svg{flex:0 0 auto; opacity:.9}
   .tS{display:none}
 
+  /* ---------- شريط الأدوات الزجاجي العائم ---------- */
+  .stage{position:relative}
+  .tools.toolsFloat{
+    position:absolute; inset-inline:10px; bottom:12px; margin:0 auto; width:max-content; max-width:calc(100% - 20px);
+    display:flex; align-items:center; gap:6px; padding:6px 8px; z-index:7; flex-wrap:nowrap;
+    border:1px solid rgba(240,225,196,.20); border-radius:999px;
+    background:linear-gradient(180deg, rgba(9,26,46,.72), rgba(3,12,24,.60));
+    -webkit-backdrop-filter:blur(16px) saturate(150%); backdrop-filter:blur(16px) saturate(150%);
+    box-shadow:0 12px 34px rgba(0,0,0,.48), 0 0 0 1px rgba(255,255,255,.04) inset;
+  }
+  .toolsFloat .grow{flex:1 1 200px; max-width:250px; min-width:110px}
+  .toolsFloat .toolsGroup{padding:2px; background:rgba(255,255,255,.045); border-color:rgba(255,255,255,.08)}
+  .toolsFloat .toolsGroup .btn:hover{background:rgba(255,255,255,.10)}
+  .toolsFloat .btn.icon{width:34px; height:32px}
+  .toolsFloat .searchBtn{display:none}
+  html[data-canvasbg="light"] .tools.toolsFloat{
+    background:linear-gradient(180deg, rgba(255,255,255,.90), rgba(246,242,233,.82));
+    border-color:rgba(11,60,122,.16); box-shadow:0 12px 30px rgba(11,60,122,.16)
+  }
+  html[data-canvasbg="light"] .toolsFloat .btn.ghost{color:#0B3C7A}
+  html[data-canvasbg="light"] .toolsFloat .toolsGroup{background:rgba(11,60,122,.05); border-color:rgba(11,60,122,.12)}
+  html[data-canvasbg="light"] .toolsFloat .toolsGroup .btn:hover{background:rgba(11,60,122,.10)}
+  html[data-canvasbg="light"] .toolsFloat input[type=search]{color:#0B3C7A; background:rgba(255,255,255,.72); border-color:rgba(11,60,122,.16)}
+
+  /* حركة أول فتح: رسم الخطوط ثم ظهور الأفراد — مرة واحدة وتحترم تقليل الحركة */
+  @media (prefers-reduced-motion: no-preference){
+    html[data-intro="1"] #tree .edge{stroke-dasharray:1; stroke-dashoffset:1; animation:edgeDraw .7s ease-out both; animation-delay:var(--d,0s)}
+    html[data-intro="1"] #tree .node{animation:nodeIn .55s ease-out both; animation-delay:calc(var(--d,0s) + .10s)}
+    html[data-intro="1"] #tree [data-lvl="0"]{--d:0s}
+    html[data-intro="1"] #tree [data-lvl="1"]{--d:.08s}
+    html[data-intro="1"] #tree [data-lvl="2"]{--d:.16s}
+    html[data-intro="1"] #tree [data-lvl="3"]{--d:.24s}
+    html[data-intro="1"] #tree [data-lvl="4"]{--d:.32s}
+    html[data-intro="1"] #tree [data-lvl="5"]{--d:.38s}
+  }
+  @keyframes edgeDraw{to{stroke-dashoffset:0}}
+  @keyframes nodeIn{from{opacity:0} to{opacity:1}}
+
   /* ---------- زر ولوحة الأدمن ---------- */
   .adminBtn{width:38px;height:38px;padding:0;justify-content:center;color:var(--gold);
     border-color:rgba(240,225,196,.42);
@@ -569,10 +607,26 @@
     .toolsGroup .btn{padding:7px 8px; font-size:12px}
     .toolsGroup .btn.icon{width:32px}
     .toolsGroup{order:2}
+    .tools.toolsFloat{inset-inline:8px; width:auto; max-width:none; border-radius:18px; padding:6px; flex-wrap:wrap; justify-content:center; bottom:8px}
+    .toolsFloat .grow{flex:1 1 100%; max-width:100%; min-width:0; order:-1}
+    .toolsFloat .btn.icon{width:32px; height:32px}
+    .toolsFloat .searchBtn{display:inline-flex}
+    .toolsFloat #search{display:none; flex:1 1 100%; max-width:100%; min-width:0; order:-1}
+    .toolsFloat.searchOpen #search{display:block}
     .modalBox{margin:6px auto 0; padding:13px; border-radius:16px}
     .adminTabs button{font-size:11.5px; padding:8px 4px}
     .memberRow .mActs{width:100%; justify-content:flex-start}
     .modalHead h3{font-size:15px}
+  }
+  @media (max-width:480px){
+    .toolsFloat .tS{display:none}
+    .toolsFloat .toolsGroup{gap:1px}
+  }
+  @media (max-width:360px){
+    .tools.toolsFloat{gap:3px; padding:5px}
+    .toolsFloat .btn.icon{width:29px; height:29px}
+    .toolsFloat .toolsGroup{padding:1px; gap:0}
+    .toolsFloat #fit{padding:6px 7px; font-size:11.5px}
   }
   @media (max-width:340px){
     header.top{gap:4px; padding-inline:8px}
@@ -802,7 +856,11 @@
         <div class="kBody"><b class="kNum"><span id="kDone">0</span><small>%</small></b><span class="kLbl">اكتمال البيانات</span><span class="kSub" id="kDoneSub"></span></div>
       </div>
     </div>
-    <div class="tools">
+    <div class="stage" id="stage">
+    <div class="tools toolsFloat" id="toolbar" role="toolbar" aria-label="أدوات الشجرة">
+      <button class="btn ghost icon searchBtn" id="searchToggle" type="button" aria-label="بحث" aria-controls="search" aria-expanded="false" title="بحث">
+        <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="11" cy="11" r="6.4"/><path d="m16 16 4.2 4.2"/></svg>
+      </button>
       <input type="search" id="search" class="grow" placeholder="ابحث عن اسم…">
       <div class="toolsGroup" role="group" aria-label="خصوصية العرض">
         <button class="btn ghost" id="hideF" aria-pressed="false" title="إخفاء أسماء الإناث">
@@ -815,16 +873,15 @@
         </button>
       </div>
       <div class="toolsGroup" role="group" aria-label="تكبير الشجرة">
-        <button class="btn ghost icon" id="zoomOut" aria-label="تصغير">−</button>
-        <button class="btn ghost icon" id="zoomIn" aria-label="تكبير">+</button>
-        <button class="btn ghost" id="fit">ملاءمة</button>
-        <button class="btn ghost icon" id="bgBtn" title="لون خلفية الشجرة" aria-label="لون خلفية الشجرة">🌙</button>
+        <button class="btn ghost icon" id="zoomOut" aria-label="تصغير" title="تصغير">−</button>
+        <button class="btn ghost icon" id="zoomIn" aria-label="تكبير" title="تكبير">+</button>
+        <button class="btn ghost" id="fit" title="ملاءمة الشجرة للشاشة">ملاءمة</button>
+        <button class="btn ghost icon" id="bgBtn" title="خلفية الشجرة" aria-label="تبديل خلفية الشجرة"><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20.4 14.7A8.7 8.7 0 0 1 9.3 3.6 8.8 8.8 0 1 0 20.4 14.7Z"/></svg></button>
         <button class="btn ghost icon" id="railBtn" type="button" aria-controls="ctxRail" aria-expanded="false" title="لوحة السياق والرسومات" aria-label="لوحة السياق والرسومات">
           <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M15 4v16"/><path d="M17.5 8.5h1M17.5 11.5h1"/></svg>
         </button>
       </div>
     </div>
-    <div class="stage" id="stage">
     <div id="canvas"><svg id="tree"></svg>
       <div id="mini" aria-hidden="true"><svg id="miniTree"></svg></div>
       <div id="focusBar" class="focusBar" role="status" aria-live="polite">
@@ -1930,6 +1987,7 @@ function toast(msg){
 
 /* ---------- tree layout ---------- */
 let pos = {}, treeW = 0, treeH = 0;
+
 function layout(){
   pos = {};
   let cursor = 0;
@@ -2112,11 +2170,25 @@ function removePerson(id){
   saveP(); saveS(); addLog('حذف فرد', p.name); closePanel(); render(); toast('انحذف ' + displayName(p));
 }
 
+const BG_ICONS = {
+  moon: '<svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20.4 14.7A8.7 8.7 0 0 1 9.3 3.6 8.8 8.8 0 1 0 20.4 14.7Z"/></svg>',
+  sun: '<svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="12" r="4.1"/><path d="M12 2.6v2.2M12 19.2v2.2M2.6 12h2.2M19.2 12h2.2M5.4 5.4 7 7M17 17l1.6 1.6M18.6 5.4 17 7M7 17l-1.6 1.6"/></svg>'
+};
+function paintBgBtn(){
+  const bb = $('#bgBtn'); if(!bb) return;
+  const light = settings.canvasBg === 'light';
+  bb.innerHTML = light ? BG_ICONS.sun : BG_ICONS.moon;
+  bb.setAttribute('aria-label', light ? 'خلفية الشجرة فاتحة — التبديل إلى الداكنة' : 'خلفية الشجرة داكنة — التبديل إلى الفاتحة');
+  bb.title = light ? 'الخلفية: فاتحة' : 'الخلفية: داكنة';
+}
+/* حركة أول فتح: تُستهلك مرة واحدة فقط */
+let introPending = true;
 function render(){
   layout();
   const cv = $('#canvas');
   if(cv) cv.classList.toggle('light', settings.canvasBg === 'light');
-  const bb = $('#bgBtn'); if(bb) bb.textContent = settings.canvasBg === 'light' ? '☀️' : '🌙';
+  paintBgBtn();
+  document.documentElement.setAttribute('data-canvasbg', settings.canvasBg === 'light' ? 'light' : 'dark');
   const eh = $('#emptyHint');
   if(eh) eh.style.display = people.length ? 'none' : 'grid';
   const svg = $('#tree');
@@ -2142,6 +2214,17 @@ function render(){
   g.setAttribute('transform', `translate(${view.tx} ${view.ty}) scale(${view.s})`);
   svg.appendChild(g);
 
+  /* حركة أول فتح: مرة واحدة، وتُحترم تقليل الحركة وتُلغى عند التصدير */
+  const intro = introPending && people.some(p => !p.spouseOf) && !reduceMotion();
+  if(intro){
+    introPending = false;
+    document.documentElement.setAttribute('data-intro', '1');
+    setTimeout(() => {
+      document.documentElement.removeAttribute('data-intro');
+      document.querySelectorAll('#tree .edge[pathLength]').forEach(el => el.removeAttribute('pathLength'));
+    }, 1600);
+  }
+
   // edges
   people.forEach(p => {
     if(!p.parentId || !pos[p.id] || !pos[p.parentId]) return;
@@ -2155,6 +2238,7 @@ function render(){
     path.setAttribute('class','edge');
     path.setAttribute('stroke', pal().gen[Math.min(b.level, pal().gen.length-1)]);
     path.dataset.child = p.id;
+    if(intro){ path.setAttribute('pathLength','1'); path.setAttribute('data-lvl', String(Math.min(b.level,5))); }
     g.appendChild(path);
   });
   // spouse links
@@ -2231,6 +2315,7 @@ function render(){
     node.setAttribute('class', 'node' + (selected === p.id ? ' sel' : ''));
     node.setAttribute('transform', `translate(${q.px} ${q.py})`);
     node.dataset.id = p.id;
+    if(intro) node.setAttribute('data-lvl', String(Math.min(q.level,5)));
 
     const rect = document.createElementNS(NS,'rect');
     rect.setAttribute('width', NW); rect.setAttribute('height', NH); rect.setAttribute('rx', 13);
@@ -2368,8 +2453,12 @@ function initialView(){
 function fitTarget(){
   const box = $('#canvas').getBoundingClientRect();
   if(!treeW || !treeH || !box.width) return null;
-  const s = Math.min(box.width / treeW, box.height / treeH, 1.1);
-  return { s, tx: (box.width - treeW * s) / 2, ty: (box.height - treeH * s) / 2 };
+  /* الشريط العائم يغطي أسفل الإطار: نُلائم داخل المساحة الظاهرة فوقه */
+  const tb = $('#toolbar');
+  const bar = (tb && tb.offsetParent) ? tb.offsetHeight + 18 : 0;
+  const availH = Math.max(140, box.height - bar);
+  const s = Math.min(box.width / treeW, availH / treeH, 1.1);
+  return { s, tx: (box.width - treeW * s) / 2, ty: (availH - treeH * s) / 2 };
 }
 function fit(smooth){
   const t = fitTarget();
@@ -4663,6 +4752,7 @@ function treeSVGMarkup(pxW){
   ['dim','lit','sel','focusRoot'].forEach(c => g.querySelectorAll('.' + c).forEach(el => el.classList.remove(c)));
   g.querySelectorAll('.focusBox').forEach(el => el.remove());
   g.querySelectorAll('.heartGlyph,.ringGold').forEach(el => el.removeAttribute('style'));
+  g.querySelectorAll('[pathLength]').forEach(el => el.removeAttribute('pathLength'));
   /* الصور: نكرّر href إلى xlink:href حتى تظهر في أي عارض SVG لا يقرأ href وحده */
   const XL = 'http://www.w3.org/1999/xlink';
   g.querySelectorAll('image').forEach(im => {
@@ -6115,14 +6205,22 @@ function mZoom(f){
 }
 
 document.addEventListener('click', e => {
-  if(e.target && e.target.id === 'bgBtn'){
+  const bgHit = e.target && e.target.closest ? e.target.closest('#bgBtn') : null;
+  if(bgHit){
     settings.canvasBg = settings.canvasBg === 'light' ? 'dark' : 'light';
-    saveS(); render(); e.target.textContent = settings.canvasBg === 'light' ? '☀️' : '🌙';
+    saveS(); render(); paintBgBtn();
     return;
   }
   if(e.target && e.target.id === 'emptyAdd') openAddModal(); });
 $('#addTop').onclick = openAddModal;
 
+$('#searchToggle').onclick = () => {
+  const tb = $('#toolbar'); if(!tb) return;
+  const open = tb.classList.toggle('searchOpen');
+  $('#searchToggle').setAttribute('aria-expanded', open ? 'true' : 'false');
+  $('#searchToggle').classList.toggle('gold', open);
+  if(open) setTimeout(() => { const el = $('#search'); if(el) el.focus(); }, 30);
+};
 $('#search').oninput = e => {
   if(miniId) closeMini({ instant: true });
   const q = e.target.value.trim();
