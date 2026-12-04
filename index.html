@@ -253,6 +253,22 @@
   .chip.on{border-color:var(--gold); color:var(--gold); background:rgba(240,225,196,.10)}
   .links{display:flex; flex-direction:column; gap:6px; margin-top:8px}
   .links a{color:var(--bright); font-size:12.5px; text-decoration:none; border-bottom:1px dotted rgba(127,178,229,.35); padding-bottom:2px}
+  /* طرق إرسال الدعوة: مربعات اختيار واضحة */
+  .chanRow{display:flex; flex-wrap:wrap; gap:8px; margin-top:6px}
+  .chan{display:inline-flex; align-items:center; gap:7px; padding:7px 13px; border-radius:999px; border:1px solid var(--line);
+    background:rgba(4,18,34,.6); font-size:12.5px; color:var(--cream); cursor:pointer}
+  .chan input{width:17px; height:17px; margin:0; accent-color:#F5BD02; cursor:pointer}
+  .chan:has(input:checked){border-color:var(--gold); color:var(--gold); background:rgba(240,225,196,.10)}
+  .sendResult{display:flex; flex-direction:column; gap:6px; margin-top:10px}
+  .sendResult .sum{font-size:12.5px; color:var(--cream)}
+  .sendRes{display:flex; align-items:center; gap:8px; font-size:12.5px; padding:7px 10px; border-radius:9px;
+    border:1px solid var(--line); background:rgba(4,18,34,.5); flex-wrap:wrap}
+  .sendRes.ok{border-color:rgba(111,224,196,.45)}
+  .sendRes.bad{border-color:rgba(255,138,138,.45)}
+  .sendRes .st{font-weight:700}
+  .sendRes.ok .st{color:#6FE0C4}
+  .sendRes.bad .st{color:#FF8A8A}
+  .sendRes a{margin-inline-start:auto; color:var(--bright); font-size:12px; text-decoration:none; border-bottom:1px dotted rgba(127,178,229,.35)}
   .toast{position:fixed; inset-inline:0; bottom:calc(78px + env(safe-area-inset-bottom)); display:flex; justify-content:center; pointer-events:none; z-index:50}
   .toast div{background:rgba(240,225,196,.95); color:#1a1305; padding:9px 16px; border-radius:999px; font-size:13px; opacity:0; transition:opacity .2s}
   .toast div.on{opacity:1}
@@ -517,11 +533,17 @@
           <datalist id="evPlaceList"></datalist>
         </div>
       </div>
+      <div class="row" style="margin-top:8px">
+        <div class="field"><label>تفاصيل إضافية <span style="opacity:.6">(اختياري)</span></label>
+          <textarea id="evDetails" rows="3" maxlength="800" placeholder="تفاصيل تظهر مع المناسبة وفي نص الدعوة — برنامج الحفل، ملاحظات، توقيت الوصول…"></textarea>
+        </div>
+      </div>
       <div class="note">الكتابة حرّة: اكتب أي اسم مناسبة وأي مكان، والقائمة مجرد اقتراحات (وتتذكر ما كتبته سابقًا).</div>
       <div style="margin-top:10px"><label style="font-size:11.5px;color:var(--dim)">الحضور</label>
         <div class="chipSelect" id="evPeople"></div>
       </div>
-      <div class="acts"><button class="btn gold" id="evSave">حفظ المناسبة</button></div>
+      <div class="acts"><button class="btn gold" id="evSave">حفظ المناسبة</button>
+        <button class="btn ghost" id="evCancelEdit" style="display:none">إلغاء التعديل</button></div>
     </div>
     <div class="card"><h3>المناسبات المسجّلة</h3><div id="evList"></div></div>
   </section>
@@ -551,9 +573,18 @@
       <div style="margin-top:10px"><label style="font-size:11.5px;color:var(--dim)">المستلمون</label>
         <div class="chipSelect" id="gPeople"></div>
       </div>
-      <div class="acts"><button class="btn gold" id="gMake">تجهيز الإرسال</button></div>
+      <div style="margin-top:12px"><label style="font-size:11.5px;color:var(--dim)">طريقة إرسال الدعوة — اختر علامة صح أو أكثر</label>
+        <div class="chanRow" id="gChannels">
+          <label class="chan"><input type="checkbox" id="chEmail" value="email"><span>إيميل</span></label>
+          <label class="chan"><input type="checkbox" id="chWhats" value="whatsapp" checked><span>واتساب</span></label>
+          <label class="chan"><input type="checkbox" id="chSms" value="sms"><span>SMS</span></label>
+        </div>
+        <div class="note" style="margin-top:6px">يُرسل لكل مدعو على القنوات المختارة حسب بياناته المسجّلة: الإيميل يحتاج بريدًا، والواتساب و SMS يحتاجان رقم جوال. وكل نتيجة تُسجّل في السجلات.</div>
+      </div>
+      <div class="acts"><button class="btn gold" id="gMake">إرسال الدعوة</button></div>
       <div class="links" id="gLinks"></div>
-      <div class="note">كل رابط يفتح واتساب برسالة جاهزة لهذا الشخص — ترسلها بضغطة. ما فيه إرسال تلقائي ولا رسوم. ومن بلا رقم جوال يُفتح واتساب لاختيار المحادثة بنفسه.</div>
+      <div class="sendResult" id="gResult"></div>
+      <div class="note">الرسالة تُجهّز جاهزة لكل مدعو — ترسلها بضغطة. ما فيه إرسال تلقائي ولا رسوم.</div>
     </div>
   </section>
 </main>
@@ -1612,29 +1643,69 @@ function miniParentsOf(p, isFocus){
   return out;
 }
 
-/* شجرة الأجداد صعوداً: كل أب/أم لكل جد حتى الجذور — بلا تكرار وبلا دورات */
-function buildAncTree(F){
-  const seen = new Set([F.id]);
-  const grow = (node, depth) => {
-    if(depth > 7) return;
-    miniParentsOf(node.p, depth === 1).forEach(e => {
+/* شجرة الأجداد كأزواج: لكل أب وأم وحدة واحدة، وأبناؤهما الموجودون في العرض يُصلون
+   بخط واحد تحت الوالدين. فالأخوان أو الأختان اللذان يشتركان في الأب والأم نفسيهما
+   يظهران مربوطين معاً، ولو كان كل واحد منهما متزوجاً في فرع آخر من الشجرة.
+   كل زوجين: members (بطاقة لكل والد) و kids (الأبناء الظاهرون في العرض). */
+function buildAncestry(F, sibs){
+  const couples = [], byKey = new Map(), memberOf = new Map();
+  let maxDepth = 0;
+
+  const coupleFor = (person, parentsDepth) => {
+    const ents = miniParentsOf(person, parentsDepth === 1);
+    if(!ents.length) return null;
+    const key = parentsDepth + '|' + ents.map(e => e.p ? 'p' + e.p.id
+      : 'x' + (e.gender || 'm') + ':' + nameKey(e.ext)).sort().join('|');
+    let c = byKey.get(key);
+    if(c) return c;                                   // نفس الأب والأم: نفس الوحدة
+    c = { key, depth: parentsDepth, lvl: -parentsDepth, members: [], kids: [] };
+    byKey.set(key, c); couples.push(c);
+    if(parentsDepth > maxDepth) maxDepth = parentsDepth;
+    ents.forEach(e => {
       const gender = e.p ? (e.p.gender === 'f' ? 'f' : 'm') : e.gender;
-      const child = { lvl: node.lvl - 1, depth, parent: node, parents: [], gender };
-      if(e.p){
-        if(seen.has(e.p.id)) return;
-        seen.add(e.p.id);
-        child.id = e.p.id; child.p = e.p;
-      } else {
-        child.ext = e.ext;
-      }
-      child.rel = e.step ? 'زوجة الأب' : ancRel(depth, gender);
-      node.parents.push(child);
-      grow(child, depth + 1);
+      const m = { p: e.p || null, id: e.p ? e.p.id : null, ext: e.p ? '' : e.ext,
+        gender, rel: e.step ? 'زوجة الأب' : ancRel(parentsDepth, gender),
+        x: null, lvl: c.lvl, parents: null, dup: false };
+      if(m.id && !memberOf.has(m.id)) memberOf.set(m.id, m);
+      c.members.push(m);
     });
+    return c;
   };
-  const root = { lvl: 0, depth: 0, p: F, id: F.id, parents: [] };
-  grow(root, 1);
-  return root;
+
+  /* جيل الأب والأم: أبناؤهما الشخص وإخوته وأخواته في الصف نفسه */
+  const top = coupleFor(F, 1);
+  if(top) [{ personId: F.id }].concat(sibs.map(s => ({ personId: s.id }))).forEach(k => top.kids.push(k));
+  for(let d = 1; d <= 7; d++){
+    const row = couples.filter(c => c.depth === d);
+    if(!row.length) break;
+    row.forEach(c => c.members.forEach(m => {
+      if(!m.p) return;
+      const up = coupleFor(m.p, d + 1);
+      if(!up) return;
+      m.parents = up;
+      up.kids.push({ member: m });
+    }));
+  }
+
+  /* وحدة ناقصة الأم (الأب وحده في البيانات): تُضم لأبناء الأب نفسه إن كانت له وحدة واحدة
+     مع أمّ في الجيل ذاته — فالأخت التي لم تُسجّل أمها تُربط بأختها تحت الأب والأم معاً.
+     وإن كان للأب أكثر من وحدة (تعدد زوجات) لا يُدمج شيء حتى لا تُنسب لأم غير أمها. */
+  const merged = [];
+  couples.forEach(c => {
+    if(c.members.length !== 1) return;
+    const only = c.members[0];
+    if(!only || !only.id || only.gender === 'f') return;
+    const cands = couples.filter(o => o !== c && o.members.length === 2 && o.depth === c.depth
+      && o.members.some(m => m.id === only.id));
+    if(cands.length !== 1) return;
+    const target = cands[0];
+    c.kids.forEach(k => {
+      if(k.member) k.member.parents = target;
+      if(!target.kids.includes(k)) target.kids.push(k);
+    });
+    merged.push(c);
+  });
+  return { couples: couples.filter(c => !merged.includes(c)), top, maxDepth, memberOf };
 }
 
 /* بناء تخطيط الشجرة الخاصة — يعيد بيانات الوصلات ويضع البطاقات في mPos */
@@ -1742,62 +1813,71 @@ function buildMini(){
 
   /* ---------- الأجداد صعوداً من طرفي الأب والأم معاً ----------
      الجيل الأول: الأب والأم · ثم أبوا الأب وأبوا الأم · وهكذا حتى الجذور.
+     كل أب وأم وحدة واحدة، فالأخوان أو الأختان المشتركان في الوالدين يُصلان بخط واحد.
      من له اسم والد مكتوب من خارج الشجرة يُعرض ببطاقة متقطعة بلا صورة. */
-  const root = buildAncTree(F);
-  const levels = [];
-  { let cur = root.parents, guard = 0;
-    while(cur.length && guard++ < 8){
-      levels.push(cur);
-      const nx = []; cur.forEach(e => e.parents.forEach(pa => nx.push(pa)));
-      cur = nx;
-    } }
-  if(levels.length){
-    const l1 = levels[0];
-    if(l1.length === 2){ l1[0].x = pc - .55; l1[1].x = pc + .55; }
-    else l1[0].x = pc;
-    for(let i = 1; i < levels.length; i++){
-      const arr = levels[i];
-      arr.forEach(e => {
-        const par = e.parent, n = par.parents.length;
-        e.idealX = n === 2 ? par.x + (par.parents[0] === e ? -.55 : .55) : par.x;
-      });
-      let last = -Infinity;
-      arr.forEach(e => { const x = Math.max(e.idealX, last + 1.05); e.x = x; last = x; });
-      /* إعادة تمركز الجيل حول موضعه المثالي حتى لا ينحرف كله */
-      const mI = arr.reduce((a, e) => a + e.idealX, 0) / arr.length;
-      const mF = arr.reduce((a, e) => a + e.x, 0) / arr.length;
-      const d = mI - mF;
-      if(d) arr.forEach(e => { e.x += d; });
+  const anc = buildAncestry(F, sibs);
+  const allCouples = anc.couples;
+  const offset = Math.max(0, anc.maxDepth);
+  const kidXOf = k => k.member ? k.member.x : X[k.personId];
+
+  /* كل جيل يتمركز فوق أبنائه، ثم يُزاح جانبيًا حتى لا تتراكب البطاقات */
+  const halfOf = c => (c.members.length >= 2 ? .55 : 0);
+  for(let d = 1; d <= anc.maxDepth; d++){
+    const row = anc.couples.filter(c => c.depth === d);
+    if(!row.length) continue;
+    row.forEach(c => {
+      const xs = c.kids.map(kidXOf).filter(v => v != null);
+      if(!xs.length) return;
+      c.cx = (Math.min(...xs) + Math.max(...xs)) / 2;
+      c.idealX = c.cx;
+      const n = c.members.length;
+      c.members.forEach((m, i) => { m.x = n >= 2 ? c.cx + (i ? .55 : -.55) : c.cx; });
+    });
+    const arr = row.filter(c => c.cx != null).sort((a, b) => a.cx - b.cx);
+    let edge = -Infinity;
+    arr.forEach(c => {
+      const half = halfOf(c);
+      if(edge > -Infinity && c.cx - half < edge + 1.05){
+        const sh = edge + 1.05 + half - c.cx;
+        c.cx += sh; c.members.forEach(m => { m.x += sh; });
+      }
+      edge = c.cx + half;
+    });
+    /* إعادة تمركز الجيل حول موضعه المثالي حتى لا ينحرف كله */
+    if(arr.length){
+      const mI = arr.reduce((a, c) => a + c.idealX, 0) / arr.length;
+      const mF = arr.reduce((a, c) => a + c.cx, 0) / arr.length;
+      const dd = mI - mF;
+      if(dd) arr.forEach(c => { c.cx += dd; c.members.forEach(m => { m.x += dd; }); });
     }
   }
-  const ancAll = [];
-  const collect = e => { ancAll.push(e); e.parents.forEach(collect); };
-  root.parents.forEach(collect);
-  ancAll.forEach(e => {
-    if(!e.id) return;
-    if(X[e.id] !== undefined){ e.dup = true; e.x = X[e.id]; return; }
-    X[e.id] = e.x; L[e.id] = e.lvl;
-  });
+  const ancMembers = [];
+  allCouples.forEach(c => c.members.forEach(m => {
+    ancMembers.push(m);
+    if(!m.id) return;                       // من خارج الشجرة: بطاقة متقطعة فقط
+    if(X[m.id] !== undefined){               // له بطاقة واحدة في العرض (الشخص نفسه)
+      m.dup = true; m.x = X[m.id]; m.lvl = L[m.id]; return;
+    }
+    X[m.id] = m.x; L[m.id] = m.lvl;
+  }));
 
   /* الجيوب السالبة (الأجداد) تُزاح لتبدأ الشجرة من الصفر */
-  const offset = levels.length;
   Object.keys(X).forEach(id => { L[id] += offset; });
-  const allAnc = [root].concat(ancAll);
-  allAnc.forEach(e => { e.lvl += offset; });
+  ancMembers.forEach(m => { m.lvl += offset; });
 
   /* الإحداثيات على الشاشة — بانعكاس أفقي ليقرأ الترتيب من اليمين لليسار */
-  const xs = Object.keys(X).map(k => X[k]).concat(ancAll.filter(e => e.ext).map(e => e.x),
+  const xs = Object.keys(X).map(k => X[k]).concat(ancMembers.filter(m => m.ext).map(m => m.x),
     groups.filter(g => g.extName).map(g => g.cxX));
   const minX = Math.min(...xs), maxX = Math.max(...xs);
   const pxOf = x => MPAD + (maxX - x) * MCELL;
   Object.keys(X).forEach(id => { mPos[id] = { px: pxOf(X[id]), py: MPY + L[id] * MROW, lvl: L[id] }; });
-  allAnc.forEach(e => { e.px = pxOf(e.x); e.cx = e.px + CW / 2; e.py = MPY + e.lvl * MROW; });
+  ancMembers.forEach(m => { m.px = pxOf(m.x); m.cx = m.px + CW / 2; m.py = MPY + m.lvl * MROW; });
   groups.forEach(g => { g.px = pxOf(g.cxX); g.cx = g.px + CW / 2; });
 
   /* البطاقات المتقطعة (بلا صورة) لكل والد أو زوج من خارج الشجرة */
-  ancAll.forEach(e => {
-    if(!e.ext) return;
-    mExtra.push({ name: e.ext, label: e.rel + ' — من خارج الشجرة', px: e.px, py: e.py, lvl: e.lvl });
+  ancMembers.forEach(m => {
+    if(!m.ext) return;
+    mExtra.push({ name: m.ext, label: m.rel + ' — من خارج الشجرة', px: m.px, py: m.py, lvl: m.lvl });
   });
   groups.forEach(g => {
     if(!g.extName) return;
@@ -1806,7 +1886,7 @@ function buildMini(){
   });
 
   /* علاقة كل بطاقة — أوضح من الاسم وحده */
-  allAnc.forEach(e => { if(e.id && !e.dup) REL[e.id] = e.rel; });
+  ancMembers.forEach(m => { if(m.id && !m.dup) REL[m.id] = m.rel; });
   const rowLvl = offset;
   sibs.forEach(s => { REL[s.id] = s.gender === 'f' ? 'أخت' : 'أخ'; });
   spouses.forEach(s => { REL[s.id] = s.gender === 'f' ? 'الزوجة' : 'الزوج'; });
@@ -1819,13 +1899,13 @@ function buildMini(){
     REL[id] = lv === 1 ? (f ? 'ابنة' : 'ابن') : lv === 2 ? (f ? 'حفيدة' : 'حفيد') : 'من الذرية';
   });
 
-  const maxL = Math.max(0, ...Object.keys(L).map(k => L[k]), ...allAnc.map(e => e.lvl));
+  const maxL = Math.max(0, ...Object.keys(L).map(k => L[k]), ...ancMembers.map(m => m.lvl));
   mW = (maxX - minX) * MCELL + CW + MPAD * 2;
   mH = MPY + maxL * MROW + CH + 46;
   miniCount = Object.keys(X).length;
   const outCards = Object.keys(mPos).filter(id => id !== miniId && outsiderSpouse(byId(id))).length;
-  mMeta = { F, groups, sibs, rowLvl, hasP: root.parents.length > 0, REL, maxL, X, L,
-    anc: allAnc, root, levels, pc, extCards: mExtra.length + outCards };
+  mMeta = { F, groups, sibs, rowLvl, hasP: !!(anc.top && anc.top.members.length), REL, maxL, X, L,
+    couples: allCouples, members: ancMembers, pc, extCards: mExtra.length + outCards };
   return mMeta;
 }
 
@@ -1880,11 +1960,10 @@ function renderMini(){
   const spouseLine = (goldOn, at) => goldOn ? goldLink(at) : quietLink(at);
   /* 1) وصل الأزواج في كل جيل صاعد: الخط الذهبي المتوهج + القلب الذهبي فقط لمن تزوج آخر
      داخل الشجرة الرئيسية · وإن كان أحدهما من خارجها (بلا نسب أو بالاسم) فخط هادئ وقلب ذهبي */
-  M.anc.forEach(node => {
-    const pair = node.parents || [];
-    if(pair.length < 2) return;
-    const a = pair[0], b = pair[1];
-    if(!a.cx || !b.cx) return;
+  M.couples.forEach(cp => {
+    const ms = cp.members.filter(m => m.cx != null);
+    if(ms.length < 2 || ms.every(m => m.dup)) return;
+    const a = ms[0], b = ms[1];
     const y = a.py + CH / 2;
     const couple = !!(a.ext || b.ext) || marriedPair(a.p, b.p) || coParents(a.p, b.p);
     const bothIn = !a.ext && !b.ext && !outsiderSpouse(a.p) && !outsiderSpouse(b.p);
@@ -1900,24 +1979,33 @@ function renderMini(){
     if(couple) heart((xa + xb) / 2, y + 5.5, 15);
   });
 
-  /* 2) خطوط النسب الصاعدة: من كل فرد إلى والديه (وأبناء الجيل نفسه إلى أبويهم) */
-  M.anc.forEach(node => {
-    const parents = node.parents || [];
-    if(!parents.length) return;
-    const pLvl = parents[0].lvl;
-    const topY = parents[0].py + CH;
-    const ry = topY + 18;
-    const kidsCx = node.id
-      ? (node === M.root ? [miniId, ...M.sibs.map(s => s.id)] : [node.id])
-          .filter(id => mPos[id]).map(id => midX(mPos[id]))
-      : [node.cx];
-    if(!kidsCx.length) return;
-    const pxs = parents.map(pa => pa.cx).filter(v => v != null);
-    if(!pxs.length) return;
-    pxs.forEach(px => line(px, topY, px, ry, gc(pLvl)));
-    const all = pxs.concat(kidsCx);
-    line(Math.min(...all), ry, Math.max(...all), ry, gc(pLvl));
-    kidsCx.forEach(kx => line(kx, ry, kx, MPY + node.lvl * MROW, gc(node.lvl)));
+  /* 2) خطوط النسب: لكل أب وأم عارضة واحدة تنزل لكل أبنائهما الموجودين في العرض معاً،
+     فالأخوان أو الأختان المشتركان في الوالدين يتصلان بخط مشترك واحد (وليس كل واحد بخط) */
+  M.couples.forEach((cp, ci) => {
+    const ms = cp.members.filter(m => m.cx != null);
+    if(!ms.length) return;
+    const kidMarks = cp.kids.map(k => {
+      if(k.member) return { cx: k.member.cx, y: k.member.py };
+      const q = mPos[k.personId];
+      return q ? { cx: midX(q), y: q.py } : null;
+    }).filter(mk => mk && mk.cx != null);
+    if(!kidMarks.length) return;
+    const pLvl = ms[0].lvl, kLvl = ms[0].lvl + 1;
+    const srcX = ms.length >= 2 ? (ms[0].cx + ms[1].cx) / 2 : ms[0].cx;
+    const topY = ms[0].py + CH;
+    /* ارتفاعات متدرجة قليلاً حتى لا تندمج عوارض عائلتين متجاورتين في خط واحد */
+    const ry = topY + 14 + (ci % 3) * 9;
+    const kxs = kidMarks.map(mk => mk.cx);
+    if(kidMarks.length === 1){
+      const kx = kxs[0];
+      g.appendChild(el('path', { d: `M${srcX} ${topY} L${srcX} ${ry} L${kx} ${ry} L${kx} ${kidMarks[0].y}`,
+        fill: 'none', stroke: gc(kLvl), 'stroke-width': 1.6, 'stroke-linecap': 'round', opacity: .8,
+        class: 'medge' }));
+      return;
+    }
+    line(srcX, topY, srcX, ry, gc(pLvl));
+    line(Math.min(srcX, ...kxs), ry, Math.max(srcX, ...kxs), ry, gc(kLvl));
+    kidMarks.forEach(mk => line(mk.cx, ry, mk.cx, mk.y, gc(kLvl)));
   });
 
   /* 3) وصل أزواج صف الشخص: ذهبي متوهج إن كان الزوجان من داخل الشجرة، وإلا خط هادئ + قلب */
@@ -2715,43 +2803,113 @@ function addRelation(p, kind){
 }
 
 /* ---------- events ---------- */
+/* عدّاد الأسماء الظاهرة: لتمييز المكرر باسم الأب بدل العمر */
+function nameCounts(){
+  const c = {};
+  people.forEach(p => { const n = displayName(p); c[n] = (c[n] || 0) + 1; });
+  return c;
+}
+/* اسم الأب للتمييز: من الشجرة أو من الاسم المكتوب من خارجها */
+function fatherLabelOf(p){
+  if(!p) return '';
+  const dadId = dadIdOf(p);
+  const dad = dadId ? byId(dadId) : null;
+  const name = dad ? dad.name : (p.externalFatherName || '').trim();
+  if(!name) return '';
+  return (p.gender === 'f' ? 'ابنة ' : 'ابن ') + name.split(' ')[0];
+}
+/* «محمد (ابن جميل)» للاسم المكرر، والاسم كما هو إذا لم يتكرر */
+function personNameLabel(p, counts){
+  const n = displayName(p);
+  if(!p || !counts || (counts[n] || 0) < 2) return n;
+  const f = fatherLabelOf(p);
+  return f ? n + ' (' + f + ')' : n;
+}
+
+let editingEvent = null;
+function eventInviteText(ev){
+  const lines = [(ev.kind === 'عزاء' ? 'ببالغ الحزن والأسى' : 'يسرّنا دعوتكم') + ' إلى ' + (ev.title || 'المناسبة') + (ev.kind === 'عزاء' ? '، نسأل الله أن يتغمد الفقيد بواسع رحمته.' : '، حضوركم يشرفنا.')];
+  if(ev.date) lines.push('التاريخ: ' + ev.date);
+  if(ev.place) lines.push('المكان: ' + ev.place);
+  if((ev.details || '').trim()) lines.push((ev.details || '').trim());
+  return lines.join('\n');
+}
+function resetEventForm(){
+  editingEvent = null;
+  ['#evTitle', '#evDate', '#evPlace', '#evDetails'].forEach(s => { if($(s)) $(s).value = ''; });
+  if($('#evPeople')) $('#evPeople').querySelectorAll('.chip.on').forEach(c => c.classList.remove('on'));
+  if($('#evSave')) $('#evSave').textContent = 'حفظ المناسبة';
+  if($('#evCancelEdit')) $('#evCancelEdit').style.display = 'none';
+}
+function editEvent(id){
+  const ev = events.find(e => e.id === id); if(!ev) return;
+  editingEvent = id;
+  $('#evTitle').value = ev.title || '';
+  $('#evDate').value = ev.date || '';
+  $('#evPlace').value = ev.place || '';
+  $('#evDetails').value = ev.details || '';
+  const att = new Set(ev.attendees || []);
+  $('#evPeople').querySelectorAll('.chip').forEach(c => c.classList.toggle('on', att.has(c.dataset.id)));
+  $('#evSave').textContent = 'حفظ التعديل';
+  $('#evCancelEdit').style.display = '';
+  $('#evTitle').focus();
+}
 function renderEvents(){
   fillDatalist('#evKindList', EVENT_KINDS, events.map(e => e.title));
   fillDatalist('#evPlaceList', PLACES, events.map(e => e.place));
+  const counts = nameCounts();
   const box = $('#evPeople');
   if(box){
     box.innerHTML = people.filter(p => !p.spouseOf).map(p =>
-      `<span class="chip" data-id="${p.id}">${displayName(p)}</span>`).join('');
+      `<span class="chip" data-id="${p.id}">${personNameLabel(p, counts)}</span>`).join('');
     box.querySelectorAll('.chip').forEach(c => c.onclick = () => c.classList.toggle('on'));
   }
   const list = $('#evList');
   if(!list) return;
   if(!events.length){ list.innerHTML = '<div class="empty">ما فيه مناسبات بعد.</div>'; return; }
   list.innerHTML = events.slice().sort((a,b)=> (b.date||'').localeCompare(a.date||'')).map(ev => {
-    const att = (ev.attendees || []).map(id => displayName(byId(id))).filter(Boolean);
+    const att = (ev.attendees || []).map(id => byId(id)).filter(Boolean).map(p => personNameLabel(p, counts));
     return `<div class="listItem">
       <div style="flex:1">
-        <b>${ev.title}</b>
-        <div class="meta">${ev.date || '—'} ${ev.place ? '· ' + ev.place : ''}</div>
-        <div class="meta">الحضور: ${att.length ? att.join('، ') : 'لم يُسجّل'}</div>
+        <b>${esc(ev.title)}</b>
+        <div class="meta">${esc(ev.date || '—')} ${ev.place ? '· ' + esc(ev.place) : ''}</div>
+        ${(ev.details || '').trim() ? `<div class="meta" style="margin-top:4px;color:var(--cream)">${esc(ev.details)}</div>` : ''}
+        <div class="meta">الحضور: ${att.length ? esc(att.join('، ')) : 'لم يُسجّل'}</div>
       </div>
-      ${canEdit() ? `<button class="btn ghost" data-del="${ev.id}">حذف</button>` : ''}
+      <div style="display:flex; flex-direction:column; gap:6px">
+        <button class="btn ghost" data-invite="${ev.id}">دعوة الحضور</button>
+        ${canEdit() ? `<button class="btn ghost" data-edit="${ev.id}">تعديل</button>` : ''}
+        ${canEdit() ? `<button class="btn ghost" data-del="${ev.id}">حذف</button>` : ''}
+      </div>
     </div>`;
   }).join('');
   list.querySelectorAll('[data-del]').forEach(b => b.onclick = () => {
-    events = events.filter(e => e.id !== b.dataset.del); saveE(); renderEvents(); toast('حُذفت');
+    events = events.filter(e => e.id !== b.dataset.del); saveE();
+    if(editingEvent === b.dataset.del) resetEventForm();
+    renderEvents(); toast('حُذفت');
   });
+  list.querySelectorAll('[data-edit]').forEach(b => b.onclick = () => { editEvent(b.dataset.edit); toast('عدّل بيانات المناسبة ثم احفظ'); });
+  list.querySelectorAll('[data-invite]').forEach(b => b.onclick = () => inviteForEvent(b.dataset.invite));
 }
 $('#evSave').onclick = () => {
   const title = $('#evTitle').value.trim();
   if(!title){ toast('اسم المناسبة مطلوب'); return; }
   const place = $('#evPlace').value.trim();
+  const details = ($('#evDetails') ? $('#evDetails').value : '').trim();
   const att = [...$('#evPeople').querySelectorAll('.chip.on')].map(c => c.dataset.id);
-  events.push({ id: uid(), title, date: $('#evDate').value, place, attendees: att });
+  const date = $('#evDate').value;
+  if(editingEvent && events.some(e => e.id === editingEvent)){
+    const ev = events.find(e => e.id === editingEvent);
+    Object.assign(ev, { title, date, place, details, attendees: att });
+    saveE(); addLog('مناسبة', 'تعديل: ' + title + (place ? ' · ' + place : ''));
+    resetEventForm(); renderEvents(); toast('حُفظ التعديل'); return;
+  }
+  events.push({ id: uid(), title, date, place, details, attendees: att });
   saveE();
-  $('#evTitle').value = ''; $('#evDate').value = ''; $('#evPlace').value = '';
+  resetEventForm();
   addLog('مناسبة', title + (place ? ' · ' + place : '')); renderEvents(); toast('سُجّلت المناسبة');
 };
+$('#evCancelEdit').onclick = () => { resetEventForm(); toast('أُلغي التعديل'); };
 
 /* ---------- gifts ---------- */
 const SENDER_TAG = 'مرسل الدعوة:';
@@ -2764,11 +2922,9 @@ function stripSenderTag(text){
 }
 function senderChipsHTML(keepIds){
   const keep = new Set(keepIds || []);
-  const counts = {};
-  people.forEach(p => { const n = displayName(p); counts[n] = (counts[n] || 0) + 1; });
+  const counts = nameCounts();
   return people.map(p => {
-    const n = displayName(p);
-    const label = counts[n] > 1 && p.birth ? n + ' (' + p.birth + ')' : n;
+    const label = personNameLabel(p, counts);
     return `<span class="chip${keep.has(p.id) ? ' on' : ''}" data-id="${p.id}">${label}</span>`;
   }).join('');
 }
@@ -2788,8 +2944,12 @@ function applySenderTag(){
 }
 function renderGifts(){
   const box = $('#gPeople');
+  const counts = nameCounts();
   box.innerHTML = people.filter(p => !p.spouseOf)
-    .map(p => `<span class="chip" data-id="${p.id}"${p.phone ? '' : ' title="بلا رقم جوال — يُفتح واتساب لاختيار المحادثة"'}>${displayName(p)}</span>`).join('');
+    .map(p => {
+      const miss = [!p.email ? 'بريد' : '', !p.phone ? 'جوال' : ''].filter(Boolean);
+      return `<span class="chip" data-id="${p.id}" title="${miss.length ? 'لا يوجد لديه: ' + miss.join(' ولا ') : 'بريد وجوال مسجّلين'}">${personNameLabel(p, counts)}</span>`;
+    }).join('');
   box.querySelectorAll('.chip').forEach(c => c.onclick = () => c.classList.toggle('on'));
   if(!box.children.length) box.innerHTML = '<div class="empty">ما فيه أفراد في هذه الشجرة بعد.</div>';
   const gl = $("#gLinks"); if(gl) gl.innerHTML = ""; /* روابط قديمة لمستلمين غير مختارين */
@@ -2802,20 +2962,86 @@ function renderGifts(){
   }
 }
 $('#gTpl').onchange = e => { $('#gText').value = e.target.value; applySenderTag(); };
+
+/* ---------- دعوات المناسبات: اختيار قنوات الإرسال وتسجيل النتيجة ---------- */
+const SEND_CHANNELS = [
+  { key:'email', id:'chEmail', label:'الإيميل', field:'البريد الإلكتروني', miss:'لا يوجد بريد إلكتروني مسجل' },
+  { key:'whatsapp', id:'chWhats', label:'الواتساب', field:'رقم الجوال', miss:'لا يوجد رقم جوال مسجل' },
+  { key:'sms', id:'chSms', label:'SMS', field:'رقم الجوال', miss:'لا يوجد رقم جوال مسجل' }
+];
+function selectedChannels(){
+  return SEND_CHANNELS.filter(ch => { const el = $('#' + ch.id); return !!el && el.checked; });
+}
+/* الدعوة لكل مدعو على القنوات المختارة — ما تتوفر بياناته يُجهّز له رابط جاهز */
+function sendInvites(text, ids){
+  const chans = selectedChannels();
+  /* عنوان الإيميل: أول سطر من نص الدعوة */
+  const subject = (text.split('\n')[0] || 'دعوة').slice(0, 70);
+  const out = [];
+  ids.forEach(id => {
+    const p = byId(id); if(!p) return;
+    chans.forEach(ch => {
+      const rec = { name: p.name, ch, ok:false, href:'', status:'' };
+      if(ch.key === 'email'){
+        const mail = (p.email || '').trim();
+        if(!mail){ rec.status = 'فشل — ' + ch.miss; }
+        else { rec.ok = true; rec.href = 'mailto:' + encodeURIComponent(mail) + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(text); rec.status = 'تم الإرسال بنجاح'; }
+      } else {
+        const phone = (p.phone || '').replace(/[^0-9]/g, '');
+        if(!phone){ rec.status = 'فشل — ' + ch.miss; }
+        else if(ch.key === 'whatsapp'){ rec.ok = true; rec.href = 'https://wa.me/' + phone + '?text=' + encodeURIComponent(text); rec.status = 'تم الإرسال بنجاح'; }
+        else { rec.ok = true; rec.href = 'sms:' + phone + '?body=' + encodeURIComponent(text); rec.status = 'تم الإرسال بنجاح'; }
+      }
+      addLog('دعوة', rec.ok
+        ? 'تم إرسال الدعوة إلى ' + p.name + ' عبر ' + ch.label + ' بنجاح'
+        : 'فشل إرسال الدعوة إلى ' + p.name + ' عبر ' + ch.label + ' — السبب: ' + ch.miss);
+      out.push(rec);
+    });
+  });
+  renderSendResults(out);
+  return out;
+}
+function renderSendResults(rows){
+  const box = $('#gResult'); if(!box) return;
+  if(!rows.length){ box.innerHTML = ''; return; }
+  const ok = rows.filter(r => r.ok).length, bad = rows.length - ok;
+  box.innerHTML = `<div class="sum">تم تجهيز ${ok} دعوة بنجاح${bad ? ' · وتعذّر ' + bad + ' بسبب نقص البيانات' : ''}</div>`
+    + rows.map(r => `<div class="sendRes ${r.ok ? 'ok' : 'bad'}">
+        <span class="st">${r.ok ? '✓' : '✕'}</span>
+        <b>${esc(r.name)}</b><span>عبر ${esc(r.ch.label)} · ${esc(r.status)}</span>
+        ${r.ok ? `<a href="${r.href}" target="_blank" rel="noopener noreferrer">فتح</a>` : ''}
+      </div>`).join('');
+}
 $('#gMake').onclick = () => {
   const text = $('#gText').value.trim();
-  const ids = [...$('#gPeople').querySelectorAll('.chip.on')].map(c => c.dataset.id);
+  const ids = [...$('#gPeople').querySelectorAll('.chip.on')].map(c => c.dataset.id).filter(id => byId(id));
   if(!text){ toast('اكتب نص الإهداء'); return; }
   if(!ids.length){ toast('اختر مستلم واحد على الأقل'); return; }
-  const links = ids.map(id => {
-    const p = byId(id);
-    const phone = (p.phone || '').replace(/[^0-9]/g, '');
-    const href = phone ? `https://wa.me/${phone}?text=${encodeURIComponent(text)}` : `https://wa.me/?text=${encodeURIComponent(text)}`;
-    const label = phone ? `إرسال إلى ${displayName(p)} على واتساب` : `إرسال إلى ${displayName(p)} — اختيار المحادثة في واتساب`;
-    return `<a href="${href}" target="_blank" rel="noopener noreferrer">${label}</a>`;
-  }).join('');
-  $('#gLinks').innerHTML = links;
+  if(!selectedChannels().length){ toast('اختر طريقة إرسال واحدة على الأقل'); return; }
+  const out = sendInvites(text, ids);
+  renderLog();
+  const okRows = out.filter(r => r.ok);
+  /* مستلم واحد بقناة واحدة: يُفتح الرابط جاهزًا مباشرة — وتعددهم يُعرض أزرارًا بلا حجب */
+  if(out.length === 1 && okRows.length === 1){
+    const w = window.open(okRows[0].href, '_blank');
+    if(!w) toast('افتح الرابط من النتيجة لبدء الإرسال');
+  }
+  toast(okRows.length ? 'جُهّزت ' + okRows.length + ' دعوة — والنتائج في السجلات' : 'لم يُرسل شيء: نقص بيانات المدعوين');
 };
+/* من بطاقة المناسبة: يجهّز نص الدعوة عنده والمدعوين دفعة واحدة */
+function inviteForEvent(id){
+  const ev = events.find(e => e.id === id); if(!ev) return;
+  const tab = document.querySelector('nav.tabs button[data-view="gifts"]');
+  if(tab) tab.click();
+  renderGifts();
+  $('#gText').value = eventInviteText(ev);
+  const att = new Set(ev.attendees || []);
+  $('#gPeople').querySelectorAll('.chip').forEach(c => c.classList.toggle('on', att.has(c.dataset.id)));
+  const gl = $('#gLinks'); if(gl) gl.innerHTML = '';
+  const gr = $('#gResult'); if(gr) gr.innerHTML = '';
+  const cnt = att.size;
+  toast(cnt ? 'نص دعوة «' + ev.title + '» جاهز لـ ' + cnt + ' مدعو — اختر طريقة الإرسال' : 'نص دعوة «' + ev.title + '» جاهز — اختر المدعوين وطريقة الإرسال');
+}
 
 /* ---------- chrome ---------- */
 document.querySelectorAll('nav.tabs button').forEach(b => b.onclick = () => {

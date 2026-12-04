@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>اختبار ربط الإخوة والأخوات في الشجرة الخاصة</title>
+<style>
+  body{margin:0;background:#0b1018;color:#e8eef7;font-family:"STC Forward",Tahoma,system-ui,sans-serif;display:flex;gap:16px;justify-content:center;align-items:flex-start;padding:14px;flex-wrap:wrap}
+  iframe{border:1px solid #2a3c56;border-radius:12px;background:#000}
+  #report{width:430px;background:#0f1a2b;border:1px solid #24374f;border-radius:12px;padding:14px;font-size:12.5px;line-height:1.85}
+  #report h1{font-size:14px;margin:0 0 10px;color:#F0E1C4}
+  .ok{color:#6FE0C4}
+  .bad{color:#FF8A8A}
+  .muted{color:#8EA6C4}
+  .sec{color:#F5BD02;margin-top:8px;font-weight:700}
+  #report button{margin-top:10px;padding:7px 12px;border-radius:999px;border:1px solid #3a5a86;background:#12233a;color:#F0E1C4;cursor:pointer;font:inherit;font-size:12px}
+</style>
+</head>
+<body>
+<iframe id="app" width="470" height="1000"></iframe>
+<div id="report">
+  <h1>اختبار ربط الإخوة والأخوات في الشجرة الخاصة</h1>
+  <div id="log">—</div>
+  <button id="again">إعادة الاختبار</button>
+</div>
+<script>
+const fr = document.getElementById('app');
+const qs = new URLSearchParams(location.search);
+if(qs.get('w')) fr.width = qs.get('w');
+if(qs.get('h')) fr.height = qs.get('h');
+const log = document.getElementById('log');
+const wait = ms => new Promise(r => setTimeout(r, ms));
+const line = (txt, cls) => { const d = document.createElement('div'); d.className = cls || ''; d.textContent = txt; log.appendChild(d); };
+let fails = 0;
+const check = (cond, txt) => { if(!cond) fails++; line((cond ? '✅ ' : '❌ ') + txt, cond ? 'ok' : 'bad'); };
+
+/* بيانات مطابقة لشجرة العائلة كما في صورة المستخدم:
+   جميل + عزيزة ← محمد و عبدالعزيز (أخوان من نفس الأب والأم)
+   محمد + صباح ← منال و سيادة (أختان من نفس الأب والأم)
+   عبدالعزيز + عائشة ← فيصل · فيصل + منال ← أيمن · فهد + سيادة ← إيبارا
+   أيمن + إيبارا ← ليث و غيث */
+const PEOPLE = [
+  {id:'g1',  name:'جميل', gender:'m', birth:1900, dead:true},
+  {id:'g1w', name:'عزيزة', gender:'f', birth:1905, spouseOf:'g1'},
+  {id:'a1',  name:'محمد بن جميل', gender:'m', birth:1928, parentId:'g1', motherId:'g1w', dead:true},
+  {id:'a1w', name:'صباح', gender:'f', birth:1932, spouseOf:'a1'},
+  {id:'a2',  name:'عبدالعزيز بن جميل', gender:'m', birth:1930, parentId:'g1', motherId:'g1w', dead:true},
+  {id:'a2w', name:'عائشة', gender:'f', birth:1934, spouseOf:'a2'},
+  {id:'b1',  name:'منال', gender:'f', birth:1958, parentId:'a1', motherId:'a1w', email:'manal@example.com', phone:'0555000111'},
+  {id:'b2',  name:'سيادة', gender:'f', birth:1960, parentId:'a1'},  /* بلا motherId: تُضم لأختها تحت الأب والأم */
+  {id:'b3',  name:'فيصل', gender:'m', birth:1956, parentId:'a2', motherId:'a2w', phone:'0555000222'},
+  {id:'b2h', name:'فهد', gender:'m', birth:1955, spouseOf:'b2', email:'fahad@example.com'},
+  {id:'c1',  name:'أيمن', gender:'m', birth:1991, parentId:'b3', motherId:'b1'},
+  {id:'c2',  name:'إيبارا', gender:'f', birth:1991, parentId:'b2', motherId:'b2', fatherId:'b2h', externalFatherName:'فهد'},
+  {id:'d1',  name:'ليث', gender:'m', birth:2026, parentId:'c1', motherId:'c2'},
+  {id:'d2',  name:'غيث', gender:'m', birth:2026, parentId:'c1', motherId:'c2'},
+  /* اسمان مكرران بأبوين مختلفين — لتمييزهما باسم الأب في المناسبات والدعوات */
+  {id:'x1',  name:'محمد', gender:'m', birth:1985, parentId:'a2', motherId:'a2w'},
+  {id:'x2',  name:'محمد', gender:'m', birth:1990, parentId:'a1', motherId:'a1w'}
+];
+
+function seed(){
+  const id = 'tTEST';
+  localStorage.setItem('ft:trees:v1', JSON.stringify([{id, name:'شجرة الاختبار', made: Date.now()}]));
+  localStorage.setItem('ft:current', id);
+  localStorage.setItem('ft:tree:' + id, JSON.stringify({ people: PEOPLE, events: [], log: [], settings: { hideFemale:false, role:'super', creatorId:null, canvasBg:'dark' } }));
+  sessionStorage.removeItem('ft_autoupd');
+}
+
+function tap(el, x, y){
+  const r = el.getBoundingClientRect();
+  const cx = (x == null ? r.left + r.width / 2 : x);
+  const cy = (y == null ? r.top + r.height / 2 : y);
+  const opts = { bubbles:true, cancelable:true, clientX:cx, clientY:cy, view:fr.contentWindow };
+  el.dispatchEvent(new PointerEvent('pointerdown', { ...opts, pointerId:1, pointerType:'touch', isPrimary:true }));
+  el.dispatchEvent(new PointerEvent('pointerup',   { ...opts, pointerId:1, pointerType:'touch', isPrimary:true }));
+  el.dispatchEvent(new MouseEvent('click', opts));
+}
+
+async function run(){
+  fails = 0; log.textContent = '';
+  window.onerror = (m) => { line('JS: ' + m, 'bad'); };
+  seed();
+  fr.src = '../index.html?v=' + Date.now();
+  await new Promise(r => fr.addEventListener('load', r, { once:true }));
+  await wait(1600);
+  fr.contentWindow.onerror = (m) => { fails++; line('خطأ JS داخل الشجرة: ' + m, 'bad'); };
+
+  const doc = fr.contentDocument;
+  const win = fr.contentWindow;
+  const cardsOf = () => [...doc.querySelectorAll('#miniTree g.node')].map(c => {
+    const tr = c.getAttribute('transform') || '';
+    const m = tr.match(/translate\(([-\d.]+) ([-\d.]+)\)/) || [];
+    return { id: c.dataset.id, x: +(m[1] || 0), y: +(m[2] || 0) };
+  });
+  const at = id => cardsOf().find(c => c.id === id);
+  const extOf = () => [...doc.querySelectorAll('#miniTree g.mfull')].map(n => {
+    const tr = n.getAttribute('transform') || '';
+    const m = tr.match(/translate\(([-\d.]+) ([-\d.]+)\)/) || [];
+    const tx = [...n.querySelectorAll('text')].map(t => t.textContent);
+    return { id: n.dataset.id || '', name: tx[0] || '', label: tx[1] || '', x: +(m[1] || 0), y: +(m[2] || 0) };
+  });
+  const openFor = async (id) => {
+    const el = doc.querySelector('#tree .node[data-id="' + id + '"]');
+    if(!el){ line('لا توجد عقدة ' + id + ' في الشجرة', 'bad'); fails++; return false; }
+    if(doc.getElementById('mini') && doc.getElementById('mini').classList.contains('on')) doc.getElementById('fbClear').click();
+    await wait(450);
+    tap(el); await wait(900);
+    return doc.getElementById('mini').classList.contains('on');
+  };
+  const CWid = 176 * .88;
+  const mid = c => c.x + CWid / 2;
+
+  /* ============ ١) شجرة ليث: الأختان منال وسيادة تحت محمد وصباح ============ */
+  line('— ١) شجرة ليث: ربط الوالدين المشتركين', 'sec');
+  check(await openFor('d1'), 'فُتحت شجرة ليث الخاصة');
+  const ids = cardsOf().map(c => c.id);
+  check(new Set(ids).size === ids.length, 'لا بطاقة مكررة لأي شخص (' + ids.length + ' بطاقة)');
+  ['d1','d2','c1','c2','b1','b2','b3','b2h','a1','a1w','a2','a2w','g1','g1w'].forEach(id =>
+    check(ids.includes(id), 'البطاقة موجودة: ' + (PEOPLE.find(p => p.id === id) || {}).name));
+
+  const couples = JSON.parse(win.eval('JSON.stringify(mMeta.couples.map(c => ({depth:c.depth, members:c.members.map(m => m.id || m.ext), kids:c.kids.map(k => k.member ? k.member.id : k.personId)})))'));
+  const parentsOf = id => couples.find(c => (c.kids || []).includes(id));
+  check(!!parentsOf('b1') && parentsOf('b1') === parentsOf('b2'), 'منال وسيادة لهما نفس والديها (وحدة واحدة) رغم أن أم سيادة غير مسجلة');
+  check(!!parentsOf('a1') && parentsOf('a1') === parentsOf('a2'), 'محمد وعبدالعزيز لهما نفس والديهما (وحدة واحدة)');
+  const sib = parentsOf('b1') || { kids: [] };
+  check(sib.members.includes('a1') && sib.members.includes('a1w'), 'وحدة الأختين هي محمد وصباح');
+  const unk = parentsOf('a1') || { kids: [] };
+  check(unk.members.includes('g1') && unk.members.includes('g1w'), 'وحدة الأخوين هي جميل وعزيزة');
+
+  /* الخط المشترك المرسوم فعلاً: عارضة أفقية واحدة تصل الأختين */
+  const paths = [...doc.querySelectorAll('#miniTree path')].map(p => p.getAttribute('d') || '');
+  const horiz = paths.map(d => {
+    const m = d.match(/^M([-\d.]+) ([-\d.]+) L([-\d.]+) ([-\d.]+)$/);
+    return m ? { x1:+m[1], y1:+m[2], x2:+m[3], y2:+m[4] } : null;
+  }).filter(h => h && Math.abs(h.y1 - h.y2) < .5);
+  const barFor = ids2 => {
+    const xs = ids2.map(id => mid(at(id)));
+    const lo = Math.min(...xs), hi = Math.max(...xs);
+    return horiz.find(h => Math.min(h.x1, h.x2) <= lo + 1.5 && Math.max(h.x1, h.x2) >= hi - 1.5);
+  };
+  const barSis = barFor(['b1','b2']);
+  check(!!barSis, 'عارضة أفقية واحدة تصل منال بسيادة تحت والديهما');
+  if(barSis) line('العارضة: من x=' + Math.min(barSis.x1, barSis.x2).toFixed(0) + ' إلى x=' + Math.max(barSis.x1, barSis.x2).toFixed(0), 'muted');
+  const barBro = barFor(['a1','a2']);
+  check(!!barBro, 'عارضة أفقية واحدة تصل محمد بعبدالعزيز تحت جميل وعزيزة');
+
+  /* كل عارضة تنزل بالبطاقة: خط رأسي من العارضة إلى أعلى كل بطاقة */
+  const vertTo = (bar, id) => paths.some(d => {
+    const m = d.match(/^M([-\d.]+) ([-\d.]+) L([-\d.]+) ([-\d.]+)$/);
+    if(!m) return false;
+    const x1 = +m[1], y1 = +m[2], x2 = +m[3], y2 = +m[4];
+    return Math.abs(x1 - x2) < .5 && Math.abs(x1 - mid(at(id))) < 1.5 && Math.abs(Math.max(y1, y2) - at(id).y) < 1.5;
+  });
+  check(!!barSis && vertTo(barSis, 'b1') && vertTo(barSis, 'b2'), 'الأختان تنزلان فعلاً من العارضة نفسها إلى بطاقتيهما');
+  check(!!barBro && vertTo(barBro, 'a1') && vertTo(barBro, 'a2'), 'الأخوان ينزلان فعلاً من العارضة نفسها إلى بطاقتيهما');
+
+  /* لا خط يصل فيصل بوالدَي منال (محمد وصباح) */
+  const a1x = mid(at('a1'));
+  const stray = horiz.filter(h => Math.abs(h.y1 - (barSis ? barSis.y1 : -999)) < .5
+    && Math.min(h.x1, h.x2) <= a1x + 1 && Math.max(h.x1, h.x2) >= a1x - 1
+    && !(Math.min(h.x1, h.x2) <= Math.min(mid(at('b1')), mid(at('b2'))) + 1.5 && Math.max(h.x1, h.x2) >= Math.max(mid(at('b1')), mid(at('b2'))) - 1.5));
+  check(stray.length === 0, 'لا عارضة أخرى في الصف نفسه تمر ببطاقة محمد (لا خلط بين العائلتين)');
+
+  /* الأزواج: فيصل+منال · فهد+سيادة · محمد+صباح · جميل+عزيزة */
+  const coupleLinks = [...doc.querySelectorAll('#miniTree path.coupleLink')].length;
+  check(coupleLinks >= 4, 'وصلات الأزواج في الأجيال الصاعدة مرسومة (' + coupleLinks + ')');
+  const hearts = [...doc.querySelectorAll('#miniTree text.heartGlyph')].length;
+  check(hearts >= 5, 'قلوب الأزواج مرسومة (' + hearts + ')');
+
+  /* البطاقات المتقطعة: عزيزة · صباح · عائشة · فهد */
+  const ext = extOf();
+  line('من خارج الشجرة: ' + ext.map(e => e.name + ' (' + e.label + ')').join(' · '), 'muted');
+  check(ext.some(e => e.name === 'عزيزة'), 'عزيزة ببطاقة من خارج الشجرة');
+  check(ext.some(e => e.name === 'فهد'), 'فهد ببطاقة من خارج الشجرة');
+  check(ext.filter(e => ['عزيزة','صباح','عائشة','فهد'].includes(e.name)).length === 4, 'أربع بطاقات من خارج الشجرة فقط (' + ext.length + ')');
+
+  /* ============ ٢) شجرة سيادة نفسها: أختها منال لا تدخل شجرتها، وأبوها وأمها فوقها ============ */
+  line('— ٢) شجرة سيادة: الأب والأم فوقها', 'sec');
+  check(await openFor('b2'), 'فُتحت شجرة سيادة');
+  const idsS = cardsOf().map(c => c.id);
+  check(idsS.includes('a1') && idsS.includes('a1w'), 'محمد وصباح فوق سيادة');
+  check(idsS.includes('g1') && idsS.includes('g1w'), 'جميل وعزيزة فوق محمد');
+  const relS = JSON.parse(win.eval('JSON.stringify(mMeta.REL)'));
+  check(relS['b1'] === 'أخت', 'منال تظهر أختًا لسيادة على طرف صفها (لا ابنة)');
+  check(relS['a1'] === 'الأب' && (relS['a1w'] === 'الأم' || relS['a1w'] === 'زوجة الأب'), 'محمد بعلاقة الأب فوقها، وصباح أم أو زوجة أب بحسب ما سُجّل من بيانات');
+
+  /* ============ ٣) الشجرة الأم: الإخوة كلهم تحت نفس الأب ============ */
+  line('— ٣) الشجرة الأم', 'sec');
+  doc.getElementById('fbClear').click();
+  await wait(600);
+  const mainEdges = [...doc.querySelectorAll('#tree path.edge')].map(p => p.dataset.child);
+  check(mainEdges.includes('b1') && mainEdges.includes('b2'), 'في الشجرة الأم: منال وسيادة موصولتان بوالدهما');
+  check(mainEdges.includes('a1') && mainEdges.includes('a2'), 'في الشجرة الأم: محمد وعبدالعزيز موصولان بوالدهما');
+
+  /* ============ ٤) المناسبات: تمييز المكرر باسم الأب + التفاصيل الإضافية ============ */
+  line('— ٤) المناسبات', 'sec');
+  doc.querySelector('nav.tabs button[data-view="events"]').click();
+  await wait(350);
+  const chips = [...doc.querySelectorAll('#evPeople .chip')].map(c => c.textContent);
+  line('أسماء الحضور: ' + chips.join(' · '), 'muted');
+  check(chips.includes('محمد (ابن عبدالعزيز)') && chips.includes('محمد (ابن محمد)'), 'الاسم المكرر «محمد» يُميّز باسم الأب' );
+  check(!chips.some(t => /محمد \((19|20)\d\d\)/.test(t)), 'لم يعد التمييز بسنة الميلاد');
+  doc.getElementById('evTitle').value = 'زواج';
+  doc.getElementById('evDate').value = '2026-12-20';
+  doc.getElementById('evPlace').value = 'قاعة أفراح';
+  doc.getElementById('evDetails').value = 'الاستقبال 8 مساءً — الدخول من البوابة الشمالية';
+  ['b1','b3','b2'].forEach(id => doc.querySelector('#evPeople .chip[data-id="' + id + '"]').click());
+  doc.getElementById('evSave').click();
+  await wait(350);
+  const evModel = JSON.parse(win.eval('JSON.stringify(events)'));
+  const ev = evModel[evModel.length - 1] || {};
+  check(ev.details === 'الاستقبال 8 مساءً — الدخول من البوابة الشمالية', 'التفاصيل الإضافية محفوظة مع المناسبة');
+  const card = doc.querySelector('#evList .listItem');
+  check(!!card && card.textContent.includes('الاستقبال 8 مساءً'), 'بطاقة المناسبة تعرض التفاصيل الإضافية');
+  check(!!card && card.textContent.includes('منال') && card.textContent.includes('سيادة'), 'الحضور يظهرون في البطاقة');
+
+  /* ============ ٥) الدعوات: قنوات الإرسال والنتيجة في السجلات ============ */
+  line('— ٥) الدعوات وقنوات الإرسال', 'sec');
+  card.querySelector('[data-invite]').click();
+  await wait(450);
+  check(doc.getElementById('view-gifts').classList.contains('on'), 'زر «دعوة الحضور» ينقل للإهداءات والدعوات');
+  const gtext = doc.getElementById('gText').value;
+  line('نص الدعوة: ' + gtext.replace(/\n/g, ' | '), 'muted');
+  check(gtext.includes('قاعة أفراح') && gtext.includes('2026-12-20') && gtext.includes('الاستقبال 8 مساءً'), 'نص الدعوة يحمل مكان المناسبة وتاريخها وتفاصيلها');
+  check(doc.querySelectorAll('#gPeople .chip.on').length === 3, 'الحضور محددون كمستلمين تلقائيًا (' + doc.querySelectorAll('#gPeople .chip.on').length + ')');
+  ['chEmail','chWhats','chSms'].forEach(id => { doc.getElementById(id).checked = true; });
+  const before = JSON.parse(win.eval('log.length'));
+  doc.getElementById('gMake').click();
+  await wait(450);
+  const res = [...doc.querySelectorAll('#gResult .sendRes')].map(r => r.textContent.replace(/\s+/g, ' ').trim());
+  line('النتائج: ' + res.length + ' سطر · ' + res.filter(t => /✓/.test(t)).length + ' ناجح', 'muted');
+  check(res.length === 9, 'ثلاثة مدعوين × ثلاث قنوات = 9 نتائج (' + res.length + ')')
+  check(res.filter(t => /✓/.test(t)).length === 5, 'خمس نتائج ناجحة وثلاث فاشلة لنقص البيانات');
+  check(doc.getElementById('gResult').textContent.includes('تم تجهيز 5 دعوة'), 'الملخص الفوري يعرض عدد الناجح والفاشل');
+  const newLogs = JSON.parse(win.eval('JSON.stringify(log.slice(' + before + ').map(e => e.detail))'));
+  line('السجلات: ' + newLogs.slice(0, 3).join(' » '), 'muted');
+  check(newLogs.filter(t => /^تم إرسال الدعوة إلى /.test(t)).length === 5, 'خمسة سطور نجاح في السجلات (' + newLogs.filter(t => /^تم إرسال الدعوة إلى /.test(t)).length + ')');
+  check(newLogs.includes('تم إرسال الدعوة إلى منال عبر الإيميل بنجاح'), 'سطر نجاح الإيميل كما طُلب');
+  check(newLogs.includes('تم إرسال الدعوة إلى فيصل عبر الواتساب بنجاح'), 'سطر نجاح الواتساب كما طُلب');
+  check(newLogs.includes('فشل إرسال الدعوة إلى سيادة عبر الواتساب — السبب: لا يوجد رقم جوال مسجل'), 'سطر فشل الواتساب مع السبب');
+  check(newLogs.includes('فشل إرسال الدعوة إلى فيصل عبر الإيميل — السبب: لا يوجد بريد إلكتروني مسجل'), 'سطر فشل الإيميل مع السبب');
+  check(newLogs.includes('فشل إرسال الدعوة إلى سيادة عبر SMS — السبب: لا يوجد رقم جوال مسجل'), 'سطر فشل SMS مع السبب');
+  check(doc.querySelectorAll('#gResult .sendRes.bad').length === 4, 'النتائج الفاشلة معروضة في الملخص');
+  check(newLogs.every(t => /(بنجاح|السبب: )/.test(t)), 'كل سطر سجل يحمل نجاحًا أو سبب فشل واضحًا');
+
+  line(fails ? ('— انتهى: ' + fails + ' فحص فاشل') : '— كل الفحوص نجحت', fails ? 'bad' : 'ok');
+  return fails;
+}
+
+document.getElementById('again').onclick = run;
+run();
+</script>
+</body>
+</html>
