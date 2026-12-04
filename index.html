@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>شجرة العائلة</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230B3C7A'/%3E%3Ctext x='32' y='45' font-size='40' text-anchor='middle' fill='%23F0E1C4'%3E%E2%88%9E%3C/text%3E%3C/svg%3E">
 <style>
   :root{
     --navy:#0B3C7A; --dark:#00224B; --mid:#083B71; --light:#3875B0;
@@ -42,7 +43,7 @@
 
   nav.tabs{display:flex; gap:5px; padding:10px 10px 0; position:sticky; top:60px; z-index:25; background:linear-gradient(180deg, rgba(4,7,13,.95), rgba(4,7,13,.6)); overflow-x:auto}
   nav.tabs button{
-    flex:1 0 auto; padding:9px 12px; border-radius:12px 12px 0 0; border:1px solid transparent;
+    flex:0 1 auto; min-width:104px; padding:9px 20px; border-radius:12px 12px 0 0; border:1px solid transparent;
     background:transparent; color:var(--dim); font-size:12.5px; cursor:pointer; white-space:nowrap;
   }
   nav.tabs button.on{color:var(--gold); border-color:var(--line2); border-bottom-color:transparent; background:linear-gradient(180deg, rgba(8,59,113,.6), rgba(8,59,113,.15))}
@@ -258,18 +259,17 @@
     body{font-size:14px}
     header.top{padding:8px 10px 8px; gap:6px; flex-wrap:wrap; row-gap:6px}
     header.top .brandTxt{flex:1 1 auto}
-    #treeSel{order:8; flex:1 1 45%; max-width:46%; font-size:11.5px}
+    #treeSel{order:8; flex:1 1 auto; max-width:none; font-size:12px}
     #treeNew,#treeRename{order:9; padding:6px 9px; font-size:12px}
-    #roleBox{order:10; flex:0 0 auto; font-size:11px; padding:5px 8px}
+    #adminBtn{order:9; width:36px; height:36px; flex:0 0 auto}
     .brandTxt b{font-size:15px}
     .brandTxt span{font-size:10px}
     nav.tabs{top:56px; padding:8px 8px 0; gap:4px}
-    nav.tabs button{padding:8px 10px; font-size:12px}
+    nav.tabs button{padding:8px 10px; font-size:12px; flex:1 1 0; min-width:0}
     main{padding:8px 9px 16px}
     .tools{gap:6px; margin-bottom:8px}
     .tools input[type=search]{flex:1 1 100%; order:-1}
     .tools .btn{padding:8px 11px; font-size:12.5px}
-    #adminPick{max-width:44%; font-size:11.5px; padding:7px 8px}
     #canvas{height:calc(100dvh - 300px); min-height:340px; border-radius:14px}
     .genLegend{font-size:10.5px; gap:8px; margin-top:8px}
     aside#panel{width:100vw; border-inline-end:none; border-radius:18px 18px 0 0; top:auto; height:88dvh; transform:translateY(102%)}
@@ -286,6 +286,86 @@
   }
   @media (min-width:900px) and (max-width:1180px){
     .layout{gap:10px}
+  }
+
+  /* ---------- شريط الأدوات: مجموعات مرتّبة ---------- */
+  .tools{display:flex; gap:8px; align-items:center; flex-wrap:wrap}
+  .tools .grow{flex:1 1 220px; min-width:160px}
+  .toolsGroup{display:inline-flex; gap:2px; padding:3px; border:1px solid var(--line); border-radius:999px; background:rgba(2,10,20,.5)}
+  .toolsGroup .btn{border-color:transparent; background:transparent; padding:7px 10px; font-size:12.5px; white-space:nowrap}
+  .toolsGroup .btn:hover{background:rgba(11,60,122,.5)}
+  .toolsGroup .btn.gold{background:linear-gradient(180deg,#F3E6CC,#D9C49A); color:#20180A; border-color:transparent}
+  .toolsGroup .btn.icon{width:34px; padding:0; justify-content:center; font-size:15px}
+  .tools .btn svg{flex:0 0 auto; opacity:.9}
+  .tS{display:none}
+
+  /* ---------- زر ولوحة الأدمن ---------- */
+  .adminBtn{width:38px;height:38px;padding:0;justify-content:center;color:var(--gold);
+    border-color:rgba(240,225,196,.42);
+    background:linear-gradient(180deg, rgba(240,225,196,.18), rgba(11,60,122,.42));
+    box-shadow:0 0 0 1px rgba(240,225,196,.10) inset, 0 0 16px rgba(240,225,196,.16)}
+  .adminBtn:hover{background:linear-gradient(180deg, rgba(240,225,196,.30), rgba(11,60,122,.5))}
+  .adminBtn:focus-visible{outline:2px solid var(--gold); outline-offset:2px}
+
+  .modalWrap{position:fixed; inset:0; z-index:60; display:none; overflow-y:auto; overscroll-behavior:contain;
+    padding:16px 12px calc(30px + env(safe-area-inset-bottom)); background:rgba(2,6,12,.68); backdrop-filter:blur(4px)}
+  .modalWrap.on{display:block}
+  .modalBox{max-width:680px; margin:5vh auto 0; background:linear-gradient(180deg,#07182e,#040b16);
+    border:1px solid var(--line2); border-radius:18px; padding:16px; box-shadow:0 28px 70px rgba(0,0,0,.6);
+    animation:modalIn .18s ease}
+  @keyframes modalIn{from{opacity:0; transform:translateY(10px)} to{opacity:1; transform:none}}
+  .modalHead{display:flex; align-items:center; gap:10px; margin-bottom:12px}
+  .modalHead h3{margin:0; font-size:16px; color:var(--gold)}
+  .modalSub{font-size:11.5px; color:var(--dim); margin-top:2px}
+  .modalHead .closeBtn{margin-inline-start:auto; width:34px; height:34px; padding:0; justify-content:center; flex:0 0 auto}
+  .shieldBadge{width:38px; height:38px; flex:0 0 auto; border-radius:12px; display:grid; place-items:center;
+    color:var(--gold); border:1px solid var(--line2); background:rgba(240,225,196,.10)}
+  .adminBox{max-width:760px}
+  .adminTabs{display:flex; gap:4px; padding:4px; border:1px solid var(--line); border-radius:12px; background:rgba(2,10,20,.55); margin-bottom:12px}
+  .adminTabs button{flex:1; padding:9px 6px; border-radius:9px; border:0; background:transparent; color:var(--dim); font-size:12.5px; cursor:pointer}
+  .adminTabs button.on{background:linear-gradient(180deg, rgba(8,59,113,.95), rgba(8,59,113,.45)); color:var(--gold); box-shadow:0 0 0 1px var(--line2) inset}
+  .adminPane{display:none}
+  .adminPane.on{display:block}
+  .adminSec{border:1px solid var(--line); border-radius:14px; padding:12px; margin-bottom:10px; background:rgba(8,59,113,.18)}
+  .adminSec h4{margin:0 0 8px; font-size:13px; color:var(--cream); display:flex; align-items:center; gap:8px}
+  .cnt{background:rgba(240,225,196,.14); color:var(--gold); border:1px solid var(--line2); border-radius:999px; padding:1px 8px; font-size:11px}
+  select.roleBox.wide{width:100%; border-radius:11px; padding:9px 11px; font-size:13px}
+  .passRow{display:flex; gap:6px; align-items:center}
+  .passRow input{flex:1}
+  .passRow .btn{flex:0 0 auto; padding:8px 11px; justify-content:center}
+  .apCurrent{font-size:11.5px; color:var(--dim); margin-top:10px; min-height:16px}
+  .apCurrent b{color:var(--cream); font-weight:600}
+  .memberRow{display:flex; gap:8px; align-items:center; flex-wrap:wrap; padding:9px 0; border-bottom:1px dashed rgba(127,178,229,.16)}
+  .memberRow:last-child{border-bottom:0}
+  .memberRow .mMain{flex:1 1 170px; min-width:0}
+  .memberRow b{font-size:13px; color:var(--txt)}
+  .memberRow .meta{font-size:11px; color:var(--dim); margin-top:2px}
+  .badge{font-size:11px; padding:3px 9px; border-radius:999px; border:1px solid var(--line2); white-space:nowrap}
+  .badge.global{background:rgba(240,225,196,.16); color:var(--gold)}
+  .badge.family{background:rgba(127,178,229,.16); color:var(--bright)}
+  .badge.editor{background:rgba(111,224,196,.14); color:#6FE0C4}
+  .badge.viewer{background:rgba(147,169,196,.14); color:var(--dim)}
+  .pwTag{font-size:10.5px; color:var(--dim); white-space:nowrap}
+  .pwTag.set{color:#9FD8B4}
+  .memberRow .mActs{display:flex; gap:5px; flex-wrap:wrap}
+  .memberRow .mActs .btn{padding:6px 9px; font-size:11.5px}
+
+  @media (max-width:640px){
+    .tL{display:none}
+    .tS{display:inline}
+    #adminBtn{width:36px; height:36px}
+    .tools{gap:6px}
+    .tools input[type=search]{flex:1 1 100%; order:-1}
+    .tools .btn{padding:8px 10px; font-size:12px}
+    .toolsGroup{padding:2px}
+    .toolsGroup .btn{padding:7px 8px; font-size:12px}
+    .toolsGroup .btn.icon{width:32px}
+    #addTop{flex:1 1 auto; justify-content:center; order:1}
+    .toolsGroup{order:2}
+    .modalBox{margin:6px auto 0; padding:13px; border-radius:16px}
+    .adminTabs button{font-size:11.5px; padding:8px 4px}
+    .memberRow .mActs{width:100%; justify-content:flex-start}
+    .modalHead h3{font-size:15px}
   }
 </style>
 </head>
@@ -309,34 +389,43 @@
   <select class="roleBox" id="treeSel" title="الشجرة الحالية"></select>
   <button class="btn ghost" id="treeNew" style="padding:7px 10px" title="شجرة جديدة">＋</button>
   <button class="btn ghost" id="treeRename" style="padding:7px 10px" title="إعادة تسمية الشجرة الحالية">✎</button>
-  <select class="roleBox" id="roleBox" title="الدور — للعرض التجريبي">
-    <option value="super">أدمن عام</option>
-    <option value="admin">أدمن</option>
-    <option value="editor">محرر</option>
-    <option value="viewer">مشاهدة</option>
-  </select>
+  <button class="btn adminBtn" id="adminBtn" title="لوحة الأدمن: الصلاحيات وكلمات المرور والسجلات" aria-label="لوحة الأدمن" aria-haspopup="dialog">
+    <svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round">
+      <path d="M12 2.8 4.8 5.6v6.1c0 4.4 3 8.1 7.2 9.5 4.2-1.4 7.2-5.1 7.2-9.5V5.6Z"/>
+      <circle cx="12" cy="10.2" r="1.5" fill="currentColor" stroke="none"/>
+      <path d="M12 11.7v3"/>
+    </svg>
+  </button>
 </header>
 
 <nav class="tabs">
   <button data-view="tree" class="on">الشجرة</button>
-  <button data-view="add">إضافة</button>
   <button data-view="events">المناسبات</button>
   <button data-view="gifts">الإهداءات</button>
-  <button data-view="log">السجل</button>
 </nav>
 
 <div class="layout">
 <main>
   <section class="view on" id="view-tree">
     <div class="tools">
-      <input type="search" id="search" placeholder="ابحث عن اسم…">
-      <button class="btn ghost" id="hideF">إخفاء أسماء الإناث</button>
-      <button class="btn" id="zoomOut" aria-label="تصغير">−</button>
-      <button class="btn" id="zoomIn" aria-label="تكبير">+</button>
-      <button class="btn ghost" id="fit">ملاءمة</button>
-      <button class="btn ghost" id="bgBtn" title="لون خلفية الشجرة">🌙</button>
-      <select id="adminPick" class="roleBox" title="أدمن الشجرة — صاحب الصلاحيات الكاملة"></select>
+      <input type="search" id="search" class="grow" placeholder="ابحث عن اسم…">
       <button class="btn gold" id="addTop">+ إضافة فرد</button>
+      <div class="toolsGroup" role="group" aria-label="خصوصية العرض">
+        <button class="btn ghost" id="hideF" aria-pressed="false" title="إخفاء أسماء الإناث">
+          <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M2.6 12s3.5-6 9.4-6 9.4 6 9.4 6-3.5 6-9.4 6S2.6 12 2.6 12Z"/><circle cx="12" cy="12" r="2.5"/><path d="M4 20 20 4"/></svg>
+          <span class="tL">إخفاء أسماء الإناث</span><span class="tS">الأسماء</span>
+        </button>
+        <button class="btn ghost" id="hideFP" aria-pressed="false" title="إخفاء صور الإناث">
+          <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2.6"/><circle cx="8.6" cy="10" r="1.4"/><path d="m4 18 5-4.4 3.4 2.9 2.6-2.4L20 18"/><path d="M4 20 20 4"/></svg>
+          <span class="tL">إخفاء صور الإناث</span><span class="tS">الصور</span>
+        </button>
+      </div>
+      <div class="toolsGroup" role="group" aria-label="تكبير الشجرة">
+        <button class="btn ghost icon" id="zoomOut" aria-label="تصغير">−</button>
+        <button class="btn ghost icon" id="zoomIn" aria-label="تكبير">+</button>
+        <button class="btn ghost" id="fit">ملاءمة</button>
+        <button class="btn ghost icon" id="bgBtn" title="لون خلفية الشجرة" aria-label="لون خلفية الشجرة">🌙</button>
+      </div>
     </div>
     <div id="canvas"><svg id="tree"></svg>
       <div id="mini" aria-hidden="true"><svg id="miniTree"></svg></div>
@@ -354,9 +443,15 @@
     <div class="genLegend" id="legend"></div>
   </section>
 
-  <section class="view" id="view-add">
-    <div class="card">
-      <h3>إضافة فرد</h3>
+  <div class="modalWrap" id="addModal" aria-hidden="true">
+    <div class="modalBox" role="dialog" aria-modal="true" aria-labelledby="addTitle">
+      <div class="modalHead">
+        <div>
+          <h3 id="addTitle">إضافة فرد</h3>
+          <div class="modalSub">يُضاف تحت الأب أو الأم المختارَين في الشجرة</div>
+        </div>
+        <button class="btn ghost closeBtn" id="addClose" aria-label="إغلاق">✕</button>
+      </div>
       <div class="row">
         <div class="field"><label>الاسم</label><input id="fName" placeholder="الاسم — يكفي الاسم الأول"></div>
         <div class="field" style="flex:0 0 110px"><label>الجنس</label><select id="fGender"><option value="m">ذكر</option><option value="f">أنثى</option></select></div>
@@ -387,14 +482,13 @@
         <div class="field"><label>البريد</label><input id="fMail" inputmode="email" placeholder="name@mail.com"></div>
       </div>
       <label style="display:flex;gap:8px;align-items:center;margin-top:10px;font-size:13px;color:var(--cream)"><input type="checkbox" id="fDead" style="width:17px;height:17px"> متوفى — يظهر بإطار أسود</label>
-      <div class="acts"><button class="btn gold" id="fSave">حفظ الفرد</button></div>
+      <div class="row" style="margin-top:8px">
+        <div class="field"><label>الزوج/الزوجة داخل الشجرة (اختياري)</label><select id="fSpouse"><option value="">— لا شيء —</option></select></div>
+      </div>
+      <div class="acts"><button class="btn gold" id="fSave">حفظ الفرد</button><button class="btn ghost" id="addCancel">إلغاء</button></div>
       <div class="note">الصلاحيات: الزائر لا يضيف، والمحرر يضيف داخل فرعه فقط.</div>
     </div>
-  </section>
-
-  <section class="view" id="view-log">
-    <div class="card"><h3>سجل التعديلات</h3><div id="logList"></div></div>
-  </section>
+  </div>
 
   <section class="view" id="view-events">
     <div class="card">
@@ -467,6 +561,93 @@
     <button class="btn ghost" id="treeDelete" style="color:#E6A0A0;border-color:rgba(230,160,160,.45)">حذف هذه الشجرة</button>
   </div>
 </div>
+
+<div class="modalWrap" id="adminModal" aria-hidden="true">
+  <div class="modalBox adminBox" role="dialog" aria-modal="true" aria-labelledby="adminTitle">
+    <div class="modalHead">
+      <div class="shieldBadge" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round">
+          <path d="M12 2.8 4.8 5.6v6.1c0 4.4 3 8.1 7.2 9.5 4.2-1.4 7.2-5.1 7.2-9.5V5.6Z"/>
+          <circle cx="12" cy="10.2" r="1.5" fill="currentColor" stroke="none"/>
+          <path d="M12 11.7v3"/>
+        </svg>
+      </div>
+      <div>
+        <h3 id="adminTitle">لوحة الأدمن</h3>
+        <div class="modalSub">الصلاحيات وكلمات المرور والسجلات</div>
+      </div>
+      <button class="btn ghost closeBtn" id="adminClose" aria-label="إغلاق">✕</button>
+    </div>
+
+    <div class="adminTabs" role="tablist">
+      <button data-atab="perm" class="on" role="tab" aria-selected="true">الصلاحيات والمستخدمون</button>
+      <button data-atab="logs" role="tab" aria-selected="false">السجلات <span class="cnt" id="logCount">0</span></button>
+    </div>
+
+    <div class="adminPane on" id="apPerm" role="tabpanel">
+      <div class="adminSec">
+        <h4>أدمن الشجرة (المالك)</h4>
+        <select id="adminPick" class="roleBox wide" title="أدمن الشجرة — صاحب الصلاحيات الكاملة"></select>
+        <div class="note">يظهر بإطار أزرق متوهج في الخريطة، والمحرر لا يعدّل إلا داخل فرعه.</div>
+      </div>
+
+      <div class="adminSec">
+        <h4>إعطاء صلاحية أو تعديلها</h4>
+        <div class="field" style="margin-bottom:8px"><label>ابحث عن الشخص</label><input id="apFilter" type="search" placeholder="اكتب جزءًا من الاسم…" autocomplete="off"></div>
+        <div class="row">
+          <div class="field" style="flex:1 1 220px"><label>الشخص من أفراد الشجرة</label><select id="apPerson"></select></div>
+          <div class="field" style="flex:0 0 150px"><label>الصلاحية</label>
+            <select id="apRole">
+              <option value="">بدون صلاحية</option>
+              <option value="viewer">مشاهدة</option>
+              <option value="editor">محرر</option>
+              <option value="family">أدمن عائلة</option>
+              <option value="global">أدمن عام</option>
+            </select>
+          </div>
+        </div>
+        <div class="field" id="apTreeRow" style="margin-top:8px"><label>نطاق أدمن العائلة: الشجرة</label><select id="apTree"></select></div>
+        <div class="field" id="apPassRow" style="margin-top:8px"><label>كلمة المرور</label>
+          <div class="passRow">
+            <input id="apPass" type="password" autocomplete="new-password" placeholder="اكتب كلمة المرور هنا…">
+            <button class="btn ghost" id="apEye" type="button" aria-label="إظهار كلمة المرور">
+              <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M2.6 12s3.5-6 9.4-6 9.4 6 9.4 6-3.5 6-9.4 6S2.6 12 2.6 12Z"/><circle cx="12" cy="12" r="2.5"/></svg>
+            </button>
+          </div>
+        </div>
+        <div class="note" id="apPassNote">تُحفظ كلمة المرور مشفّرة SHA-256 مع معرّف الشخص داخل بيانات الشجرة، وجاهزة للربط بتسجيل الدخول لاحقًا.</div>
+        <div class="apCurrent" id="apCurrent"></div>
+        <div class="acts">
+          <button class="btn gold" id="apSave">حفظ الصلاحية</button>
+          <button class="btn ghost" id="apClear">إزالة الصلاحية</button>
+        </div>
+      </div>
+
+      <div class="adminSec">
+        <h4>أصحاب الصلاحيات <span class="cnt" id="apCount">0</span></h4>
+        <div id="apList"></div>
+      </div>
+
+      <div class="adminSec">
+        <h4>الدور التجريبي (للمعاينة)</h4>
+        <select id="roleBox" class="roleBox wide" title="الدور — للعرض التجريبي">
+          <option value="super">أدمن عام</option>
+          <option value="admin">أدمن</option>
+          <option value="editor">محرر</option>
+          <option value="viewer">مشاهدة</option>
+        </select>
+        <div class="note">يبدّل واجهة العرض فقط (ما يُسمح به التعديل) ولا يمنح صلاحية حقيقية لأي فرد.</div>
+      </div>
+    </div>
+
+    <div class="adminPane" id="apLogs" role="tabpanel">
+      <div class="adminSec" style="padding-bottom:4px">
+        <h4>سجل النشاطات <span class="cnt" id="logCount2">0</span></h4>
+        <div id="logList"></div>
+      </div>
+    </div>
+  </div>
+</div>
 <div class="scrim" id="scrim"></div>
 <div class="toast"><div id="toastMsg"></div></div>
 </div>
@@ -511,7 +692,7 @@ const SEED_EVENTS = [{id:'ev1', title:'غداء العائلة', date:'2026-06-0
 let trees = load(TREES_KEY, null);
 let curId = localStorage.getItem(CUR_KEY) || '';
 
-function blankSettings(){ return { hideFemale:false, role:'super', creatorId:null, canvasBg:'dark' }; }
+function blankSettings(){ return { hideFemale:false, hideFemalePhotos:false, role:'super', creatorId:null, canvasBg:'dark', members:{} }; }
 
 function migrateLegacy(){
   // one-time move from the single-tree keys
@@ -559,6 +740,7 @@ function addLog(act, detail){ log.push({ t: Date.now(), role: settings.role, act
 
 /* ---------- helpers ---------- */
 const $ = s => document.querySelector(s);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const GEN_DARK = ['#F0E1C4','#7FB2E5','#5B93D6','#3875B0','#2A5E93','#1E4A78','#173B60'];
 const GEN_LIGHT = ['#8A6F1F','#3E7FBF','#3C77B4','#2F6497','#274F7C','#1E3F63','#17324E'];
 const GEN_COLORS = GEN_DARK;
@@ -748,7 +930,7 @@ function avatarNode(p, color, clipId){
   const R = 32, cx = NW/2, cy = R + 8;
   const P = pal();
   const female = p.gender === 'f';
-  const showPhoto = p.photo && (!female || p.showPhoto);
+  const showPhoto = p.photo && (!female || (p.showPhoto && !settings.hideFemalePhotos));
   const g = document.createElementNS('http://www.w3.org/2000/svg','g');
   g.setAttribute('transform', `translate(${cx} ${cy})`);
   const isFounder = settings.creatorId === p.id;
@@ -792,7 +974,7 @@ function avatarNode(p, color, clipId){
   return g;
 }
 function avatarHTML(p){
-  if(p.photo && (p.gender !== 'f' || p.showPhoto)) return `<img src="${p.photo}" alt="">`;
+  if(p.photo && (p.gender !== 'f' || (p.showPhoto && !settings.hideFemalePhotos))) return `<img src="${p.photo}" alt="">`;
   const inner = p.gender === 'f' ? SIL_F : SIL_M;
   return `<svg viewBox="0 0 32 32" width="100%" height="100%">${inner}</svg>`;
 }
@@ -819,6 +1001,7 @@ function removePerson(id){
   people.forEach(x => { if(x.parentId === id) x.parentId = p.parentId || null; if(x.spouseOf === id) x.spouseOf = null; if(x.motherId === id) x.motherId = null; if(x.fatherId === id) x.fatherId = null; if(x.partnerId === id) x.partnerId = null; });
   people = people.filter(x => x.id !== id);
   if(settings.creatorId === id) settings.creatorId = null;
+  if(membersOf()[id]) delete membersOf()[id];
   saveP(); saveS(); addLog('حذف فرد', p.name); closePanel(); render(); toast('انحذف ' + displayName(p));
 }
 
@@ -1039,7 +1222,7 @@ function syncAdminPick(){
   const ap = $('#adminPick');
   if(!ap) return;
   const cur = settings.creatorId || '';
-  ap.innerHTML = '<option value="">— أدمن الشجرة —</option>' + people
+  ap.innerHTML = '<option value="">— بلا أدمن —</option>' + people
     .filter(x => !x.spouseOf)
     .map(x => `<option value="${x.id}"${x.id === cur ? ' selected' : ''}>${displayName(x)}</option>`).join('');
   ap.onchange = e => {
@@ -2285,6 +2468,7 @@ function openPerson(id){
       people.forEach(x => { if(x.parentId === p.id) x.parentId = p.parentId || null; if(x.spouseOf === p.id) x.spouseOf = null; if(x.motherId === p.id) x.motherId = null; if(x.fatherId === p.id) x.fatherId = null; });
       people = people.filter(x => x.id !== p.id);
       if(settings.creatorId === p.id) settings.creatorId = null;
+      if(membersOf()[p.id]) delete membersOf()[p.id];
       saveP(); saveS(); addLog('حذف فرد', p.name); closePanel(); render(); toast('انحذف');
     };
   }
@@ -2629,8 +2813,6 @@ document.querySelectorAll('nav.tabs button').forEach(b => b.onclick = () => {
   if(b.dataset.view === 'tree'){ setTimeout(() => { if(!userZoomed) initialView(); }, 40); }
   if(b.dataset.view === 'events') renderEvents();
   if(b.dataset.view === 'gifts') renderGifts();
-  if(b.dataset.view === 'add') renderAdd();
-  if(b.dataset.view === 'log') renderLog();
 });
 
 /* ---------- trees UI ---------- */
@@ -2716,6 +2898,8 @@ function renderAdd(){
   }
   fillParents('');
   if(par) par.onchange = syncAddFields;
+  const sp = $('#fSpouse');
+  if(sp) sp.innerHTML = '<option value="">— لا شيء —</option>' + people.map(x => `<option value="${x.id}">${esc(displayName(x))} — ${esc(chainOf(x))}</option>`).join('');
   $('#fBirth').innerHTML = '<option value="">—</option>' + opt(YEARS);
   $('#fNat').innerHTML = opt(NATIONS, 'سعودي');
   $('#fCity').innerHTML = '<option value="">—</option>' + opt(CITIES);
@@ -2791,33 +2975,265 @@ $('#fSave').onclick = () => {
     email: $('#fMail').value.trim(),
     dead: $('#fDead').checked
   };
-  people.push(p); saveP();
+  people.push(p);
+  const spId = $('#fSpouse') ? ($('#fSpouse').value || null) : null;
+  if(spId && byId(spId)){
+    const sp = byId(spId);
+    p.partnerId = spId; sp.partnerId = p.id;
+    fillDefaultParent(p.id, spId);
+  }
+  saveP();
   addLog('إضافة', `${p.name} — ${parentId ? displayName(byId(parentId)) : 'جذر الشجرة'}`);
   $('#fName').value = ''; $('#fPhone').value = ''; $('#fMail').value = ''; $('#fDead').checked = false; $('#fExtFather').value = ''; $('#fExtMother').value = ''; $('#fMother').value = '';
+  if($('#fSpouse')) $('#fSpouse').value = '';
   syncAddFields();
-  render(); toast('أُضيف ' + p.name);
+  render(); renderAdminPanel(); toast('أُضيف ' + p.name);
 };
 
 /* ---------- audit log ---------- */
 function renderLog(){
-  const box = $('#logList');
+  const box = $('#logList'); if(!box) return;
+  if($('#logCount')) $('#logCount').textContent = log.length;
+  if($('#logCount2')) $('#logCount2').textContent = log.length;
   if(!log.length){ box.innerHTML = '<div class="empty">ما فيه تعديلات بعد.</div>'; return; }
   const roleName = { super:'أدمن عام', admin:'أدمن', editor:'محرر', viewer:'مشاهدة' };
   box.innerHTML = log.slice().reverse().map(e => {
     const d = new Date(e.t);
     const when = d.toLocaleDateString('ar-SA') + ' · ' + d.toLocaleTimeString('ar-SA', {hour:'2-digit', minute:'2-digit'});
-    return `<div class="listItem"><div style="flex:1"><b>${e.act}</b>
-      <div class="meta">${e.detail}</div>
-      <div class="meta">${when} · ${roleName[e.role] || e.role}</div></div></div>`;
+    return `<div class="listItem"><div style="flex:1"><b>${esc(e.act)}</b>
+      <div class="meta">${esc(e.detail)}</div>
+      <div class="meta">${when} · ${roleName[e.role] || esc(e.role)}</div></div></div>`;
   }).join('');
 }
 
 $('#hideF').onclick = () => {
   settings.hideFemale = !settings.hideFemale; saveS();
   $('#hideF').classList.toggle('gold', settings.hideFemale);
+  $('#hideF').setAttribute('aria-pressed', settings.hideFemale ? 'true' : 'false');
   render(); if(selected) openPerson(selected);
   toast(settings.hideFemale ? 'أسماء الإناث مخفية' : 'الأسماء ظاهرة');
 };
+$('#hideFP').onclick = () => {
+  settings.hideFemalePhotos = !settings.hideFemalePhotos; saveS();
+  $('#hideFP').classList.toggle('gold', settings.hideFemalePhotos);
+  $('#hideFP').setAttribute('aria-pressed', settings.hideFemalePhotos ? 'true' : 'false');
+  render(); if(selected) openPerson(selected);
+  toast(settings.hideFemalePhotos ? 'صور الإناث مخفية' : 'صور الإناث ظاهرة');
+};
+
+/* ---------- إضافة فرد (نافذة كاملة) ---------- */
+function openAddModal(){
+  if(!canEdit()){ toast('دورك لا يسمح بالإضافة'); return; }
+  renderAdd();
+  const box = $('#addModal');
+  if(!box) return;
+  box.classList.add('on'); box.setAttribute('aria-hidden', 'false');
+  document.body.style.overflow = 'hidden';
+  setTimeout(() => { const n = $('#fName'); if(n) n.focus({ preventScroll:true }); }, 140);
+}
+function closeAddModal(){
+  const box = $('#addModal');
+  if(!box) return;
+  box.classList.remove('on'); box.setAttribute('aria-hidden', 'true');
+  document.body.style.overflow = '';
+}
+$('#addClose').onclick = closeAddModal;
+$('#addCancel').onclick = closeAddModal;
+$('#addModal').addEventListener('click', e => { if(e.target === e.currentTarget) closeAddModal(); });
+
+/* ---------- لوحة الأدمن: الصلاحيات وكلمات المرور والسجلات ---------- */
+const ROLE_LABELS = { global:'أدمن عام', family:'أدمن عائلة', editor:'محرر', viewer:'مشاهدة' };
+function membersOf(){
+  if(!settings.members || typeof settings.members !== 'object' || Array.isArray(settings.members)) settings.members = {};
+  return settings.members;
+}
+const treeNameOf = id => { const t = trees.find(x => x.id === id); return t ? t.name : '—'; };
+
+async function hashPassword(pw){
+  const data = new TextEncoder().encode('ft-pass:' + pw);
+  try{
+    if(window.crypto && crypto.subtle){
+      const buf = await crypto.subtle.digest('SHA-256', data);
+      return 'sha256:' + Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+    }
+  }catch(e){ /* بيئة غير آمنة: نستخدم بصمة بديلة */ }
+  let h = 0x811c9dc5;
+  for(const b of data){ h ^= b; h = Math.imul(h, 0x01000193) >>> 0; }
+  return 'fnv:' + h.toString(16).padStart(8, '0');
+}
+
+function openAdmin(tab){
+  const box = $('#adminModal'); if(!box) return;
+  box.classList.add('on'); box.setAttribute('aria-hidden', 'false');
+  document.body.style.overflow = 'hidden';
+  switchAdminTab(tab || 'perm');
+  syncAdminPick(); apFillTree(); fillAdminPeople(); apSyncForm(); renderMembers(); renderLog();
+}
+function closeAdmin(){
+  const box = $('#adminModal'); if(!box) return;
+  box.classList.remove('on'); box.setAttribute('aria-hidden', 'true');
+  document.body.style.overflow = '';
+}
+function switchAdminTab(name){
+  document.querySelectorAll('.adminTabs button').forEach(b => {
+    const on = b.dataset.atab === name;
+    b.classList.toggle('on', on); b.setAttribute('aria-selected', on ? 'true' : 'false');
+  });
+  if($('#apPerm')) $('#apPerm').classList.toggle('on', name === 'perm');
+  if($('#apLogs')) $('#apLogs').classList.toggle('on', name === 'logs');
+  if(name === 'logs') renderLog();
+}
+function renderAdminPanel(){
+  const box = $('#adminModal');
+  if(!box || !box.classList.contains('on')){ renderLog(); return; }
+  fillAdminPeople(); apFillTree(); apSyncForm(); renderMembers(); renderLog();
+}
+function apFillTree(){
+  const sel = $('#apTree'); if(!sel) return;
+  const keep = sel.value || curId;
+  sel.innerHTML = trees.map(t => `<option value="${t.id}"${t.id === keep ? ' selected' : ''}>${esc(t.name)}${t.id === curId ? ' (الحالية)' : ''}</option>`).join('');
+}
+function fillAdminPeople(){
+  const sel = $('#apPerson'); if(!sel) return;
+  const keep = sel.value;
+  sel.innerHTML = '<option value="">— اختر شخصًا —</option>' + people.map(p => `<option value="${p.id}">${esc(displayName(p))}${p.birth ? ' · ' + p.birth : ''}</option>`).join('');
+  if(keep && byId(keep)) sel.value = keep;
+  applyPersonFilter();
+}
+function applyPersonFilter(){
+  const sel = $('#apPerson'); if(!sel) return;
+  const q = (($('#apFilter') && $('#apFilter').value) || '').trim();
+  Array.from(sel.options).forEach(o => {
+    if(!o.value){ o.hidden = false; return; }
+    const p = byId(o.value);
+    o.hidden = !!q && !(p && (p.name.includes(q) || displayName(p).includes(q)));
+  });
+}
+function apSyncForm(){
+  const pid = $('#apPerson') ? $('#apPerson').value : '';
+  const m = pid ? membersOf()[pid] : null;
+  const roleSel = $('#apRole');
+  if(roleSel) roleSel.value = (m && ROLE_LABELS[m.role]) ? m.role : '';
+  if($('#apTreeRow')) $('#apTreeRow').style.display = (roleSel && roleSel.value === 'family') ? '' : 'none';
+  if(m && m.treeId && $('#apTree')) $('#apTree').value = m.treeId;
+  const pass = $('#apPass');
+  if(pass){ pass.value = ''; pass.type = 'password'; }
+  const p = pid ? byId(pid) : null;
+  if($('#apCurrent')) $('#apCurrent').innerHTML = !pid
+    ? 'اختر شخصًا لعرض صلاحيته الحالية.'
+    : m
+      ? `الصلاحية الحالية: <b>${ROLE_LABELS[m.role] || esc(m.role)}</b>${m.role === 'family' ? ' · ' + esc(treeNameOf(m.treeId || curId)) : ''}${m.password ? ' · 🔑 كلمة المرور مضبوطة' : ' · بلا كلمة مرور'}`
+      : `لا صلاحية لـ <b>${esc(p ? displayName(p) : '')}</b> حاليًا.`;
+  if($('#apPassNote')) $('#apPassNote').textContent = (m && m.password)
+    ? 'كلمة المرور مضبوطة. اكتب كلمة جديدة لتغييرها، أو اتركها فارغة للإبقاء عليها.'
+    : 'لا توجد كلمة مرور لهذا الشخص بعد. اكتبها الآن لتُحفظ مع بيانات الشجرة.';
+}
+async function apSave(){
+  if(!isAdmin()){ toast('دورك الحالي لا يسمح بإدارة الصلاحيات'); return; }
+  const pid = $('#apPerson').value;
+  if(!pid){ toast('اختر شخصًا من الشجرة'); return; }
+  const role = $('#apRole').value;
+  const mem = membersOf();
+  const prev = mem[pid] || null;
+  if(!role){
+    if(!prev){ toast('ما عليه صلاحية أصلًا'); return; }
+    delete mem[pid]; saveS();
+    addLog('صلاحيات', 'إزالة صلاحية ' + (byId(pid) ? byId(pid).name : pid));
+    renderAdminPanel(); toast('أُزيلت الصلاحية');
+    return;
+  }
+  const pw = $('#apPass').value;
+  if(!pw && !(prev && prev.password)){ toast('اكتب كلمة مرور للشخص'); $('#apPass').focus(); return; }
+  const entry = {
+    role,
+    treeId: role === 'family' ? ($('#apTree').value || curId) : null,
+    updatedAt: Date.now(),
+    by: settings.creatorId || null
+  };
+  if(pw){ entry.password = await hashPassword(pw); entry.passwordSetAt = Date.now(); }
+  else if(prev && prev.password){ entry.password = prev.password; entry.passwordSetAt = prev.passwordSetAt || null; }
+  mem[pid] = entry;
+  saveS();
+  const nm = byId(pid) ? byId(pid).name : pid;
+  addLog('صلاحيات', `${nm} → ${ROLE_LABELS[role]}${role === 'family' ? ' · ' + treeNameOf(entry.treeId) : ''}${pw ? ' · كلمة مرور جديدة' : ''}`);
+  renderAdminPanel();
+  toast('حُفظت الصلاحية' + (pw ? ' وكلمة المرور' : ''));
+}
+let apDel = null;
+function renderMembers(){
+  const box = $('#apList'); if(!box) return;
+  const mem = membersOf();
+  const ids = Object.keys(mem).filter(id => mem[id] && ROLE_LABELS[mem[id].role]);
+  if($('#apCount')) $('#apCount').textContent = ids.length;
+  if(!ids.length){
+    box.innerHTML = '<div class="empty">ما فيه صلاحيات معيّنة بعد. اختر شخصًا من الأعلى وأعطه صلاحية وكلمة مرور.</div>';
+    return;
+  }
+  box.innerHTML = ids.map(id => {
+    const p = byId(id), m = mem[id];
+    const nm = p ? displayName(p) : 'فرد لم يعد في الشجرة';
+    const sub = p ? (p.birth ? 'الميلاد ' + p.birth : chainOf(p)) : 'احذف صلاحيته أو أعد إضافته للشجرة';
+    const scope = m.role === 'global' ? ' · كل الأشجار' : (m.role === 'family' ? ' · ' + treeNameOf(m.treeId || curId) : '');
+    const pw = m.password ? '<span class="pwTag set">🔑 مضبوطة</span>' : '<span class="pwTag">بلا كلمة مرور</span>';
+    return `<div class="memberRow" data-id="${id}">
+      <div class="mMain"><b>${esc(nm)}</b><div class="meta">${esc(sub)}${esc(scope)}</div></div>
+      <span class="badge ${m.role}">${ROLE_LABELS[m.role]}</span>
+      ${pw}
+      <div class="mActs">
+        <button class="btn ghost" data-act="edit">تعديل</button>
+        <button class="btn ghost" data-act="pass">كلمة المرور</button>
+        <button class="btn ghost" data-act="del" style="color:#E6A0A0;border-color:rgba(230,160,160,.35)">إزالة</button>
+      </div></div>`;
+  }).join('');
+  box.querySelectorAll('[data-act]').forEach(b => b.onclick = () => {
+    const id = b.closest('.memberRow').dataset.id;
+    if(b.dataset.act === 'edit' || b.dataset.act === 'pass'){
+      if(!byId(id)){ toast('هذا الفرد لم يعد في الشجرة'); return; }
+      $('#apPerson').value = id; apSyncForm();
+      if(b.dataset.act === 'pass'){ const f = $('#apPass'); if(f){ f.focus({ preventScroll:true }); f.scrollIntoView({ block:'center', behavior:'smooth' }); } }
+      else if($('#apRole')) $('#apRole').focus();
+      return;
+    }
+    if(apDel && apDel.id === id && Date.now() - apDel.t < 5000){
+      const nm = byId(id) ? byId(id).name : id;
+      delete membersOf()[id]; saveS(); addLog('صلاحيات', 'إزالة صلاحية ' + nm);
+      apDel = null; renderAdminPanel(); toast('أُزيلت الصلاحية');
+      return;
+    }
+    apDel = { id, t: Date.now() };
+    b.textContent = 'تأكيد الإزالة؟';
+    setTimeout(() => { if(apDel && apDel.id === id){ apDel = null; renderMembers(); } }, 5000);
+  });
+}
+
+$('#adminBtn').onclick = () => openAdmin('perm');
+$('#adminClose').onclick = closeAdmin;
+$('#adminModal').addEventListener('click', e => { if(e.target === e.currentTarget) closeAdmin(); });
+document.querySelectorAll('.adminTabs button').forEach(b => b.onclick = () => switchAdminTab(b.dataset.atab));
+$('#apFilter').oninput = applyPersonFilter;
+$('#apPerson').onchange = apSyncForm;
+$('#apRole').onchange = () => { if($('#apTreeRow')) $('#apTreeRow').style.display = $('#apRole').value === 'family' ? '' : 'none'; };
+$('#apEye').onclick = () => { const i = $('#apPass'); i.type = i.type === 'password' ? 'text' : 'password'; };
+$('#apSave').onclick = apSave;
+let apClearArm = 0;
+$('#apClear').onclick = () => {
+  const pid = $('#apPerson').value;
+  if(!pid){ toast('اختر شخصًا من الشجرة'); return; }
+  if(!membersOf()[pid]){ toast('ما عليه صلاحية'); return; }
+  const b = $('#apClear');
+  if(Date.now() - apClearArm > 5000){
+    apClearArm = Date.now(); b.textContent = 'تأكيد الإزالة؟';
+    setTimeout(() => { if(Date.now() - apClearArm >= 5000){ b.textContent = 'إزالة الصلاحية'; } }, 5200);
+    return;
+  }
+  apClearArm = 0; b.textContent = 'إزالة الصلاحية';
+  $('#apRole').value = ''; apSave();
+};
+document.addEventListener('keydown', e => {
+  if(e.key !== 'Escape') return;
+  if($('#adminModal').classList.contains('on')) closeAdmin();
+  else if($('#addModal').classList.contains('on')) closeAddModal();
+});
 
 $('#zoomIn').onclick = () => {
   if(miniId){ mZoom(1.25); return; }
@@ -2850,14 +3266,8 @@ document.addEventListener('click', e => {
     saveS(); render(); e.target.textContent = settings.canvasBg === 'light' ? '☀️' : '🌙';
     return;
   }
-  if(e.target && e.target.id === 'emptyAdd') document.querySelector('nav.tabs [data-view="add"]').click(); });
-$('#addTop').onclick = () => {
-  if(!canEdit()){ toast('دورك لا يسمح بالإضافة'); return; }
-  const root = people.find(p => !p.parentId && !p.spouseOf);
-  if(!root){ toast('ما فيه جذر'); return; }
-  openPerson(root.id);
-  setTimeout(()=>{ $('#npName')?.focus(); }, 260);
-};
+  if(e.target && e.target.id === 'emptyAdd') openAddModal(); });
+$('#addTop').onclick = openAddModal;
 
 $('#search').oninput = e => {
   if(miniId) closeMini({ instant: true });
@@ -2961,12 +3371,13 @@ document.addEventListener('keydown', e => { if(e.key === 'Escape') closePanel();
 
 $('#roleBox').value = settings.role;
 $('#roleBox').onchange = e => { settings.role = e.target.value; saveS(); render(); toast('الدور: ' + e.target.selectedOptions[0].textContent); };
-if(settings.hideFemale) $('#hideF').classList.add('gold');
+if(settings.hideFemale){ $('#hideF').classList.add('gold'); $('#hideF').setAttribute('aria-pressed','true'); }
+if(settings.hideFemalePhotos){ $('#hideFP').classList.add('gold'); $('#hideFP').setAttribute('aria-pressed','true'); }
 
 /* إصلاح ذاتي لبيانات قديمة: أبناء نُقلوا تحت زوج/زوجة من خارج الشجرة يرجعون لأمهم في الشجرة */
 if(repairOutsideFatherLinks()) saveP();
 
-render(); renderEvents(); renderGifts();
+render(); renderEvents(); renderGifts(); renderLog();
 requestAnimationFrame(() => setTimeout(initialView, 90));
 window.addEventListener('resize', () => {
   if(miniId){ const t = mFitTarget(); if(t){ mview = { s: t.s, tx: t.tx, ty: t.ty }; mApply(); } return; }
