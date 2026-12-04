@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>اختبار الضغطة والضغطتين</title>
+<style>
+  body{margin:0;background:#0b1018;color:#e8eef7;font-family:"STC Forward",Tahoma,system-ui,sans-serif;display:flex;gap:18px;justify-content:center;align-items:flex-start;padding:16px}
+  iframe{border:1px solid #2a3c56;border-radius:12px;background:#000}
+  #report{width:320px;background:#0f1a2b;border:1px solid #24374f;border-radius:12px;padding:14px;font-size:13px;line-height:1.9}
+  #report h1{font-size:14px;margin:0 0 10px;color:#F0E1C4}
+  .ok{color:#6FE0C4}
+  .bad{color:#FF8A8A}
+  #report button{margin-top:10px;padding:7px 12px;border-radius:999px;border:1px solid #3a5a86;background:#12233a;color:#F0E1C4;cursor:pointer;font:inherit;font-size:12px}
+</style>
+</head>
+<body>
+<iframe id="app" width="420" height="900"></iframe>
+<div id="report">
+  <h1>اختبار التركيز والضغطتين</h1>
+  <div id="log">—</div>
+  <button id="again">إعادة الاختبار</button>
+</div>
+<script>
+const fr = document.getElementById('app');
+const log = document.getElementById('log');
+const wait = ms => new Promise(r => setTimeout(r, ms));
+const line = (txt, cls) => { const d = document.createElement('div'); d.className = cls || ''; d.textContent = txt; log.appendChild(d); };
+
+function tap(el, x, y){
+  const r = el.getBoundingClientRect();
+  const cx = (x == null ? r.left + r.width / 2 : x);
+  const cy = (y == null ? r.top + r.height / 2 : y);
+  const opts = { bubbles:true, cancelable:true, clientX:cx, clientY:cy, view:fr.contentWindow };
+  el.dispatchEvent(new PointerEvent('pointerdown', { ...opts, pointerId:1, pointerType:'touch', isPrimary:true }));
+  el.dispatchEvent(new PointerEvent('pointerup',   { ...opts, pointerId:1, pointerType:'touch', isPrimary:true }));
+  el.dispatchEvent(new MouseEvent('click', opts));
+}
+
+async function run(){
+  log.textContent = '';
+  fr.src = '../index.html?tap=' + Date.now();
+  await new Promise(r => fr.addEventListener('load', r, { once:true }));
+  await wait(1600);
+  const doc = fr.contentDocument, win = fr.contentWindow;
+  const nodes = [...doc.querySelectorAll('#tree .node[data-id]')];
+  if(!nodes.length){ line('ما فيه عقد في الشجرة', 'bad'); return; }
+  const target = nodes.find(n => n.dataset.id === 'p_a1') || nodes[Math.floor(nodes.length / 2)];
+  const name = target.getAttribute('aria-label') || target.dataset.id;
+
+  /* 1) ضغطة واحدة: تركيز + زووم + شريط تركيز */
+  const tf0 = doc.querySelector('#tree g').getAttribute('transform');
+  tap(target);
+  await wait(700);
+  const focused = doc.getElementById('focusBar').classList.contains('on');
+  const tf1 = doc.querySelector('#tree g').getAttribute('transform');
+  const dimmed = doc.querySelectorAll('#tree .node.dim').length;
+  line((focused ? '✅' : '❌') + ' ضغطة واحدة: التركيز ' + (focused ? 'عمل' : 'ما عمل'), focused ? 'ok' : 'bad');
+  line((tf1 !== tf0 ? '✅' : '❌') + ' الكاميرا تحركت (زووم/تحريك)', tf1 !== tf0 ? 'ok' : 'bad');
+  line((dimmed > 0 ? '✅' : '❌') + ' تخفيت ' + dimmed + ' عقدة خارج الفرع', dimmed > 0 ? 'ok' : 'bad');
+  line('الشريط: ' + (doc.getElementById('fbTxt').textContent || '—'));
+
+  /* 2) إظهار الكل: رجوع الشجرة كاملة بلا تخفيت */
+  doc.getElementById('fbClear').click();
+  await wait(700);
+  const cleared = !doc.getElementById('focusBar').classList.contains('on');
+  const stillDim = doc.querySelectorAll('#tree .node.dim').length;
+  line((cleared && !stillDim ? '✅' : '❌') + ' إظهار الكل: ' + (cleared ? 'رجع' : 'ما رجع') + ' · عقد مخفّتة: ' + stillDim, (cleared && !stillDim) ? 'ok' : 'bad');
+
+  /* 3) ضغطتان سريعتان (120ms): تفتح البطاقة */
+  const t2 = [...doc.querySelectorAll('#tree .node[data-id]')].find(n => n.dataset.id === target.dataset.id) || target;
+  tap(t2); await wait(120); tap(t2);
+  await wait(500);
+  const panel = doc.getElementById('panel');
+  const opened = panel.classList.contains('on') || win.getComputedStyle(panel).transform === 'none';
+  const head = (panel.querySelector('.pHead h2') || {}).textContent || '';
+  line((opened ? '✅' : '❌') + ' ضغطتان: البطاقة ' + (opened ? 'فتحت' : 'ما فتحت') + (head ? ' — ' + head : ''), opened ? 'ok' : 'bad');
+
+  /* 4) ضغطتان على الخريطة الفارغة بعد ضغطة على العقدة: تفتح البطاقة أيضاً */
+  if(panel.classList.contains('on')) doc.querySelector('#panel .pClose, #panel .pHead button')?.click();
+  await wait(400);
+  const t3 = [...doc.querySelectorAll('#tree .node[data-id]')].find(n => n.dataset.id === target.dataset.id);
+  const r = t3.getBoundingClientRect();
+  tap(t3, r.left + r.width/2, r.top + r.height/2);
+  await wait(60);
+  const svg = doc.getElementById('tree');
+  const sr = svg.getBoundingClientRect();
+  tap(svg, sr.left + 30, sr.top + sr.height - 40);
+  await wait(500);
+  line((doc.getElementById('panel').classList.contains('on') ? '✅' : '❌') + ' ضغطة ثم ضغطة بجانبها = البطاقة', doc.getElementById('panel').classList.contains('on') ? 'ok' : 'bad');
+  line('تم', '');
+  fr.contentWindow.scrollTo(0, 0);
+}
+
+document.getElementById('again').onclick = run;
+run();
+</script>
+</body>
+</html>
