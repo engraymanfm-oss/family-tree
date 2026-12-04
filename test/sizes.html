@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>معاينة المقاسات</title>
+<style>
+  body{margin:0;background:#0b1018;color:#dfe8f5;font-family:system-ui,Tahoma,sans-serif;padding:12px}
+  h2{font-size:13px;margin:14px 0 6px;color:#F0E1C4}
+  .box{display:inline-block;vertical-align:top;margin:0 12px 12px 0}
+  iframe{border:1px solid #2a3c56;border-radius:8px;background:#000;display:block}
+  .meta{font-size:11px;color:#8fa6c2;margin-top:4px}
+</style>
+</head>
+<body>
+<div id="host"></div>
+<script>
+const sizes = (new URLSearchParams(location.search).get('s') || '390x844,626x832,768x850,782x784,1280x800')
+  .split(',').map(s => s.split('x').map(Number));
+const host = document.getElementById('host');
+sizes.forEach(([w,h]) => {
+  const box = document.createElement('div');
+  box.className = 'box';
+  box.innerHTML = `<h2>${w}×${h}</h2>`;
+  const fr = document.createElement('iframe');
+  fr.width = w; fr.height = h;
+  fr.src = '../index.html?size=' + w + 'x' + h + '&t=' + Date.now();
+  box.appendChild(fr);
+  const meta = document.createElement('div');
+  meta.className = 'meta';
+  meta.id = 'meta-' + w + 'x' + h;
+  box.appendChild(meta);
+  host.appendChild(box);
+  fr.addEventListener('load', () => setTimeout(() => {
+    try{
+      const d = fr.contentDocument, w2 = fr.contentWindow;
+      const body = w2.getComputedStyle(d.body);
+      const doc = d.documentElement;
+      const main = d.querySelector('main').getBoundingClientRect();
+      const layout = d.querySelector('.layout').getBoundingClientRect();
+      const panel = d.querySelector('#panel').getBoundingClientRect();
+      const head = d.querySelector('header.top').getBoundingClientRect();
+      meta.textContent =
+        `scrollW=${doc.scrollWidth} bodyW=${Math.round(d.body.getBoundingClientRect().width)} ` +
+        `main=${Math.round(main.width)}@x${Math.round(main.left)} head=${Math.round(head.width)}@x${Math.round(head.left)} ` +
+        `panel=${Math.round(panel.width)}@x${Math.round(panel.left)} layout=${Math.round(layout.width)}`;
+    }catch(e){ meta.textContent = 'err ' + e.message; }
+  }, 1500));
+});
+</script>
+</body>
+</html>
