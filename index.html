@@ -191,6 +191,10 @@
   #miniTree{width:100%; height:100%; display:block; cursor:grab}
   #miniTree.drag{cursor:grabbing}
   #mini .node{cursor:pointer}
+  /* البطاقة المتقطعة المرتبطة بعقدة حقيقية: قابلة للضغط لفتح بطاقة صاحبها */
+  #mini .mfull[data-id]{cursor:pointer}
+  #mini .mfull[data-id] rect{transition:stroke .18s, fill .18s}
+  #mini .mfull[data-id]:hover rect,#mini .mfull[data-id]:focus-visible rect{stroke:#F5BD02; fill:rgba(245,189,2,.09)}
   #mini .mRing{ animation:heartGlow 3s ease-in-out infinite }
   @keyframes mRingSpin{ to{ transform:rotate(360deg) } }
   #mini .mRingSpin{ transform-box:fill-box; transform-origin:center; animation:mRingSpin 11s linear infinite }
@@ -1347,6 +1351,23 @@ let mW = 0, mH = 0, mview = { s: 1, tx: 0, ty: 0 }, mAnim = null;
 const miniKidsOf = id => people.filter(k => !k.spouseOf && k.id !== id && (k.parentId === id || k.motherId === id)).sort(byOrder);
 /* زوجان مسجّلان لبعضهما داخل الشجرة */
 const marriedPair = (a, b) => !!a && !!b && (a.spouseOf === b.id || b.spouseOf === a.id || (a.partnerId === b.id && b.partnerId === a.id));
+/* والدَان لابن مشترك = زوجان ولو لم يُسجَّل spouseOf */
+const coParents = (a, b) => !!a && !!b && people.some(k => k !== a && k !== b
+  && ((k.parentId === a.id && k.motherId === b.id) || (k.parentId === b.id && k.motherId === a.id)));
+/* تطبيع الاسم لمقارنة الأزواج بالاسم المكتوب من خارج الشجرة: «فهد» ≡ «فهد بن سعد» */
+const nameKey = s => (s || '').replace(/\u0640/g, '').replace(/[أإآٱ]/g, 'ا')
+  .replace(/ى/g, 'ي').replace(/ة/g, 'ه').replace(/\s+/g, ' ').trim();
+const sameName = (a, b) => extNameMatches(a, b) || extNameMatches(b, a);
+/* اسم مكتوب من خارج الشجرة يطابق اسم شخص في الشجرة: متطابق، أو الاسم الخارجي اسم أول فقط
+   لاسمه الكامل («فهد» ⇒ «فهد بن سعد») — ولا يُطابق العكس حتى لا يندمج شخصان مختلفان */
+function extNameMatches(nodeName, extName){
+  const a = nameKey(nodeName), b = nameKey(extName);
+  if(!a || !b) return false;
+  if(a === b) return true;
+  return !b.includes(' ') && a.startsWith(b + ' ');
+}
+/* زوج/زوجة أُضيف بـspouseOf وحده بلا نسب في الشجرة الرئيسية ⇒ «من خارج الشجرة» */
+const outsiderSpouse = p => !!p && !!p.spouseOf && !p.parentId && !p.motherId;
 
 /* تسمية الجيل الصاعد: الأب/الأم ثم الجد/الجدة ثم الأكبر */
 const ancRel = (depth, gender) => depth <= 1 ? (gender === 'f' ? 'الأم' : 'الأب')
@@ -1362,9 +1383,19 @@ function miniParentsOf(p, isFocus){
   const mom = momId && momId !== miniId && (!dad || momId !== dad.id) ? byId(momId) : null;
   const extDad = dad ? '' : (p.externalFatherName || '').trim();
   const extMom = mom ? '' : (p.externalMotherName || '').trim();
-  if(dad) out.push({ p: dad });
+  /* الاسم المكتوب من خارج الشجرة: إن كان له زوج/زوجة مسجّلة بـspouseOf نستخدم عقدتها
+     (بطاقة متقطعة قابلة للضغط) بدل بطاقة اسم ثانية لنفس الشخص */
+  const byExtName = (name, partner) => {
+    if(!name) return null;
+    const pool = (partner ? spousesOf(partner.id) : []).concat(people.filter(outsiderSpouse));
+    return pool.find(x => x && x.id !== p.id && x.id !== miniId && extNameMatches(x.name, name)) || null;
+  };
+  const dadNode = dad || byExtName(extDad, mom);
+  let momNode = mom || byExtName(extMom, dad);
+  if(momNode && dadNode && momNode.id === dadNode.id) momNode = null;
+  if(dadNode) out.push({ p: dadNode });
   else if(extDad) out.push({ ext: extDad, gender: 'm' });
-  if(mom) out.push({ p: mom });
+  if(momNode) out.push({ p: momNode });
   else if(extMom) out.push({ ext: extMom, gender: 'f' });
   else if(isFocus && dad && !extDad){
     /* أم غير مسجّلة ولا اسمها مكتوب: زوجة الأب المسجّلة تُعرض «زوجة الأب» */
@@ -1423,6 +1454,8 @@ function buildMini(){
   /* مجموعات الأبناء: بلا والد آخر مسجّل · كل أم/أب مسجّل في الشجرة · كل والد مكتوب من خارجها */
   const spouses = spousesOf(miniId).filter(s => s.id !== miniId);
   const kids = miniKidsOf(miniId);
+  /* زوج/زوجة موجودة بالاسم: الاسم الخارجي يُدمج في بطاقتها ولا يُنشئ بطاقة ثانية */
+  const spouseByName = name => spouses.find(sp => extNameMatches(sp.name, name)) || null;
   const groups = [], gmap = new Map();
   const addGroup = (key, other, extName, extGender) => {
     if(gmap.has(key)) return gmap.get(key);
@@ -1432,7 +1465,9 @@ function buildMini(){
   addGroup('', null, '', '');
   spouses.forEach(w => addGroup(w.id, w, '', ''));
   const femaleFocus = F.gender === 'f';
-  kids.forEach(k => {
+  /* دور أول: كل ابن يُنسب لولده الآخر المسجّل في الشجرة، ثم دور ثانٍ للاسم المكتوب
+     (حتى يُطابق الاسم بطاقة زوج/زوجة سبق إنشاؤها مهما كان ترتيب الأبناء) */
+  const kidParts = kids.map(k => {
     let other = null, extName = '';
     if(femaleFocus){
       const f = k.parentId ? byId(k.parentId) : null;
@@ -1443,8 +1478,21 @@ function buildMini(){
       if(m && m.id !== miniId) other = m;
       else if(!m || m.id === miniId) extName = (k.externalMotherName || '').trim();
     }
-    if(other){ (gmap.get(other.id) || addGroup(other.id, other, '', '')).kids.push(k); return; }
-    if(extName){ (gmap.get('ext:' + extName) || addGroup('ext:' + extName, null, extName, femaleFocus ? 'm' : 'f')).kids.push(k); return; }
+    return { k, other, extName };
+  });
+  kidParts.forEach(({ k, other }) => {
+    if(other) (gmap.get(other.id) || addGroup(other.id, other, '', '')).kids.push(k);
+  });
+  kidParts.forEach(({ k, other, extName }) => {
+    if(other) return;
+    if(extName){
+      const twin = spouseByName(extName) || groups.find(g => g.wife && extNameMatches(g.wife.name, extName));
+      if(twin){ (gmap.get(twin.id) || addGroup(twin.id, twin, '', '')).kids.push(k); return; }
+      const extG = groups.find(g => g.extName && sameName(g.extName, extName));
+      if(extG){ extG.kids.push(k); return; }
+      (gmap.get('ext:' + extName) || addGroup('ext:' + extName, null, extName, femaleFocus ? 'm' : 'f')).kids.push(k);
+      return;
+    }
     gmap.get('').kids.push(k);
   });
 
@@ -1568,8 +1616,9 @@ function buildMini(){
   mW = (maxX - minX) * MCELL + CW + MPAD * 2;
   mH = MPY + maxL * MROW + CH + 46;
   miniCount = Object.keys(X).length;
+  const outCards = Object.keys(mPos).filter(id => id !== miniId && outsiderSpouse(byId(id))).length;
   mMeta = { F, groups, sibs, rowLvl, hasP: root.parents.length > 0, REL, maxL, X, L,
-    anc: allAnc, root, levels, pc, extCards: mExtra.length };
+    anc: allAnc, root, levels, pc, extCards: mExtra.length + outCards };
   return mMeta;
 }
 
@@ -1623,7 +1672,7 @@ function renderMini(){
     const a = pair[0], b = pair[1];
     if(!a.cx || !b.cx) return;
     const y = a.py + CH / 2;
-    const married = (a.ext || b.ext) ? true : marriedPair(a.p, b.p);
+    const married = !!(a.ext || b.ext) || marriedPair(a.p, b.p) || coParents(a.p, b.p);
     const xa = Math.min(a.cx, b.cx) + CW / 2 - 1;
     const xb = Math.max(a.cx, b.cx) - CW / 2 + 1;
     if(xb <= xa + 2) return;
@@ -1733,13 +1782,29 @@ function renderMini(){
     const p = byId(id), q = mPos[id];
     if(!p) return;
     const isFocus = id === miniId;
+    /* زوج/زوجة أُضيف بـspouseOf بلا نسب في الشجرة الرئيسية ⇒ بطاقة نصية متقطعة بلا أي صورة
+       (الشخص المختار نفسه يبقى ببطاقته وحلّته الذهبية · وبطاقته هذه قابلة للضغط) */
+    const out = !isFocus && outsiderSpouse(p);
+    const outLabel = ((M.REL[p.id] || (p.gender === 'f' ? 'الزوجة' : 'الزوج')) + ' — من خارج الشجرة');
     const node = document.createElementNS(NS, 'g');
-    node.setAttribute('class', 'node' + (isFocus ? ' mfocus' : '') + (p.dead ? ' dead' : ''));
+    node.setAttribute('class', 'node' + (out ? ' mfull' : '') + (isFocus ? ' mfocus' : '') + (p.dead ? ' dead' : ''));
     node.setAttribute('transform', `translate(${q.px} ${q.py}) scale(${MCK})`);
     node.dataset.id = p.id;
     node.setAttribute('tabindex', '0');
     node.setAttribute('role', 'button');
-    node.setAttribute('aria-label', displayName(p) + (isFocus ? ' — الشخص المختار' : ' — اضغط لعرض شجرته'));
+    node.setAttribute('aria-label', displayName(p) + (isFocus ? ' — الشخص المختار'
+      : (out ? ' — ' + outLabel + ' — اضغط لعرض شجرته' : ' — اضغط لعرض شجرته')));
+    if(out){
+      node.appendChild(el('rect', { width: NW, height: NH, rx: 13, fill: 'rgba(240,225,196,.05)',
+        stroke: 'rgba(240,225,196,.45)', 'stroke-width': 1.4, 'stroke-dasharray': '7 6' }));
+      const onm = el('text', { x: NW / 2, y: NH / 2 - 4, 'text-anchor': 'middle', fill: '#F0E1C4',
+        'font-size': '18', 'font-weight': '700' });
+      const full = displayName(p);
+      onm.textContent = full.length > 18 ? full.slice(0, 17) + '…' : full;
+      node.appendChild(onm);
+      node.appendChild(el('text', { x: NW / 2, y: NH / 2 + 14, 'text-anchor': 'middle', fill: P.sub,
+        'font-size': outLabel.length > 22 ? '10.5' : '12' }, outLabel));
+    } else {
     node.appendChild(el('rect', { width: NW, height: NH, rx: 13, fill: 'transparent', stroke: 'none' }));
     if(isFocus){
       node.appendChild(el('circle', { cx: NW / 2, cy: 40, r: 42, fill: 'none', stroke: '#F5BD02',
@@ -1761,9 +1826,12 @@ function renderMini(){
     node.appendChild(el('text', { x: NW / 2, y: 122, 'text-anchor': 'middle', fill: P.sub, 'font-size': '13' }, bits.join(' · ')));
     if(p.dead) node.appendChild(el('text', { x: NW / 2, y: 140, 'text-anchor': 'middle', fill: P.sub,
       'font-size': '12' }, p.gender === 'f' ? 'رحمها الله' : 'رحمه الله'));
+    }
     node.addEventListener('click', e => {
       e.stopPropagation();
       if(mMoved){ mMoved = false; return; }
+      /* بطاقة متقطعة لزوج/زوجة حقيقي: الضغط يفتح بطاقته للتعديل */
+      if(out){ openPerson(p.id); return; }
       const hit = doubleTapHit(p.id, e.clientX, e.clientY);
       if(hit){ openPerson(hit); return; }
       lastTap = { id: p.id, t: performance.now(), x: e.clientX, y: e.clientY };
@@ -1772,7 +1840,7 @@ function renderMini(){
     node.addEventListener('keydown', e => {
       if(e.key !== 'Enter') return;
       e.preventDefault(); e.stopPropagation();
-      if(p.id === miniId) openPerson(p.id); else openMini(p.id);
+      if(out || p.id === miniId) openPerson(p.id); else openMini(p.id);
     });
     g.appendChild(node);
   });

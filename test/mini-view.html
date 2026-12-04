@@ -33,7 +33,9 @@ const check = (cond, txt) => { if(!cond) fails++; line((cond ? '✅ ' : '❌ ') 
 /* بيانات الاختبار:
    ١) سلالة رجال بأربعة أجيال صاعدة: جد أعلى + جدة مكتوبة من خارج الشجرة، وأب له أبناؤه وأحفاده
    ٢) حالة أبناء الأنثى: «ابرار» أمُّها «سيادة» في الشجرة وأبوها «فهد» من خارجها، وفوق «سيادة» أبوها وأمها وجدّها
-   ٣) أم من خارج الشجرة لابنٍ ذكر · وزوجة من خارج الشجرة لأبي الأبناء */
+   ٣) أم من خارج الشجرة لابنٍ ذكر · وزوجة من خارج الشجرة لأبي الأبناء
+   ٤/٥) أبناء بلا أم مسجّلة — لاختبار تعيين الزوجة أماً تلقائياً
+   ٦) حالة سيادة وفهد: زوج مسجّل بـspouseOf وابناؤه بأب خارجي بالاسم نفسه — يجب ألا يتكرر */
 const PEOPLE = [
   /* ١) الأجداد صعوداً من جهة الأب */
   {id:'ggp', name:'محمد بن عبدالعزيز', gender:'m', birth:1874},
@@ -75,7 +77,15 @@ const PEOPLE = [
   {id:'z2', name:'خالد بن سعد', gender:'m', birth:1972},
   {id:'z2w1', name:'منال بنت عمر', gender:'f', birth:1975, spouseOf:'z2'},
   {id:'z2c1', name:'سارة بنت خالد', gender:'f', birth:2001, parentId:'z2', motherId:'z2w1'},
-  {id:'z2c2', name:'نورة بنت خالد', gender:'f', birth:2003, parentId:'z2'}
+  {id:'z2c2', name:'نورة بنت خالد', gender:'f', birth:2003, parentId:'z2'},
+
+  /* ٦) حالة سيادة وفهد: زوج مسجّل بـspouseOf + أبناء سُجّل أبوهم بالاسم «فهد» نفسه */
+  {id:'sw',  name:'سيادة', gender:'f', birth:1962, parentId:'hd', motherId:'mnr'},
+  {id:'fh',  name:'فهد بن ناصر', gender:'m', birth:1960, spouseOf:'sw'},
+  {id:'sw1', name:'اماني بنت فهد', gender:'f', birth:1990, motherId:'sw', externalFatherName:'فهد'},
+  {id:'sw2', name:'فيصل بن فهد', gender:'m', birth:1993, motherId:'sw', externalFatherName:'فهد'},
+  {id:'sw3', name:'أميرة بنت فهد', gender:'f', birth:1996, motherId:'sw', externalFatherName:'فهد'},
+  {id:'sw4', name:'أبرار بنت فهد', gender:'f', birth:1998, motherId:'sw', externalFatherName:'فهد'}
 ];
 
 function seed(){
@@ -118,7 +128,7 @@ async function run(){
     const m = tr.match(/translate\(([-\d.]+) ([-\d.]+)\)/) || [];
     const tx = [...n.querySelectorAll('text')].map(t => t.textContent);
     const rect = n.querySelector('rect');
-    return { name: tx[0] || '', label: tx[1] || '', x: +(m[1] || 0), y: +(m[2] || 0),
+    return { id: n.dataset.id || '', name: tx[0] || '', label: tx[1] || '', x: +(m[1] || 0), y: +(m[2] || 0),
       circles: n.querySelectorAll('circle').length,
       dash: rect ? rect.getAttribute('stroke-dasharray') : null };
   });
@@ -172,9 +182,21 @@ async function run(){
   /* البطاقات المتقطعة: بلا صورة ولا دائرة */
   const ext = extOf();
   line('بطاقات من خارج الشجرة: ' + ext.map(e => e.name + ' (' + e.label + ')').join(' · '), 'muted');
-  check(ext.length === 2, 'بطاقتان متقطعتان فقط: لطيفة وهند (' + ext.length + ')');
+  /* ٤ أزواج مسجّلون بـspouseOf بلا نسب (منيرة الجدة · هيا الجدة · نورتان للشخص) + اسمان فقط (لطيفة · هند) */
+  check(ext.length === 6, 'ست بطاقات متقطعة: ٤ أزواج بلا نسب + لطيفة وهند (' + ext.length + ')');
+  check(ext.filter(e => e.id).length === 4, 'أزواج spouseOf بلا نسب ببطاقات متقطعة قابلة للضغط (' + ext.filter(e => e.id).length + ')');
+  check(ext.filter(e => !e.id).length === 2, 'بطاقتان باسم فقط: لطيفة وهند (' + ext.filter(e => !e.id).length + ')');
   check(ext.some(e => /لطيفة/.test(e.name) && /من خارج الشجرة/.test(e.label)), 'جدة الأب «لطيفة» ببطاقة من خارج الشجرة');
-  const hind = ext.find(e => /هند/.test(e.name));
+
+  /* أ) زوج/زوجة عبر spouseOf بلا parentId/motherId: بطاقة متقطعة بلا صورة في صف الأجداد وصف الشخص */
+  const gpwE = ext.find(e => e.id === 'gpw'), g1wE = ext.find(e => e.id === 'g1w');
+  const a1w1E = ext.find(e => e.id === 'a1w1'), a1w2E = ext.find(e => e.id === 'a1w2');
+  check(!!gpwE && /الجدة/.test(gpwE.label) && gpwE.circles === 0, 'الجدة «منيرة» (spouseOf) ببطاقة متقطعة بلا صورة: ' + (gpwE ? gpwE.label : '—'));
+  check(!!gpwE && Math.abs(gpwE.y - at('gp').y) < 2, 'بطاقة الجدة المتقطعة في صف الجد نفسه');
+  check(!!g1wE && /الأم/.test(g1wE.label) && g1wE.circles === 0, 'الأم «هيا» (spouseOf) ببطاقة متقطعة بلا صورة: ' + (g1wE ? g1wE.label : '—'));
+  check(!!a1w1E && !!a1w2E && /الزوجة/.test(a1w1E.label) && /الزوجة/.test(a1w2E.label), 'الزوجتان ببطاقتين متقطعتين في صف الشخص');
+  check(!!a1w1E && Math.abs(a1w1E.y - a1.y) < 2 && a1w1E.circles === 0, 'بطاقة الزوجة المتقطعة في صف الشخص وبلا صورة');
+  const hind = ext.find(e => !e.id && /هند/.test(e.name));
   check(!!hind && /الزوجة/.test(hind.label) && /من خارج الشجرة/.test(hind.label), 'زوجة الأبناء «هند» بصفة «الزوجة — من خارج الشجرة»');
   check(ext.every(e => e.circles === 0), 'لا دائرة صورة/أفاتار في أي بطاقة خارجية');
   check(ext.every(e => e.dash), 'إطار متقطع لكل بطاقة خارجية');
@@ -186,8 +208,10 @@ async function run(){
   check(!!hind && !!b4 && Math.abs(b4.x - hind.x) < 70, 'ابن الزوجة الخارجية تحت بطاقتها');
   check(Math.abs(at('b4').y - at('b3').y) < 2, 'أبناء الزوجات في صف واحد');
 
-  /* لمسة: بطاقة من خارج الشجرة غير قابلة للنقر كشخص */
-  check(doc.querySelectorAll('#miniTree g.mfull[data-id]').length === 0, 'البطاقات الخارجية ليست بطاقات أشخاص');
+  /* لمسة: بطاقة الاسم وحده ليست شخصاً · وبطاقة الزوج الحقيقي مرتبطة بشخص */
+  const extPersonCards = [...doc.querySelectorAll('#miniTree g.mfull[data-id]')];
+  check(extPersonCards.length === 4, 'البطاقات المتقطعة للأزواج مرتبطة بأشخاص (' + extPersonCards.length + ')');
+  check(doc.querySelectorAll('#miniTree g.mfull:not([data-id])').length === 2, 'بطاقتا الاسم فقط بلا شخص مرتبط (لطيفة وهند)');
 
   /* ================= ٢) أبناء الأنثى: ابرار ← سيادة ← أبوها وأمها وجدّها، وأبوها فهد من خارج الشجرة ================= */
   line('— ٢) ابرار: أمّها سيادة في الشجرة وأبوها فهد من خارجها', 'sec');
@@ -207,6 +231,9 @@ async function run(){
   line('بطاقات من خارج الشجرة: ' + ext2.map(e => e.name + ' (' + e.label + ')').join(' · '), 'muted');
   const fahd = ext2.find(e => /فهد/.test(e.name));
   check(!!fahd && /الأب/.test(fahd.label) && /من خارج الشجرة/.test(fahd.label), '«فهد» ببطاقة «الأب — من خارج الشجرة»');
+  check(!!fahd && !fahd.id, 'اسم الأب وحده مكتوب فبدون عقدة — بطاقة اسم لا بطاقة شخص');
+  const mnrE = ext2.find(e => e.id === 'mnr');
+  check(!!mnrE && mnrE.circles === 0 && /الجدة/.test(mnrE.label), 'الجدة «منيرة» (spouseOf) بلا صورة ببطاقة متقطعة: ' + (mnrE ? mnrE.label : '—'));
   check(!!fahd && Math.abs(fahd.y - sid.y) < 2, 'بطاقة فهد بجانب سيادة في صف الأبوين');
   check(!!fahd && fahd.circles === 0 && !!fahd.dash, 'بطاقة فهد بلا صورة وبإطار متقطع');
   const couple2 = [...doc.querySelectorAll('#miniTree path.coupleLink')].filter(p => p.getAttribute('data-married') === '1');
@@ -231,6 +258,37 @@ async function run(){
   check(couple3.length === 1 && couple3[0].getAttribute('stroke') === '#F5BD02', 'خط ذهبي واحد بين عائشة وسعود');
   const h3 = [...doc.querySelectorAll('#miniTree text.heartGlyph')].filter(h => h.getAttribute('fill') === '#F5BD02');
   check(h3.length >= 1, 'قلب ذهبي بين الأم الخارجية والأب');
+
+  /* ================= ٦) سيادة وفهد: لا تكرار للزوج ================= */
+  line('— ٦) سيادة: زوج مسجّل + أبناء بأب خارجي بالاسم نفسه (حالة فهد المكرر)', 'sec');
+  check(await openFor('sw'), 'شجرة سيادة الخاصة ظهرت');
+  const c6 = cardsOf(), e6 = extOf();
+  line('بطاقات من خارج الشجرة: ' + e6.map(e => e.name + ' (' + e.label + ')').join(' · '), 'muted');
+  check(c6.filter(c => c.id === 'fh').length === 1, '«فهد» يظهر مرة واحدة فقط في الشجرة الخاصة (' + c6.filter(c => c.id === 'fh').length + ')');
+  const fahdExt = e6.filter(e => /فهد/.test(e.name));
+  check(fahdExt.length === 1, 'بطاقة فهد المتقطعة واحدة فقط — لا بطاقة اسم ثانية (' + fahdExt.length + ')');
+  const fcard = fahdExt[0];
+  check(!!fcard && fcard.id === 'fh', 'البطاقة الواحدة مرتبطة بعقدة فهد الحقيقية');
+  check(!!fcard && fcard.circles === 0 && !!fcard.dash, 'بطاقة فهد متقطعة بلا أي دائرة صورة');
+  check(!!fcard && /الزوج/.test(fcard.label) && /من خارج الشجرة/.test(fcard.label), 'وصف البطاقة: «الزوج — من خارج الشجرة»');
+  const swC = c6.find(c => c.id === 'sw');
+  check(!!fcard && !!swC && Math.abs(fcard.y - swC.y) < 2, 'بطاقة فهد في صف سيادة');
+  const kids6 = ['sw1', 'sw2', 'sw3', 'sw4'].map(id => at(id)).filter(Boolean);
+  check(kids6.length === 4, 'أبناء سيادة الأربعة ظاهرون (' + kids6.length + ')');
+  check(!!fcard && kids6.every(k => k.y > fcard.y + 100), 'أبناء فهد تحت بطاقته');
+  const fcx = fcard ? fcard.x : 0;
+  check(!!fcard && fcx > Math.min(...kids6.map(k => k.x)) - 1 && fcx < Math.max(...kids6.map(k => k.x)) + 1, 'بطاقة فهد الواحدة في منتصف أبنائه');
+  const sl6 = [...doc.querySelectorAll('#miniTree path.spouseLink')];
+  check(sl6.length >= 1 && sl6.every(p => p.getAttribute('stroke') === '#F5BD02'), 'خط ذهبي يصل فهد بسيادة (' + sl6.length + ')');
+  const h6 = [...doc.querySelectorAll('#miniTree text.heartGlyph')].filter(h => h.getAttribute('fill') === '#F5BD02');
+  check(h6.length >= 1, 'قلب ذهبي بين سيادة وفهد');
+  /* الضغط على البطاقة المتقطعة يفتح بطاقة صاحبها الحقيقي */
+  tap(doc.querySelector('#miniTree g.mfull[data-id="fh"]')); await wait(900);
+  check(doc.getElementById('panel').classList.contains('on'), 'الضغط على البطاقة المتقطعة فتح بطاقة الشخص');
+  const fPanel = (doc.querySelector('#panel h2') || {}).textContent || '';
+  check(/فهد/.test(fPanel), 'البطاقة المفتوحة هي فهد: ' + fPanel);
+  doc.getElementById('closeP').click(); await wait(500);
+  if(doc.getElementById('mini').classList.contains('on')){ doc.getElementById('fbClear').click(); await wait(600); }
 
   /* ================= ٤) بقية سلوك الشجرة الخاصة ================= */
   line('— ٤) بقية السلوك (التنقّل والبطاقة والعودة)', 'sec');
@@ -348,8 +406,8 @@ async function run(){
   line(fails ? ('انتهى: ' + fails + ' فشل') : 'انتهى: كل الفحوص نجحت', fails ? 'bad' : 'ok');
   window.__done = fails;
 
-  /* لقطة العرض: نترك شجرة ابرار مفتوحة لتوضيح الأجداد من الجهتين والبطاقة المتقطعة بالقلب الذهبي */
-  await openFor('abr');
+  /* لقطة العرض: نترك شجرة سيادة مفتوحة لتبيّن بطاقة فهد الواحدة المتقطعة بلا صورة بقلب ذهبي */
+  await openFor('sw');
 }
 window.addEventListener('unhandledrejection', e => { line('توقف الاختبار: ' + ((e.reason && e.reason.message) || e.reason), 'bad'); });
 document.getElementById('again').onclick = run;
