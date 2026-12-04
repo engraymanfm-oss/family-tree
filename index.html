@@ -64,6 +64,38 @@
     background:transparent; color:var(--cream); font-size:13px; text-align:start; cursor:pointer}
   .cmdItem:hover, .cmdItem:focus-visible{background:rgba(56,117,176,.28); color:#fff; outline:0}
   .cmdItem .ico{color:var(--bright)}
+  /* ---------- ② شريط الأرقام الحي ---------- */
+  .kpis{display:grid; grid-template-columns:repeat(4, minmax(0,1fr)); gap:10px; margin-bottom:10px}
+  .kpi{display:flex; align-items:center; gap:11px; min-width:0; padding:11px 13px; border-radius:16px;
+    border:1px solid var(--line); box-shadow:0 10px 30px rgba(5,5,6,.45);
+    background:linear-gradient(160deg, rgba(11,60,122,.42), rgba(0,34,75,.28) 60%, rgba(2,10,20,.6))}
+  .kIco{width:34px; height:34px; padding:7px; border-radius:11px; color:var(--bright);
+    background:rgba(56,117,176,.18); border:1px solid rgba(127,178,229,.22)}
+  .kBody{display:flex; flex-direction:column; min-width:0; line-height:1.15}
+  .kNum{font-size:22px; font-weight:700; color:#fff; letter-spacing:.3px; font-variant-numeric:tabular-nums; direction:ltr; text-align:end}
+  .kNum small{font-size:13px; font-weight:600; color:var(--cream); margin-inline-start:1px}
+  .kLbl{font-size:11.5px; color:var(--cream); margin-top:2px}
+  .kSub{font-size:10.5px; color:var(--bright); margin-top:3px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  .kSub:empty{display:none}
+  .kRing{width:36px; height:36px; flex:0 0 auto; transform:rotate(-90deg)}
+  .kRingBg{fill:none; stroke:rgba(127,178,229,.18); stroke-width:3.4}
+  .kRingVal{fill:none; stroke:var(--gold); stroke-width:3.4; stroke-linecap:round; stroke-dasharray:100; stroke-dashoffset:100}
+  @media (prefers-reduced-motion: no-preference){
+    .kpis.intro .kpi{animation:kpiIn .5s cubic-bezier(.2,.8,.2,1) both; animation-delay:calc(var(--i) * 60ms)}
+    @keyframes kpiIn{ from{opacity:0; transform:translateY(10px)} to{opacity:1; transform:none} }
+    .kRingVal{transition:stroke-dashoffset .9s cubic-bezier(.2,.8,.2,1)}
+  }
+  @media (max-width:900px){ .kpi{padding:10px} .kIco{width:30px; height:30px; padding:6px} .kNum{font-size:19px} }
+  @media (max-width:640px){
+    .kpis{gap:6px; margin-bottom:8px}
+    .kpi{flex-direction:column; align-items:center; gap:4px; padding:8px 4px; border-radius:13px; box-shadow:none; text-align:center}
+    .kBody{align-items:center}
+    .kIco{width:24px; height:24px; padding:4px; border-radius:8px}
+    .kRing{width:24px; height:24px}
+    .kNum{font-size:17px; text-align:center}
+    .kLbl{font-size:10px; white-space:nowrap}
+    .kSub{display:none}
+  }
   /* حلقة ذهبية رقيقة لشارة المالك */
   .acctChip.owner .acctAv{box-shadow:0 0 0 2px var(--dark), 0 0 0 3.5px var(--gold), 0 0 12px rgba(240,225,196,.45)}
   @media (prefers-reduced-motion: no-preference){
@@ -647,6 +679,24 @@
 <div class="layout">
 <main>
   <section class="view on" id="view-tree">
+    <div class="kpis" id="kpis" role="group" aria-label="ملخص الشجرة">
+      <div class="kpi" style="--i:0">
+        <svg class="ico kIco" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17" cy="9" r="2.4"/><path d="M15.5 14.2c3 .2 5.5 2.6 5.5 5.8"/></svg>
+        <div class="kBody"><b class="kNum" id="kPeople">0</b><span class="kLbl">الأفراد</span><span class="kSub" id="kPeopleSub"></span></div>
+      </div>
+      <div class="kpi" style="--i:1">
+        <svg class="ico kIco" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="m3 12 9 5 9-5"/><path d="m3 16 9 5 9-5"/></svg>
+        <div class="kBody"><b class="kNum" id="kGens">0</b><span class="kLbl">الأجيال</span><span class="kSub" id="kGensSub"></span></div>
+      </div>
+      <div class="kpi" style="--i:2">
+        <svg class="ico kIco" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11 12 4l9 7"/><path d="M5 9.5V20h14V9.5"/><path d="M10 20v-5h4v5"/></svg>
+        <div class="kBody"><b class="kNum" id="kFams">0</b><span class="kLbl">الأسر</span><span class="kSub" id="kFamsSub"></span></div>
+      </div>
+      <div class="kpi" style="--i:3">
+        <svg class="kRing" viewBox="0 0 36 36" aria-hidden="true"><circle class="kRingBg" cx="18" cy="18" r="15"/><circle class="kRingVal" id="kRing" cx="18" cy="18" r="15" pathLength="100"/></svg>
+        <div class="kBody"><b class="kNum"><span id="kDone">0</span><small>%</small></b><span class="kLbl">اكتمال البيانات</span><span class="kSub" id="kDoneSub"></span></div>
+      </div>
+    </div>
     <div class="tools">
       <input type="search" id="search" class="grow" placeholder="ابحث عن اسم…">
       <div class="toolsGroup" role="group" aria-label="خصوصية العرض">
@@ -2156,6 +2206,7 @@ function render(){
   syncFocusBar();
   applyView();
   if(typeof renderTreeStats === 'function') renderTreeStats();
+  if(typeof renderKpis === 'function') renderKpis();
 }
 
 function syncAdminPick(){
@@ -4103,6 +4154,70 @@ function renderTreeStats(){
   const upd = relDay(Math.max(Number(SYNC.at) || 0, logAt || 0));
   el.innerHTML = `<b>${enNum(n)}</b> ${n === 1 ? 'فرد' : 'فردًا'} · <b>${enNum(gens)}</b> ${gens === 1 ? 'جيل' : 'أجيال'}` +
     (upd ? ` · آخر تحديث ${esc(upd)}` : '');
+}
+/* ---------- ② شريط الأرقام الحي — كل رقم محسوب من people و log مباشرة ---------- */
+const KPI_FIELDS = [['birth','سنة الميلاد'], ['city','المدينة'], ['work','العمل'], ['phone','الجوال'], ['email','البريد']];
+const ADD_ACTS = ['إضافة فرد', 'إضافة', 'أب جديد'];
+const reduceMotion = () => !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+let kpiIntroDone = false;
+function kpiData(){
+  const n = people.length;
+  const now = new Date(), m0 = new Date(now.getFullYear(), now.getMonth(), 1).getTime();
+  const addedMonth = log.filter(e => e && e.t >= m0 && ADD_ACTS.includes(e.act)).length;
+  /* الأجيال: عمق الرسم الفعلي في layout() */
+  const lv = Object.entries(pos);
+  const gens = lv.length ? Math.max(...lv.map(([, v]) => v.level)) + 1 : 0;
+  let deep = '';
+  if(gens > 2){
+    const deepest = lv.filter(([, v]) => v.level === gens - 1).map(([id]) => byId(id)).filter(Boolean);
+    let p = deepest[0], guard = 0;
+    while(p && p.parentId && byId(p.parentId) && byId(p.parentId).parentId && guard++ < 50) p = byId(p.parentId);
+    if(p && p.parentId) deep = String(p.name || '').split(' ')[0];
+  }
+  /* الأسر: كل أب/أم لهم أبناء مسجّلون */
+  const parents = new Set();
+  people.forEach(p => { if(p.parentId && byId(p.parentId)) parents.add(p.parentId); if(p.motherId && byId(p.motherId)) parents.add(p.motherId); });
+  const roots = people.filter(isRootPerson).length;
+  const linked = people.filter(p => (p.parentId && byId(p.parentId)) || (p.spouseOf && byId(p.spouseOf)) || (isRootPerson(p) && roots === 1)).length;
+  /* اكتمال البيانات */
+  const miss = {}; let filled = 0;
+  people.forEach(p => KPI_FIELDS.forEach(([k]) => {
+    const v = p[k]; if(v !== undefined && v !== null && String(v).trim() !== '') filled++; else miss[k] = (miss[k] || 0) + 1;
+  }));
+  const total = n * KPI_FIELDS.length;
+  const done = total ? Math.round(filled / total * 100) : 0;
+  const worst = KPI_FIELDS.slice().sort((a, b) => (miss[b[0]] || 0) - (miss[a[0]] || 0))[0];
+  return { n, addedMonth, gens, deep, fams: parents.size, linkedPct: n ? Math.round(linked / n * 100) : 0,
+    done, worst: (worst && miss[worst[0]]) ? worst[1] : '' };
+}
+function countUp(el, to, ms){
+  if(!el) return;
+  if(reduceMotion() || !ms){ el.textContent = enNum(to); return; }
+  const t0 = performance.now();
+  const step = t => { const k = Math.min(1, (t - t0) / ms), e = 1 - Math.pow(1 - k, 3);
+    el.textContent = enNum(Math.round(to * e)); if(k < 1) requestAnimationFrame(step); };
+  requestAnimationFrame(step);
+}
+function renderKpis(){
+  const box = $('#kpis'); if(!box) return;
+  const d = kpiData();
+  const intro = !kpiIntroDone && d.n > 0;
+  if(intro && !reduceMotion()) box.classList.add('intro');
+  const ms = intro ? 800 : 0;
+  countUp($('#kPeople'), d.n, ms); countUp($('#kGens'), d.gens, ms); countUp($('#kFams'), d.fams, ms); countUp($('#kDone'), d.done, ms);
+  const set = (id, txt) => { const el = $(id); if(el) el.textContent = txt; };
+  set('#kPeopleSub', !d.n ? 'أضف أول فرد' : (d.addedMonth ? `+${enNum(d.addedMonth)} هذا الشهر` : 'لا إضافات هذا الشهر'));
+  set('#kGensSub', d.deep ? `أعمق فرع: ${d.deep}` : '');
+  set('#kFamsSub', d.n ? `${enNum(d.linkedPct)}% من الأفراد متصلون` : '');
+  set('#kDoneSub', d.worst ? `الأكثر نقصًا: ${d.worst}` : (d.n ? 'البيانات مكتملة' : ''));
+  const ring = $('#kRing');
+  if(ring){
+    const val = String(100 - d.done);
+    if(intro && !reduceMotion()) requestAnimationFrame(() => requestAnimationFrame(() => ring.style.strokeDashoffset = val));
+    else ring.style.strokeDashoffset = val;
+  }
+  box.setAttribute('aria-label', `ملخص الشجرة: ${d.n} فرد، ${d.gens} أجيال، ${d.fams} أسرة، اكتمال البيانات ${d.done}%`);
+  if(intro) kpiIntroDone = true;
 }
 /* ارتفاع الهيدر الفعلي ← موضع التبويبات الملتصقة */
 (() => {
