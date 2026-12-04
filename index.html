@@ -198,7 +198,7 @@
   .fbTag{color:var(--dim)}
   #canvas.light .fbTag{color:#6B6350}
   .fbS{display:none}
-  @media (max-width:640px){ .fbL{display:none} .fbS{display:inline} }
+  @media (max-width:640px){ .fbL{display:none} .fbS{display:inline} .fbTag{display:none} }
 
   .card{background:linear-gradient(180deg, rgba(8,59,113,.42), rgba(0,34,75,.28)); border:1px solid var(--line); border-radius:16px; padding:14px; margin-bottom:12px}
   .card h3{margin:0 0 10px; font-size:15px; color:var(--gold); font-weight:600}
@@ -1662,14 +1662,24 @@ function mApply(){
   const g = document.querySelector('#miniTree .mroot');
   if(g) g.setAttribute('transform', `translate(${mview.tx} ${mview.ty}) scale(${mview.s})`);
 }
+/* ملاءمة تلقائية: الشجرة كاملة إن أمكن قراءتها، وإلا فعلى أرضية وضوح مع تمركز على الشخص */
+const MFIT_MIN = .58;
 function mFitTarget(){
   const el = $('#mini'); if(!el) return null;
   const box = el.getBoundingClientRect();
   if(!box.width || !mW || !mH) return null;
   const top = 52, bot = 14;
   const avH = Math.max(120, box.height - top - bot);
-  const s = Math.min(box.width / mW, avH / mH, 1.25);
-  return { s, tx: (box.width - mW * s) / 2, ty: top + (avH - mH * s) / 2 };
+  let s = Math.min(box.width / mW, avH / mH, 1.25);
+  const q = mPos[miniId];
+  if(s >= MFIT_MIN || !q) return { s, tx: (box.width - mW * s) / 2, ty: top + (avH - mH * s) / 2 };
+  s = MFIT_MIN;
+  const fcx = q.px + CW / 2;
+  let tx = box.width / 2 - fcx * s;
+  const lo = box.width - mW * s - 8, hi = 8;
+  tx = Math.min(hi, Math.max(lo, tx));
+  const ty = mH * s < avH ? top + (avH - mH * s) / 2 : top;
+  return { s, tx, ty };
 }
 function stopMAnim(){ if(mAnim){ cancelAnimationFrame(mAnim); mAnim = null; } }
 function mAnimate(target, dur = 400){
