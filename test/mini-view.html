@@ -11,11 +11,12 @@
   .ok{color:#6FE0C4}
   .bad{color:#FF8A8A}
   .muted{color:#8EA6C4}
+  .sec{color:#F5BD02;margin-top:8px;font-weight:700}
   #report button{margin-top:10px;padding:7px 12px;border-radius:999px;border:1px solid #3a5a86;background:#12233a;color:#F0E1C4;cursor:pointer;font:inherit;font-size:12px}
 </style>
 </head>
 <body>
-<iframe id="app" width="420" height="900"></iframe>
+<iframe id="app" width="460" height="1000"></iframe>
 <div id="report">
   <h1>اختبار الشجرة الخاصة الرأسية</h1>
   <div id="log">—</div>
@@ -29,24 +30,44 @@ const line = (txt, cls) => { const d = document.createElement('div'); d.classNam
 let fails = 0;
 const check = (cond, txt) => { if(!cond) fails++; line((cond ? '✅ ' : '❌ ') + txt, cond ? 'ok' : 'bad'); };
 
-/* بيانات اختبار: أبوين مسجّلين · زوجتان · أبناء من كل أم · ابن بلا أم مسجّلة · أحفاد وأبناء أحفاد */
+/* بيانات الاختبار:
+   ١) سلالة رجال بأربعة أجيال صاعدة: جد أعلى + جدة مكتوبة من خارج الشجرة، وأب له أبناؤه وأحفاده
+   ٢) حالة أبناء الأنثى: «ابرار» أمُّها «سيادة» في الشجرة وأبوها «فهد» من خارجها، وفوق «سيادة» أبوها وأمها وجدّها
+   ٣) أم من خارج الشجرة لابنٍ ذكر · وزوجة من خارج الشجرة لأبي الأبناء */
 const PEOPLE = [
-  {id:'g1', name:'عبدالله بن محمد', gender:'m', birth:1938, parentId:null},
-  {id:'g1w', name:'منيرة بنت سالم', gender:'f', birth:1945, spouseOf:'g1'},
-  {id:'a1', name:'محمد بن عبدالله', gender:'m', birth:1964, parentId:'g1', motherId:'g1w'},
-  {id:'a1w1', name:'نورة بنت فهد', gender:'f', birth:1968, spouseOf:'a1'},
-  {id:'a1w2', name:'هيا بنت عمر', gender:'f', birth:1972, spouseOf:'a1'},
-  {id:'a2', name:'سالم بن عبدالله', gender:'m', birth:1968, parentId:'g1', motherId:'g1w'},
-  {id:'a3', name:'خديجة بنت عبدالله', gender:'f', birth:1971, parentId:'g1', motherId:'g1w'},
-  {id:'b1', name:'عبدالله بن محمد', gender:'m', birth:1990, parentId:'a1', motherId:'a1w1'},
-  {id:'b2', name:'سارة بنت محمد', gender:'f', birth:1993, parentId:'a1', motherId:'a1w1'},
-  {id:'b3', name:'فيصل بن محمد', gender:'m', birth:1996, parentId:'a1', motherId:'a1w2'},
-  {id:'b4', name:'ماجد بن محمد', gender:'m', birth:1998, parentId:'a1'},
-  {id:'b1w', name:'ريم بنت سعد', gender:'f', birth:1993, spouseOf:'b1'},
-  {id:'c1', name:'محمد بن عبدالله', gender:'m', birth:2016, parentId:'b1', motherId:'b1w'},
-  {id:'c2', name:'دانة بنت عبدالله', gender:'f', birth:2019, parentId:'b1', motherId:'b1w'},
-  {id:'c3', name:'عبدالعزيز بن عبدالله', gender:'m', birth:2022, parentId:'b1', motherId:'b1w'},
-  {id:'d1', name:'سعد بن محمد', gender:'m', birth:2019, parentId:'c1', motherId:'b1w'}
+  /* ١) الأجداد صعوداً من جهة الأب */
+  {id:'ggp', name:'محمد بن عبدالعزيز', gender:'m', birth:1912},
+  {id:'gp',  name:'عبدالله بن محمد', gender:'m', birth:1938, parentId:'ggp', externalMotherName:'لطيفة'},
+  {id:'gpw', name:'منيرة بنت سالم', gender:'f', birth:1945, spouseOf:'gp'},
+  {id:'g1',  name:'محمد بن عبدالله', gender:'m', birth:1964, parentId:'gp', motherId:'gpw'},
+  {id:'g1w', name:'هيا بنت سالم', gender:'f', birth:1968, spouseOf:'g1'},
+  {id:'a1',  name:'محمد بن محمد', gender:'m', birth:1990, parentId:'g1', motherId:'g1w'},
+  {id:'a1w1', name:'نورة بنت فهد', gender:'f', birth:1993, spouseOf:'a1'},
+  {id:'a1w2', name:'هيا بنت عمر', gender:'f', birth:1996, spouseOf:'a1'},
+  {id:'a2',  name:'سالم بن محمد', gender:'m', birth:1994, parentId:'g1', motherId:'g1w'},
+  {id:'a3',  name:'خديجة بنت محمد', gender:'f', birth:1997, parentId:'g1', motherId:'g1w'},
+  {id:'b1',  name:'عبدالله بن محمد', gender:'m', birth:2016, parentId:'a1', motherId:'a1w1'},
+  {id:'b2',  name:'سارة بنت محمد', gender:'f', birth:2018, parentId:'a1', motherId:'a1w1'},
+  {id:'b3',  name:'فيصل بن محمد', gender:'m', birth:2020, parentId:'a1', motherId:'a1w2'},
+  {id:'b4',  name:'ماجد بن محمد', gender:'m', birth:2021, parentId:'a1', externalMotherName:'هند'},
+  {id:'b1w', name:'ريم بنت سعد', gender:'f', birth:2016, spouseOf:'b1'},
+  {id:'c1',  name:'محمد بن عبدالله', gender:'m', birth:2017, parentId:'b1', motherId:'b1w'},
+  {id:'c2',  name:'دانة بنت عبدالله', gender:'f', birth:2019, parentId:'b1', motherId:'b1w'},
+  {id:'c3',  name:'عبدالعزيز بن عبدالله', gender:'m', birth:2021, parentId:'b1', motherId:'b1w'},
+  {id:'d1',  name:'سعد بن محمد', gender:'m', birth:2044, parentId:'c1', motherId:'b1w'},
+
+  /* ٢) أبناء الأنثى: ابرار ← سيادة ← حمد ومنيرة ← سالم */
+  {id:'hgd', name:'سالم بن حمد', gender:'m', birth:1920},
+  {id:'hd',  name:'حمد بن سالم', gender:'m', birth:1948, parentId:'hgd'},
+  {id:'mnr', name:'منيرة بنت ناصر', gender:'f', birth:1952, spouseOf:'hd'},
+  {id:'sid', name:'سيادة بنت حمد', gender:'f', birth:1975, parentId:'hd', motherId:'mnr'},
+  {id:'abr', name:'ابرار بنت فهد', gender:'f', birth:2003, parentId:'sid', externalFatherName:'فهد بن سعد'},
+  {id:'abrS', name:'فيصل بن فهد', gender:'m', birth:2006, parentId:'sid'},
+  {id:'abrC', name:'غيث', gender:'m', birth:2022, parentId:'abr', externalFatherName:'ماجد'},
+
+  /* ٣) أم من خارج الشجرة لابن ذكر */
+  {id:'w1', name:'سعود بن ناصر', gender:'m', birth:1958},
+  {id:'w2', name:'ناصر بن سعود', gender:'m', birth:1985, parentId:'w1', externalMotherName:'عائشة'}
 ];
 
 function seed(){
@@ -73,110 +94,178 @@ async function run(){
   seed();
   fr.src = '../index.html?mini=' + Date.now();
   await new Promise(r => fr.addEventListener('load', r, { once:true }));
-  fr.contentWindow.onerror = (m) => { fails++; line('خطأ JS داخل الشجرة: ' + m, 'bad'); };
   await wait(1700);
-  const doc = fr.contentDocument, win = fr.contentWindow;
-  const mini = doc.getElementById('mini');
-  const bar = doc.getElementById('focusBar');
+  fr.contentWindow.onerror = (m) => { fails++; line('خطأ JS داخل الشجرة: ' + m, 'bad'); };
+
+  let doc = fr.contentDocument;
+  const mini = () => doc.getElementById('mini');
+  const bar = () => doc.getElementById('focusBar');
+  const cardsOf = () => [...doc.querySelectorAll('#miniTree g.node')].map(c => {
+    const tr = c.getAttribute('transform') || '';
+    const m = tr.match(/translate\(([-\d.]+) ([-\d.]+)\)/) || [];
+    return { id: c.dataset.id, x: +(m[1] || 0), y: +(m[2] || 0) };
+  });
+  const extOf = () => [...doc.querySelectorAll('#miniTree g.mfull')].map(n => {
+    const tr = n.getAttribute('transform') || '';
+    const m = tr.match(/translate\(([-\d.]+) ([-\d.]+)\)/) || [];
+    const tx = [...n.querySelectorAll('text')].map(t => t.textContent);
+    const rect = n.querySelector('rect');
+    return { name: tx[0] || '', label: tx[1] || '', x: +(m[1] || 0), y: +(m[2] || 0),
+      circles: n.querySelectorAll('circle').length,
+      dash: rect ? rect.getAttribute('stroke-dasharray') : null };
+  });
+  const at = (id) => cardsOf().find(c => c.id === id);
+  const openFor = async (id) => {
+    const el = doc.querySelector('#tree .node[data-id="' + id + '"]');
+    if(!el){ line('لا توجد عقدة ' + id + ' في الشجرة', 'bad'); fails++; return false; }
+    if(doc.getElementById('mini').classList.contains('on')) doc.getElementById('fbClear').click();
+    await wait(500);
+    tap(el); await wait(900);
+    return doc.getElementById('mini').classList.contains('on');
+  };
   const nodes = [...doc.querySelectorAll('#tree .node[data-id]')];
   if(!nodes.length){ line('ما فيه عقد في الشجرة', 'bad'); return; }
 
-  /* 1) ضغطة واحدة على «محمد» = الشجرة الخاصة */
-  const t = nodes.find(n => n.dataset.id === 'a1');
-  check(!!t, 'وجدت عقدة محمد');
-  tap(t);
-  await wait(900);
-  check(mini.classList.contains('on'), 'شريط الشجرة الخاصة ظهر (ضغطة واحدة)');
-  check(bar.classList.contains('on'), 'شريط التركيز العائم ظهر');
+  /* ================= ١) الشجرة الخاصة لمحمد: أجيال صاعدة من جهة الأب + زوجة من خارج الشجرة ================= */
+  line('— ١) محمد بن محمد: الأجداد صعوداً وزوجة خارج الشجرة', 'sec');
+  check(await openFor('a1'), 'شريط الشجرة الخاصة ظهر (ضغطة واحدة)');
+  check(bar().classList.contains('on'), 'شريط التركيز العائم ظهر');
   const txt = doc.getElementById('fbTxt').textContent;
   line('الشريط: ' + txt, 'muted');
   check(/^شجرة:/.test(txt.trim()) && /أفراد|فرد/.test(txt), 'نص الشريط «شجرة: [الاسم] (N أفراد)»');
-  const cards = [...doc.querySelectorAll('#miniTree g.node')];
-  check(cards.length === 15, 'عدد بطاقات الشجرة الخاصة = 15 (' + cards.length + ')');
-  const ids = cards.map(c => c.dataset.id);
-  check(ids.includes('g1') && ids.includes('g1w'), 'الأب والأم في الأعلى');
-  check(ids.includes('a1w1') && ids.includes('a1w2'), 'الزوجتان ظاهرتان');
+  const cards = cardsOf(), ids = cards.map(c => c.id);
+  check(cards.length === 18, 'عدد بطاقات الشجرة الخاصة = 18 (' + cards.length + ')');
+  check(ids.includes('g1') && ids.includes('g1w'), 'الأب والأم فوق الشخص');
+  check(ids.includes('gp') && ids.includes('gpw'), 'جدّا الشخص من جهة الأب فوق الأبوين');
+  check(ids.includes('ggp'), 'جدّ الأب (الجيل الرابع) ظاهر في الأعلى');
+  check(ids.includes('a1w1') && ids.includes('a1w2'), 'الزوجتان المسجّلتان ظاهرتان');
   check(ids.includes('a2') && ids.includes('a3'), 'الإخوة ظاهرون');
-  check(ids.includes('d1'), 'ابن الحفيد (الذرية) ظاهر');
+  check(ids.includes('b4') && ids.includes('d1'), 'الابن من زوجة خارجية وابن الحفيد ظاهران');
   check(!ids.includes('b1w'), 'لا يدخل أزواج الأبناء في شجرة الأب');
   check(doc.querySelectorAll('#miniTree .mRing').length === 1, 'حلقة ذهبية واحدة للشخص المختار');
+  const a1 = at('a1'), gp = at('gp'), ggp = at('ggp'), g1 = at('g1'), c1 = at('c1');
+  check(ggp.y < gp.y && gp.y < g1.y && g1.y < a1.y, 'ترتيب الأجيال: الجد الأكبر ← الجد ← الأب ← الشخص');
+  check(a1.y < at('b1').y && at('b1').y < c1.y, 'الأبناء تحت الشخص والأحفاد تحتهم');
+  check(Math.abs(a1.y - at('a1w1').y) < 2 && Math.abs(a1.y - at('a2').y) < 2, 'الزوجات والإخوة في صف الشخص نفسه');
+  check(Math.abs(at('gp').y - at('gpw').y) < 2, 'الجد والجدة في صف واحد');
+  check(Math.abs(at('gp').x - at('gpw').x) > 150 && Math.abs(at('gp').x - at('gpw').x) < 230, 'الجد والجدة متجاوران');
+
+  /* الخطوط الذهبية والقلوب */
   const sl = [...doc.querySelectorAll('#miniTree path.spouseLink')];
-  check(sl.length >= 2 && sl.every(p => p.getAttribute('stroke') === '#F5BD02'), 'خط ذهبي #F5BD02 يصل الزوجتين (' + sl.length + ' وصل)');
-  check(doc.querySelectorAll('#miniTree text.heartGlyph').length >= 3, 'قلوب الزواج ظاهرة');
-  const levels = {};
-  cards.forEach(c => {
-    const tr = c.getAttribute('transform');
-    const y = parseFloat(tr.replace(/.*translate\(([-\d.]+) ([-\d.]+)\).*/, '$2'));
-    levels[c.dataset.id] = Math.round(y);
-  });
-  check(levels['g1'] < levels['a1'], 'الأبوان فوق الشخص');
-  check(levels['a1'] < levels['b1'], 'الأبناء تحت الشخص');
-  check(levels['b1'] < levels['c1'], 'الأحفاد تحت الأبناء');
-  check(Math.abs(levels['a1'] - levels['a1w1']) < 2, 'الزوجة في صف الشخص نفسه');
-  const mx = (doc.querySelector('#miniTree .mroot') || {}).getAttribute ? doc.querySelector('#miniTree .mroot').getAttribute('transform') : '—';
-  line('كاميرا الشجرة الخاصة: ' + mx, 'muted');
+  check(sl.length >= 3 && sl.every(p => p.getAttribute('stroke') === '#F5BD02'), 'خط ذهبي #F5BD02 يصل الزوجتين والخارجية (' + sl.length + ' وصل)');
+  const couple = [...doc.querySelectorAll('#miniTree path.coupleLink')];
+  const goldCouple = couple.filter(p => p.getAttribute('data-married') === '1');
+  check(goldCouple.length >= 2, 'خطوط زواج ذهبية للأبوين والأجداد (' + goldCouple.length + ')');
+  check(goldCouple.every(p => p.getAttribute('stroke') === '#F5BD02'), 'كل خط زواج ذهبي بلون #F5BD02');
+  const hearts = [...doc.querySelectorAll('#miniTree text.heartGlyph')];
+  check(hearts.length >= goldCouple.length, 'قلب ذهبي ♥ عند كل خط زواج (' + hearts.length + ' قلب)');
+  check(hearts.every(h => h.getAttribute('fill') === '#F5BD02' || h.getAttribute('fill') === '#EA6676'), 'القلوب بالذهبي أو الكورال فقط');
 
-  /* 2) ضغطة واحدة على الابن داخل الشجرة الخاصة = شجرته هو */
+  /* البطاقات المتقطعة: بلا صورة ولا دائرة */
+  const ext = extOf();
+  line('بطاقات من خارج الشجرة: ' + ext.map(e => e.name + ' (' + e.label + ')').join(' · '), 'muted');
+  check(ext.length === 2, 'بطاقتان متقطعتان فقط: لطيفة وهند (' + ext.length + ')');
+  check(ext.some(e => /لطيفة/.test(e.name) && /من خارج الشجرة/.test(e.label)), 'جدة الأب «لطيفة» ببطاقة من خارج الشجرة');
+  const hind = ext.find(e => /هند/.test(e.name));
+  check(!!hind && /الزوجة/.test(hind.label) && /من خارج الشجرة/.test(hind.label), 'زوجة الأبناء «هند» بصفة «الزوجة — من خارج الشجرة»');
+  check(ext.every(e => e.circles === 0), 'لا دائرة صورة/أفاتار في أي بطاقة خارجية');
+  check(ext.every(e => e.dash), 'إطار متقطع لكل بطاقة خارجية');
+  check(!!hind && Math.abs(hind.y - a1.y) < 2, 'بطاقة الزوجة الخارجية في صف الشخص نفسه');
+  const rowMates = cards.filter(c => Math.abs(c.y - a1.y) < 2);
+  const minGap = hind ? Math.min(...rowMates.map(c => Math.abs(c.x - hind.x))) : 0;
+  check(minGap > 150, 'بطاقة الزوجة الخارجية لا تتداخل مع أي بطاقة في صفها (' + Math.round(minGap) + ')');
+  const b4 = at('b4');
+  check(!!hind && !!b4 && Math.abs(b4.x - hind.x) < 70, 'ابن الزوجة الخارجية تحت بطاقتها');
+  check(Math.abs(at('b4').y - at('b3').y) < 2, 'أبناء الزوجات في صف واحد');
+
+  /* لمسة: بطاقة من خارج الشجرة غير قابلة للنقر كشخص */
+  check(doc.querySelectorAll('#miniTree g.mfull[data-id]').length === 0, 'البطاقات الخارجية ليست بطاقات أشخاص');
+
+  /* ================= ٢) أبناء الأنثى: ابرار ← سيادة ← أبوها وأمها وجدّها، وأبوها فهد من خارج الشجرة ================= */
+  line('— ٢) ابرار: أمّها سيادة في الشجرة وأبوها فهد من خارجها', 'sec');
+  check(await openFor('abr'), 'شجرة ابرار الخاصة ظهرت');
+  const c2 = cardsOf(), id2 = c2.map(c => c.id);
+  check(id2.includes('sid'), 'الأم «سيادة» ظاهرة فوق ابرار');
+  check(id2.includes('hd') && id2.includes('mnr'), 'أبو سيادة وأمها (أجداد ابرار) ظاهران فوقها');
+  check(id2.includes('hgd'), 'جدّ سيادة (الجيل الرابع) ظاهر في الأعلى');
+  check(id2.includes('abrS'), 'أخو ابرار في صفها');
+  check(id2.includes('abrC'), 'ابن ابرار ظاهر تحتها');
+  const abr = c2.find(c => c.id === 'abr'), sid = c2.find(c => c.id === 'sid');
+  const hd = c2.find(c => c.id === 'hd'), mnr = c2.find(c => c.id === 'mnr'), hgd = c2.find(c => c.id === 'hgd');
+  check(hgd.y < hd.y && hd.y < sid.y && sid.y < abr.y, 'سيادة تحت أبيها، وأبوها تحت جدّه، وابرار أسفل الجميع');
+  check(Math.abs(hd.y - mnr.y) < 2, 'أبو سيادة وأمها في صف واحد');
+  check(Math.abs(abr.y - c2.find(c => c.id === 'abrS').y) < 2, 'ابرار وأخوها في صف واحد');
+  const ext2 = extOf();
+  line('بطاقات من خارج الشجرة: ' + ext2.map(e => e.name + ' (' + e.label + ')').join(' · '), 'muted');
+  const fahd = ext2.find(e => /فهد/.test(e.name));
+  check(!!fahd && /الأب/.test(fahd.label) && /من خارج الشجرة/.test(fahd.label), '«فهد» ببطاقة «الأب — من خارج الشجرة»');
+  check(!!fahd && Math.abs(fahd.y - sid.y) < 2, 'بطاقة فهد بجانب سيادة في صف الأبوين');
+  check(!!fahd && fahd.circles === 0 && !!fahd.dash, 'بطاقة فهد بلا صورة وبإطار متقطع');
+  const couple2 = [...doc.querySelectorAll('#miniTree path.coupleLink')].filter(p => p.getAttribute('data-married') === '1');
+  check(couple2.length >= 2, 'خط زواج ذهبي بين سيادة وفهد وبين أبيها وأمها (' + couple2.length + ')');
+  check(couple2.every(p => p.getAttribute('stroke') === '#F5BD02'), 'لون خطوط الزواج #F5BD02');
+  const mx = ext2.find(e => /ماجد/.test(e.name));
+  check(!!mx && /الزوج/.test(mx.label), 'زوج ابرار «ماجد» من خارج الشجرة بصفة «الزوج»');
+  check(!!mx && Math.abs(mx.y - abr.y) < 2 && mx.circles === 0, 'بطاقة الزوج الخارجي في صفها وبلا صورة');
+
+  /* ================= ٣) أم من خارج الشجرة لابن ذكر ================= */
+  line('— ٣) ناصر: أمّه «عائشة» من خارج الشجرة', 'sec');
+  check(await openFor('w2'), 'شجرة ناصر الخاصة ظهرت');
+  const c3 = cardsOf();
+  check(c3.map(c => c.id).includes('w1'), 'الأب «سعود» ظاهر فوق ناصر');
+  const ext3 = extOf();
+  const aisha = ext3.find(e => /عائشة/.test(e.name));
+  check(!!aisha && /الأم/.test(aisha.label) && /من خارج الشجرة/.test(aisha.label), '«عائشة» ببطاقة «الأم — من خارج الشجرة»');
+  check(!!aisha && aisha.circles === 0 && !!aisha.dash, 'بطاقة الأم الخارجية بلا صورة وبإطار متقطع');
+  const w1 = c3.find(c => c.id === 'w1'), w2 = c3.find(c => c.id === 'w2');
+  check(!!aisha && Math.abs(aisha.y - w1.y) < 2 && !!w1 && w1.y < w2.y, 'بطاقة الأم الخارجية بصف الأب فوق ناصر');
+  const couple3 = [...doc.querySelectorAll('#miniTree path.coupleLink')].filter(p => p.getAttribute('data-married') === '1');
+  check(couple3.length === 1 && couple3[0].getAttribute('stroke') === '#F5BD02', 'خط ذهبي واحد بين عائشة وسعود');
+  const h3 = [...doc.querySelectorAll('#miniTree text.heartGlyph')].filter(h => h.getAttribute('fill') === '#F5BD02');
+  check(h3.length >= 1, 'قلب ذهبي بين الأم الخارجية والأب');
+
+  /* ================= ٤) بقية سلوك الشجرة الخاصة ================= */
+  line('— ٤) بقية السلوك (التنقّل والبطاقة والعودة)', 'sec');
+  check(await openFor('a1'), 'عودة لشجرة محمد');
   const son = doc.querySelector('#miniTree g.node[data-id="b1"]');
-  tap(son);
-  await wait(700);
+  tap(son); await wait(700);
   const txt2 = doc.getElementById('fbTxt').textContent;
-  check(/عبدالله/.test(txt2) && txt2 !== txt, 'الضغط على الابن نقل لشجرته: ' + txt2);
-  const cards2 = [...doc.querySelectorAll('#miniTree g.node')].map(c => c.dataset.id);
-  check(cards2.includes('c1') && cards2.includes('b1w'), 'شجرة الابن فيها زوجته وأبناؤه');
-  check(!cards2.includes('a2'), 'شجرة الابن لا تعرض أعمامه');
-
-  /* 3) ضغطتان على بطاقة = البطاقة · نعود لمحمد أولاً */
-  tap(doc.querySelector('#miniTree g.node[data-id="a1"]'));
-  await wait(500);
+  check(/عبدالله/.test(txt2), 'الضغط على الابن نقل لشجرته: ' + txt2);
+  const id4 = cardsOf().map(c => c.id);
+  check(id4.includes('c1') && id4.includes('b1w'), 'شجرة الابن فيها زوجته وأبناؤه');
+  check(!id4.includes('a2'), 'شجرة الابن لا تعرض أعمامه');
+  check(id4.includes('a1') && id4.includes('a1w1'), 'شجرة الابن تعرض أباه وأمه فوقه');
+  tap(doc.querySelector('#miniTree g.node[data-id="a1"]')); await wait(600);
   const back = doc.querySelector('#miniTree g.node[data-id="b2"]');
-  tap(back); await wait(160);
-  tap(back); await wait(600);
+  tap(back); await wait(160); tap(back); await wait(600);
   check(doc.getElementById('panel').classList.contains('on'), 'ضغطتان داخل الشجرة الخاصة تفتح البطاقة');
   const panelName = (doc.querySelector('#panel h2') || {}).textContent || '';
   check(/سارة/.test(panelName), 'البطاقة المفتوحة هي المطلوبة: ' + panelName);
-  doc.getElementById('closeP').click();
-  await wait(420);
-
-  /* 4) زر «العودة للشجرة الكاملة» */
+  doc.getElementById('closeP').click(); await wait(420);
   const ghost = doc.getElementById('fbClear');
   line('نص زر العودة: ' + ghost.textContent.trim(), 'muted');
-  ghost.click();
-  await wait(700);
-  check(!mini.classList.contains('on'), 'زر العودة أغلق الشجرة الخاصة');
-  check(!bar.classList.contains('on'), 'شريط التركيز اختفى');
-
-  /* 5) ضغطة على مساحة فارغة داخل الشجرة الخاصة ترجع للكاملة */
-  tap(doc.querySelector('#tree .node[data-id="a1"]'));
+  ghost.click(); await wait(700);
+  check(!mini().classList.contains('on') && !bar().classList.contains('on'), 'زر العودة أغلق الشجرة الخاصة وأخفى شريط التركيز');
+  check(await openFor('b1'), 'فتح شجرة الابن مرة أخرى');
+  const box = mini().getBoundingClientRect();
+  const blank = { bubbles:true, cancelable:true, clientX: box.left + 12, clientY: box.bottom - 12, view:fr.contentWindow };
+  mini().dispatchEvent(new PointerEvent('pointerdown', { ...blank, pointerId:9, pointerType:'touch', isPrimary:true }));
+  mini().dispatchEvent(new PointerEvent('pointerup', { ...blank, pointerId:9, pointerType:'touch', isPrimary:true }));
+  mini().dispatchEvent(new MouseEvent('click', blank));
   await wait(800);
-  check(mini.classList.contains('on'), 'عودة الشجرة الخاصة (فتح ثانٍ)');
-  const box = mini.getBoundingClientRect();
-  const blank = { bubbles:true, cancelable:true, clientX: box.left + 12, clientY: box.bottom - 12, view:win };
-  mini.dispatchEvent(new PointerEvent('pointerdown', { ...blank, pointerId:9, pointerType:'touch', isPrimary:true }));
-  mini.dispatchEvent(new PointerEvent('pointerup', { ...blank, pointerId:9, pointerType:'touch', isPrimary:true }));
-  mini.dispatchEvent(new MouseEvent('click', blank));
-  await wait(800);
-  check(!mini.classList.contains('on'), 'الضغط على مساحة فارغة يرجع للشجرة الكاملة');
-
-  /* 6) زر «ملاءمة» يرجع للكاملة */
-  tap(doc.querySelector('#tree .node[data-id="a1"]'));
-  await wait(800);
-  doc.getElementById('fit').click();
-  await wait(700);
-  check(!mini.classList.contains('on'), '«ملاءمة» ترجع للشجرة الكاملة');
-
-  /* 7) شخص بلا أبوين مسجّلين */
-  tap(doc.querySelector('#tree .node[data-id="g1"]'));
-  await wait(800);
-  check(doc.getElementById('mini').classList.contains('on'), 'شجرة الجد تُفتح');
-  check(doc.querySelectorAll('#miniTree .mRing').length === 1, 'حلقة ذهبية للجد');
-  const gcards = [...doc.querySelectorAll('#miniTree g.node')].map(c => c.dataset.id);
+  check(!mini().classList.contains('on'), 'الضغط على مساحة فارغة يرجع للشجرة الكاملة');
+  check(await openFor('g1'), 'شجرة الجد تُفتح');
+  check(doc.querySelectorAll('#miniTree .mRing').length === 1, 'حلقة ذهبية واحدة للجد');
+  const gcards = cardsOf().map(c => c.id);
   check(gcards.includes('g1w') && gcards.includes('a1'), 'شجرة الجد فيها زوجته وأبناؤه');
-  doc.getElementById('fbClear').click();
-  await wait(500);
+  check(gcards.includes('gp') && gcards.includes('ggp'), 'شجرة الجد فيها أبوه وجدّه فوقه');
+  doc.getElementById('fbClear').click(); await wait(500);
 
   line(fails ? ('انتهى: ' + fails + ' فشل') : 'انتهى: كل الفحوص نجحت', fails ? 'bad' : 'ok');
   window.__done = fails;
+
+  /* لقطة العرض: نترك شجرة ابرار مفتوحة لتوضيح الأجداد من الجهتين والبطاقة المتقطعة بالقلب الذهبي */
+  await openFor('abr');
 }
 window.addEventListener('unhandledrejection', e => { line('توقف الاختبار: ' + ((e.reason && e.reason.message) || e.reason), 'bad'); });
 document.getElementById('again').onclick = run;

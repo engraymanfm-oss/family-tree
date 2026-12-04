@@ -1348,6 +1348,57 @@ const miniKidsOf = id => people.filter(k => !k.spouseOf && k.id !== id && (k.par
 /* زوجان مسجّلان لبعضهما داخل الشجرة */
 const marriedPair = (a, b) => !!a && !!b && (a.spouseOf === b.id || b.spouseOf === a.id || (a.partnerId === b.id && b.partnerId === a.id));
 
+/* تسمية الجيل الصاعد: الأب/الأم ثم الجد/الجدة ثم الأكبر */
+const ancRel = (depth, gender) => depth <= 1 ? (gender === 'f' ? 'الأم' : 'الأب')
+  : depth === 2 ? (gender === 'f' ? 'الجدة' : 'الجد')
+  : (gender === 'f' ? 'الجدة الكبرى' : 'الجد الأكبر');
+
+/* والدَا فرد واحد للشجرة الخاصة: من الشجرة ببطاقة، أو بالاسم من خارجها ببطاقة متقطعة */
+function miniParentsOf(p, isFocus){
+  const out = [];
+  if(!p) return out;
+  const dadId = dadIdOf(p), momId = momIdOf(p);
+  const dad = dadId && dadId !== miniId ? byId(dadId) : null;
+  const mom = momId && momId !== miniId && (!dad || momId !== dad.id) ? byId(momId) : null;
+  const extDad = dad ? '' : (p.externalFatherName || '').trim();
+  const extMom = mom ? '' : (p.externalMotherName || '').trim();
+  if(dad) out.push({ p: dad });
+  else if(extDad) out.push({ ext: extDad, gender: 'm' });
+  if(mom) out.push({ p: mom });
+  else if(extMom) out.push({ ext: extMom, gender: 'f' });
+  else if(isFocus && dad && !extDad){
+    /* أم غير مسجّلة ولا اسمها مكتوب: زوجة الأب المسجّلة تُعرض «زوجة الأب» */
+    const sm = spousesOf(dad.id).filter(s => s.gender === 'f' && s.id !== p.id && s.id !== miniId)[0];
+    if(sm) out.push({ p: sm, step: true });
+  }
+  return out;
+}
+
+/* شجرة الأجداد صعوداً: كل أب/أم لكل جد حتى الجذور — بلا تكرار وبلا دورات */
+function buildAncTree(F){
+  const seen = new Set([F.id]);
+  const grow = (node, depth) => {
+    if(depth > 7) return;
+    miniParentsOf(node.p, depth === 1).forEach(e => {
+      const gender = e.p ? (e.p.gender === 'f' ? 'f' : 'm') : e.gender;
+      const child = { lvl: node.lvl - 1, depth, parent: node, parents: [], gender };
+      if(e.p){
+        if(seen.has(e.p.id)) return;
+        seen.add(e.p.id);
+        child.id = e.p.id; child.p = e.p;
+      } else {
+        child.ext = e.ext;
+      }
+      child.rel = e.step ? 'زوجة الأب' : ancRel(depth, gender);
+      node.parents.push(child);
+      grow(child, depth + 1);
+    });
+  };
+  const root = { lvl: 0, depth: 0, p: F, id: F.id, parents: [] };
+  grow(root, 1);
+  return root;
+}
+
 /* بناء تخطيط الشجرة الخاصة — يعيد بيانات الوصلات ويضع البطاقات في mPos */
 function buildMini(){
   const F = byId(miniId);
@@ -1369,76 +1420,139 @@ function buildMini(){
     return { x0: Math.min(...spans.map(s => s.x0)), x1: Math.max(...spans.map(s => s.x1)), ax };
   };
 
-  /* مجموعات الأبناء: مجموعة الشخص نفسه (بلا أم مسجّلة) ثم كل زوجة/أم بأبنائها */
+  /* مجموعات الأبناء: بلا والد آخر مسجّل · كل أم/أب مسجّل في الشجرة · كل والد مكتوب من خارجها */
   const spouses = spousesOf(miniId).filter(s => s.id !== miniId);
   const kids = miniKidsOf(miniId);
   const groups = [], gmap = new Map();
-  const addGroup = (key, wife) => {
+  const addGroup = (key, other, extName, extGender) => {
     if(gmap.has(key)) return gmap.get(key);
-    const g = { key, wife: wife || null, kids: [] };
+    const g = { key, wife: other || null, extName: extName || '', extGender: extGender || '', kids: [] };
     gmap.set(key, g); groups.push(g); return g;
   };
-  addGroup('', null);
-  spouses.forEach(w => addGroup(w.id, w));
+  addGroup('', null, '', '');
+  spouses.forEach(w => addGroup(w.id, w, '', ''));
+  const femaleFocus = F.gender === 'f';
   kids.forEach(k => {
-    const m = k.motherId ? byId(k.motherId) : null;
-    const key = (m && m.id !== miniId) ? m.id : '';
-    (gmap.get(key) || addGroup(key, m)).kids.push(k);
+    let other = null, extName = '';
+    if(femaleFocus){
+      const f = k.parentId ? byId(k.parentId) : null;
+      if(f && f.id !== miniId && f.gender !== 'f') other = f;
+      else if(!f || f.id === miniId) extName = (k.externalFatherName || '').trim();
+    } else {
+      const m = k.motherId ? byId(k.motherId) : null;
+      if(m && m.id !== miniId) other = m;
+      else if(!m || m.id === miniId) extName = (k.externalMotherName || '').trim();
+    }
+    if(other){ (gmap.get(other.id) || addGroup(other.id, other, '', '')).kids.push(k); return; }
+    if(extName){ (gmap.get('ext:' + extName) || addGroup('ext:' + extName, null, extName, femaleFocus ? 'm' : 'f')).kids.push(k); return; }
+    gmap.get('').kids.push(k);
   });
 
-  let firstCardX = null, lastCardX = null;
+  let firstAnchor = null, lastCardX = null;
   groups.forEach(g => {
     slot = Math.max(slot, right + 1, lastCardX === null ? 0 : lastCardX + 1);
-    const who = g.wife ? g.wife.id : miniId;
+    let cx;
     if(g.kids.length){
       const acc = [];
-      const spans = g.kids.map(k => placeSub(k.id, 2, acc));
-      const x0 = Math.min(...spans.map(s => s.x0));
-      const x1 = Math.max(...spans.map(s => s.x1));
+      const spans = g.kids.map(k => placeSub(k.id, 1, acc));
       const center = (spans[0].ax + spans[spans.length - 1].ax) / 2;
-      const minX = lastCardX === null ? center : Math.max(center, lastCardX + 1.05);
-      const dx = minX - center;
+      cx = lastCardX === null ? center : Math.max(center, lastCardX + 1.05);
+      const dx = cx - center;
       if(dx) acc.forEach(i => { X[i] += dx; });
-      X[who] = minX; L[who] = 1;
-      g.cx = minX; g.x0 = x0 + dx; g.x1 = x1 + dx;
-      right = Math.max(g.x1, minX + .45);
+      g.x0 = Math.min(...spans.map(s => s.x0)) + dx;
+      g.x1 = Math.max(...spans.map(s => s.x1)) + dx;
+      right = Math.max(g.x1, cx + .45);
     } else {
-      const c = lastCardX === null ? slot : lastCardX + 1.05;
-      X[who] = c; L[who] = 1;
-      g.cx = c; g.x0 = c; g.x1 = c;
-      right = Math.max(right, c + .45);
-      slot = Math.max(slot, c + 1);
+      cx = lastCardX === null ? slot : lastCardX + 1.05;
+      g.x0 = g.x1 = cx;
+      right = Math.max(right, cx + .45);
+      slot = Math.max(slot, cx + 1);
     }
-    lastCardX = X[who];
-    if(g !== groups[0] && firstCardX === null) firstCardX = X[who];
+    g.cxX = cx;
+    lastCardX = cx;
+    const who = g.wife ? g.wife.id : (g.extName ? null : miniId);
+    if(who){ X[who] = cx; L[who] = 0; }
+    if((g.wife || g.extName) && g !== groups[0] && firstAnchor === null) firstAnchor = cx;
   });
-  /* الشخص نفسه: ملاصق لأول زوجة/زوج — الزوجان دائماً في بطاقتين متجاورتين */
-  if(firstCardX !== null) X[miniId] = firstCardX - 1.05;
+  if(firstAnchor !== null) X[miniId] = firstAnchor - 1.05;
+  L[miniId] = 0;
 
   /* الإخوة والأخوات على طرف واحد — بلا أعمام ولا أخوال ولا أبناء عم */
   const sibs = siblingsOf(F).filter(s => s.id !== miniId && !s.spouseOf).sort(byOrder);
-  sibs.forEach((s, i) => { X[s.id] = X[miniId] - 1.05 - (sibs.length - 1 - i); L[s.id] = 1; });
+  sibs.forEach((s, i) => { X[s.id] = X[miniId] - 1.05 - (sibs.length - 1 - i); L[s.id] = 0; });
 
-  /* الأبوان: داخل الشجرة، أو بالاسم من خارجها */
-  const dadId = dadIdOf(F), momId = momIdOf(F);
-  const dad = dadId && dadId !== miniId ? byId(dadId) : null;
-  const mom = momId && momId !== miniId && (!dad || momId !== dad.id) ? byId(momId) : null;
-  /* أم غير مسجّلة: تُعرض زوجة الأب المسجّلة في الشجرة بتسميتها الصحيحة */
-  const stepMom = (!mom && dad) ? (spousesOf(dad.id).filter(s => s.gender === 'f' && s.id !== miniId)[0] || null) : null;
-  const momCard = mom || stepMom;
-  const extDad = (!dad && (F.externalFatherName || '').trim()) || '';
-  const extMom = (!momCard && (F.externalMotherName || '').trim()) || '';
-  const pKids = [miniId].concat(sibs.map(s => s.id));
-  const pc = (Math.min(...pKids.map(i => X[i])) + Math.max(...pKids.map(i => X[i]))) / 2;
-  const hasP = !!(dad || momCard || extDad || extMom);
-  const bothP = !!(dad || extDad) && !!(momCard || extMom);
-  const dadX = bothP ? pc - .55 : pc, momX = bothP ? pc + .55 : pc;
-  if(dad){ X[dad.id] = dadX; L[dad.id] = 0; REL[dad.id] = 'الأب'; }
-  if(momCard){ X[momCard.id] = momX; L[momCard.id] = 0; REL[momCard.id] = mom ? 'الأم' : 'زوجة الأب'; }
-  if(!hasP) Object.keys(L).forEach(k => { L[k] -= 1; });
+  /* مركز صف الشخص (هو وإخوته) — الأجداد يتمركزون فوقه */
+  const rowIds = [miniId].concat(sibs.map(s => s.id));
+  const pc = (Math.min(...rowIds.map(i => X[i])) + Math.max(...rowIds.map(i => X[i]))) / 2;
+
+  /* ---------- الأجداد صعوداً من طرفي الأب والأم معاً ----------
+     الجيل الأول: الأب والأم · ثم أبوا الأب وأبوا الأم · وهكذا حتى الجذور.
+     من له اسم والد مكتوب من خارج الشجرة يُعرض ببطاقة متقطعة بلا صورة. */
+  const root = buildAncTree(F);
+  const levels = [];
+  { let cur = root.parents, guard = 0;
+    while(cur.length && guard++ < 8){
+      levels.push(cur);
+      const nx = []; cur.forEach(e => e.parents.forEach(pa => nx.push(pa)));
+      cur = nx;
+    } }
+  if(levels.length){
+    const l1 = levels[0];
+    if(l1.length === 2){ l1[0].x = pc - .55; l1[1].x = pc + .55; }
+    else l1[0].x = pc;
+    for(let i = 1; i < levels.length; i++){
+      const arr = levels[i];
+      arr.forEach(e => {
+        const par = e.parent, n = par.parents.length;
+        e.idealX = n === 2 ? par.x + (par.parents[0] === e ? -.55 : .55) : par.x;
+      });
+      let last = -Infinity;
+      arr.forEach(e => { const x = Math.max(e.idealX, last + 1.05); e.x = x; last = x; });
+      /* إعادة تمركز الجيل حول موضعه المثالي حتى لا ينحرف كله */
+      const mI = arr.reduce((a, e) => a + e.idealX, 0) / arr.length;
+      const mF = arr.reduce((a, e) => a + e.x, 0) / arr.length;
+      const d = mI - mF;
+      if(d) arr.forEach(e => { e.x += d; });
+    }
+  }
+  const ancAll = [];
+  const collect = e => { ancAll.push(e); e.parents.forEach(collect); };
+  root.parents.forEach(collect);
+  ancAll.forEach(e => {
+    if(!e.id) return;
+    if(X[e.id] !== undefined){ e.dup = true; e.x = X[e.id]; return; }
+    X[e.id] = e.x; L[e.id] = e.lvl;
+  });
+
+  /* الجيوب السالبة (الأجداد) تُزاح لتبدأ الشجرة من الصفر */
+  const offset = levels.length;
+  Object.keys(X).forEach(id => { L[id] += offset; });
+  const allAnc = [root].concat(ancAll);
+  allAnc.forEach(e => { e.lvl += offset; });
+
+  /* الإحداثيات على الشاشة — بانعكاس أفقي ليقرأ الترتيب من اليمين لليسار */
+  const xs = Object.keys(X).map(k => X[k]).concat(ancAll.filter(e => e.ext).map(e => e.x),
+    groups.filter(g => g.extName).map(g => g.cxX));
+  const minX = Math.min(...xs), maxX = Math.max(...xs);
+  const pxOf = x => MPAD + (maxX - x) * MCELL;
+  Object.keys(X).forEach(id => { mPos[id] = { px: pxOf(X[id]), py: MPY + L[id] * MROW, lvl: L[id] }; });
+  allAnc.forEach(e => { e.px = pxOf(e.x); e.cx = e.px + CW / 2; e.py = MPY + e.lvl * MROW; });
+  groups.forEach(g => { g.px = pxOf(g.cxX); g.cx = g.px + CW / 2; });
+
+  /* البطاقات المتقطعة (بلا صورة) لكل والد أو زوج من خارج الشجرة */
+  ancAll.forEach(e => {
+    if(!e.ext) return;
+    mExtra.push({ name: e.ext, label: e.rel + ' — من خارج الشجرة', px: e.px, py: e.py, lvl: e.lvl });
+  });
+  groups.forEach(g => {
+    if(!g.extName) return;
+    mExtra.push({ name: g.extName, label: (g.extGender === 'm' ? 'الزوج' : 'الزوجة') + ' — من خارج الشجرة',
+      px: g.px, py: MPY + offset * MROW, lvl: offset });
+  });
 
   /* علاقة كل بطاقة — أوضح من الاسم وحده */
-  const rowLvl = hasP ? 1 : 0;
+  allAnc.forEach(e => { if(e.id && !e.dup) REL[e.id] = e.rel; });
+  const rowLvl = offset;
   sibs.forEach(s => { REL[s.id] = s.gender === 'f' ? 'أخت' : 'أخ'; });
   spouses.forEach(s => { REL[s.id] = s.gender === 'f' ? 'الزوجة' : 'الزوج'; });
   kids.forEach(k => { REL[k.id] = k.gender === 'f' ? 'ابنة' : 'ابن'; });
@@ -1450,21 +1564,12 @@ function buildMini(){
     REL[id] = lv === 1 ? (f ? 'ابنة' : 'ابن') : lv === 2 ? (f ? 'حفيدة' : 'حفيد') : 'من الذرية';
   });
 
-  /* الإحداثيات على الشاشة — بانعكاس أفقي ليقرأ الترتيب من اليمين لليسار */
-  const allX = Object.keys(X).map(k => X[k]);
-  const minX = Math.min(...allX), maxX = Math.max(...allX);
-  const cxOf = x => MPAD + (maxX - x) * MCELL + CW / 2;
-  Object.keys(X).forEach(id => {
-    mPos[id] = { px: MPAD + (maxX - X[id]) * MCELL, py: MPY + L[id] * MROW, lvl: L[id] };
-  });
-  const maxL = Math.max(0, ...Object.keys(L).map(k => L[k]));
-  if(extDad) mExtra.push({ name: extDad, label: 'الأب — من خارج الشجرة', px: MPAD + (maxX - dadX) * MCELL, py: MPY });
-  if(extMom) mExtra.push({ name: extMom, label: 'الأم — من خارج الشجرة', px: MPAD + (maxX - momX) * MCELL, py: MPY });
+  const maxL = Math.max(0, ...Object.keys(L).map(k => L[k]), ...allAnc.map(e => e.lvl));
   mW = (maxX - minX) * MCELL + CW + MPAD * 2;
   mH = MPY + maxL * MROW + CH + 46;
   miniCount = Object.keys(X).length;
-  mMeta = { F, groups, sibs, dad, mom, momCard, extDad, extMom, bothP, rowLvl, hasP, REL, maxL, X, L,
-    dadCx: (dad || extDad) ? cxOf(dadX) : null, momCx: (momCard || extMom) ? cxOf(momX) : null };
+  mMeta = { F, groups, sibs, rowLvl, hasP: root.parents.length > 0, REL, maxL, X, L,
+    anc: allAnc, root, levels, pc, extCards: mExtra.length };
   return mMeta;
 }
 
@@ -1501,80 +1606,96 @@ function renderMini(){
     d: `M${x1} ${y1} L${x2} ${y2}`, fill: 'none', stroke: color, 'stroke-width': 1.6,
     'stroke-linecap': 'round', opacity: .8, class: 'medge' }));
   const fQ = mPos[miniId];
+  const rowY = MPY + M.rowLvl * MROW;
+  const midX = q => q.px + CW / 2;
 
-  /* وصل الأب والأم: خط ذهبي وقلب إن كانا زوجين داخل الشجرة */
-  if(M.dadCx != null && M.momCx != null){
-    const married = (M.dad && M.mom) ? marriedPair(M.dad, M.mom) : false;
-    const y = MPY + CH / 2;
-    const xa = Math.min(M.dadCx, M.momCx) + CW / 2 - 1;
-    const xb = Math.max(M.dadCx, M.momCx) - CW / 2 + 1;
-    const at = { d: `M${xa} ${y} L${xb} ${y}`, fill: 'none',
-      stroke: married ? '#F5BD02' : P.sub, 'stroke-width': married ? 1.9 : 1.3,
-      'stroke-dasharray': married ? '5 4' : '3 4', opacity: married ? .95 : .6 };
-    if(married) at.filter = 'url(#mGold)';
-    g.appendChild(el('path', at));
-    if(married) g.appendChild(el('text', { x: (xa + xb) / 2, y: y + 5.5, 'text-anchor': 'middle',
-      'font-size': '15', fill: '#F5BD02', filter: 'url(#mHeart)', class: 'heartGlyph' }, '♥'));
-  }
-
-  /* وصل الأبوين بأبنائهما (الإخوة + الشخص) */
-  if(M.sibs.length || M.hasP){
-    const ry = MPY + M.rowLvl * MROW - 44;
-    const kidsX = [fQ.px + CW / 2].concat(M.sibs.map(s => mPos[s.id].px + CW / 2));
-    const x0 = Math.min(...kidsX), x1 = Math.max(...kidsX);
-    let srcX = fQ.px + CW / 2;
-    const cxs = [];
-    if(M.dadCx != null) cxs.push(M.dadCx);
-    if(M.momCx != null) cxs.push(M.momCx);
-    if(cxs.length){
-      srcX = cxs.reduce((a, b) => a + b, 0) / cxs.length;
-      line(srcX, MPY + CH, srcX, ry, gc(0));
-    }
-    line(Math.min(srcX, x0), ry - 0, Math.max(srcX, x1), ry, gc(0));
-    kidsX.forEach(x => line(x, ry, x, fQ.py, gc(0)));
-  }
-
-  /* وصل الزوجين: خط ذهبي متوهج + قلب ملكي */
-  const wives = M.groups.filter(gr => gr.wife && mPos[gr.wife.id]).map(gr => mPos[gr.wife.id].px + CW / 2);
-  const link = at => g.appendChild(el('path', Object.assign({ fill: 'none', stroke: '#F5BD02',
+  /* وصل الزوجين من خارج الشجرة: خط ذهبي متقطع + قلب ذهبي */
+  const goldLink = at => g.appendChild(el('path', Object.assign({ fill: 'none', stroke: '#F5BD02',
     'stroke-width': 1.9, 'stroke-dasharray': '6 5', opacity: .95, filter: 'url(#mGold)',
     class: 'spouseLink' }, at)));
   const heart = (x, y, size) => g.appendChild(el('text', { x, y, 'text-anchor': 'middle',
     'font-size': size || 17, fill: '#F5BD02', filter: 'url(#mHeart)', class: 'heartGlyph' }, '♥'));
-  const ax = fQ.px + CW / 2;
-  if(wives.length === 1){
-    /* زوجة واحدة: قوس ذهبي فوق البطاقتين */
-    const bx = wives[0], dir = (bx < ax) ? -1 : 1;
+
+  /* 1) وصل الأزواج في كل جيل صاعد: الأب والأم (أحدهما من خارج الشجرة ⇒ ذهبي بقلب) */
+  M.anc.forEach(node => {
+    const pair = node.parents || [];
+    if(pair.length < 2) return;
+    const a = pair[0], b = pair[1];
+    if(!a.cx || !b.cx) return;
+    const y = a.py + CH / 2;
+    const married = (a.ext || b.ext) ? true : marriedPair(a.p, b.p);
+    const xa = Math.min(a.cx, b.cx) + CW / 2 - 1;
+    const xb = Math.max(a.cx, b.cx) - CW / 2 + 1;
+    if(xb <= xa + 2) return;
+    const at = { d: `M${xa} ${y} L${xb} ${y}`, fill: 'none',
+      stroke: married ? '#F5BD02' : P.sub, 'stroke-width': married ? 1.9 : 1.3,
+      'stroke-dasharray': married ? '5 4' : '3 4', opacity: married ? .95 : .6,
+      class: 'coupleLink', 'data-married': married ? '1' : '0' };
+    if(married) at.filter = 'url(#mGold)';
+    g.appendChild(el('path', at));
+    if(married) heart((xa + xb) / 2, y + 5.5, 15);
+  });
+
+  /* 2) خطوط النسب الصاعدة: من كل فرد إلى والديه (وأبناء الجيل نفسه إلى أبويهم) */
+  M.anc.forEach(node => {
+    const parents = node.parents || [];
+    if(!parents.length) return;
+    const pLvl = parents[0].lvl;
+    const topY = parents[0].py + CH;
+    const ry = topY + 18;
+    const kidsCx = node.id
+      ? (node === M.root ? [miniId, ...M.sibs.map(s => s.id)] : [node.id])
+          .filter(id => mPos[id]).map(id => midX(mPos[id]))
+      : [node.cx];
+    if(!kidsCx.length) return;
+    const pxs = parents.map(pa => pa.cx).filter(v => v != null);
+    if(!pxs.length) return;
+    pxs.forEach(px => line(px, topY, px, ry, gc(pLvl)));
+    const all = pxs.concat(kidsCx);
+    line(Math.min(...all), ry, Math.max(...all), ry, gc(pLvl));
+    kidsCx.forEach(kx => line(kx, ry, kx, MPY + node.lvl * MROW, gc(node.lvl)));
+  });
+
+  /* 3) وصل أزواج صف الشخص: المسجّلون في الشجرة ومن هم خارجها (بطاقة متقطعة) */
+  const spouseCards = [];
+  M.groups.forEach(gr => {
+    if(gr.wife && mPos[gr.wife.id]) spouseCards.push({ cx: midX(mPos[gr.wife.id]) });
+    else if(gr.extName && gr.cx != null) spouseCards.push({ cx: gr.cx });
+  });
+  const ax = midX(fQ);
+  if(spouseCards.length === 1){
+    /* زوج واحد: قوس ذهبي فوق البطاقتين */
+    const bx = spouseCards[0].cx, dir = (bx < ax) ? -1 : 1;
     const sx = ax + dir * CW * .27, ex = bx - dir * CW * .27;
     const ay = fQ.py + 2, by = fQ.py + 2, my = fQ.py - 42;
-    link({ d: `M${sx} ${ay} Q${(sx + ex) / 2} ${my} ${ex} ${by}` });
+    goldLink({ d: `M${sx} ${ay} Q${(sx + ex) / 2} ${my} ${ex} ${by}` });
     heart((sx + ex) / 2, 0.25 * ay + 0.5 * my + 0.25 * by + 5);
-  } else if(wives.length > 1){
-    /* أكثر من زوجة: عارضة ذهبية واحدة أعلى البطاقات، وقلب عند كل وصلة */
+  } else if(spouseCards.length > 1){
+    /* أكثر من زوج: عارضة ذهبية واحدة أعلى البطاقات، وقلب عند كل وصلة */
     const ry = fQ.py - 15;
-    const lo = Math.min(ax, ...wives), hi = Math.max(ax, ...wives);
-    link({ d: `M${ax} ${fQ.py + 6} L${ax} ${ry} L${hi} ${ry} M${lo} ${ry} L${ax} ${ry}` });
-    wives.forEach(bx => {
-      link({ d: `M${bx} ${ry} L${bx} ${fQ.py + 6}` });
+    const lo = Math.min(ax, ...spouseCards.map(s => s.cx)), hi = Math.max(ax, ...spouseCards.map(s => s.cx));
+    goldLink({ d: `M${ax} ${fQ.py + 6} L${ax} ${ry} L${hi} ${ry} M${lo} ${ry} L${ax} ${ry}` });
+    spouseCards.forEach(({ cx: bx }) => {
+      goldLink({ d: `M${bx} ${ry} L${bx} ${fQ.py + 6}` });
       heart(bx + (ax > bx ? 13 : -13), ry + 5, 15);
     });
   }
 
-  /* أبناء كل أم من وصلتها/تحتها، ثم ذرية الأبناء */
-  M.groups.forEach((gr, gi) => {
-    const whoId = gr.wife ? gr.wife.id : miniId;
-    const q = mPos[whoId];
-    if(!q || !gr.kids.length) return;
+  /* 4) أبناء كل أم/أب من وصلته/تحته، ثم ذرية الأبناء */
+  M.groups.forEach(gr => {
+    if(!gr.kids.length) return;
+    const qx = gr.wife ? (mPos[gr.wife.id] ? mPos[gr.wife.id].px : null) : (gr.extName ? gr.px : fQ.px);
+    if(qx == null) return;
     const aud = gr.kids.filter(k => mPos[k.id]);
     if(!aud.length) return;
     const lvl = mPos[aud[0].id].lvl;
     const ry = MPY + lvl * MROW - 44;
-    const kx = aud.map(k => mPos[k.id].px + CW / 2);
-    const srcX = q.px + CW / 2;
-    line(srcX, q.py + CH, srcX, ry, gc(lvl - 1));
+    const srcX = qx + CW / 2;
+    const kx = aud.map(k => midX(mPos[k.id]));
+    line(srcX, rowY + CH, srcX, ry, gc(lvl - 1));
     line(Math.min(srcX, ...kx), ry, Math.max(srcX, ...kx), ry, gc(lvl));
-    aud.forEach(k => line(mPos[k.id].px + CW / 2, ry, mPos[k.id].px + CW / 2, mPos[k.id].py, gc(lvl)));
-    if(gr.wife) g.appendChild(el('text', { x: srcX, y: ry + 5, 'text-anchor': 'middle', 'font-size': '12',
+    aud.forEach(k => line(midX(mPos[k.id]), ry, midX(mPos[k.id]), mPos[k.id].py, gc(lvl)));
+    if(gr.wife || gr.extName) g.appendChild(el('text', { x: srcX, y: ry + 5, 'text-anchor': 'middle', 'font-size': '12',
       fill: HEART_MOM, filter: 'url(#mHeart)', class: 'heartGlyph' }, '♥'));
   });
   Object.keys(mPos).forEach(id => {
@@ -1584,16 +1705,17 @@ function renderMini(){
     if(!ch.length) return;
     const lvl = mPos[ch[0].id].lvl;
     const ry = MPY + lvl * MROW - 44;
-    const kx = ch.map(k => mPos[k.id].px + CW / 2);
-    const srcX = q.px + CW / 2;
+    const kx = ch.map(k => midX(mPos[k.id]));
+    const srcX = midX(q);
     line(srcX, q.py + CH, srcX, ry, gc(lvl - 1));
     line(Math.min(srcX, ...kx), ry, Math.max(srcX, ...kx), ry, gc(lvl));
-    ch.forEach(k => line(mPos[k.id].px + CW / 2, ry, mPos[k.id].px + CW / 2, mPos[k.id].py, gc(lvl)));
+    ch.forEach(k => line(midX(mPos[k.id]), ry, midX(mPos[k.id]), mPos[k.id].py, gc(lvl)));
   });
 
-  /* الأبوان المسجّلان بالاسم من خارج الشجرة */
+  /* 5) البطاقات المتقطعة بلا صورة: كل والد/زوج من خارج الشجرة */
   mExtra.forEach(x => {
     const node = document.createElementNS(NS, 'g');
+    node.setAttribute('class', 'mfull');
     node.setAttribute('transform', `translate(${x.px} ${x.py})`);
     node.appendChild(el('rect', { width: CW, height: CH, rx: 13, fill: 'rgba(240,225,196,.05)',
       stroke: 'rgba(240,225,196,.45)', 'stroke-width': 1.4, 'stroke-dasharray': '7 6' }));
@@ -1602,11 +1724,11 @@ function renderMini(){
     nm.textContent = x.name.length > 18 ? x.name.slice(0, 17) + '…' : x.name;
     node.appendChild(nm);
     node.appendChild(el('text', { x: CW / 2, y: CH / 2 + 16, 'text-anchor': 'middle',
-      fill: P.sub, 'font-size': '11' }, x.label));
+      fill: P.sub, 'font-size': (x.label || '').length > 22 ? '9.5' : '11' }, x.label));
     g.appendChild(node);
   });
 
-  /* البطاقات */
+  /* 6) البطاقات */
   Object.keys(mPos).forEach(id => {
     const p = byId(id), q = mPos[id];
     if(!p) return;
