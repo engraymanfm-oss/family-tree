@@ -3310,6 +3310,12 @@ function treeSVGMarkup(pxW){
   ['dim','lit','sel','focusRoot'].forEach(c => g.querySelectorAll('.' + c).forEach(el => el.classList.remove(c)));
   g.querySelectorAll('.focusBox').forEach(el => el.remove());
   g.querySelectorAll('.heartGlyph,.ringGold').forEach(el => el.removeAttribute('style'));
+  /* الصور: نكرّر href إلى xlink:href حتى تظهر في أي عارض SVG لا يقرأ href وحده */
+  const XL = 'http://www.w3.org/1999/xlink';
+  g.querySelectorAll('image').forEach(im => {
+    const h = im.getAttribute('href') || im.getAttributeNS(XL, 'href');
+    if(h) im.setAttributeNS(XL, 'xlink:href', h);
+  });
   const gMarkup = new XMLSerializer().serializeToString(g);
 
   const dark = settings.canvasBg !== 'light';
