@@ -7412,7 +7412,17 @@ function bindKin(){
 function fillKinSelects(){
   const list = people.filter(p => !p.spouseOf).slice().sort((a, b) =>
     String(a.name || '').localeCompare(String(b.name || ''), 'ar'));
-  const html = list.map(p => `<option value="${esc(p.id)}">${esc(displayName(p))}</option>`).join('');
+  /* الأسماء المكررة تُميّز باسم الأب ثم سنة الميلاد (عبدالله بن محمد مرتين) */
+  const counts = {};
+  list.forEach(p => { const n = displayName(p); counts[n] = (counts[n] || 0) + 1; });
+  const seen = {};
+  const labelOf = p => {
+    let l = personNameLabel(p, counts);
+    if(seen[l]) l = l + ' · ' + (p.birth ? String(p.birth) : 'الجيل ' + (((pos[p.id] || {}).level || 0) + 1));
+    seen[l] = true;
+    return l;
+  };
+  const html = list.map(p => `<option value="${esc(p.id)}">${esc(labelOf(p))}</option>`).join('');
   const A = $('#kinA'), B = $('#kinB');
   if(A) A.innerHTML = html;
   if(B) B.innerHTML = html;
