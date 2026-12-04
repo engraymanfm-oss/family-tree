@@ -1010,7 +1010,7 @@ function heartsOf(p){
   // قلب الأم نفسها: لأم داخل الشجرة، بلا زوج مسجّل من خارجها، ولها أبناؤها المسجّلون
   const kids = people.filter(k => k.motherId === p.id || (p.gender === 'f' && k.parentId === p.id));
   const asMother = p.gender === 'f' && inTree(p) && !outsideSpouse(p) && (
-    (inTree(partner) && partner.partnerId === p.id)
+    (inTree(partner) && partner.partnerId === p.id && !isDivorcedPair(p.id, partner.id))
     || kids.some(k => {
       if(extDad(k)) return false;                    // الأب من خارج الشجرة
       const other = k.motherId === p.id ? (k.parentId ? byId(k.parentId) : null) : (k.motherId ? byId(k.motherId) : null);
@@ -2163,7 +2163,8 @@ function renderMini(){
     /* زوج/زوجة أُضيف بـspouseOf بلا نسب في الشجرة الرئيسية ⇒ بطاقة نصية متقطعة بلا أي صورة
        (الشخص المختار نفسه يبقى ببطاقته وحلّته الذهبية · وبطاقته هذه قابلة للضغط) */
     const out = !isFocus && outsiderSpouse(p);
-    const outLabel = ((M.REL[p.id] || (p.gender === 'f' ? 'الزوجة' : 'الزوج')) + ' — من خارج الشجرة');
+    const outLabel = ((M.REL[p.id] || (p.gender === 'f' ? 'الزوجة' : 'الزوج')) + ' — من خارج الشجرة'
+      + (p.dead ? (p.gender === 'f' ? ' · رحمها الله' : ' · رحمه الله') : ''));
     const node = document.createElementNS(NS, 'g');
     node.setAttribute('class', 'node' + (out ? ' mfull' : '') + (isFocus ? ' mfocus' : '') + (p.dead ? ' dead' : ''));
     node.setAttribute('transform', `translate(${q.px} ${q.py}) scale(${MCK})`);
