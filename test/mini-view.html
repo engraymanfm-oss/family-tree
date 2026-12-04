@@ -67,7 +67,15 @@ const PEOPLE = [
 
   /* ٣) أم من خارج الشجرة لابن ذكر */
   {id:'w1', name:'سعود بن ناصر', gender:'m', birth:1940},
-  {id:'w2', name:'ناصر بن سعود', gender:'m', birth:1968, parentId:'w1', externalMotherName:'عائشة'}
+  {id:'w2', name:'ناصر بن سعود', gender:'m', birth:1968, parentId:'w1', externalMotherName:'عائشة'},
+
+  /* ٤) أبناء بلا أم مسجّلة — لاختبار تعيين الزوجة أماً تلقائياً */
+  {id:'z1', name:'ماجد بن سعد', gender:'m', birth:1970},
+  {id:'z1c', name:'سعد بن ماجد', gender:'m', birth:2000, parentId:'z1'},
+  {id:'z2', name:'خالد بن سعد', gender:'m', birth:1972},
+  {id:'z2w1', name:'منال بنت عمر', gender:'f', birth:1975, spouseOf:'z2'},
+  {id:'z2c1', name:'سارة بنت خالد', gender:'f', birth:2001, parentId:'z2', motherId:'z2w1'},
+  {id:'z2c2', name:'نورة بنت خالد', gender:'f', birth:2003, parentId:'z2'}
 ];
 
 function seed(){
@@ -260,6 +268,82 @@ async function run(){
   check(gcards.includes('g1w') && gcards.includes('a1'), 'شجرة الجد فيها زوجته وأبناؤه');
   check(gcards.includes('gp') && gcards.includes('ggp'), 'شجرة الجد فيها أبوه وجدّه فوقه');
   doc.getElementById('fbClear').click(); await wait(500);
+
+  /* ================= ٥) الزوج/الزوجة يُسجَّلان أباً/أماً تلقائياً في بطاقة الأبناء ================= */
+  line('— ٥) الأب/الأم افتراضياً من الزوج/الزوجة', 'sec');
+  if(doc.getElementById('mini').classList.contains('on')){ doc.getElementById('fbClear').click(); await wait(400); }
+  const peek = () => {
+    const sc = doc.createElement('script');
+    sc.textContent = 'window.__ppl = JSON.parse(JSON.stringify(people));';
+    doc.body.appendChild(sc);
+    return fr.contentWindow.__ppl;
+  };
+  const card = id => { fr.contentWindow.openPerson(id); return null; };
+
+  /* ٥-أ) أب له زوجة مسجّلة: حقل الأم مُعبَّأ تلقائياً، والابن الجديد يُسجَّل على أمه */
+  card('z2'); await wait(500);
+  const momSel = doc.getElementById('npMother');
+  check(!!momSel && momSel.value === 'z2w1', 'حقل الأم في «أضف علاقة» مُعبَّأ تلقائياً بأول زوجة (' + (momSel ? momSel.value : '—') + ')');
+  check(/الأم تُسجَّل تلقائياً/.test(doc.getElementById('panel').textContent), 'البطاقة تنبّه أن الأم تُسجَّل تلقائياً');
+  doc.getElementById('npName').value = 'بدر بن خالد';
+  doc.querySelector('[data-add="son"]').click(); await wait(700);
+  let ppl = peek();
+  const badr = ppl.find(x => x.name === 'بدر بن خالد');
+  check(!!badr && badr.motherId === 'z2w1' && badr.parentId === 'z2', 'الابن الجديد سُجّلت أمه تلقائياً (زوجة أبيه)');
+  check(/منال/.test(doc.getElementById('panel').textContent), 'بطاقة الابن الجديد تعرض اسم أمه');
+
+  /* ٥-ب) الأب له أكثر من زوجة: الأم تُعبَّأ بأولاهن وتبقى قابلة للتغيير */
+  card('a1'); await wait(500);
+  const momSel2 = doc.getElementById('npMother');
+  check(!!momSel2 && momSel2.value === 'a1w1', 'مع تعدد الزوجات: الأم مُعبَّأة بأول زوجة (' + (momSel2 ? momSel2.value : '—') + ')');
+  check(!!momSel2 && [...momSel2.options].some(o => o.value === 'a1w2'), 'قائمة الأم فيها بقية الزوجات — قابلة للتغيير');
+  if(momSel2){ momSel2.value = 'a1w2'; }
+  doc.getElementById('npName').value = 'تركي بن محمد';
+  doc.querySelector('[data-add="son"]').click(); await wait(700);
+  ppl = peek();
+  const turki = ppl.find(x => x.name === 'تركي بن محمد');
+  check(!!turki && turki.motherId === 'a1w2', 'اختيار أم أخرى يدوياً يُحفظ كما اختاره المستخدم');
+
+  /* ٥-ج) أم لها زوج من خارج الشجرة: حقل الأب يُعبَّأ تلقائياً ويُسجَّل في بطاقة المولود */
+  card('sid'); await wait(500);
+  const extDadInp = doc.getElementById('npExtDad');
+  check(!!extDadInp && extDadInp.value === 'فهد بن سعد', 'حقل الأب (من خارج الشجرة) مُعبَّأ تلقائياً (' + (extDadInp ? extDadInp.value : '—') + ')');
+  doc.getElementById('npName').value = 'ريم بنت فهد';
+  doc.querySelector('[data-add="daughter"]').click(); await wait(700);
+  ppl = peek();
+  const reem = ppl.find(x => x.name === 'ريم بنت فهد');
+  check(!!reem && reem.externalFatherName === 'فهد بن سعد' && reem.motherId === 'sid', 'البنت الجديدة سُجّل لها أبوها الخارجي وأمها تلقائياً');
+
+  /* ٥-د) إضافة زوجة لمن أبناؤه بلا أم: تصبح أماً لهم فوراً في البطاقة والبيانات */
+  card('z1'); await wait(500);
+  doc.getElementById('npName').value = 'هيا بنت فهد';
+  doc.querySelector('[data-add="spouse"]').click(); await wait(700);
+  ppl = peek();
+  const hya = ppl.find(x => x.name === 'هيا بنت فهد' && x.spouseOf === 'z1');
+  const z1c = ppl.find(x => x.id === 'z1c');
+  check(!!hya && !!z1c && z1c.motherId === hya.id, 'الزوجة الجديدة صارت أماً لابن زوجها الذي بلا أم');
+  card('z1c'); await wait(500);
+  check(/هيا/.test(doc.getElementById('panel').textContent), 'بطاقة الابن تعرض الزوجة الجديدة أماً له');
+
+  /* ٥-هـ) من له أم مسجّلة لا تُستبدل عند إضافة زوجة ثانية */
+  card('z2'); await wait(500);
+  doc.getElementById('npName').value = 'هند بنت سعد';
+  doc.querySelector('[data-add="spouse"]').click(); await wait(700);
+  ppl = peek();
+  const hnd = ppl.find(x => x.name === 'هند بنت سعد' && x.spouseOf === 'z2');
+  const c1b = ppl.find(x => x.id === 'z2c1'), c2b = ppl.find(x => x.id === 'z2c2');
+  check(!!hnd && c1b.motherId === 'z2w1', 'الابن الذي له أم مسجّلة احتفظ بأمه');
+  check(!!hnd && c2b.motherId === hnd.id, 'الابن الذي بلا أم أُسند للزوجة الجديدة');
+
+  /* ٥-و) الشجرة الخاصة: أبناء الزوجة الجديدة تحت وصلتها */
+  doc.getElementById('closeP').click(); await wait(400);
+  check(await openFor('z2'), 'شجرة خالد الخاصة تُفتح بعد الربط');
+  const zIds = cardsOf().map(c => c.id);
+  const c2c = at('z2c2'), hc = at(hnd.id), c1c = at('z2c1');
+  check(!!c2c && !!hc && Math.abs(c2c.x - hc.x) < 70, 'الابن بلا أم ظهر تحت بطاقة الزوجة الجديدة');
+  check(!!c1c && Math.abs(c1c.x - at('z2w1').x) < 70, 'الابن الذي له أم بقي تحت أمه');
+  check(zIds.includes('b1') === false && zIds.length >= 4, 'شجرة خالد الخاصة فيها أبناؤه وزوجتاه فقط');
+  doc.getElementById('fbClear').click(); await wait(400);
 
   line(fails ? ('انتهى: ' + fails + ' فشل') : 'انتهى: كل الفحوص نجحت', fails ? 'bad' : 'ok');
   window.__done = fails;

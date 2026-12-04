@@ -1978,8 +1978,21 @@ function openPerson(id){
   /* جذر أنثوي ليس الأم نفسها (مثل جدة مسجّل تحتها) — يبقى ظاهراً بلا تكرار */
   const extraRoot = par && par.gender === 'f' && par.id !== p.id && par.id !== (momNode ? momNode.id : null) ? par : null;
   const panel = $('#panel');
-  /* زوجات صاحب البطاقة أولاً في «أضف علاقة» — تُختار الأم تلقائياً لو كانت زوجة واحدة فقط */
-  const defaultMomId = (!female && wifeList.length === 1) ? wifeList[0].id : '';
+  /* زوجات صاحب البطاقة أولاً في «أضف علاقة» — الأم تُعبَّأ تلقائياً من أول زوجة،
+     وإن لم تكن مسجّلة فمن اسم الأم المتكرر في أبنائه — ويبقى الحقل قابلاً للتعديل */
+  const defaultMomId = (!female && wifeList.length) ? wifeList[0].id : '';
+  const freqOf = (list, pick) => {
+    const c = {};
+    list.forEach(k => { const n = pick(k); if(n && (n + '').trim()) c[n] = (c[n] || 0) + 1; });
+    return Object.keys(c).sort((a, b) => c[b] - c[a])[0] || '';
+  };
+  const defaultExtMom = (!female && !defaultMomId) ? freqOf(kids, k => k.externalMotherName) : '';
+  /* الأم: زوجها المسجّل، أو اسم الأب المتكرر في أبنائها — ليُسجَّل تلقائياً في بطاقة الابن الجديد */
+  const husList = female ? spouses.filter(s => s.gender !== 'f') : [];
+  const defaultExtDad = female ? freqOf(kids, k => {
+    const f = k.parentId && k.parentId !== p.id ? byId(k.parentId) : null;
+    return (f && f.gender !== 'f') ? '' : k.externalFatherName;
+  }) : '';
 
   panel.innerHTML = `
     <div class="pHead">
@@ -2040,9 +2053,12 @@ function openPerson(id){
         ${female ? '' : `<div class="field"><label>الأم (اختياري)</label><select id="npMother"><option value="">—</option>${motherOptionsHTML(p.id, defaultMomId, true)}</select></div>`}
         <div class="field" style="flex:0 0 120px;justify-content:flex-end"><label style="display:flex;gap:7px;align-items:center"><input type="checkbox" id="npDead" style="width:17px;height:17px"> متوفى</label></div>
       </div>
-      ${wifeList.length > 1 ? `<div class="note">له ${wifeList.length} زوجات — اختر أم الابن/البنت من القائمة فوق، أو اتركها فارغة وأضفهم من بطاقة الزوجة نفسها.</div>` : ''}
-      ${female ? '' : `<div class="row" style="margin-top:8px">
-        <div class="field"><label>أو اكتب اسم الأم (اختياري)</label><input id="npMotherName" placeholder="اسم الأم إن لم تكن في القائمة — يُعرض في البطاقة فقط"></div>
+      ${(!female && wifeList.length) ? `<div class="note">الأم تُسجَّل تلقائياً: ${displayName(wifeList[0])}${wifeList.length > 1 ? ' (أولى ' + wifeList.length + ' زوجات)' : ''} — غيّرها إن كانت أم الابن/البنت مختلفة.</div>` : ''}
+      ${female ? `
+        ${husList.length
+          ? `<div class="note">أبناؤها يُسجَّلون تلقائياً على زوجها: ${displayName(husList[0])} — لا حاجة لتسجيل الأب في كل بطاقة.</div>`
+          : `<div class="row" style="margin-top:8px"><div class="field"><label>الأب (من خارج الشجرة) — اختياري</label><input id="npExtDad" value="${defaultExtDad}" placeholder="اسم الأب — يُسجَّل في بطاقة الابن/البنت"></div></div>`}` : `<div class="row" style="margin-top:8px">
+        <div class="field"><label>أو اكتب اسم الأم (اختياري)</label><input id="npMotherName" value="${defaultExtMom}" placeholder="اسم الأم إن لم تكن في القائمة — يُسجَّل في بطاقة الابن/البنت"></div>
       </div>`}
       <div class="acts">
         <button class="btn" data-add="son">+ ابن</button>
@@ -2173,6 +2189,8 @@ function openPerson(id){
       p.work = $('#epWork').value;
       p.phone = $('#epPhone').value.trim();
       p.email = $('#epMail').value.trim();
+      /* زوج/زوجة محفوظ من نافذة التعديل: يصبح أماً/أباً لأبنائه الذين لم يُسجَّل لهم طرف آخر */
+      if(p.partnerId) fillDefaultParent(p.id, p.partnerId);
       saveP(); addLog('تعديل بيانات', p.name); editOpen = false; render(); openPerson(p.id); toast('حُفظت البيانات');
     };
     const nf = $('#epNewFather');
@@ -2245,6 +2263,36 @@ function moveKid(parentId, kidId, dir){
   toast('تغيّر الترتيب');
 }
 
+/* الزوج/الزوجة يصبح أباً/أماً افتراضياً لأبناء الطرف الآخر الذين لم يُحدَّد لهم بعد.
+   ما سجّله المستخدم (أم/أب داخل الشجرة أو بالاسم) يبقى كما هو ولا يُستبدل */
+function fillDefaultParent(personId, spouseId){
+  const p = byId(personId);
+  if(!p) return 0;
+  const list = spouseId ? [byId(spouseId)].filter(Boolean) : spousesOf(p.id);
+  const kids = people.filter(k => !k.spouseOf && k.id !== p.id && (k.parentId === p.id || k.motherId === p.id));
+  if(!kids.length || !list.length) return 0;
+  let n = 0;
+  if(p.gender === 'f'){
+    const hus = list.find(s => s.gender !== 'f');
+    if(!hus) return 0;
+    kids.forEach(k => {
+      const inTreeDad = k.parentId && k.parentId !== p.id ? byId(k.parentId) : null;
+      const hasDad = (inTreeDad && inTreeDad.gender !== 'f') || !!(k.externalFatherName || '').trim();
+      if(hasDad || (k.motherId && k.motherId !== p.id)) return;
+      k.parentId = hus.id; k.externalFatherName = null; n++;
+    });
+  } else {
+    const wife = list.find(s => s.gender === 'f');
+    if(!wife) return 0;
+    kids.forEach(k => {
+      if((k.motherId && byId(k.motherId)) || (k.externalMotherName || '').trim()) return;
+      k.motherId = wife.id; k.externalMotherName = null; n++;
+    });
+  }
+  if(n) addLog('ربط الأبناء', p.name + ' — ' + n + ' ابن/ابنة');
+  return n;
+}
+
 function addRelation(p, kind){
   const name = ($('#npName')?.value || '').trim();
   const birth = parseInt(($('#npBirth')?.value || '').trim(), 10) || null;
@@ -2258,7 +2306,11 @@ function addRelation(p, kind){
   if(!isSpouse && p.gender === 'f'){
     const partner = [p.partnerId, p.spouseOf].map(byId).filter(Boolean).find(x => !x.spouseOf);
     if(partner){ parentId = partner.id; mom = p.id; }
-    else { const out = spouseOf(p.id); if(out) extDad = out.name; }   // زوج الأم من خارج الشجرة
+    else {
+      const out = spouseOf(p.id);
+      // زوج الأم: مسجّل في الشجرة، أو مكتوب باسمه من خارجها
+      extDad = out ? out.name : ((($('#npExtDad')?.value) || '').trim() || null);
+    }
     mom = p.id;                                                       // أم البطاقة هي أم الابن/البنت دائماً
   } else if(!isSpouse && motherName){ mom = null; extMom = motherName; }
   if(!isSpouse && parentId !== p.id && !mom) mom = p.id;
@@ -2273,9 +2325,13 @@ function addRelation(p, kind){
     spouseOf: isSpouse ? p.id : null        // تعدد الزوجات: كل زوجة تُسجّل spouseOf لنفس الرجل
   };
   people.push(np); saveP();
+  /* الزوج/الزوجة الجديدة تصبح أماً/أباً تلقائياً لأبناء الطرف الآخر الذين لا أم/أب لهم بعد */
+  const linked = isSpouse ? fillDefaultParent(p.id, np.id) : 0;
+  if(linked) saveP();
   const relLabel = isSpouse ? (p.gender === 'm' ? 'زوجة' : 'زوج') : (kind === 'son' ? 'ابن' : 'بنت');
   addLog('إضافة فرد', np.name + ' — ' + relLabel + ' لـ ' + p.name);
-  render(); openPerson(np.id); toast('أُضيف ' + np.name);
+  render(); openPerson(np.id);
+  toast('أُضيف ' + np.name + (linked ? ' — رُبط ' + linked + ' ابن/ابنة' : ''));
 }
 
 /* ---------- events ---------- */
@@ -2498,9 +2554,22 @@ function syncAddFields(){
     if(motherKnown){ mom.disabled = true; }
     else {
       const keep = mom.value || '';
-      mom.innerHTML = '<option value="">—</option>' + motherPickHTML(fatherKnown, keep, '');
-      mom.value = keep;
+      /* الأم تُعبَّأ تلقائياً بأول زوجة للأب المختار — وتبقى قابلة للتغيير */
+      const defMom = (!keep && fatherKnown && par) ? (spousesOf(par.id).find(s => s.gender === 'f') || null) : null;
+      const pickId = keep || (defMom ? defMom.id : '');
+      mom.innerHTML = '<option value="">—</option>' + motherPickHTML(fatherKnown, pickId, '');
+      mom.value = pickId;
       mom.disabled = false;
+      const em = $('#fExtMother');
+      if(em && !em.value && fatherKnown && par && !defMom){
+        /* لا زوجة مسجّلة: يُقترح اسم الأم المتكرر في أبنائه */
+        const c = {};
+        people.filter(k => !k.spouseOf && k.parentId === par.id).forEach(k => {
+          const n = (k.externalMotherName || '').trim();
+          if(n) c[n] = (c[n] || 0) + 1;
+        });
+        em.value = Object.keys(c).sort((a, b) => c[b] - c[a])[0] || '';
+      }
     }
   }
   const em = $('#fExtMother'); if(em) em.disabled = motherKnown;
