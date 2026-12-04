@@ -2851,6 +2851,7 @@ function initialView(){
   if(!gateOpen()) return;
   const box = $('#canvas').getBoundingClientRect();
   if(!box.width) { setTimeout(initialView, 120); return; }
+  if(FX.orient === 'h'){ centerHorizontal(420); return; }
   if(window.innerWidth >= 900){ fit(); return; }
   const focus = people.find(p => !p.parentId && !p.spouseOf) || people[0];
   const q = focus && pos[focus.id];
@@ -7133,8 +7134,21 @@ function setOrient(o){
   settings.orient = next; saveS();
   buzz(12);
   render();
-  const t = fitTarget(); if(t) animateCam(t, 420);
+  if(next === 'h') centerHorizontal(440);
+  else { const t = fitTarget(); if(t) animateCam(t, 440); }
   toast(next === 'h' ? 'تخطيط أفقي — الجذر يمينًا والأبناء يسارًا' : 'تخطيط رأسي — الأجيال من فوق لتحت');
+}
+/* التخطيط الأفقي عريض رأسيًا: نلائم العرض ونتمركز على الجذر بدل تصغير كل الشجرة حتى تُقرأ */
+function centerHorizontal(dur){
+  const box = $('#canvas').getBoundingClientRect();
+  if(!box.width || !treeW) return;
+  const s = Math.min(box.width / treeW, 1.05);
+  const root = people.find(p => !p.parentId && !p.spouseOf) || people[0];
+  const q = root && pos[root.id];
+  const cy = q ? q.py + NH / 2 : treeH / 2;
+  const target = { s, tx: (box.width - treeW * s) / 2, ty: box.height / 2 - cy * s };
+  if(dur) animateCam(target, dur);
+  else { view.s = target.s; view.tx = target.tx; view.ty = target.ty; applyView(); }
 }
 
 /* ---------- ③ الخريطة المصغّرة ---------- */
