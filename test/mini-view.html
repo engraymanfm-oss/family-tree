@@ -69,9 +69,11 @@ function tap(el, x, y){
 
 async function run(){
   fails = 0; log.textContent = '';
+  window.onerror = (m) => { line('JS: ' + m, 'bad'); };
   seed();
   fr.src = '../index.html?mini=' + Date.now();
   await new Promise(r => fr.addEventListener('load', r, { once:true }));
+  fr.contentWindow.onerror = (m) => { fails++; line('خطأ JS داخل الشجرة: ' + m, 'bad'); };
   await wait(1700);
   const doc = fr.contentDocument, win = fr.contentWindow;
   const mini = doc.getElementById('mini');
@@ -110,7 +112,7 @@ async function run(){
   check(levels['a1'] < levels['b1'], 'الأبناء تحت الشخص');
   check(levels['b1'] < levels['c1'], 'الأحفاد تحت الأبناء');
   check(Math.abs(levels['a1'] - levels['a1w1']) < 2, 'الزوجة في صف الشخص نفسه');
-  const mx = doc.getElementById('miniTree .mroot').getAttribute('transform');
+  const mx = (doc.querySelector('#miniTree .mroot') || {}).getAttribute ? doc.querySelector('#miniTree .mroot').getAttribute('transform') : '—';
   line('كاميرا الشجرة الخاصة: ' + mx, 'muted');
 
   /* 2) ضغطة واحدة على الابن داخل الشجرة الخاصة = شجرته هو */
@@ -175,6 +177,7 @@ async function run(){
   line(fails ? ('انتهى: ' + fails + ' فشل') : 'انتهى: كل الفحوص نجحت', fails ? 'bad' : 'ok');
   window.__done = fails;
 }
+window.addEventListener('unhandledrejection', e => { line('توقف الاختبار: ' + ((e.reason && e.reason.message) || e.reason), 'bad'); });
 document.getElementById('again').onclick = run;
 run();
 </script>
