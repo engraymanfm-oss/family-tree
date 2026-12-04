@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl" data-wide>
+<html lang="ar" dir="rtl" data-wide data-card="0">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -196,7 +196,8 @@
     overflow-y:auto; padding:16px 16px calc(24px + env(safe-area-inset-bottom));
     box-shadow:16px 0 40px rgba(0,0,0,.5);
   }
-  html[dir=rtl] aside#panel{transform:translateX(-102%)}
+  html[dir=rtl] aside#panel{transform:translateX(102%)}
+  html[dir=rtl] aside#panel.on{transform:none}
   aside#panel.on{transform:none}
   .scrim{position:fixed; inset:0; background:rgba(2,6,12,.55); z-index:35; display:none}
   .scrim.on{display:block}
@@ -248,7 +249,13 @@
   @media (min-width:900px){
     aside#panel{position:sticky; top:0; transform:none!important; height:100vh; width:360px; box-shadow:none}
     .scrim{display:none!important}
-    .layout{display:grid; grid-template-columns:1fr 360px; gap:14px}
+    .layout{display:grid; grid-template-columns:minmax(0,1fr) 360px; gap:14px; align-items:start}
+    /* بلا بطاقة مفتوحة: لا تُحجز مساحة فارغة على الجانب — الشجرة تأخذ كل العرض */
+    html[data-card="0"] .layout{grid-template-columns:minmax(0,1fr)}
+    html[data-card="0"] aside#panel{display:none}
+  }
+  @media (min-width:900px) and (max-width:1180px){
+    .layout{gap:10px}
   }
 </style>
 </head>
@@ -1414,6 +1421,8 @@ function openPerson(id){
   `;
   panel.classList.add('on'); panel.setAttribute('aria-hidden','false');
   $('#scrim').classList.add('on');
+  document.documentElement.dataset.card = '1';
+  afterPanelToggle();
   if(!samePerson) panel.scrollTop = 0;
 
   $('#closeP').onclick = closePanel;
@@ -1526,7 +1535,17 @@ function closePanel(){
   $('#panel').classList.remove('on');
   $('#panel').setAttribute('aria-hidden','true');
   $('#scrim').classList.remove('on');
+  document.documentElement.dataset.card = '0';
   selected = null; render();
+  afterPanelToggle();
+}
+
+/* تغيّر عرض الخريطة عند فتح/إغلاق البطاقة على الشاشات الواسعة: أعِد ضبط الكاميرا */
+function afterPanelToggle(){
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    if(focusId) focusBranch(focusId);
+    else if(!userZoomed) fit();
+  }));
 }
 
 /* ترتيب الأبناء: ↑/↓ يبدّل الابن مع جاره، وينتقل هو وفرعه كله في الخريطة */
