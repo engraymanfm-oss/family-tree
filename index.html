@@ -117,6 +117,8 @@
     50%{ opacity:1 }
   }
   #tree .spouseLink{ animation:linkGlow 3.6s ease-in-out infinite }
+  #tree .spouseLink.quiet{ animation:none; filter:none }
+  #mini .spouseLink.quiet{ opacity:.5 }
   .node .heartGlyph{
     animation:heartGlow 2.9s ease-in-out infinite;
     transform-box:fill-box; transform-origin:center;
@@ -902,12 +904,22 @@ function render(){
     const path = document.createElementNS(NS,'path');
     path.setAttribute('d', `M${ax} ${ay} Q${mx} ${my} ${bx} ${by}`);
     path.setAttribute('fill','none');
-    path.setAttribute('stroke', HEART_SPOUSE);
-    path.setAttribute('stroke-width','1.8');
-    path.setAttribute('stroke-dasharray','5 4');
-    path.setAttribute('opacity','.95');
-    path.setAttribute('filter','url(#goldHalo)');
-    path.setAttribute('class','spouseLink');
+    /* الخط الذهبي المتقطع المتوهج + القلب فقط لمن تزوج آخر داخل الشجرة الرئيسية */
+    const bothIn = !p.spouseOf && !other.spouseOf && !outsiderSpouse(p) && !outsiderSpouse(other);
+    if(bothIn){
+      path.setAttribute('stroke', HEART_SPOUSE);
+      path.setAttribute('stroke-width','1.8');
+      path.setAttribute('stroke-dasharray','5 4');
+      path.setAttribute('opacity','.95');
+      path.setAttribute('filter','url(#goldHalo)');
+    } else {
+      path.setAttribute('stroke', pal().sub);
+      path.setAttribute('stroke-width','1.15');
+      path.setAttribute('stroke-dasharray','4 4');
+      path.setAttribute('opacity','.5');
+    }
+    path.setAttribute('class','spouseLink' + (bothIn ? ' gold' : ' quiet'));
+    path.setAttribute('data-gold', bothIn ? '1' : '0');
     g.appendChild(path);
     const heart = document.createElementNS(NS,'text');
     heart.setAttribute('class','heartGlyph');
@@ -1658,31 +1670,39 @@ function renderMini(){
   const rowY = MPY + M.rowLvl * MROW;
   const midX = q => q.px + CW / 2;
 
-  /* وصل الزوجين من خارج الشجرة: خط ذهبي متقطع + قلب ذهبي */
-  const goldLink = at => g.appendChild(el('path', Object.assign({ fill: 'none', stroke: '#F5BD02',
-    'stroke-width': 1.9, 'stroke-dasharray': '6 5', opacity: .95, filter: 'url(#mGold)',
-    class: 'spouseLink' }, at)));
+  /* القلب الذهبي ♥ لكل زوجين — والخط المتوهج المتقطع لمن تزوج داخل الشجرة */
   const heart = (x, y, size) => g.appendChild(el('text', { x, y, 'text-anchor': 'middle',
     'font-size': size || 17, fill: '#F5BD02', filter: 'url(#mHeart)', class: 'heartGlyph' }, '♥'));
 
-  /* 1) وصل الأزواج في كل جيل صاعد: الأب والأم (أحدهما من خارج الشجرة ⇒ ذهبي بقلب) */
+  /* وصل الزوجين: ذهبي متقطع متوهج لمن تزوج داخل الشجرة · وخط هادئ مع القلب الذهبي
+     إن كان أحدهما من خارجها */
+  const goldLink = at => g.appendChild(el('path', Object.assign({ fill: 'none', stroke: '#F5BD02',
+    'stroke-width': 1.9, 'stroke-dasharray': '6 5', opacity: .95, filter: 'url(#mGold)',
+    class: 'spouseLink gold', 'data-gold': '1' }, at)));
+  const quietLink = at => g.appendChild(el('path', Object.assign({ fill: 'none', stroke: '#93A9C4',
+    'stroke-width': 1.15, 'stroke-dasharray': '4 4', opacity: .5,
+    class: 'spouseLink quiet', 'data-gold': '0' }, at)));
+  const spouseLine = (goldOn, at) => goldOn ? goldLink(at) : quietLink(at);
+  /* 1) وصل الأزواج في كل جيل صاعد: الخط الذهبي المتوهج + القلب الذهبي فقط لمن تزوج آخر
+     داخل الشجرة الرئيسية · وإن كان أحدهما من خارجها (بلا نسب أو بالاسم) فخط هادئ وقلب ذهبي */
   M.anc.forEach(node => {
     const pair = node.parents || [];
     if(pair.length < 2) return;
     const a = pair[0], b = pair[1];
     if(!a.cx || !b.cx) return;
     const y = a.py + CH / 2;
-    const married = !!(a.ext || b.ext) || marriedPair(a.p, b.p) || coParents(a.p, b.p);
+    const couple = !!(a.ext || b.ext) || marriedPair(a.p, b.p) || coParents(a.p, b.p);
+    const bothIn = !a.ext && !b.ext && !outsiderSpouse(a.p) && !outsiderSpouse(b.p);
     const xa = Math.min(a.cx, b.cx) + CW / 2 - 1;
     const xb = Math.max(a.cx, b.cx) - CW / 2 + 1;
     if(xb <= xa + 2) return;
     const at = { d: `M${xa} ${y} L${xb} ${y}`, fill: 'none',
-      stroke: married ? '#F5BD02' : P.sub, 'stroke-width': married ? 1.9 : 1.3,
-      'stroke-dasharray': married ? '5 4' : '3 4', opacity: married ? .95 : .6,
-      class: 'coupleLink', 'data-married': married ? '1' : '0' };
-    if(married) at.filter = 'url(#mGold)';
+      stroke: bothIn ? '#F5BD02' : '#93A9C4', 'stroke-width': bothIn ? 1.9 : 1.15,
+      'stroke-dasharray': bothIn ? '5 4' : '4 4', opacity: bothIn ? .95 : .5,
+      class: 'coupleLink' + (bothIn ? ' gold' : ' quiet'), 'data-married': bothIn ? '1' : '0' };
+    if(bothIn) at.filter = 'url(#mGold)';
     g.appendChild(el('path', at));
-    if(married) heart((xa + xb) / 2, y + 5.5, 15);
+    if(couple) heart((xa + xb) / 2, y + 5.5, 15);
   });
 
   /* 2) خطوط النسب الصاعدة: من كل فرد إلى والديه (وأبناء الجيل نفسه إلى أبويهم) */
@@ -1705,27 +1725,29 @@ function renderMini(){
     kidsCx.forEach(kx => line(kx, ry, kx, MPY + node.lvl * MROW, gc(node.lvl)));
   });
 
-  /* 3) وصل أزواج صف الشخص: المسجّلون في الشجرة ومن هم خارجها (بطاقة متقطعة) */
+  /* 3) وصل أزواج صف الشخص: ذهبي متوهج إن كان الزوجان من داخل الشجرة، وإلا خط هادئ + قلب */
   const spouseCards = [];
   M.groups.forEach(gr => {
-    if(gr.wife && mPos[gr.wife.id]) spouseCards.push({ cx: midX(mPos[gr.wife.id]) });
-    else if(gr.extName && gr.cx != null) spouseCards.push({ cx: gr.cx });
+    if(gr.wife && mPos[gr.wife.id]) spouseCards.push({ cx: midX(mPos[gr.wife.id]), gold: !outsiderSpouse(gr.wife) });
+    else if(gr.extName && gr.cx != null) spouseCards.push({ cx: gr.cx, gold: false });
   });
   const ax = midX(fQ);
   if(spouseCards.length === 1){
-    /* زوج واحد: قوس ذهبي فوق البطاقتين */
-    const bx = spouseCards[0].cx, dir = (bx < ax) ? -1 : 1;
+    /* زوج واحد: قوس فوق البطاقتين */
+    const card = spouseCards[0];
+    const bx = card.cx, dir = (bx < ax) ? -1 : 1;
     const sx = ax + dir * CW * .27, ex = bx - dir * CW * .27;
     const ay = fQ.py + 2, by = fQ.py + 2, my = fQ.py - 42;
-    goldLink({ d: `M${sx} ${ay} Q${(sx + ex) / 2} ${my} ${ex} ${by}` });
+    spouseLine(card.gold, { d: `M${sx} ${ay} Q${(sx + ex) / 2} ${my} ${ex} ${by}` });
     heart((sx + ex) / 2, 0.25 * ay + 0.5 * my + 0.25 * by + 5);
   } else if(spouseCards.length > 1){
-    /* أكثر من زوج: عارضة ذهبية واحدة أعلى البطاقات، وقلب عند كل وصلة */
+    /* أكثر من زوج: عارضة واحدة أعلى البطاقات، وقلب عند كل وصلة */
+    const allIn = spouseCards.every(c => c.gold);
     const ry = fQ.py - 15;
     const lo = Math.min(ax, ...spouseCards.map(s => s.cx)), hi = Math.max(ax, ...spouseCards.map(s => s.cx));
-    goldLink({ d: `M${ax} ${fQ.py + 6} L${ax} ${ry} L${hi} ${ry} M${lo} ${ry} L${ax} ${ry}` });
-    spouseCards.forEach(({ cx: bx }) => {
-      goldLink({ d: `M${bx} ${ry} L${bx} ${fQ.py + 6}` });
+    spouseLine(allIn, { d: `M${ax} ${fQ.py + 6} L${ax} ${ry} L${hi} ${ry} M${lo} ${ry} L${ax} ${ry}` });
+    spouseCards.forEach(({ cx: bx, gold }) => {
+      spouseLine(gold, { d: `M${bx} ${ry} L${bx} ${fQ.py + 6}` });
       heart(bx + (ax > bx ? 13 : -13), ry + 5, 15);
     });
   }

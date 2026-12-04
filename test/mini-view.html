@@ -85,7 +85,11 @@ const PEOPLE = [
   {id:'sw1', name:'اماني بنت فهد', gender:'f', birth:1990, motherId:'sw', externalFatherName:'فهد'},
   {id:'sw2', name:'فيصل بن فهد', gender:'m', birth:1993, motherId:'sw', externalFatherName:'فهد'},
   {id:'sw3', name:'أميرة بنت فهد', gender:'f', birth:1996, motherId:'sw', externalFatherName:'فهد'},
-  {id:'sw4', name:'أبرار بنت فهد', gender:'f', birth:1998, motherId:'sw', externalFatherName:'فهد'}
+  {id:'sw4', name:'أبرار بنت فهد', gender:'f', birth:1998, motherId:'sw', externalFatherName:'فهد'},
+
+  /* ٧) زوجان كلاهما داخل الشجرة (أيمن وأبرار) — الوصل الذهبي المتوهج والقلب */
+  {id:'ay',  name:'أيمن', gender:'m', birth:1991, parentId:'b1', motherId:'b1w', partnerId:'abs'},
+  {id:'abs', name:'أبرار بنت سارة', gender:'f', birth:1993, parentId:'b2', partnerId:'ay'}
 ];
 
 function seed(){
@@ -152,7 +156,7 @@ async function run(){
   line('الشريط: ' + txt, 'muted');
   check(/^شجرة:/.test(txt.trim()) && /أفراد|فرد/.test(txt), 'نص الشريط «شجرة: [الاسم] (N أفراد)»');
   const cards = cardsOf(), ids = cards.map(c => c.id);
-  check(cards.length === 18, 'عدد بطاقات الشجرة الخاصة = 18 (' + cards.length + ')');
+  check(cards.length === 20, 'عدد بطاقات الشجرة الخاصة = 20 (' + cards.length + ')');
   check(ids.includes('g1') && ids.includes('g1w'), 'الأب والأم فوق الشخص');
   check(ids.includes('gp') && ids.includes('gpw'), 'جدّا الشخص من جهة الأب فوق الأبوين');
   check(ids.includes('ggp'), 'جدّ الأب (الجيل الرابع) ظاهر في الأعلى');
@@ -168,15 +172,16 @@ async function run(){
   check(Math.abs(at('gp').y - at('gpw').y) < 2, 'الجد والجدة في صف واحد');
   check(Math.abs(at('gp').x - at('gpw').x) > 150 && Math.abs(at('gp').x - at('gpw').x) < 230, 'الجد والجدة متجاوران');
 
-  /* الخطوط الذهبية والقلوب */
+  /* الوصلات والقلوب: الذهب المتوهج لمن تزوج داخل الشجرة فقط، والقلب الذهبي لكل زوجين */
   const sl = [...doc.querySelectorAll('#miniTree path.spouseLink')];
-  check(sl.length >= 3 && sl.every(p => p.getAttribute('stroke') === '#F5BD02'), 'خط ذهبي #F5BD02 يصل الزوجتين والخارجية (' + sl.length + ' وصل)');
+  check(sl.length >= 3, 'وصلات أزواج صف الشخص مرسومة (' + sl.length + ' وصل)');
+  check(sl.every(p => p.getAttribute('data-gold') === '0' && p.getAttribute('stroke') !== '#F5BD02'), 'كل أزواج هذا الفرع من الخارج ⇒ وصلات هادئة بلا ذهب متوهج');
   const couple = [...doc.querySelectorAll('#miniTree path.coupleLink')];
   const goldCouple = couple.filter(p => p.getAttribute('data-married') === '1');
-  check(goldCouple.length >= 2, 'خطوط زواج ذهبية للأبوين والأجداد (' + goldCouple.length + ')');
-  check(goldCouple.every(p => p.getAttribute('stroke') === '#F5BD02'), 'كل خط زواج ذهبي بلون #F5BD02');
+  check(couple.length >= 2, 'وصلات الأبوين والأجداد مرسومة (' + couple.length + ')');
+  check(goldCouple.length === 0, 'لا خط ذهبي متوهج في صف الأجداد (أحد الزوجين من خارج الشجرة) (' + goldCouple.length + ')');
   const hearts = [...doc.querySelectorAll('#miniTree text.heartGlyph')];
-  check(hearts.length >= goldCouple.length, 'قلب ذهبي ♥ عند كل خط زواج (' + hearts.length + ' قلب)');
+  check(hearts.length >= couple.length, 'قلب ذهبي ♥ عند كل زوجين (' + hearts.length + ' قلب)');
   check(hearts.every(h => h.getAttribute('fill') === '#F5BD02' || h.getAttribute('fill') === '#EA6676'), 'القلوب بالذهبي أو الكورال فقط');
 
   /* البطاقات المتقطعة: بلا صورة ولا دائرة */
@@ -236,9 +241,9 @@ async function run(){
   check(!!mnrE && mnrE.circles === 0 && /الجدة/.test(mnrE.label), 'الجدة «منيرة» (spouseOf) بلا صورة ببطاقة متقطعة: ' + (mnrE ? mnrE.label : '—'));
   check(!!fahd && Math.abs(fahd.y - sid.y) < 2, 'بطاقة فهد بجانب سيادة في صف الأبوين');
   check(!!fahd && fahd.circles === 0 && !!fahd.dash, 'بطاقة فهد بلا صورة وبإطار متقطع');
-  const couple2 = [...doc.querySelectorAll('#miniTree path.coupleLink')].filter(p => p.getAttribute('data-married') === '1');
-  check(couple2.length >= 2, 'خط زواج ذهبي بين سيادة وفهد وبين أبيها وأمها (' + couple2.length + ')');
-  check(couple2.every(p => p.getAttribute('stroke') === '#F5BD02'), 'لون خطوط الزواج #F5BD02');
+  const couple2 = [...doc.querySelectorAll('#miniTree path.coupleLink')];
+  check(couple2.length >= 2 && couple2.every(p => p.getAttribute('data-married') === '0'), 'وصلات سيادة وفهد وأبيها وأمها هادئة — الذهب للقلوب فقط (' + couple2.length + ')');
+  check(couple2.every(p => p.getAttribute('stroke') !== '#F5BD02'), 'لا خط ذهبي متوهج لأن أحد الزوجين من خارج الشجرة');
   const mx = ext2.find(e => /ماجد/.test(e.name));
   check(!!mx && /الزوج/.test(mx.label), 'زوج ابرار «ماجد» من خارج الشجرة بصفة «الزوج»');
   check(!!mx && Math.abs(mx.y - abr.y) < 2 && mx.circles === 0, 'بطاقة الزوج الخارجي في صفها وبلا صورة');
@@ -254,8 +259,8 @@ async function run(){
   check(!!aisha && aisha.circles === 0 && !!aisha.dash, 'بطاقة الأم الخارجية بلا صورة وبإطار متقطع');
   const w1 = c3.find(c => c.id === 'w1'), w2 = c3.find(c => c.id === 'w2');
   check(!!aisha && Math.abs(aisha.y - w1.y) < 2 && !!w1 && w1.y < w2.y, 'بطاقة الأم الخارجية بصف الأب فوق ناصر');
-  const couple3 = [...doc.querySelectorAll('#miniTree path.coupleLink')].filter(p => p.getAttribute('data-married') === '1');
-  check(couple3.length === 1 && couple3[0].getAttribute('stroke') === '#F5BD02', 'خط ذهبي واحد بين عائشة وسعود');
+  const couple3 = [...doc.querySelectorAll('#miniTree path.coupleLink')];
+  check(couple3.length === 1 && couple3[0].getAttribute('data-married') === '0', 'وصل هادئ واحد بين عائشة وسعود (لا ذهب متوهج)');
   const h3 = [...doc.querySelectorAll('#miniTree text.heartGlyph')].filter(h => h.getAttribute('fill') === '#F5BD02');
   check(h3.length >= 1, 'قلب ذهبي بين الأم الخارجية والأب');
 
@@ -279,7 +284,7 @@ async function run(){
   const fcx = fcard ? fcard.x : 0;
   check(!!fcard && fcx > Math.min(...kids6.map(k => k.x)) - 1 && fcx < Math.max(...kids6.map(k => k.x)) + 1, 'بطاقة فهد الواحدة في منتصف أبنائه');
   const sl6 = [...doc.querySelectorAll('#miniTree path.spouseLink')];
-  check(sl6.length >= 1 && sl6.every(p => p.getAttribute('stroke') === '#F5BD02'), 'خط ذهبي يصل فهد بسيادة (' + sl6.length + ')');
+  check(sl6.length >= 1 && sl6.every(p => p.getAttribute('data-gold') === '0'), 'وصل فهد وسيادة هادئ بلا ذهب متوهج (' + sl6.length + ')');
   const h6 = [...doc.querySelectorAll('#miniTree text.heartGlyph')].filter(h => h.getAttribute('fill') === '#F5BD02');
   check(h6.length >= 1, 'قلب ذهبي بين سيادة وفهد');
   /* الضغط على البطاقة المتقطعة يفتح بطاقة صاحبها الحقيقي */
@@ -288,6 +293,27 @@ async function run(){
   const fPanel = (doc.querySelector('#panel h2') || {}).textContent || '';
   check(/فهد/.test(fPanel), 'البطاقة المفتوحة هي فهد: ' + fPanel);
   doc.getElementById('closeP').click(); await wait(500);
+
+  /* ================= ٧) زوجان من داخل الشجرة: وصل ذهبي متوهج ================= */
+  line('— ٧) أيمن وأبرار: زوجان كلاهما من داخل الشجرة', 'sec');
+  if(doc.getElementById('mini').classList.contains('on')){ doc.getElementById('fbClear').click(); await wait(500); }
+  const mtree = () => [...doc.querySelectorAll('#tree path.spouseLink')];
+  const mGold = mtree().filter(p => p.getAttribute('data-gold') === '1');
+  check(mGold.length >= 1, 'الشجرة الرئيسية: وصل ذهبي بين أيمن وأبرار (' + mGold.length + ' من ' + mtree().length + ')');
+  check(mGold.every(p => p.getAttribute('stroke') === '#F5BD02' && !!p.getAttribute('filter')), 'الوصل الذهبي في الشجرة الرئيسية #F5BD02 ومتوهج');
+  check(mtree().every(p => (p.getAttribute('data-gold') === '1') === (p.getAttribute('stroke') === '#F5BD02')), 'الشجرة الرئيسية: الذهب فقط لمن تزوج داخل الشجرة');
+  check(await openFor('ay'), 'شجرة أيمن الخاصة ظهرت');
+  const gold7 = [...doc.querySelectorAll('#miniTree path.spouseLink[data-gold="1"]')];
+  check(gold7.length === 1, 'وصل ذهبي متوهج واحد بين أيمن وأبرار (' + gold7.length + ')');
+  check(!!gold7[0] && gold7[0].getAttribute('stroke') === '#F5BD02' && /mGold/.test(gold7[0].getAttribute('filter') || ''), 'الوصل باللون #F5BD02 وبفلتر التوهج');
+  const quiet7 = [...doc.querySelectorAll('#miniTree path.spouseLink[data-gold="0"]')];
+  check(quiet7.length === 0, 'لا وصل هادئ في صف الزوجين — كلاهما داخل الشجرة');
+  const cpl7 = [...doc.querySelectorAll('#miniTree path.coupleLink')];
+  check(cpl7.length >= 1 && cpl7.every(p => p.getAttribute('data-married') === '0'), 'وصل أبويه (أمه من خارج الشجرة) هادئ بلا توهج (' + cpl7.length + ')');
+  check(cpl7.every(p => p.getAttribute('stroke') !== '#F5BD02'), 'لا خط ذهبي في وصل الأبوين');
+  const hearts7 = [...doc.querySelectorAll('#miniTree text.heartGlyph')].filter(h => h.getAttribute('fill') === '#F5BD02');
+  check(hearts7.length >= 2, 'قلب ذهبي بين أيمن وأبرار وبين أبويه (' + hearts7.length + ' قلب)');
+  if(doc.getElementById('mini').classList.contains('on')){ doc.getElementById('fbClear').click(); await wait(500); }
   if(doc.getElementById('mini').classList.contains('on')){ doc.getElementById('fbClear').click(); await wait(600); }
 
   /* ================= ٤) بقية سلوك الشجرة الخاصة ================= */
