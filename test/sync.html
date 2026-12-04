@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>اختبار المزامنة السحابية بين تخزينين</title>
+<style>
+  body{margin:0;background:#0b1018;color:#e8eef7;font-family:Tahoma,system-ui,sans-serif;display:flex;gap:14px;align-items:flex-start;padding:12px}
+  iframe{border:1px solid #2a3c56;border-radius:10px;background:#000;width:430px;height:820px}
+  #out{white-space:pre-wrap;background:#0f1a2b;border:1px solid #24374f;border-radius:10px;padding:10px;font:12px/1.7 monospace;flex:1;max-height:820px;overflow:auto}
+</style>
+</head>
+<body>
+<iframe id="fr"></iframe>
+<div id="out">جارٍ…</div>
+<script>
+const P = new URLSearchParams(location.search);
+const MODE = P.get('mode') || 'push';
+const WS = P.get('ws') || 'sync-test';
+const URL_ = P.get('url') || 'https://gyufbddujnllmmahysdz.supabase.co';
+const KEY = P.get('key') || 'sb_publishable_8s14niKbonh-czes1Ey4tQ_Cbyg4x5d';
+const fr = document.getElementById('fr');
+const out = document.getElementById('out');
+const R = [];
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const W = () => fr.contentWindow;
+const q = s => W().document.querySelector(s);
+function E(expr){ try { return W().eval(expr); } catch(e){ return '__ERR__:' + e.message; } }
+function ok(n, c, x){ R.push((c ? 'PASS' : 'FAIL') + ' | ' + n + (x ? ' | ' + x : '')); out.textContent = R.join('\n'); fetch('/report', {method:'POST', body:R.join('\n'), keepalive:true}); }
+async function poll(fn, ms = 20000){
+  const t0 = Date.now();
+  while(Date.now() - t0 < ms){
+    let v = false; try { v = fn(); } catch(e){ v = false; }
+    if(v) return true;
+    await sleep(150);
+  }
+  return false;
+}
+function nextLoad(){ return new Promise(res => { fr.addEventListener('load', function h(){ fr.removeEventListener('load', h); res(); }); }); }
+async function loadApp(){
+  const p = nextLoad();
+  fr.src = '/index.html?t=' + Date.now();
+  await p; await sleep(600);
+}
+
+(async () => {
+  localStorage.clear(); sessionStorage.clear();
+  localStorage.setItem('ft:cloud:v1', JSON.stringify({ url: URL_, key: KEY, workspace: WS, enabled: true }));
+  await loadApp();
+
+  if (MODE === 'push') {
+    ok('الإعداد السحابي مقروء داخل التطبيق', E('cloudOn()') === true, String(E('cloudWs()')));
+    ok('المزامنة مفعّلة والمساحة صحيحة', E('cloudWs()') === WS);
+    /* إنشاء حساب المالك + شجرة «آل مجلد» + فرد */
+    await W().eval(`(async () => {
+      const salt = randomSalt();
+      AUTH.owner = { name: 'The ∞ Engineer', salt, hash: await hashPassword('sync1234', salt), setAt: Date.now() };
+      saveAuth();
+      SESS = { role:'owner', name: AUTH.owner.name, pid:null, treeId:null, at: Date.now() };
+      saveSess(); applyAuthChrome(); hideAuth();
+      trees = [{ id: 'tsync', name: 'آل مجلد', made: Date.now() }];
+      localStorage.setItem(TREES_KEY, JSON.stringify(trees));
+      localStorage.setItem(CUR_KEY, 'tsync');
+      localStorage.setItem(TREE_PREFIX + 'tsync', JSON.stringify({
+        people: [{ id:'p1', name:'عبدالله بن محمد', gender:'m', birth:1938, parentId:null }],
+        events: [], log: [], settings: blankSettings()
+      }));
+      location.reload();
+    })()`);
+    await sleep(1500);
+    await poll(() => E('trees.length') === 1 && E("trees[0].name") === 'آل مجلد', 6000);
+    ok('الشجرة المحلية أُنشئت', E("trees[0] && trees[0].name") === 'آل مجلد', String(E('JSON.stringify(trees)')));
+    const pushed = await poll(() => Number(E('SYNC.uploadAt') || 0) > 0, 30000);
+    ok('الرفع التلقائي إلى Supabase تمّ', pushed, String(E('JSON.stringify({ok:SYNC.ok,msg:SYNC.msg,up:SYNC.uploadAt,dirty:SYNC.dirty})')));
+    ok('الحالة تظهر «آخر مزامنة»', pushed && String(q('#sbStatus').textContent).indexOf('آخر مزامنة') > -1, String(q('#sbStatus') && q('#sbStatus').textContent));
+  }
+
+  if (MODE === 'pull') {
+    /* جهاز جديد: لا شيء محليًا؛ ينتظر الجلب التلقائي عند الفتح */
+    const arrived = await poll(() => E("trees.length") === 1 && E("trees[0].name") === 'آل مجلد', 30000);
+    ok('الجلب التلقائي عند الفتح نزّل الشجرة', arrived, String(E('JSON.stringify(trees)')));
+    ok('حساب المالك نزل مع النسخة', E("AUTH.owner && AUTH.owner.name") === 'The ∞ Engineer', String(E('AUTH.owner && AUTH.owner.name')));
+    ok('بصمة كلمة المرور نزلت', /^sha256:/.test(String(E('AUTH.owner && AUTH.owner.hash'))));
+    const people = E("JSON.parse(localStorage.getItem('ft:tree:tsync')||'{}').people || []");
+    ok('أفراد الشجرة نزلوا', Array.isArray(people) && people.length === 1 && people[0].name === 'عبدالله بن محمد', JSON.stringify(people).slice(0, 90));
+    /* الدخول بحساب المالك القادم من السحابة */
+    const shown = await poll(() => q('#authScr') && q('#authScr').classList.contains('on'), 5000);
+    ok('شاشة الدخول ظاهرة على الجهاز الجديد', shown);
+    q('#lgName').value = 'The ∞ Engineer';
+    q('#lgPass').value = 'sync1234';
+    q('#lgGo').click();
+    const logged = await poll(() => E('SESS && SESS.role') === 'owner', 8000);
+    ok('الدخول بكلمة المرور القادمة من السحابة ينجح', logged);
+    ok('الدور مالك بعد الدخول', E('myRole()') === 'super');
+  }
+
+  const fails = R.filter(x => x.indexOf('FAIL') === 0).length;
+  R.push('', '== ' + MODE + ': ' + (R.length - fails - 1) + ' ناجح · ' + fails + ' فاشل ==');
+  out.textContent = R.join('\n');
+  fetch('/report', {method:'POST', body: R.join('\n'), keepalive:true});
+  const d = document.createElement('div'); d.id = 'done'; d.textContent = 'DONE ' + fails; document.body.appendChild(d);
+})().catch(e => {
+  R.push('FAIL | انقطع: ' + e.message);
+  out.textContent = R.join('\n');
+  fetch('/report', {method:'POST', body: R.join('\n'), keepalive:true});
+});
+</script>
+</body>
+</html>

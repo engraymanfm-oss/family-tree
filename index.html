@@ -419,6 +419,82 @@
   }
   .expFmts .fmt.on{border-color:#E9D9B4; background:linear-gradient(180deg,#F3E6CC,#D9C49A); color:#20180A}
   .expHint{margin-top:8px; font-size:11px; color:var(--dim); line-height:1.5; min-height:2.9em; text-align:start}
+
+  /* ---------- شارة الحساب في الشريط العلوي ---------- */
+  .acctChip{width:auto; max-width:200px; gap:7px; padding:3px 10px 3px 4px; border-radius:999px; color:var(--cream);
+    border-color:rgba(240,225,196,.36); background:linear-gradient(180deg, rgba(11,60,122,.6), rgba(4,18,34,.78));
+    box-shadow:0 0 14px rgba(240,225,196,.10)}
+  .acctChip:hover{background:linear-gradient(180deg, rgba(11,60,122,.85), rgba(4,18,34,.9))}
+  .acctChip.guest{color:var(--dim); border-color:var(--line); box-shadow:none}
+  .acctAv{width:27px; height:27px; flex:0 0 auto; border-radius:50%; display:grid; place-items:center; font-size:13px; font-weight:700;
+    color:#20180A; background:linear-gradient(180deg,#F3E6CC,#D9C49A); box-shadow:0 0 10px rgba(240,225,196,.3); line-height:1}
+  .acctChip.guest .acctAv{background:rgba(147,169,196,.16); color:var(--dim); box-shadow:none}
+  .acctTxt{display:flex; flex-direction:column; align-items:flex-start; line-height:1.2; min-width:0; overflow:hidden}
+  .acctTxt b{font-size:11.5px; font-weight:700; color:var(--gold); max-width:126px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+  .acctChip.guest .acctTxt b{color:var(--cream)}
+  .acctTxt i{font-style:normal; font-size:9.5px; color:var(--dim); max-width:126px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+  @media (max-width:560px){ .acctTxt{display:none} .acctChip{padding:0; width:36px; height:36px; justify-content:center; flex:0 0 auto} .acctAv{width:22px; height:22px; font-size:11px} }
+
+  /* ---------- شاشة تسجيل الدخول ---------- */
+  .authScr{position:fixed; inset:0; z-index:90; display:none; padding:20px 16px calc(26px + env(safe-area-inset-bottom)); overflow-y:auto;
+    background:
+      radial-gradient(780px 470px at 50% -14%, rgba(240,225,196,.15), transparent 62%),
+      radial-gradient(920px 640px at 88% 112%, rgba(11,60,122,.62), transparent 66%),
+      radial-gradient(620px 380px at 6% 4%, rgba(56,117,176,.22), transparent 70%),
+      linear-gradient(180deg,#050a12,#02040a 72%)}
+  .authScr.on{display:block}
+  .authCard{max-width:396px; margin:6vh auto 0; border:1px solid rgba(240,225,196,.22); border-radius:22px; padding:22px 20px 16px;
+    background:linear-gradient(180deg, rgba(7,24,46,.97), rgba(3,9,17,.98));
+    box-shadow:0 30px 80px rgba(0,0,0,.66), 0 0 0 1px rgba(127,178,229,.08) inset; position:relative; animation:modalIn .3s ease}
+  .authLogo{display:block; width:78px; height:47px; margin:0 auto 4px; filter:drop-shadow(0 0 16px rgba(127,178,229,.6))}
+  .authTitle{text-align:center; font-size:17px; color:var(--gold); margin:6px 0 3px; letter-spacing:.2px}
+  .authSub{text-align:center; font-size:11.5px; color:var(--dim); margin:0 0 16px; line-height:1.65; min-height:1.6em}
+  .authName{text-align:center; font-size:12px; color:var(--bright); letter-spacing:.4px; margin:0 0 14px; font-weight:600}
+  .authCard .field{margin-bottom:10px}
+  .authCard .field input{padding:11px 12px; font-size:14px}
+  .authBtn{width:100%; justify-content:center; padding:12px; font-size:14px; margin-top:4px; font-weight:700}
+  .authErr{display:none; font-size:11.5px; color:#F0A8A8; background:rgba(230,120,120,.10); border:1px solid rgba(230,120,120,.3);
+    border-radius:10px; padding:7px 10px; margin:0 0 10px; line-height:1.6}
+  .authErr.on{display:block}
+  .authAlt{display:flex; align-items:center; justify-content:center; gap:8px; flex-wrap:wrap; margin-top:14px; padding-top:12px; border-top:1px dashed rgba(127,178,229,.18)}
+  .authLink{background:none; border:0; color:var(--bright); font-size:11.5px; cursor:pointer; padding:4px 2px; text-decoration:underline; text-underline-offset:3px; font-family:inherit}
+  .authLink:hover{color:var(--gold)}
+  .authHint{font-size:10.5px; color:#7D8FA8; text-align:center; margin-top:10px; line-height:1.7}
+  .authFoot{display:flex; align-items:center; justify-content:center; gap:6px; margin-top:14px; font-size:10px; color:#5F7189}
+  .authFoot b{color:#8FA6C2; font-weight:600; letter-spacing:.3px}
+  @media (max-height:620px){ .authCard{margin-top:12px} .authLogo{width:62px; height:38px} }
+
+  /* ---------- نافذة حسابي ---------- */
+  .accCard{display:flex; align-items:center; gap:12px; padding:12px; border-radius:14px; border:1px solid var(--line2);
+    background:linear-gradient(180deg, rgba(11,60,122,.34), rgba(4,18,34,.5)); margin-bottom:12px}
+  .accCard .acctAv{width:46px; height:46px; font-size:20px}
+  .accCard .aMain{min-width:0; flex:1}
+  .accCard b{font-size:15px; color:var(--cream); display:block; overflow:hidden; text-overflow:ellipsis}
+  .accCard .meta{font-size:11.5px; color:var(--dim); margin-top:3px}
+  .accRow{display:flex; gap:8px; align-items:center; flex-wrap:wrap; padding:9px 0; border-bottom:1px dashed rgba(127,178,229,.16)}
+  .accRow:last-child{border-bottom:0}
+  .accRow .aMain{flex:1 1 150px; min-width:0}
+  .accRow b{font-size:12.5px; color:var(--txt); display:block; overflow:hidden; text-overflow:ellipsis}
+  .accRow .meta{font-size:10.5px; color:var(--dim); margin-top:2px}
+  .accForm{margin-top:8px; padding:10px; border-radius:11px; border:1px solid var(--line); background:rgba(2,10,20,.55); width:100%}
+  .accForm .row{margin-bottom:8px}
+  .stLine{display:flex; align-items:center; gap:8px; font-size:11.5px; color:var(--dim); margin-top:10px; line-height:1.5}
+  .stDot{width:8px; height:8px; border-radius:50%; background:#6C82A0; flex:0 0 auto; box-shadow:0 0 0 3px rgba(108,130,160,.12)}
+  .stDot.ok{background:#6FE0C4; box-shadow:0 0 0 3px rgba(111,224,196,.16)}
+  .stDot.bad{background:#E6A0A0; box-shadow:0 0 0 3px rgba(230,160,160,.16)}
+  .swRow{display:flex; align-items:center; justify-content:space-between; gap:12px; padding:9px 0; border-bottom:1px dashed rgba(127,178,229,.14)}
+  .swRow:last-of-type{border-bottom:0}
+  .swRow .swTxt{font-size:12.5px; color:var(--cream); min-width:0}
+  .swRow .swTxt small{display:block; font-size:10.5px; color:var(--dim); margin-top:2px; line-height:1.5}
+  .sw{position:relative; width:42px; height:24px; flex:0 0 auto; border-radius:999px; border:1px solid var(--line2);
+    background:rgba(2,10,20,.85); cursor:pointer; padding:0}
+  .sw::after{content:''; position:absolute; top:2px; inset-inline-start:2px; width:18px; height:18px; border-radius:50%;
+    background:#8FA6C2; transition:transform .18s ease, background .18s ease}
+  .sw.on{background:linear-gradient(180deg, rgba(240,225,196,.9), rgba(217,196,154,.9)); border-color:#E9D9B4}
+  .sw.on::after{background:#20180A; transform:translateX(-18px)}
+  html[dir=ltr] .sw.on::after{transform:translateX(18px)}
+  .badge.owner{background:rgba(240,225,196,.22); color:#F7ECD2; border-color:rgba(240,225,196,.55)}
+  .authNeed{font-size:11.5px; color:#C6D4E6; line-height:1.7}
 </style>
 </head>
 <body>
@@ -449,6 +525,10 @@
       <circle cx="12" cy="10.2" r="1.5" fill="currentColor" stroke="none"/>
       <path d="M12 11.7v3"/>
     </svg>
+  </button>
+  <button class="btn acctChip guest" id="acctBtn" title="حسابي" aria-haspopup="dialog" aria-label="حسابي">
+    <span class="acctAv" id="acctAv" aria-hidden="true">ز</span>
+    <span class="acctTxt"><b id="acctName">زائر</b><i id="acctRole">مشاهدة فقط</i></span>
   </button>
 </header>
 
@@ -666,7 +746,9 @@
     </div>
 
     <div class="adminTabs" role="tablist">
-      <button data-atab="perm" class="on" role="tab" aria-selected="true">الصلاحيات والمستخدمون</button>
+      <button data-atab="perm" class="on" role="tab" aria-selected="true">الصلاحيات</button>
+      <button data-atab="accounts" role="tab" aria-selected="false">الحسابات</button>
+      <button data-atab="cloud" role="tab" aria-selected="false">المزامنة</button>
       <button data-atab="logs" role="tab" aria-selected="false">السجلات <span class="cnt" id="logCount">0</span></button>
     </div>
 
@@ -701,7 +783,7 @@
             </button>
           </div>
         </div>
-        <div class="note" id="apPassNote">تُحفظ كلمة المرور مشفّرة SHA-256 مع معرّف الشخص داخل بيانات الشجرة، وجاهزة للربط بتسجيل الدخول لاحقًا.</div>
+        <div class="note" id="apPassNote">تُحفظ كلمة المرور بصمة SHA-256 مع ملح عشوائي داخل بيانات الشجرة، وهي مفتاح دخول الفرد باسمه في الشجرة.</div>
         <div class="apCurrent" id="apCurrent"></div>
         <div class="acts">
           <button class="btn gold" id="apSave">حفظ الصلاحية</button>
@@ -715,14 +797,66 @@
       </div>
 
       <div class="adminSec">
-        <h4>الدور التجريبي (للمعاينة)</h4>
-        <select id="roleBox" class="roleBox wide" title="الدور — للعرض التجريبي">
-          <option value="super">أدمن عام</option>
-          <option value="admin">أدمن</option>
-          <option value="editor">محرر</option>
-          <option value="viewer">مشاهدة</option>
-        </select>
-        <div class="note">يبدّل واجهة العرض فقط (ما يُسمح به التعديل) ولا يمنح صلاحية حقيقية لأي فرد.</div>
+        <h4>الدور الحالي</h4>
+        <div class="authNeed" id="apMyRole">—</div>
+        <div class="note">الدور مأخوذ من الحساب المسجّل الآن. لتغيير صلاحية أحد أفراد الشجرة اختره من الأعلى وأعطه صلاحية وكلمة مرور، ثم يسجّل الدخول بها.</div>
+      </div>
+    </div>
+
+    <div class="adminPane" id="apAccounts" role="tabpanel">
+      <div class="adminSec" id="ownerSec">
+        <h4>حساب المالك <span class="cnt">The ∞ Engineer</span></h4>
+        <div id="ownerBody"></div>
+      </div>
+      <div class="adminSec" id="myAccSec" style="display:none">
+        <h4>حسابي</h4>
+        <div id="myAccBody"></div>
+      </div>
+      <div class="adminSec">
+        <h4>حسابات الأعضاء <span class="cnt" id="accCount">0</span></h4>
+        <div id="accList"></div>
+        <div class="note">لكل فرد صلاحية من لوحة الأدمن: اسمه في الشجرة يصبح اسم حسابه، وكلمة المرور التي تضبطها هنا هي مفتاح دخوله.</div>
+        <div class="acts"><button class="btn ghost" id="accToPerm">إضافة صلاحية وكلمة مرور لفرد</button></div>
+      </div>
+      <div class="adminSec" id="loginCfgSec">
+        <h4>إعدادات شاشة تسجيل الدخول</h4>
+        <div class="field" style="margin-bottom:8px"><label>العنوان</label><input id="cfgTitle" maxlength="48" placeholder="أهلاً بعودتك"></div>
+        <div class="field" style="margin-bottom:8px"><label>النص التوضيحي</label><input id="cfgSub" maxlength="96" placeholder="سجّل الدخول بحسابك للوصول إلى شجرة العائلة"></div>
+        <div class="swRow">
+          <div class="swTxt">السماح بالمتابعة كمشاهد<small>زر أسفل الشاشة لتصفح الشجرة بقراءة فقط بدون حساب</small></div>
+          <button class="sw" id="cfgGuest" role="switch" aria-checked="true" aria-label="السماح بالمتابعة كمشاهد"></button>
+        </div>
+        <div class="swRow">
+          <div class="swTxt">إظهار أسماء الحسابات في حقل الدخول<small>اقتراحات أسماء من لديهم حسابات فقط، بلا كلمات مرور</small></div>
+          <button class="sw" id="cfgList" role="switch" aria-checked="true" aria-label="إظهار أسماء الحسابات"></button>
+        </div>
+        <div class="acts">
+          <button class="btn gold" id="cfgSave">حفظ الإعدادات</button>
+          <button class="btn ghost" id="cfgPreview">معاينة الشاشة</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="adminPane" id="apCloud" role="tabpanel">
+      <div class="adminSec">
+        <h4>Supabase — المزامنة السحابية</h4>
+        <div class="swRow">
+          <div class="swTxt">تشغيل المزامنة السحابية<small>رفع أي تغيير تلقائيًا، وجلب أحدث نسخة عند فتح التطبيق أو تسجيل الدخول</small></div>
+          <button class="sw on" id="sbOn" role="switch" aria-checked="true" aria-label="تشغيل المزامنة السحابية"></button>
+        </div>
+        <div class="field" style="margin-bottom:8px"><label>Supabase Project URL</label>
+          <input id="sbUrl" dir="ltr" autocomplete="off" spellcheck="false" placeholder="https://xxxxx.supabase.co"></div>
+        <div class="field" style="margin-bottom:8px"><label>Publishable / Anon Key</label>
+          <input id="sbKey" dir="ltr" autocomplete="off" spellcheck="false" placeholder="sb_publishable_…"></div>
+        <div class="field" style="margin-bottom:8px"><label>معرّف مساحة العمل (workspace_key)</label>
+          <input id="sbWs" dir="ltr" autocomplete="off" spellcheck="false" placeholder="the-infinity-engineer"></div>
+        <div class="acts" style="margin-top:10px">
+          <button class="btn gold" id="sbSave">حفظ واختبار الاتصال</button>
+          <button class="btn" id="sbNow">مزامنة الآن</button>
+          <button class="btn ghost" id="sbDef">استعادة الافتراضي</button>
+        </div>
+        <div class="stLine"><i class="stDot" id="sbDot"></i><span id="sbStatus">لم تُضبط بعد</span></div>
+        <div class="note" id="sbNote">يُرفع إلى جدول <b>family_workspaces</b> كل الأشجار وأفرادها ومناسباتها وصلاحياتها وكلمات مرورها وبصمة حساب المالك وإعدادات الشاشة، في صف واحد يحمل معرّف مساحة العمل. وبفتح التطبيق على جهاز آخر بنفس المعرّف ينزل كل شيء تلقائيًا.</div>
       </div>
     </div>
 
@@ -734,6 +868,60 @@
     </div>
   </div>
 </div>
+<div class="authScr on" id="authScr" role="dialog" aria-modal="true" aria-labelledby="authTitle" aria-hidden="false">
+  <div class="authCard">
+    <svg class="authLogo" viewBox="0 0 200 120" aria-hidden="true">
+      <defs>
+        <linearGradient id="authG" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#9FCBFF"/><stop offset=".5" stop-color="#3875B0"/><stop offset="1" stop-color="#F0E1C4"/>
+        </linearGradient>
+      </defs>
+      <path d="M100 60 C100 18 160 18 160 60 C160 102 100 102 100 60 C100 18 40 18 40 60 C40 102 100 102 100 60 Z"
+            fill="none" stroke="url(#authG)" stroke-width="9" stroke-linecap="round"/>
+    </svg>
+    <div class="authName">The ∞ Engineer</div>
+    <h2 class="authTitle" id="authTitle">أهلاً بعودتك</h2>
+    <p class="authSub" id="authSub">سجّل الدخول بحسابك للوصول إلى شجرة العائلة</p>
+    <div class="authErr" id="lgErr"></div>
+    <div class="field">
+      <label for="lgName">اسم الحساب</label>
+      <input id="lgName" list="lgList" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="The ∞ Engineer أو اسمك في الشجرة">
+      <datalist id="lgList"></datalist>
+    </div>
+    <div class="field">
+      <label for="lgPass">كلمة المرور</label>
+      <div class="passRow">
+        <input id="lgPass" type="password" autocomplete="current-password" placeholder="••••••••">
+        <button class="btn ghost" id="lgEye" type="button" aria-label="إظهار كلمة المرور">
+          <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M2.6 12s3.5-6 9.4-6 9.4 6 9.4 6-3.5 6-9.4 6S2.6 12 2.6 12Z"/><circle cx="12" cy="12" r="2.5"/></svg>
+        </button>
+      </div>
+    </div>
+    <button class="btn gold authBtn" id="lgGo">تسجيل الدخول</button>
+    <div class="authAlt">
+      <button class="authLink" id="lgGuest">متابعة كمشاهد</button>
+      <button class="authLink" id="lgBoot" style="display:none">إعداد حساب المالك</button>
+    </div>
+    <div class="authHint" id="lgHint"></div>
+    <div class="authFoot"><span>شجرة العائلة</span><b>The ∞ Engineer</b></div>
+  </div>
+</div>
+
+<div class="modalWrap" id="accModal" aria-hidden="true">
+  <div class="modalBox" role="dialog" aria-modal="true" aria-labelledby="accTitle">
+    <div class="modalHead">
+      <div class="shieldBadge" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="8.4" r="3.6"/><path d="M4.6 20c.7-3.6 3.8-5.6 7.4-5.6s6.7 2 7.4 5.6"/>
+        </svg>
+      </div>
+      <div><h3 id="accTitle">حسابي</h3><div class="modalSub">بيانات الحساب المسجّل الآن</div></div>
+      <button class="btn ghost closeBtn" id="accClose" aria-label="إغلاق">✕</button>
+    </div>
+    <div id="accBody"></div>
+  </div>
+</div>
+
 <div class="scrim" id="scrim"></div>
 <div class="toast"><div id="toastMsg"></div></div>
 </div>
@@ -817,12 +1005,105 @@ if(settings.creatorId === undefined || settings.creatorId === 'p_b1' && !people.
 function saveTree(){
   current = { people, events, log: log.slice(-400), settings };
   localStorage.setItem(TREE_PREFIX + curId, JSON.stringify(current));
+  touchSync();
 }
 const saveP = () => saveTree();
 const saveE = () => saveTree();
 const saveS = () => saveTree();
 const saveL = () => saveTree();
-function addLog(act, detail){ log.push({ t: Date.now(), role: settings.role, act, detail }); saveL(); }
+function addLog(act, detail){ log.push({ t: Date.now(), role: myRole(), act, detail }); saveL(); }
+
+/* ================= الحسابات والجلسة =================
+   حساب المالك الرسمي The ∞ Engineer يُحفظ في هذا المتصفح (ft:auth:v1) بكلمة مرور
+   SHA-256 وملح عشوائي، وحسابات الأعضاء تُحفظ مع صلاحياتهم في بيانات شجرة كل فرد.
+   الجلسة تحدد الدور الفعلي، وعليها تُبنى الصلاحيات في لوحة الأدمن وأزرار التعديل. */
+const AUTHK = 'ft:auth:v1', SESSK = 'ft:session:v1', CFGK = 'ft:authcfg:v1', CLOUDK = 'ft:cloud:v1', SYNCK = 'ft:sync:v1';
+const SYNC_TABLE = 'family_workspaces';
+/* مشروع Supabase الحقيقي (infinity-family) — تُحفظ القيم كإعداد افتراضي جاهز ويمكن تعديلها */
+const CLOUD_DEFAULTS = {
+  url: 'https://gyufbddujnllmmahysdz.supabase.co',
+  key: 'sb_publishable_8s14niKbonh-czes1Ey4tQ_Cbyg4x5d',
+  workspace: 'the-infinity-engineer',
+  enabled: true
+};
+const OWNER_NAME = 'The ∞ Engineer';
+const ROLE_LABELS = { owner:'المالك · أدمن عام', global:'أدمن عام', family:'أدمن عائلة', editor:'محرر', viewer:'مشاهدة' };
+const ROLE_SHORT = { owner:'المالك', global:'أدمن عام', family:'أدمن عائلة', editor:'محرر', viewer:'مشاهدة' };
+const treeNameOf = id => { const t = trees.find(x => x.id === id); return t ? t.name : '—'; };
+
+let AUTH = load(AUTHK, null);
+if(!AUTH || typeof AUTH !== 'object' || !('owner' in AUTH)) AUTH = { owner: null };
+let CFG = Object.assign({ title:'أهلاً بعودتك', sub:'سجّل الدخول بحسابك للوصول إلى شجرة العائلة', allowGuest:true, showList:true }, load(CFGK, {}) || {});
+let CLOUD = Object.assign({}, CLOUD_DEFAULTS, load(CLOUDK, {}) || {});
+if(!CLOUD.url) CLOUD.url = CLOUD_DEFAULTS.url;
+if(!CLOUD.key) CLOUD.key = CLOUD_DEFAULTS.key;
+if(!CLOUD.workspace) CLOUD.workspace = CLOUD_DEFAULTS.workspace;
+if(typeof CLOUD.enabled !== 'boolean') CLOUD.enabled = true;
+let SYNC = Object.assign({ at:0, uploadAt:0, pullAt:0, dirty:false, ok:null, msg:'' }, load(SYNCK, {}) || {});
+let applyingRemote = false;
+let SESS = load(SESSK, null);
+if(SESS && !SESS.role) SESS = null;
+
+const saveAuth = () => { localStorage.setItem(AUTHK, JSON.stringify(AUTH)); touchSync(); };
+const saveCfg = () => { localStorage.setItem(CFGK, JSON.stringify(CFG)); touchSync(); };
+const saveCloud = () => localStorage.setItem(CLOUDK, JSON.stringify(CLOUD));
+const saveSess = () => { if(SESS) localStorage.setItem(SESSK, JSON.stringify(SESS)); else localStorage.removeItem(SESSK); };
+const saveSync = () => { try{ localStorage.setItem(SYNCK, JSON.stringify(SYNC)); }catch(e){} };
+
+const ownerReady = () => !!(AUTH.owner && AUTH.owner.hash);
+const isOwner = () => !!SESS && SESS.role === 'owner';
+const isSuper = () => !!SESS && (SESS.role === 'owner' || SESS.role === 'global');
+/* الدور الفعلي: المالك والأدمن العام على كل الأشجار، وأدمن العائلة والمحرر والمشاهد داخل شجرتهم فقط */
+function myRole(){
+  if(!SESS) return 'viewer';
+  if(SESS.role === 'owner' || SESS.role === 'global') return 'super';
+  if(SESS.treeId && SESS.treeId !== curId) return 'viewer';
+  if(SESS.role === 'family') return 'admin';
+  if(SESS.role === 'editor') return 'editor';
+  return 'viewer';
+}
+const myRoleLabel = () => SESS ? (ROLE_SHORT[SESS.role] || SESS.role) : 'مشاهدة فقط';
+
+/* تطبيع الأسماء للمقارنة: التشكيل، أ/إ/آ، ى/ي، ة/ه، الرموز و∞ */
+function normName(s){
+  return String(s == null ? '' : s).toLowerCase()
+    .replace(/[\u064B-\u0652\u0670\u0640]/g, '')
+    .replace(/[أإآٱ]/g, 'ا')
+    .replace(/ى/g, 'ي')
+    .replace(/ة/g, 'ه')
+    .replace(/[^\p{L}\p{N}]+/gu, ' ')
+    .trim();
+}
+/* حساب عضو من بيانات شجرته كما هي محفوظة (لا من الشجرة الحالية) */
+function memberEntry(treeId, pid){
+  const data = load(TREE_PREFIX + treeId, null);
+  const mem = (data && data.settings && data.settings.members) || {};
+  const m = pid ? mem[pid] : null;
+  return (m && m.password && ROLE_LABELS[m.role]) ? m : null;
+}
+/* الحسابات المتاحة للدخول: المالك + أعضاء الأشجار الذين لهم كلمة مرور */
+function findAccounts(){
+  const out = [];
+  if(ownerReady()) out.push({ role:'owner', name: AUTH.owner.name || OWNER_NAME, pid:null, treeId:null, salt:AUTH.owner.salt || '', hash:AUTH.owner.hash });
+  trees.forEach(t => {
+    const data = load(TREE_PREFIX + t.id, null);
+    if(!data) return;
+    const mem = (data.settings && data.settings.members) || {};
+    const ppl = data.people || [];
+    Object.keys(mem).forEach(pid => {
+      const m = mem[pid];
+      if(!m || !m.password || !ROLE_LABELS[m.role]) return;
+      const p = ppl.find(x => x.id === pid);
+      if(!p) return;
+      out.push({ role:m.role, name:p.name, pid, treeId:t.id, salt:m.salt || '', hash:m.password });
+    });
+  });
+  return out;
+}
+async function verifyPassword(pw, salt, hash){
+  if(!hash) return false;
+  try{ return (await hashPassword(pw, salt || '')) === hash; }catch(e){ return false; }
+}
 
 /* ---------- helpers ---------- */
 const $ = s => document.querySelector(s);
@@ -911,17 +1192,19 @@ const motherPickHTML = (excludeRoots, keepId, excludeId) => motherChoices(exclud
   .map(x => `<option value="${x.id}"${keepId === x.id ? ' selected' : ''}>${displayName(x)}</option>`).join('');
 const showRow = (sel, on) => { const el = typeof sel === 'string' ? $(sel) : sel; if(el) el.style.display = on ? '' : 'none'; };
 const ageOf = p => p.birth ? (2026 - p.birth) : null;
-const isAdmin = () => ['super','admin'].includes(settings.role);
+const isAdmin = () => ['super','admin'].includes(myRole());
+/* فرع المحرر: جذر فرعه هو حسابه إن كان عضوًا، وإلا أدمن الشجرة المسجّل */
+const branchRoot = () => (SESS && SESS.pid) ? SESS.pid : settings.creatorId;
 const inMyBranch = id => {
   let cur = id, guard = 0;
   while(cur && guard++ < 60){
-    if(cur === settings.creatorId) return true;
+    if(cur === branchRoot()) return true;
     const p = byId(cur); cur = p ? p.parentId : null;
   }
   return false;
 };
-const canEdit = () => settings.role !== 'viewer';
-const canEditPerson = id => isAdmin() || (settings.role === 'editor' && inMyBranch(id));
+const canEdit = () => myRole() !== 'viewer';
+const canEditPerson = id => isAdmin() || (myRole() === 'editor' && inMyBranch(id));
 
 function displayName(p){
   if(!p) return '';
@@ -2693,7 +2976,7 @@ function openPerson(id){
   });
 
   const delBtn = document.createElement('div');
-  if(['super','admin'].includes(settings.role)){
+  if(isAdmin()){
     delBtn.className = 'acts';
     delBtn.innerHTML = '<button class="btn ghost" id="delP" style="color:#E6A0A0;border-color:rgba(230,160,160,.45)">حذف الفرد</button>';
     $('#panel').appendChild(delBtn);
@@ -3239,6 +3522,7 @@ $('#treeDelete').onclick = (e) => {
   localStorage.setItem(TREES_KEY, JSON.stringify(trees));
   localStorage.removeItem(TREE_PREFIX + curId);
   localStorage.setItem(CUR_KEY, trees[0].id);
+  touchSync();
   location.reload();
 };
 $('#treeCancel').onclick = closeTreeModal;
@@ -3248,7 +3532,7 @@ $('#treeSave').onclick = () => {
   if(!name){ toast('اكتب اسم الشجرة'); return; }
   if(treeMode === 'rename'){
     const t = trees.find(x => x.id === curId);
-    if(t){ t.name = name; localStorage.setItem(TREES_KEY, JSON.stringify(trees)); }
+    if(t){ t.name = name; localStorage.setItem(TREES_KEY, JSON.stringify(trees)); touchSync(); saveTree(); }
     closeTreeModal(); renderTreeSel(); toast('تغيّر الاسم');
     return;
   }
@@ -3257,6 +3541,7 @@ $('#treeSave').onclick = () => {
   localStorage.setItem(TREES_KEY, JSON.stringify(trees));
   localStorage.setItem(TREE_PREFIX + id, JSON.stringify({ people: [], events: [], log: [], settings: blankSettings() }));
   localStorage.setItem(CUR_KEY, id);
+  touchSync();
   closeTreeModal();
   location.reload();
 };
@@ -3560,6 +3845,7 @@ $('#treeImportFile').onchange = (e) => {
     localStorage.setItem(TREES_KEY, JSON.stringify(trees));
     const next = j.current && trees.some(t => t.id === j.current) ? j.current : trees[0].id;
     localStorage.setItem(CUR_KEY, next);
+    touchSync();
     location.reload();
   };
   r.readAsText(f);
@@ -3633,7 +3919,7 @@ $('#fSave').onclick = () => {
   const name = $('#fName').value.trim();
   if(!name){ toast('الاسم مطلوب'); return; }
   const parentId = $('#fParent').value || null;
-  if(settings.role === 'editor' && !inMyBranch(parentId || settings.creatorId)){ toast('فرعك فقط'); return; }
+  if(myRole() === 'editor' && !inMyBranch(parentId || branchRoot())){ toast('فرعك فقط'); return; }
   const parObj = parentId ? byId(parentId) : null;
   const fatherKnown = !!parObj && parObj.gender !== 'f';
   const motherKnown = !!parObj && parObj.gender === 'f';
@@ -3725,13 +4011,10 @@ $('#addCancel').onclick = closeAddModal;
 $('#addModal').addEventListener('click', e => { if(e.target === e.currentTarget) closeAddModal(); });
 
 /* ---------- لوحة الأدمن: الصلاحيات وكلمات المرور والسجلات ---------- */
-const ROLE_LABELS = { global:'أدمن عام', family:'أدمن عائلة', editor:'محرر', viewer:'مشاهدة' };
 function membersOf(){
   if(!settings.members || typeof settings.members !== 'object' || Array.isArray(settings.members)) settings.members = {};
   return settings.members;
 }
-const treeNameOf = id => { const t = trees.find(x => x.id === id); return t ? t.name : '—'; };
-
 function randomSalt(){
   try{
     if(window.crypto && crypto.getRandomValues){
@@ -3760,6 +4043,7 @@ function openAdmin(tab){
   document.body.style.overflow = 'hidden';
   switchAdminTab(tab || 'perm');
   syncAdminPick(); apFillTree(); fillAdminPeople(); apSyncForm(); renderMembers(); renderLog();
+  renderOwnerSec(); renderAccList(); renderMyAcc(); syncLoginCfg(); paintCloud(); applyAuthChrome();
 }
 function closeAdmin(){
   const box = $('#adminModal'); if(!box) return;
@@ -3772,13 +4056,18 @@ function switchAdminTab(name){
     b.classList.toggle('on', on); b.setAttribute('aria-selected', on ? 'true' : 'false');
   });
   if($('#apPerm')) $('#apPerm').classList.toggle('on', name === 'perm');
+  if($('#apAccounts')) $('#apAccounts').classList.toggle('on', name === 'accounts');
+  if($('#apCloud')) $('#apCloud').classList.toggle('on', name === 'cloud');
   if($('#apLogs')) $('#apLogs').classList.toggle('on', name === 'logs');
   if(name === 'logs') renderLog();
+  if(name === 'accounts'){ renderOwnerSec(); renderAccList(); renderMyAcc(); syncLoginCfg(); }
+  if(name === 'cloud') paintCloud();
 }
 function renderAdminPanel(){
   const box = $('#adminModal');
   if(!box || !box.classList.contains('on')){ renderLog(); return; }
   fillAdminPeople(); apFillTree(); apSyncForm(); renderMembers(); renderLog();
+  renderOwnerSec(); renderAccList(); renderMyAcc(); syncLoginCfg(); paintCloud(); applyAuthChrome();
 }
 function apFillTree(){
   const sel = $('#apTree'); if(!sel) return;
@@ -3923,9 +4212,641 @@ $('#apClear').onclick = () => {
 };
 document.addEventListener('keydown', e => {
   if(e.key !== 'Escape') return;
-  if($('#adminModal').classList.contains('on')) closeAdmin();
+  if($('#accModal').classList.contains('on')) closeAccount();
+  else if($('#adminModal').classList.contains('on')) closeAdmin();
   else if($('#addModal').classList.contains('on')) closeAddModal();
+  else if($('#authScr').dataset.preview === '1') hideAuth();
 });
+
+/* ================= واجهة الدخول · حسابي · إدارة الحسابات ================= */
+function authErr(msg){
+  const e = $('#lgErr'); if(!e) return;
+  e.textContent = msg || '';
+  e.classList.toggle('on', !!msg);
+}
+function fillAccountList(){
+  const dl = $('#lgList'), inp = $('#lgName');
+  if(!dl || !inp) return;
+  const seen = new Set(), names = [];
+  findAccounts().forEach(a => { const k = normName(a.name); if(!k || seen.has(k)) return; seen.add(k); names.push(a.name); });
+  dl.innerHTML = names.map(n => `<option value="${esc(n)}"></option>`).join('');
+  if(CFG.showList !== false) inp.setAttribute('list', 'lgList'); else inp.removeAttribute('list');
+}
+function showAuth(preview){
+  const wrap = $('#authScr'); if(!wrap) return;
+  wrap.dataset.preview = preview ? '1' : '';
+  if($('#authTitle')) $('#authTitle').textContent = CFG.title || 'أهلاً بعودتك';
+  const sub = $('#authSub');
+  if(sub){ sub.textContent = CFG.sub || ''; sub.style.display = CFG.sub ? '' : 'none'; }
+  const has = ownerReady() || findAccounts().length > 0;
+  const g = $('#lgGuest');
+  if(g){ g.textContent = preview ? 'إغلاق المعاينة' : 'متابعة كمشاهد'; g.style.display = (preview || CFG.allowGuest !== false) ? '' : 'none'; }
+  if($('#lgBoot')) $('#lgBoot').style.display = (!has && !preview) ? '' : 'none';
+  if($('#lgHint')) $('#lgHint').textContent = preview
+    ? 'هذه معاينة فقط، ولا يُسجّل الدخول منها.'
+    : (has ? '' : 'ما فيه حساب مالك بعد. أنشئه من لوحة الأدمن ← تبويب «الحسابات».');
+  const go = $('#lgGo');
+  if(go){ go.textContent = preview ? 'معاينة الشاشة' : 'تسجيل الدخول'; go.disabled = !!preview; }
+  fillAccountList();
+  authErr('');
+  wrap.classList.add('on'); wrap.setAttribute('aria-hidden', 'false');
+  document.body.style.overflow = 'hidden';
+  if(!preview) setTimeout(() => { const f = $('#lgPass'); if(f) f.value = ''; }, 0);
+}
+function hideAuth(){
+  const wrap = $('#authScr'); if(!wrap) return;
+  wrap.classList.remove('on'); wrap.setAttribute('aria-hidden', 'true');
+  wrap.dataset.preview = '';
+  document.body.style.overflow = '';
+}
+async function doLogin(){
+  if($('#authScr').dataset.preview === '1') return;
+  const name = ($('#lgName').value || '').trim();
+  const pw = $('#lgPass').value || '';
+  authErr('');
+  if(!name){ authErr('اكتب اسم الحساب'); const f = $('#lgName'); if(f) f.focus(); return; }
+  if(!pw){ authErr('اكتب كلمة المرور'); const f = $('#lgPass'); if(f) f.focus(); return; }
+  const cands = findAccounts().filter(a => normName(a.name) === normName(name));
+  if(!cands.length){ authErr('ما فيه حساب بهذا الاسم. اكتب الاسم كما هو في الشجرة، أو اسم حساب المالك.'); return; }
+  const go = $('#lgGo'), label = go.textContent;
+  go.disabled = true; go.textContent = 'جارٍ التحقق…';
+  let hit = null;
+  for(const a of cands){ if(await verifyPassword(pw, a.salt, a.hash)){ hit = a; break; } }
+  go.disabled = false; go.textContent = label;
+  if(!hit){ authErr('اسم الحساب أو كلمة المرور غير صحيحة'); const f = $('#lgPass'); if(f){ f.value = ''; f.focus(); } return; }
+  enterSession(hit);
+}
+function enterSession(a){
+  SESS = { role:a.role, name:a.name, pid:a.pid || null, treeId:a.treeId || null, at:Date.now() };
+  saveSess();
+  sessionStorage.removeItem('ft:guest');
+  const scope = (a.role === 'owner' || a.role === 'global') ? '' : (a.treeId ? ' · ' + treeNameOf(a.treeId) : '');
+  const detail = `${a.name} — ${ROLE_LABELS[a.role] || a.role}${scope}`;
+  /* عضو في شجرة غير المفتوحة: ننتقل لشجرته ثم نكمل */
+  if(a.treeId && a.treeId !== curId && trees.some(t => t.id === a.treeId)){
+    try{ sessionStorage.setItem('ft:pendinglog', JSON.stringify({ act:'دخول', detail })); }catch(e){}
+    saveTree();
+    localStorage.setItem(CUR_KEY, a.treeId);
+    location.reload();
+    return;
+  }
+  addLog('دخول', detail);
+  hideAuth();
+  applyAuthChrome(); render(); renderEvents(); renderGifts(); renderLog();
+  toast('أهلاً ' + a.name);
+  /* أحدث نسخة سحابية بعد الدخول */
+  if(cloudOn()) cloudPull().then(r => { if(r === 'applied') location.reload(); });
+}
+function doLogout(){
+  if(SESS) addLog('خروج', SESS.name || '');
+  SESS = null; saveSess();
+  sessionStorage.removeItem('ft:guest');
+  closeAccount(); hideAuth();
+  location.reload();
+}
+/* شارة الحساب وأزرار الواجهة حسب الدور */
+function applyAuthChrome(){
+  const role = myRole();
+  const admin = isAdmin() || !ownerReady();   /* قبل إنشاء المالك تُفتح اللوحة لإعداده */
+  if($('#adminBtn')) $('#adminBtn').style.display = admin ? '' : 'none';
+  if($('#addTop')) $('#addTop').style.display = role === 'viewer' ? 'none' : '';
+  if($('#emptyAdd')) $('#emptyAdd').style.display = role === 'viewer' ? 'none' : '';
+  showRow('#treeNew', isSuper()); showRow('#treeRename', isSuper());
+  const chip = $('#acctBtn');
+  if(chip){
+    chip.classList.toggle('guest', !SESS);
+    const av = $('#acctAv'), nm = $('#acctName'), rl = $('#acctRole');
+    if(av) av.textContent = !SESS ? 'ز' : (SESS.role === 'owner' ? '∞' : (String(SESS.name || '').trim().charAt(0) || 'ح'));
+    if(nm) nm.textContent = SESS ? (SESS.name || '') : 'زائر';
+    if(rl) rl.textContent = SESS ? myRoleLabel() : 'مشاهدة فقط';
+    chip.title = SESS ? ('حسابي — ' + (SESS.name || '') + ' · ' + myRoleLabel()) : 'حسابي — زائر';
+  }
+  if($('#apMyRole')) $('#apMyRole').innerHTML = SESS
+    ? `<b>${esc(SESS.name || '')}</b> · ${esc(ROLE_LABELS[SESS.role] || SESS.role)}${SESS.treeId ? ' · ' + esc(treeNameOf(SESS.treeId)) : ' · كل الأشجار'}`
+    : 'زائر · مشاهدة فقط — سجّل الدخول من شارة الحساب.';
+}
+
+/* ---------- نافذة حسابي ---------- */
+function openAccount(){
+  renderAccountBody();
+  const box = $('#accModal'); if(!box) return;
+  box.classList.add('on'); box.setAttribute('aria-hidden', 'false');
+}
+function closeAccount(){
+  const box = $('#accModal'); if(!box) return;
+  box.classList.remove('on'); box.setAttribute('aria-hidden', 'true');
+}
+function renderAccountBody(){
+  const b = $('#accBody'); if(!b) return;
+  if(!SESS){
+    b.innerHTML = `<div class="accCard"><span class="acctAv">ز</span><div class="aMain"><b>زائر · مشاهدة فقط</b><div class="meta">ما فيه حساب مسجّل الآن</div></div></div>
+      <div class="authNeed">تصفح الشجرة متاح للجميع بقراءة فقط. سجّل الدخول بحسابك إن كان لك صلاحية من أدمن الشجرة.</div>
+      <div class="acts"><button class="btn gold" id="accLogin">تسجيل الدخول</button></div>`;
+    $('#accLogin').onclick = () => { closeAccount(); showAuth(); };
+    return;
+  }
+  const av = SESS.role === 'owner' ? '∞' : (String(SESS.name || '').trim().charAt(0) || 'ح');
+  const tree = SESS.treeId ? treeNameOf(SESS.treeId) : 'كل الأشجار';
+  const admin = isAdmin();
+  const memberOnly = !admin && SESS.role !== 'owner';
+  b.innerHTML = `
+    <div class="accCard"><span class="acctAv">${esc(av)}</span>
+      <div class="aMain"><b>${esc(SESS.name || '')}</b>
+        <div class="meta">${esc(ROLE_LABELS[SESS.role] || SESS.role || '')} · ${esc(tree)}</div></div></div>
+    <div class="kv"><span>اسم الحساب</span><b style="font-weight:600">${esc(SESS.name || '')}</b></div>
+    <div class="kv"><span>الصلاحية</span><b style="font-weight:600">${esc(ROLE_LABELS[SESS.role] || '')}</b></div>
+    ${SESS.pid && byId(SESS.pid) ? `<div class="kv"><span>مرتبط بـ</span><b style="font-weight:600">${esc(displayName(byId(SESS.pid)))}</b></div>` : ''}
+    ${memberOnly ? `
+    <div class="adminSec" style="margin-top:12px">
+      <h4>تغيير كلمة المرور</h4>
+      <div class="field" style="margin-bottom:8px"><label>كلمة المرور الحالية</label><input id="acCur" type="password" autocomplete="current-password"></div>
+      <div class="row">
+        <div class="field"><label>الجديدة</label><input id="acNew" type="password" autocomplete="new-password" placeholder="4 أحرف على الأقل"></div>
+        <div class="field"><label>التأكيد</label><input id="acCf" type="password" autocomplete="new-password"></div>
+      </div>
+      <div class="acts"><button class="btn gold" id="acSave">حفظ كلمة المرور</button></div>
+    </div>` : ''}
+    ${admin ? `<div class="acts"><button class="btn ghost" id="accManage">إدارة الحساب وكلمة المرور في لوحة الأدمن</button></div>` : ''}
+    <div class="acts"><button class="btn ghost" id="accOut" style="color:#E6A0A0;border-color:rgba(230,160,160,.45)">تسجيل الخروج</button></div>
+    <div class="note">${SESS.role === 'owner' ? 'كلمة مرور المالك تُدار من لوحة الأدمن ← تبويب «الحسابات».' : (admin ? 'كلمة مرور هذا الحساب وكل حسابات الأعضاء تُدار من لوحة الأدمن ← تبويب «الحسابات».' : '')}</div>`;
+  if($('#accManage')) $('#accManage').onclick = () => { closeAccount(); openAdmin('accounts'); };
+  if($('#acSave')) $('#acSave').onclick = async () => {
+    const ok = await applyOwnPassword($('#acCur').value, $('#acNew').value, $('#acCf').value);
+    if(ok){ renderAccountBody(); renderAccList(); renderMyAcc(); toast('تغيّرت كلمة المرور'); }
+  };
+  $('#accOut').onclick = doLogout;
+}
+
+/* ---------- كلمات المرور ---------- */
+async function setMemberPassword(treeId, pid, pw){
+  if(treeId === curId){
+    const m = membersOf()[pid];
+    if(!m) return false;
+    m.salt = randomSalt(); m.password = await hashPassword(pw, m.salt);
+    m.passwordSetAt = Date.now(); m.updatedAt = Date.now();
+    saveS();
+    return true;
+  }
+  const data = load(TREE_PREFIX + treeId, null);
+  const m = data && data.settings && data.settings.members && data.settings.members[pid];
+  if(!m) return false;
+  m.salt = randomSalt(); m.password = await hashPassword(pw, m.salt);
+  m.passwordSetAt = Date.now(); m.updatedAt = Date.now();
+  localStorage.setItem(TREE_PREFIX + treeId, JSON.stringify(data));
+  return true;
+}
+async function applyOwnPassword(cur, nw, cf){
+  if(!SESS || SESS.role === 'owner'){ toast('كلمة مرور المالك تُدار من تبويب الحسابات'); return false; }
+  const tid = SESS.treeId || curId;
+  const m = (tid === curId) ? membersOf()[SESS.pid] : memberEntry(tid, SESS.pid);
+  if(!m || !m.password){ toast('ما فيه كلمة مرور لهذا الحساب — يضبطها الأدمن'); return false; }
+  if(!(await verifyPassword(cur || '', m.salt, m.password))){ toast('كلمة المرور الحالية غير صحيحة'); return false; }
+  if(!nw || nw.length < 4){ toast('كلمة المرور الجديدة 4 أحرف على الأقل'); return false; }
+  if(nw !== cf){ toast('التأكيد لا يطابق كلمة المرور'); return false; }
+  if(!await setMemberPassword(tid, SESS.pid, nw)){ toast('تعذّر الحفظ'); return false; }
+  addLog('كلمة المرور', `${SESS.name} · غيّر كلمة مروره`);
+  return true;
+}
+
+/* ---------- قسم حساب المالك في لوحة الأدمن ---------- */
+function renderOwnerSec(){
+  const box = $('#ownerBody'), sec = $('#ownerSec');
+  if(!box || !sec) return;
+  const can = isSuper() || !ownerReady();
+  sec.style.display = can ? '' : 'none';
+  if(!can){ box.innerHTML = ''; return; }
+  const own = AUTH.owner && AUTH.owner.hash ? AUTH.owner : null;
+  const when = own && own.setAt ? new Date(own.setAt).toLocaleDateString('ar-SA') : '';
+  box.innerHTML = `
+    <div class="field" style="margin-bottom:8px"><label>اسم حساب المالك</label>
+      <input id="owName" value="${esc(own ? own.name : OWNER_NAME)}" maxlength="40" spellcheck="false" autocapitalize="none"></div>
+    ${own ? '<div class="field" style="margin-bottom:8px"><label>كلمة المرور الحالية</label><input id="owCur" type="password" autocomplete="current-password" placeholder="مطلوبة لأي تغيير"></div>' : ''}
+    <div class="row">
+      <div class="field"><label>${own ? 'كلمة المرور الجديدة' : 'كلمة المرور'}</label><input id="owPass" type="password" autocomplete="new-password" placeholder="4 أحرف على الأقل"></div>
+      <div class="field"><label>التأكيد</label><input id="owPass2" type="password" autocomplete="new-password" placeholder="أعد كتابتها"></div>
+    </div>
+    <div class="acts">
+      <button class="btn gold" id="owSave">${own ? 'حفظ التغييرات' : 'إنشاء حساب المالك والدخول'}</button>
+      ${own && !SESS ? '<button class="btn ghost" id="owGoLogin">تسجيل الدخول به</button>' : ''}
+    </div>
+    <div class="note">${own
+      ? `آخر تحديث لكلمة المرور: ${esc(when)} · تُحفظ بصمة <b>SHA-256</b> مع ملح عشوائي، بلا نص صريح، في هذا المتصفح.`
+      : 'أول مرة: أنشئ حساب المالك وسيُسجّل دخولك به فورًا كمالك وأدمن عام إلى كل الأشجار. الحساب يُحفظ في هذا المتصفح.'}</div>`;
+  $('#owSave').onclick = saveOwnerAccount;
+  if($('#owGoLogin')) $('#owGoLogin').onclick = () => { closeAdmin(); showAuth(); };
+}
+async function saveOwnerAccount(){
+  const nm = (($('#owName') || {}).value || '').trim() || OWNER_NAME;
+  const own = (AUTH.owner && AUTH.owner.hash) ? AUTH.owner : null;
+  const cur = $('#owCur') ? ($('#owCur').value || '') : '';
+  const pw = ($('#owPass') || {}).value || '';
+  const pw2 = ($('#owPass2') || {}).value || '';
+  if(own){
+    if(!cur){ toast('اكتب كلمة المرور الحالية'); const f = $('#owCur'); if(f) f.focus(); return; }
+    if(!(await verifyPassword(cur, own.salt, own.hash))){ toast('كلمة المرور الحالية غير صحيحة'); return; }
+  }
+  if(!own && !pw){ toast('اكتب كلمة مرور للمالك'); const f = $('#owPass'); if(f) f.focus(); return; }
+  if(pw){
+    if(pw.length < 4){ toast('كلمة المرور 4 أحرف على الأقل'); return; }
+    if(pw !== pw2){ toast('التأكيد لا يطابق كلمة المرور'); return; }
+  }
+  if(!own && !pw) return;
+  const rec = { name: nm, salt: own ? (own.salt || '') : '', hash: own ? own.hash : '', setAt: own ? (own.setAt || null) : Date.now() };
+  if(pw){ rec.salt = randomSalt(); rec.hash = await hashPassword(pw, rec.salt); rec.setAt = Date.now(); }
+  AUTH.owner = rec; saveAuth();
+  const first = !SESS;
+  if(first){ SESS = { role:'owner', name:nm, pid:null, treeId:null, at:Date.now() }; saveSess(); }
+  else if(SESS.role === 'owner'){ SESS.name = nm; saveSess(); }
+  addLog('حساب المالك', `${nm}${pw ? ' · كلمة المرور محدّثة' : ' · تحديث الاسم'}`);
+  hideAuth();
+  applyAuthChrome(); renderOwnerSec(); renderAccList(); renderMyAcc(); syncLoginCfg(); fillAccountList(); renderLog();
+  if(first){ render(); renderEvents(); renderGifts(); }
+  toast(pw ? (first ? 'أُنشئ حساب المالك ودخلت به' : 'حُفظ حساب المالك') : 'تحدّث اسم حساب المالك');
+}
+
+/* ---------- قائمة حسابات الأعضاء ---------- */
+function renderAccList(){
+  const box = $('#accList'); if(!box) return;
+  if($('#accCount')) $('#accCount').textContent = '0';
+  const scope = isSuper() ? trees : trees.filter(t => t.id === curId);
+  const rows = [];
+  scope.forEach(t => {
+    const data = load(TREE_PREFIX + t.id, null);
+    if(!data) return;
+    const mem = (data.settings && data.settings.members) || {};
+    const ppl = data.people || [];
+    Object.keys(mem).forEach(pid => {
+      const m = mem[pid];
+      if(!m || !ROLE_SHORT[m.role]) return;
+      const p = ppl.find(x => x.id === pid);
+      if(!p) return;
+      rows.push({ tid:t.id, pid, m, name:p.name, birth:p.birth });
+    });
+  });
+  if($('#accCount')) $('#accCount').textContent = rows.length;
+  if(!rows.length){
+    box.innerHTML = '<div class="empty">ما فيه حسابات أعضاء بعد. اضغط «إضافة صلاحية وكلمة مرور لفرد».</div>';
+    return;
+  }
+  box.innerHTML = rows.map(r => {
+    const treeTag = (isSuper() && trees.length > 1) ? ' · ' + esc(treeNameOf(r.tid)) : '';
+    const pwTag = r.m.password ? '<span class="pwTag set">🔑 مضبوطة</span>' : '<span class="pwTag">بلا كلمة مرور</span>';
+    return `<div class="accRow" data-tid="${esc(r.tid)}" data-pid="${esc(r.pid)}">
+      <div class="aMain"><b>${esc(r.name)}</b><div class="meta">${r.birth ? 'الميلاد ' + esc(r.birth) : 'فرد في الشجرة'}${treeTag}</div></div>
+      <span class="badge ${esc(r.m.role)}">${esc(ROLE_SHORT[r.m.role])}</span>
+      ${pwTag}
+      <button class="btn ghost" data-pw="1" style="padding:6px 9px;font-size:11.5px">${r.m.password ? 'تغيير كلمة المرور' : 'تعيين كلمة المرور'}</button>
+      <form class="accForm" hidden></form>
+    </div>`;
+  }).join('');
+  box.querySelectorAll('[data-pw]').forEach(btn => {
+    btn.onclick = () => {
+      const row = btn.closest('.accRow');
+      const form = row.querySelector('.accForm');
+      if(!form.hidden){ form.hidden = true; form.innerHTML = ''; return; }
+      form.hidden = false;
+      form.innerHTML = `<div class="row">
+          <div class="field"><label>كلمة المرور الجديدة</label><input class="pw1" type="password" autocomplete="new-password" placeholder="4 أحرف على الأقل"></div>
+          <div class="field"><label>التأكيد</label><input class="pw2" type="password" autocomplete="new-password"></div>
+        </div>
+        <div class="acts" style="margin-top:8px">
+          <button class="btn gold" type="button" data-do="1">حفظ كلمة المرور</button>
+          <button class="btn ghost" type="button" data-cancel="1">إلغاء</button>
+        </div>`;
+      const p1 = form.querySelector('.pw1'); if(p1) p1.focus();
+      form.querySelector('[data-cancel]').onclick = () => { form.hidden = true; form.innerHTML = ''; };
+      form.querySelector('[data-do]').onclick = async () => {
+        const pw = form.querySelector('.pw1').value || '', cf = form.querySelector('.pw2').value || '';
+        if(pw.length < 4){ toast('كلمة المرور 4 أحرف على الأقل'); return; }
+        if(pw !== cf){ toast('التأكيد لا يطابق كلمة المرور'); return; }
+        const nm = row.querySelector('b') ? row.querySelector('b').textContent : '';
+        const ok = await setMemberPassword(row.dataset.tid, row.dataset.pid, pw);
+        if(!ok){ toast('تعذّر الحفظ — الحساب لم يعد موجودًا'); return; }
+        addLog('كلمة المرور', `${nm} · تعيين كلمة مرور`);
+        renderAccList(); renderMembers(); fillAccountList(); renderLog();
+        toast('حُفظت كلمة المرور');
+      };
+    };
+  });
+}
+function renderMyAcc(){
+  const sec = $('#myAccSec'), box = $('#myAccBody');
+  if(!sec || !box) return;
+  if(!SESS || SESS.role === 'owner'){ sec.style.display = 'none'; box.innerHTML = ''; return; }
+  sec.style.display = '';
+  const m = (SESS.treeId && SESS.treeId !== curId) ? memberEntry(SESS.treeId, SESS.pid) : membersOf()[SESS.pid];
+  box.innerHTML = `
+    <div class="authNeed" style="margin-bottom:8px"><b>${esc(SESS.name || '')}</b> · ${esc(ROLE_SHORT[SESS.role] || '')}${SESS.treeId ? ' · ' + esc(treeNameOf(SESS.treeId)) : ''}</div>
+    <div class="field" style="margin-bottom:8px"><label>كلمة المرور الحالية</label><input id="myCur" type="password" autocomplete="current-password"></div>
+    <div class="row">
+      <div class="field"><label>كلمة المرور الجديدة</label><input id="myNew" type="password" autocomplete="new-password" placeholder="4 أحرف على الأقل"></div>
+      <div class="field"><label>التأكيد</label><input id="myCf" type="password" autocomplete="new-password"></div>
+    </div>
+    <div class="acts"><button class="btn gold" id="mySave">حفظ كلمة المرور</button></div>
+    <div class="note">${m && m.password ? 'تُحفظ بصمة SHA-256 مع ملح عشوائي، بلا نص صريح.' : 'حسابك بلا كلمة مرور في هذه الشجرة — اطلب من الأدمن ضبطها.'}</div>`;
+  $('#mySave').onclick = async () => {
+    const ok = await applyOwnPassword($('#myCur').value, $('#myNew').value, $('#myCf').value);
+    if(ok){ renderMyAcc(); renderAccountBody(); toast('تغيّرت كلمة المرور'); }
+  };
+}
+
+/* ---------- إعدادات شاشة الدخول ---------- */
+function setSw(sel, on){
+  const b = $(sel); if(!b) return;
+  b.classList.toggle('on', !!on);
+  b.setAttribute('aria-checked', on ? 'true' : 'false');
+}
+function syncLoginCfg(){
+  if($('#loginCfgSec')) $('#loginCfgSec').style.display = isSuper() ? '' : 'none';
+  if($('#cfgTitle')) $('#cfgTitle').value = CFG.title || '';
+  if($('#cfgSub')) $('#cfgSub').value = CFG.sub || '';
+  setSw('#cfgGuest', CFG.allowGuest !== false);
+  setSw('#cfgList', CFG.showList !== false);
+}
+$('#cfgGuest').onclick = () => { CFG.allowGuest = !(CFG.allowGuest !== false); setSw('#cfgGuest', CFG.allowGuest !== false); };
+$('#cfgList').onclick = () => { CFG.showList = !(CFG.showList !== false); setSw('#cfgList', CFG.showList !== false); fillAccountList(); };
+$('#cfgSave').onclick = () => {
+  CFG.title = (($('#cfgTitle').value || '').trim()) || 'أهلاً بعودتك';
+  CFG.sub = ($('#cfgSub').value || '').trim();
+  saveCfg(); fillAccountList(); addLog('إعدادات', 'تحديث شاشة تسجيل الدخول');
+  toast('حُفظت إعدادات الشاشة');
+};
+$('#cfgPreview').onclick = () => { closeAdmin(); showAuth(true); };
+
+/* ================= المزامنة السحابية (Supabase) =================
+   جدول واحد: public.family_workspaces (id, created_at, workspace_key, payload jsonb)
+   صف واحد لكل مساحة عمل: يُرفع بـPATCH إن وُجد وإلا POST، ويُجلب عند الفتح والدخول. */
+const cloudOn = () => !!(CLOUD && CLOUD.enabled !== false && CLOUD.url && CLOUD.key);
+const cloudBase = () => String(CLOUD.url || '').trim().replace(/\/+$/, '');
+const cloudWs = () => (CLOUD.workspace || CLOUD_DEFAULTS.workspace);
+function sbHeaders(extra){
+  const h = { apikey: CLOUD.key, Authorization: 'Bearer ' + CLOUD.key, 'Content-Type': 'application/json', Accept: 'application/json' };
+  return Object.assign(h, extra || {});
+}
+function sbFetch(url, opts, ms){
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => { try{ ctrl.abort(); }catch(e){} }, ms || 14000);
+  const p = fetch(url, Object.assign({ signal: ctrl.signal, cache: 'no-store' }, opts || {}));
+  p.then(() => clearTimeout(timer), () => clearTimeout(timer));
+  return p;
+}
+function syncTime(ts){
+  if(!ts) return '';
+  try{ return new Date(ts).toLocaleTimeString('ar-SA', { hour:'2-digit', minute:'2-digit' }); }catch(e){ return ''; }
+}
+/* قراءة صف مساحة العمل (أو null) */
+async function sbGetRow(){
+  if(!cloudOn()) return { error: 'المزامنة متوقفة' };
+  const url = cloudBase() + '/rest/v1/' + SYNC_TABLE
+    + '?workspace_key=eq.' + encodeURIComponent(cloudWs())
+    + '&select=id,payload,created_at&order=created_at.desc&limit=1';
+  try{
+    const r = await sbFetch(url, { headers: sbHeaders() });
+    if(!r.ok){ const t = await r.text(); return { error: 'HTTP ' + r.status + (t ? ' · ' + t.slice(0, 120) : '') }; }
+    const rows = await r.json();
+    return { row: (Array.isArray(rows) && rows.length) ? rows[0] : null };
+  }catch(e){
+    return { error: (e && e.name === 'AbortError') ? 'انتهت مهلة الاتصال' : (e.message || 'تعذّر الاتصال') };
+  }
+}
+/* حزمة واحدة كاملة: الأشجار وأفرادها ومناسباتها وسجلّها وصلاحياتها وكلمات مرورها + حساب المالك + إعدادات الشاشة */
+function buildPayload(){
+  const data = {};
+  trees.forEach(t => {
+    const raw = (t.id === curId)
+      ? { people, events, log: (log || []).slice(-400), settings }
+      : load(TREE_PREFIX + t.id, null);
+    if(raw) data[t.id] = { people: raw.people || [], events: raw.events || [], log: raw.log || [], settings: raw.settings || {} };
+  });
+  return {
+    v: 2,
+    updatedAt: Date.now(),
+    app: 'infinity-family',
+    workspace: cloudWs(),
+    trees: trees.map(t => ({ id:t.id, name:t.name, made:t.made || null })),
+    data,
+    current: curId,
+    auth: { owner: AUTH.owner || null },
+    cfg: CFG
+  };
+}
+/* هل بيانات هذا الجهاز لا تزال الافتراضية (لم يبدأ المستخدم شغله)؟ */
+function isLocalDefault(){
+  const one = trees.length === 1 && ((trees[0].name || '') === 'شجرة عائلتي' || !trees[0].name);
+  const noLog = (log || []).length === 0;
+  const seedOnly = (people || []).length <= SEED.length;
+  return one && noLog && seedOnly && !ownerReady();
+}
+function applyPayload(p){
+  if(!p || !Array.isArray(p.trees) || !p.data) return false;
+  applyingRemote = true;
+  try{
+    const nextTrees = p.trees.filter(t => t && t.id).map(t => ({ id:t.id, name:t.name || 'شجرة', made:t.made || Date.now() }));
+    if(!nextTrees.length) return false;
+    nextTrees.forEach(t => {
+      const d = p.data[t.id] || { people:[], events:[], log:[], settings:{} };
+      localStorage.setItem(TREE_PREFIX + t.id, JSON.stringify({
+        people: d.people || [], events: d.events || [], log: d.log || [], settings: d.settings || {}
+      }));
+    });
+    trees = nextTrees;
+    localStorage.setItem(TREES_KEY, JSON.stringify(trees));
+    const next = (p.current && p.data[p.current]) ? p.current : trees[0].id;
+    localStorage.setItem(CUR_KEY, next);
+    /* لا تُمسح بصمة المالك المحلية بنسخة سحابية بلا مالك (جهاز لم يُعدّ فيه المالك بعد) */
+    if(p.auth && ('owner' in p.auth) && (p.auth.owner || !AUTH.owner)){
+      AUTH.owner = p.auth.owner || null;
+      localStorage.setItem(AUTHK, JSON.stringify(AUTH));
+    }
+    if(p.cfg && typeof p.cfg === 'object'){
+      CFG = Object.assign({ title:'أهلاً بعودتك', sub:'سجّل الدخول بحسابك للوصول إلى شجرة العائلة', allowGuest:true, showList:true }, p.cfg);
+      localStorage.setItem(CFGK, JSON.stringify(CFG));
+    }
+    SYNC.at = Number(p.updatedAt) || Date.now();
+    SYNC.pullAt = Date.now();
+    SYNC.dirty = false; SYNC.ok = true; SYNC.msg = '';
+    saveSync();
+    return true;
+  } finally {
+    applyingRemote = false;
+  }
+}
+let pushing = false;
+async function cloudPush(opts){
+  if(!cloudOn()) return { ok:false, off:true };
+  if(pushing) return { ok:true, queued:true };
+  if(!SYNC.dirty && !(opts && opts.force)) return { ok:true, skipped:true };
+  pushing = true;
+  const p = buildPayload();
+  const target = cloudBase() + '/rest/v1/' + SYNC_TABLE;
+  try{
+    const got = await sbGetRow();
+    if(got.error) throw new Error(got.error);
+    let res;
+    if(got.row && got.row.id != null){
+      res = await sbFetch(target + '?workspace_key=eq.' + encodeURIComponent(cloudWs()), {
+        method: 'PATCH', headers: sbHeaders({ Prefer:'return=minimal' }), body: JSON.stringify({ payload: p })
+      });
+    }else{
+      res = await sbFetch(target, {
+        method: 'POST', headers: sbHeaders({ Prefer:'return=minimal' }),
+        body: JSON.stringify({ workspace_key: cloudWs(), payload: p })
+      });
+    }
+    if(!res.ok){
+      const txt = (await res.text()).slice(0, 160);
+      throw new Error('HTTP ' + res.status + (txt ? ' · ' + txt : ''));
+    }
+    const changedDuringPush = Number(SYNC.at) > p.updatedAt;
+    if(!changedDuringPush){ SYNC.at = p.updatedAt; SYNC.dirty = false; }
+    SYNC.uploadAt = Date.now();
+    SYNC.ok = true; SYNC.msg = '';
+    saveSync(); paintCloud();
+    if(SYNC.dirty) scheduleCloudPush();
+    return { ok:true };
+  }catch(e){
+    SYNC.ok = false;
+    SYNC.msg = 'تعذّر الرفع: ' + (e.message || 'خطأ');
+    saveSync(); paintCloud();
+    return { ok:false, error: SYNC.msg };
+  }finally{
+    pushing = false;
+  }
+}
+async function cloudPull(){
+  if(!cloudOn()) return 'off';
+  const got = await sbGetRow();
+  if(got.error){
+    SYNC.ok = false; SYNC.msg = 'تعذّر الجلب: ' + got.error; SYNC.pullAt = Date.now();
+    saveSync(); paintCloud();
+    return 'error';
+  }
+  if(!got.row || !got.row.payload){
+    SYNC.pullAt = Date.now(); SYNC.ok = true; SYNC.msg = ''; saveSync(); paintCloud();
+    return 'empty';
+  }
+  const p = got.row.payload;
+  const remoteAt = Number(p.updatedAt) || 0;
+  if((remoteAt > (Number(SYNC.at) || 0) + 400) || isLocalDefault()){
+    if(applyPayload(p)) return 'applied';
+  }
+  SYNC.pullAt = Date.now();
+  if(remoteAt > (Number(SYNC.at) || 0)) SYNC.at = remoteAt;
+  SYNC.ok = true; SYNC.msg = '';
+  saveSync(); paintCloud();
+  return 'same';
+}
+let pushTimer = null;
+function scheduleCloudPush(){
+  if(!cloudOn()) return;
+  clearTimeout(pushTimer);
+  pushTimer = setTimeout(() => { cloudPush({ auto:true }); }, 2200);
+}
+/* أي تغيير محلي: يُعلَّم للمزامنة ويُرفع بعد لحظة */
+function touchSync(){
+  if(applyingRemote) return;
+  SYNC.at = Date.now(); SYNC.dirty = true;
+  saveSync();
+  scheduleCloudPush();
+  paintCloud();
+}
+let bootRunning = false;
+async function bootCloudPull(){
+  if(bootRunning || !cloudOn()) return;
+  bootRunning = true;
+  const res = await cloudPull();
+  const reloads = Number(sessionStorage.getItem('ft:sync_reloads') || 0);
+  if(res === 'applied'){
+    if(reloads < 2){
+      sessionStorage.setItem('ft:sync_reloads', String(reloads + 1));
+      location.reload();
+      return;
+    }
+  }else if(res !== 'error'){
+    sessionStorage.removeItem('ft:sync_reloads');
+  }
+  if(SYNC.dirty) cloudPush({ force:true });
+}
+
+function paintCloud(){
+  const dot = $('#sbDot'), st = $('#sbStatus');
+  const u = $('#sbUrl'), k = $('#sbKey'), w = $('#sbWs');
+  if(u && document.activeElement !== u) u.value = CLOUD.url || '';
+  if(k && document.activeElement !== k) k.value = CLOUD.key || '';
+  if(w && document.activeElement !== w) w.value = CLOUD.workspace || '';
+  setSw('#sbOn', CLOUD.enabled !== false);
+  if(!dot || !st) return;
+  let txt = 'لم تُضبط بعد', cls = '';
+  if(CLOUD.enabled === false) txt = 'المزامنة متوقفة';
+  else if(SYNC.ok === false && SYNC.msg) { txt = SYNC.msg; cls = 'bad'; }
+  else if(SYNC.uploadAt) { txt = 'متصل · آخر مزامنة ' + syncTime(SYNC.uploadAt); cls = 'ok'; }
+  else if(SYNC.pullAt) { txt = 'متصل · آخر جلب ' + syncTime(SYNC.pullAt); cls = 'ok'; }
+  else if(cloudOn()) txt = 'جاهز — لم يُزامن بعد';
+  dot.className = 'stDot' + (cls ? ' ' + cls : '');
+  st.textContent = txt;
+}
+async function sbSave(){
+  if(!isSuper()){ toast('إعداد المزامنة للمالك أو الأدمن العام'); return; }
+  CLOUD.url = (($('#sbUrl').value || '').trim()).replace(/\/+$/, '') || CLOUD_DEFAULTS.url;
+  CLOUD.key = ($('#sbKey').value || '').trim() || CLOUD_DEFAULTS.key;
+  CLOUD.workspace = (($('#sbWs').value || '').trim()) || CLOUD_DEFAULTS.workspace;
+  CLOUD.enabled = CLOUD.enabled !== false;
+  saveCloud(); paintCloud();
+  if(!/^https:\/\//i.test(CLOUD.url)){
+    SYNC.ok = false; SYNC.msg = 'الرابط لازم يبدأ بـ https://'; saveSync(); paintCloud();
+    toast('رابط غير صالح'); return;
+  }
+  const btn = $('#sbSave'), label = btn.textContent;
+  btn.disabled = true; btn.textContent = 'جارٍ الاختبار…';
+  if($('#sbStatus')) $('#sbStatus').textContent = 'جارٍ اختبار الاتصال…';
+  const got = await sbGetRow();
+  btn.disabled = false; btn.textContent = label;
+  SYNC.pullAt = Date.now();
+  if(got.error){ SYNC.ok = false; SYNC.msg = 'تعذّر الاتصال: ' + got.error; }
+  else { SYNC.ok = true; SYNC.msg = ''; }
+  saveSync(); paintCloud();
+  addLog('مزامنة', 'اختبار اتصال Supabase: ' + (SYNC.ok ? 'ناجح' : 'فاشل'));
+  toast(SYNC.ok ? (got.row ? 'متصل — مساحة العمل موجودة' : 'متصل — لا توجد نسخة بعد، ستُرفع الآن') : 'فشل اختبار الاتصال');
+  if(SYNC.ok && !got.row) cloudPush({ force:true });
+}
+$('#sbSave').onclick = sbSave;
+$('#sbNow').onclick = async () => {
+  const b = $('#sbNow'), l = b.textContent;
+  b.disabled = true; b.textContent = 'جارٍ المزامنة…';
+  const r = await cloudPush({ force:true });
+  b.disabled = false; b.textContent = l;
+  toast(r.ok ? 'تمت المزامنة مع Supabase' : (r.off ? 'المزامنة متوقفة' : (r.error || 'تعذّرت المزامنة')));
+};
+$('#sbDef').onclick = () => {
+  CLOUD.url = CLOUD_DEFAULTS.url;
+  CLOUD.key = CLOUD_DEFAULTS.key;
+  CLOUD.workspace = CLOUD_DEFAULTS.workspace;
+  CLOUD.enabled = true;
+  saveCloud(); paintCloud();
+  toast('استُعيد الإعداد الافتراضي');
+};
+$('#sbOn').onclick = () => {
+  CLOUD.enabled = !(CLOUD.enabled !== false);
+  saveCloud(); paintCloud();
+  toast(CLOUD.enabled ? 'المزامنة السحابية مفعّلة' : 'المزامنة السحابية متوقفة');
+  if(CLOUD.enabled && SYNC.dirty) cloudPush({ force:true });
+};
+
+/* ---------- ربط عناصر الواجهة ---------- */
+$('#acctBtn').onclick = openAccount;
+$('#accClose').onclick = closeAccount;
+$('#accModal').addEventListener('click', e => { if(e.target === e.currentTarget) closeAccount(); });
+$('#lgGo').onclick = doLogin;
+$('#lgEye').onclick = () => { const i = $('#lgPass'); i.type = i.type === 'password' ? 'text' : 'password'; };
+$('#lgName').addEventListener('keydown', e => { if(e.key === 'Enter'){ e.preventDefault(); const p = $('#lgPass'); if(p) p.focus(); } });
+$('#lgPass').addEventListener('keydown', e => { if(e.key === 'Enter'){ e.preventDefault(); doLogin(); } });
+$('#lgGuest').onclick = () => {
+  if($('#authScr').dataset.preview === '1'){ hideAuth(); return; }
+  sessionStorage.setItem('ft:guest', '1');
+  hideAuth(); toast('متابعة كمشاهد');
+};
+$('#lgBoot').onclick = () => { hideAuth(); openAdmin('accounts'); };
+$('#accToPerm').onclick = () => { switchAdminTab('perm'); const f = $('#apPerson'); if(f){ f.focus({ preventScroll:true }); f.scrollIntoView({ block:'center', behavior:'smooth' }); } };
 
 $('#zoomIn').onclick = () => {
   if(miniId){ mZoom(1.25); return; }
@@ -4061,13 +4982,39 @@ canvas.addEventListener('wheel', e => {
 $('#scrim').onclick = closePanel;
 document.addEventListener('keydown', e => { if(e.key === 'Escape') closePanel(); });
 
-$('#roleBox').value = settings.role;
-$('#roleBox').onchange = e => { settings.role = e.target.value; saveS(); render(); toast('الدور: ' + e.target.selectedOptions[0].textContent); };
 if(settings.hideFemale){ $('#hideF').classList.add('gold'); $('#hideF').setAttribute('aria-pressed','true'); }
 if(settings.hideFemalePhotos){ $('#hideFP').classList.add('gold'); $('#hideFP').setAttribute('aria-pressed','true'); }
 
 /* إصلاح ذاتي لبيانات قديمة: أبناء نُقلوا تحت زوج/زوجة من خارج الشجرة يرجعون لأمهم في الشجرة */
 if(repairOutsideFatherLinks()) saveP();
+
+/* ---------- تهيئة الجلسة والحساب ---------- */
+let authBooted = false;
+function bootAuthUI(){
+  if(authBooted) return;
+  authBooted = true;
+  const pl = sessionStorage.getItem('ft:pendinglog');
+  if(pl){
+    sessionStorage.removeItem('ft:pendinglog');
+    try{ const o = JSON.parse(pl); if(o && o.act) addLog(o.act, o.detail || ''); }catch(e){}
+  }
+  /* جلسة عضو لم يعد حسابه موجودًا (حُذفت صلاحيته أو كلمة مروره) تنتهي تلقائيًا */
+  if(SESS && SESS.role !== 'owner'){
+    const m = memberEntry(SESS.treeId || curId, SESS.pid);
+    if(!m || !ROLE_LABELS[SESS.role]) SESS = null;
+  }
+  saveSess();
+  applyAuthChrome(); syncLoginCfg(); paintCloud(); fillAccountList(); renderAccountBody();
+  if(!SESS && !sessionStorage.getItem('ft:guest')) showAuth();
+  else hideAuth();
+  render(); renderLog();
+}
+/* الجلب السحابي قبل تقرير شاشة الدخول: قد تنزل بصمة حساب المالك من جهاز آخر */
+(async () => {
+  try{ await bootCloudPull(); }catch(e){}
+  bootAuthUI();
+})();
+setTimeout(() => { bootAuthUI(); }, 6500);
 
 render(); renderEvents(); renderGifts(); renderLog();
 requestAnimationFrame(() => setTimeout(initialView, 90));

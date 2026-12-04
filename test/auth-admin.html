@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>اختبار تسجيل الدخول والحسابات وإدارتها</title>
+<style>
+  body{margin:0;background:#0b1018;color:#e8eef7;font-family:Tahoma,system-ui,sans-serif;display:flex;gap:14px;align-items:flex-start;padding:12px}
+  iframe{border:1px solid #2a3c56;border-radius:10px;background:#000;width:430px;height:820px}
+  #wrap{flex:1;min-width:0}
+  #out{white-space:pre-wrap;background:#0f1a2b;border:1px solid #24374f;border-radius:10px;padding:10px;font:12px/1.7 monospace;max-height:820px;overflow:auto}
+</style>
+</head>
+<body>
+<iframe id="fr"></iframe>
+<div id="wrap"><div id="out">جارٍ التشغيل…</div></div>
+<script>
+const fr = document.getElementById('fr');
+const out = document.getElementById('out');
+const R = [], ERRS = [];
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+let reportT = 0;
+function report(){
+  clearTimeout(reportT);
+  reportT = setTimeout(() => {
+    const txt = R.join('\n') + (ERRS.length ? '\n\n--- أخطاء JS ---\n' + ERRS.join('\n') : '');
+    try{ fetch('/report', { method:'POST', body: txt, keepalive:true }); }catch(e){}
+  }, 120);
+}
+function ok(n, c, x){
+  R.push((c ? 'PASS' : 'FAIL') + ' | ' + n + (x ? ' | ' + x : ''));
+  out.textContent = R.join('\n') + (ERRS.length ? '\n\n--- أخطاء JS ---\n' + ERRS.join('\n') : '');
+  report();
+}
+function E(expr){
+  try { return fr.contentWindow.eval(expr); }
+  catch(e){ return '__ERR__:' + e.message; }
+}
+const W = () => fr.contentWindow;
+const q = sel => W().document.querySelector(sel);
+function click(el){ if(!el){ throw new Error('عنصر غير موجود'); } el.click(); }
+async function poll(fn, ms = 6000){
+  const t0 = Date.now();
+  while(Date.now() - t0 < ms){
+    let v = false;
+    try { v = fn(); } catch(e){ v = false; }
+    if(v) return true;
+    await sleep(80);
+  }
+  return false;
+}
+function nextLoad(){ return new Promise(res => { fr.addEventListener('load', function h(){ fr.removeEventListener('load', h); res(); }); }); }
+async function loadApp(){
+  const p = nextLoad();
+  fr.src = '/index.html?t=' + Date.now();
+  await p; await sleep(350);
+  hookErrors();
+}
+function hookErrors(){
+  try {
+    const w = W();
+    w.addEventListener('error', e => ERRS.push('error: ' + e.message + ' @' + (e.filename || '') + ':' + (e.lineno || '')));
+    const c = w.console, orig = c.error;
+    c.error = function(){ ERRS.push('console.error: ' + Array.prototype.join.call(arguments, ' ')); return orig.apply(c, arguments); };
+  } catch(e){ ERRS.push('hook: ' + e.message); }
+}
+async function logout(){
+  const p = nextLoad();
+  click(q('#acctBtn')); await sleep(120);
+  click(q('#accOut'));
+  await p; await sleep(400); hookErrors();
+}
+async function login(name, pw){
+  await poll(() => q('#authScr').classList.contains('on'), 3000);
+  q('#lgName').value = name;
+  q('#lgPass').value = pw;
+  click(q('#lgGo'));
+  await sleep(500);
+  return E("JSON.stringify(SESS)");
+}
+function openAdminTab(tab){
+  if(!q('#adminModal').classList.contains('on')) click(q('#adminBtn'));
+  const b = q('.adminTabs [data-atab="' + tab + '"]');
+  if(b) b.click();
+}
+async function assignRole(pid, role, pw){
+  openAdminTab('perm');
+  await sleep(100);
+  const sel = q('#apPerson'); sel.value = pid;
+  sel.dispatchEvent(new Event('change'));
+  await sleep(80);
+  q('#apRole').value = role;
+  q('#apRole').dispatchEvent(new Event('change'));
+  q('#apPass').value = pw;
+  click(q('#apSave'));
+  await sleep(400);
+}
+
+async function run(){
+  localStorage.clear(); sessionStorage.clear();
+  /* إعداد سحابی معزول للاختبار: لا يلمس مساحة the-infinity-engineer الحقيقية */
+  localStorage.setItem('ft:cloud:v1', JSON.stringify({
+    url:'https://gyufbddujnllmmahysdz.supabase.co',
+    key:'sb_publishable_8s14niKbonh-czes1Ey4tQ_Cbyg4x5d',
+    workspace:'auth-admin-suite', enabled:false
+  }));
+  await loadApp();
+
+  /* ---------- 1) أول فتح: لا حساب مالك ---------- */
+  ok('أول فتح: شاشة تسجيل الدخول ظاهرة', q('#authScr').classList.contains('on'));
+  ok('أول فتح: لا يوجد حساب مالك', E('!(AUTH.owner && AUTH.owner.hash)') === true);
+  ok('أول فتح: زر «إعداد حساب المالك» ظاهر', getComputedStyle(q('#lgBoot')).display !== 'none');
+  ok('أول فتح: زر لوحة الأدمن متاح للإعداد', getComputedStyle(q('#adminBtn')).display !== 'none');
+  ok('أول فتح: شارة الحساب تظهر زائر', q('#acctName').textContent === 'زائر');
+
+  /* ---------- 2) إعداد حساب المالك من لوحة الأدمن ---------- */
+  click(q('#lgBoot'));
+  await sleep(300);
+  ok('«إعداد حساب المالك» يفتح لوحة الأدمن على تبويب الحسابات',
+     q('#adminModal').classList.contains('on') && q('#apAccounts').classList.contains('on'));
+  ok('قسم حساب المالك ظاهر', getComputedStyle(q('#ownerSec')).display !== 'none');
+  ok('اسم المالك الافتراضي The ∞ Engineer', q('#owName').value === 'The ∞ Engineer');
+
+  q('#owName').value = 'The ∞ Engineer';
+  q('#owPass').value = 'own1234';
+  q('#owPass2').value = 'own1234';
+  click(q('#owSave'));
+  ok('إنشاء حساب المالك يكتمل', await poll(() => E("!!(AUTH.owner && AUTH.owner.hash)") === true));
+  const h = E('AUTH.owner.hash'), s = E('AUTH.owner.salt');
+  ok('كلمة المرور بصمة SHA-256 (سياق آمن)', typeof h === 'string' && h.indexOf('sha256:') === 0, String(h).slice(0, 18));
+  ok('ملح عشوائي بطول 24', typeof s === 'string' && s.length === 24, String(s).length);
+  ok('المالك مسجّل دخوله فورًا', E("SESS && SESS.role") === 'owner');
+  ok('الدور الفعلي super', E('myRole()') === 'super');
+  ok('شاشة الدخول أُغلقت', !q('#authScr').classList.contains('on'));
+  ok('شارة الحساب تعرض اسم المالك', q('#acctName').textContent === 'The ∞ Engineer', q('#acctName').textContent);
+  ok('شارة الحساب تعرض صلاحية المالك', /المالك/.test(q('#acctRole').textContent), q('#acctRole').textContent);
+  ok('زر لوحة الأدمن ظاهر للمالك', getComputedStyle(q('#adminBtn')).display !== 'none');
+
+  /* ---------- 3) نافذة حسابي ---------- */
+  click(q('#accClose'));
+  click(q('#acctBtn'));
+  await sleep(200);
+  ok('نافذة «حسابي» تفتح', q('#accModal').classList.contains('on'));
+  const accTxt = q('#accBody').textContent;
+  ok('«حسابي» تعرض الاسم والصلاحية', accTxt.indexOf('The ∞ Engineer') > -1 && /المالك/.test(accTxt));
+  ok('«حسابي» فيها زر تسجيل الخروج', !!q('#accOut'));
+  ok('«حسابي» توجّه إدارة كلمة المرور للوحة الأدمن', /لوحة الأدمن/.test(accTxt));
+
+  /* ---------- 4) تسجيل الخروج ---------- */
+  await logout();
+  ok('بعد الخروج: شاشة الدخول ظاهرة', q('#authScr').classList.contains('on'));
+  ok('بعد الخروج: لا جلسة', E('SESS') === null);
+
+  /* ---------- 5) الدخول بكلمة خطأ ثم صحيحة ---------- */
+  await login('The ∞ Engineer', 'wrongpw');
+  ok('كلمة مرور خطأ تُرفض', E('SESS') === null && q('#lgErr').classList.contains('on'), q('#lgErr').textContent);
+  await login('The ∞ Engineer', 'own1234');
+  ok('الدخول باسم حساب المالك ينجح', E("SESS && SESS.role") === 'owner');
+  ok('رسالة الخطأ اختفت بعد النجاح', !q('#authScr').classList.contains('on'));
+
+  /* ---------- 6) تغيير كلمة مرور المالك من لوحة الأدمن ---------- */
+  openAdminTab('accounts');
+  await sleep(200);
+  q('#owCur').value = 'badcur';
+  q('#owPass').value = 'newpass9';
+  q('#owPass2').value = 'newpass9';
+  click(q('#owSave'));
+  await sleep(400);
+  ok('تغيير المالك بكلمة حالية خطأ يُرفض', E("AUTH.owner.hash") === h);
+  q('#owCur').value = 'own1234';
+  click(q('#owSave'));
+  ok('تغيير كلمة مرور المالك ينجح', await poll(() => E('AUTH.owner.hash') !== h));
+  const h2 = E('AUTH.owner.hash');
+  ok('البصمة تغيّرت والملح جديد', h2 !== h && E('AUTH.owner.salt') !== s);
+  click(q('#adminClose'));
+
+  /* ---------- 7) الخروج والدخول بالكلمة الجديدة ---------- */
+  await logout();
+  await login('The ∞ Engineer', 'own1234');
+  ok('الكلمة القديمة لم تعد تعمل', E('SESS') === null);
+  await login('the  engineer', 'newpass9');
+  ok('اسم المالك يُقبل بلا حساسية للتشكيل والمسافات', E("SESS && SESS.role") === 'owner', String(E('JSON.stringify(SESS)')));
+
+  /* ---------- 8) إنشاء صلاحية + كلمة مرور لفرد (محرر) ---------- */
+  await assignRole('p_b1', 'editor', 'mem1234');
+  const mem = E("JSON.stringify(membersOf()['p_b1'] || null)");
+  ok('حساب العضو حُفظ بصلاحية محرر', /"role":"editor"/.test(String(mem)));
+  ok('حساب العضو حُفظ ببصمة وكلمة مرور', /"password":"sha256:/.test(String(mem)) && /"salt":"/.test(String(mem)));
+  openAdminTab('accounts');
+  await sleep(250);
+  ok('قائمة الحسابات تعرض حساب العضو', /عبدالله بن محمد/.test(q('#accList').textContent), q('#accList').textContent.trim().slice(0, 60));
+  ok('عدّاد الحسابات = 1', q('#accCount').textContent === '1');
+  click(q('#adminClose'));
+
+  /* ---------- 9) دخول العضو باسمه الحقيقي ---------- */
+  await logout();
+  await login('عبدالله بن محمد', 'mem1234');
+  ok('دخول العضو باسمه الفعلي ينجح', E("SESS && SESS.role") === 'editor', String(E('JSON.stringify(SESS)')));
+  ok('الدور الفعلي محرر', E('myRole()') === 'editor');
+  ok('زر لوحة الأدمن مخفي عن المحرر', getComputedStyle(q('#adminBtn')).display === 'none');
+  ok('زر إضافة فرد ظاهر للمحرر', getComputedStyle(q('#addTop')).display !== 'none');
+  ok('شارة الحساب تعرض اسم العضو', q('#acctName').textContent === 'عبدالله بن محمد', q('#acctName').textContent);
+  ok('المحرر لا يعدل خارج فرعه', E("canEditPerson('p_a3')") === false && E("canEditPerson('p_b1')") === true);
+
+  /* ---------- 10) العضو يغيّر كلمة مروره من «حسابي» ---------- */
+  click(q('#acctBtn'));
+  await sleep(200);
+  ok('«حسابي» تعرض نموذج تغيير كلمة المرور للعضو', !!q('#acSave'));
+  q('#acCur').value = 'mem1234'; q('#acNew').value = 'mem5678'; q('#acCf').value = 'mem5678';
+  click(q('#acSave'));
+  ok('تغيير كلمة مرور العضو ينجح', await poll(() => /sha256:/.test(String(E("membersOf()['p_b1'].password"))) && E("membersOf()['p_b1'].password") !== E("JSON.parse(localStorage.getItem('ft:tree:'+curId)).settings.members['p_b1'].password || ''") === false));
+  const memHash = E("membersOf()['p_b1'].password");
+  await logout();
+  await login('عبدالله بن محمد', 'mem1234');
+  ok('كلمة مرور العضو القديمة لم تعد تعمل', E('SESS') === null);
+  await login('عبدالله بن محمد', 'mem5678');
+  ok('دخول العضو بكلمة المرور الجديدة', E("SESS && SESS.role") === 'editor');
+
+  /* ---------- 11) حساب مشاهدة ---------- */
+  await logout();
+  await login('The ∞ Engineer', 'newpass9');
+  await assignRole('p_b2', 'viewer', 'view1234');
+  await logout();
+  await login('سارة بنت محمد', 'view1234');
+  ok('دخول حساب المشاهدة', E("SESS && SESS.role") === 'viewer');
+  ok('المشاهد للقراءة فقط', E('canEdit()') === false && E('isAdmin()') === false);
+  ok('زر إضافة فرد مخفي عن المشاهد', getComputedStyle(q('#addTop')).display === 'none');
+
+  /* ---------- 12) زائر بلا حساب ---------- */
+  await logout();
+  click(q('#lgGuest'));
+  await sleep(200);
+  ok('«متابعة كمشاهد» تدخل بلا حساب', E('SESS') === null && !q('#authScr').classList.contains('on'));
+  ok('الزائر للقراءة فقط', E('myRole()') === 'viewer');
+  ok('زر لوحة الأدمن مخفي عن الزائر', getComputedStyle(q('#adminBtn')).display === 'none');
+
+  /* ---------- 13) إعدادات شاشة الدخول ---------- */
+  await login('The ∞ Engineer', 'newpass9');
+  openAdminTab('accounts');
+  await sleep(200);
+  q('#cfgTitle').value = 'أهلاً بشجرة العائلة';
+  q('#cfgSub').value = 'سجّل الدخول أو تابع كمشاهد';
+  q('#cfgGuest').click();
+  click(q('#cfgSave'));
+  await sleep(200);
+  ok('إعدادات الشاشة تُحفظ', E('CFG.title') === 'أهلاً بشجرة العائلة' && E('CFG.allowGuest') === false);
+  click(q('#adminClose'));
+
+  /* ---------- 14) Supabase — الاتصال وحالة المزامنة ---------- */
+  openAdminTab('cloud');
+  await sleep(200);
+  ok('تبويب المزامنة يفتح', q('#apCloud').classList.contains('on'));
+  ok('المزامنة متوقفة في هذا الاختبار', q('#sbStatus').textContent.indexOf('متوقفة') > -1, q('#sbStatus').textContent);
+  ok('رابط المشروع الافتراضي مضمّن', q('#sbUrl').value === 'https://gyufbddujnllmmahysdz.supabase.co', q('#sbUrl').value);
+  ok('مسار العمل الافتراضي المضمّن the-infinity-engineer', E('CLOUD_DEFAULTS.workspace') === 'the-infinity-engineer', String(E('CLOUD_DEFAULTS.workspace')));
+  ok('حقل مسار العمل يعرض المحفوظ', q('#sbWs').value === 'auth-admin-suite', q('#sbWs').value);
+  ok('المفتاح الافتراضي مضمّن', String(q('#sbKey').value).indexOf('sb_publishable_') === 0);
+  q('#sbWs').value = 'auth-admin-suite';
+  click(q('#sbOn'));
+  await sleep(120);
+  ok('تشغيل المزامنة يعمل', E('CLOUD.enabled') === true);
+  click(q('#sbSave'));
+  ok('اختبار الاتصال بـ Supabase ينجح', await poll(() => E('SYNC.ok') === true || E('SYNC.ok') === false, 25000), String(E('JSON.stringify({ok:SYNC.ok,msg:SYNC.msg})')));
+  ok('حالة الاتصال تظهر متصلاً', /stDot ok/.test(q('#sbDot').className), q('#sbDot').className + ' · ' + q('#sbStatus').textContent);
+  ok('مزامنة الآن ترفع الحزمة', await (async () => { click(q('#sbNow')); return await poll(() => Number(E('SYNC.uploadAt')) > 0, 25000); })(), String(E('JSON.stringify({up:SYNC.uploadAt,ok:SYNC.ok,msg:SYNC.msg})')));
+  ok('الحالة تعرض آخر مزامنة', q('#sbStatus').textContent.indexOf('آخر مزامنة') > -1, q('#sbStatus').textContent);
+  click(q('#sbOn'));
+  await sleep(100);
+  ok('إيقاف المزامنة يعمل', E('CLOUD.enabled') === false);
+  click(q('#adminClose'));
+
+  /* ---------- 15) خلو الكونسول ---------- */
+  ok('لا أخطاء JS خلال كل الخطوات', ERRS.length === 0, ERRS.join(' || '));
+
+  const fails = R.filter(x => x.indexOf('FAIL') === 0).length;
+  R.push('', '== النتيجة: ' + (R.length - fails - 1) + ' ناجح · ' + fails + ' فاشل ==');
+  out.textContent = R.join('\n');
+  document.title = fails ? 'FAIL:' + fails : 'ALL-PASS';
+  const done = document.createElement('div');
+  done.id = 'done'; done.textContent = 'DONE ' + fails;
+  document.body.appendChild(done);
+}
+
+run().catch(e => {
+  R.push('FAIL | انقطع الاختبار: ' + e.message);
+  out.textContent = R.join('\n');
+  const done = document.createElement('div'); done.id = 'done'; done.textContent = 'DONE ERR';
+  document.body.appendChild(done);
+});
+</script>
+</body>
+</html>

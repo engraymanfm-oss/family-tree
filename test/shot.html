@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>لقطات الحالة</title>
+<style>
+  html,body{margin:0;padding:0;background:#000;overflow:hidden}
+  iframe{border:0;display:block;width:100vw;height:100vh;background:#000}
+</style>
+</head>
+<body>
+<iframe id="fr"></iframe>
+<script>
+const P = new URLSearchParams(location.search);
+const state = P.get('state') || 'login';
+const fr = document.getElementById('fr');
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const W = () => fr.contentWindow;
+
+function loadFrame(){
+  return new Promise(res => { fr.onload = () => res(); fr.src = '/index.html?t=' + Date.now(); });
+}
+
+(async () => {
+  localStorage.clear();
+  sessionStorage.clear();
+  await loadFrame();
+  await sleep(400);
+
+  if (state !== 'login' && state !== 'setup' && state !== 'login-owner') {
+    try {
+      await W().eval(`(async () => {
+        const salt = randomSalt();
+        AUTH.owner = { name: 'The ∞ Engineer', salt, hash: await hashPassword('own1234', salt), setAt: Date.now() };
+        saveAuth();
+        SESS = { role:'owner', name: AUTH.owner.name, pid:null, treeId:null, at: Date.now() };
+        saveSess(); applyAuthChrome(); hideAuth();
+        membersOf()['p_a1'] = { role:'family', treeId: curId };
+        await setMemberPassword(curId, 'p_a1', 'fam1234');
+        membersOf()['p_b1'] = { role:'editor', treeId: curId };
+        await setMemberPassword(curId, 'p_b1', 'mem1234');
+        membersOf()['p_b2'] = { role:'viewer', treeId: curId };
+        await setMemberPassword(curId, 'p_b2', 'view1234');
+        saveS(); render();
+      })()`);
+    } catch (e) { document.title = 'ERR ' + e.message; }
+    await sleep(600);
+  }
+
+  try {
+    if (state === 'account') W().eval('openAccount()');
+    if (state === 'admin') W().eval("openAdmin('accounts')");
+    if (state === 'cloud') W().eval("openAdmin('cloud')");
+    if (state === 'perm') W().eval("openAdmin('perm')");
+    if (state === 'setup') W().eval('hideAuth(); openAdmin(\'accounts\')');
+    if (state === 'viewer') {
+      W().eval("sessionStorage.setItem('ft:guest','1'); hideAuth(); applyAuthChrome(); render();");
+    }
+    if (state === 'member') {
+      W().eval(`(async () => {
+        SESS = { role:'editor', name:'عبدالله بن محمد', pid:'p_b1', treeId: curId, at: Date.now() };
+        saveSess(); applyAuthChrome(); hideAuth();
+        addLog('دخول', 'عبدالله بن محمد — محرر');
+        render(); renderLog();
+      })()`);
+      await sleep(300);
+      W().eval('openAccount()');
+    }
+    if (state === 'login-owner') {
+      W().eval(`(async () => {
+        const salt = randomSalt();
+        AUTH.owner = { name: 'The ∞ Engineer', salt, hash: await hashPassword('own1234', salt), setAt: Date.now() };
+        saveAuth(); SESS = null; saveSess(); hideAuth();
+        membersOf()['p_b1'] = { role:'editor', treeId: curId };
+        await setMemberPassword(curId, 'p_b1', 'mem1234');
+        saveS(); applyAuthChrome(); showAuth();
+        document.querySelector('#lgName').value = 'The ∞ Engineer';
+        document.querySelector('#lgPass').value = '••••••••';
+      })()`);
+    }
+  } catch (e) { document.title = 'ERR ' + e.message; }
+
+  await sleep(500);
+  const d = document.createElement('div');
+  d.id = 'ready'; d.textContent = 'ready';
+  document.body.appendChild(d);
+})();
+</script>
+</body>
+</html>
