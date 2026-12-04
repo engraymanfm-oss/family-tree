@@ -7,6 +7,8 @@
 <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
 <link rel="icon" type="image/png" sizes="192x192" href="assets/icon-192.png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="preload" href="assets/fonts/STCForward-Regular.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/STCForward-Bold.woff2" as="font" type="font/woff2" crossorigin>
 <meta name="theme-color" content="#00224B">
 <!-- سياسة أمان المحتوى: تُحدِّد مصادر الصفحة الحقيقية فقط — قوقل للدخول، Supabase للمزامنة، وwa.me لا يُحمَّل منه شيء.
      كل السكربت والأنماط مضمّنة في هذا الملف، فيلزم 'unsafe-inline' لها. أي إضافة مصدر جديد للصفحة يجب أن تُضاف هنا. -->
@@ -23,6 +25,13 @@
   form-action 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <style>
+  /* خط الهوية: STC Forward (ستة أوزان) — مطابق للمنصتين الأخريين */
+  @font-face{font-family:'STC Forward';font-style:normal;font-weight:100;font-display:swap;src:url('assets/fonts/STCForward-Thin.woff2') format('woff2')}
+  @font-face{font-family:'STC Forward';font-style:normal;font-weight:300;font-display:swap;src:url('assets/fonts/STCForward-Light.woff2') format('woff2')}
+  @font-face{font-family:'STC Forward';font-style:normal;font-weight:400;font-display:swap;src:url('assets/fonts/STCForward-Regular.woff2') format('woff2')}
+  @font-face{font-family:'STC Forward';font-style:normal;font-weight:500;font-display:swap;src:url('assets/fonts/STCForward-Medium.woff2') format('woff2')}
+  @font-face{font-family:'STC Forward';font-style:normal;font-weight:700;font-display:swap;src:url('assets/fonts/STCForward-Bold.woff2') format('woff2')}
+  @font-face{font-family:'STC Forward';font-style:normal;font-weight:800;font-display:swap;src:url('assets/fonts/STCForward-ExtraBold.woff2') format('woff2')}
   :root{
     --navy:#0B3C7A; --dark:#00224B; --mid:#083B71; --light:#3875B0;
     --bright:#7FB2E5; --gold:#F0E1C4; --cream:#DED6C2; --black:#050506;
