@@ -97,7 +97,8 @@ function loadFrame(){
       if (state === 'admin-trees') { W().eval("openAdmin('trees')"); await sleep(300); }
       else {
         W().eval("openAdmin('accounts')"); await sleep(300);
-        W().eval("const b = document.querySelector('#adminModal .modalBox'); if(b){ b.style.zoom = '0.78'; }");
+        /* لقطة القسم وحده: إخفاء أقسام التبويب الأخرى (باقي التبويب كما هو في التطبيق) */
+        W().eval("const secs = document.querySelectorAll('#apAccounts > .adminSec'); [0,2].forEach(i => { if(secs[i]) secs[i].style.display = 'none'; }); const lc = document.querySelector('#loginCfgSec'); if(lc) lc.style.display = 'none';");
         await sleep(250);
       }
     }
