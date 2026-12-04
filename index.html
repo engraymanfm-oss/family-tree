@@ -1691,6 +1691,7 @@ function renderGifts(){
     .map(p => `<span class="chip" data-id="${p.id}"${p.phone ? '' : ' title="بلا رقم جوال — يُفتح واتساب لاختيار المحادثة"'}>${displayName(p)}</span>`).join('');
   box.querySelectorAll('.chip').forEach(c => c.onclick = () => c.classList.toggle('on'));
   if(!box.children.length) box.innerHTML = '<div class="empty">ما فيه أفراد في هذه الشجرة بعد.</div>';
+  const gl = $("#gLinks"); if(gl) gl.innerHTML = ""; /* روابط قديمة لمستلمين غير مختارين */
   const sel = $('#gSender');
   if(sel){
     const keep = sel.value;
