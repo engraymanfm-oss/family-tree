@@ -97,7 +97,7 @@ function loadFrame(){
       if (state === 'admin-trees') { W().eval("openAdmin('trees')"); await sleep(300); }
       else {
         W().eval("openAdmin('accounts')"); await sleep(300);
-        W().eval("const g = document.querySelector('#gCfgSec'); if(g) g.scrollIntoView({ block:'start' });");
+        W().eval("const b = document.querySelector('#adminModal .modalBox'); if(b){ b.style.zoom = '0.78'; }");
         await sleep(250);
       }
     }
