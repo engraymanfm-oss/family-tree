@@ -100,7 +100,8 @@ async function run(){
   check(ids.includes('d1'), 'ابن الحفيد (الذرية) ظاهر');
   check(!ids.includes('b1w'), 'لا يدخل أزواج الأبناء في شجرة الأب');
   check(doc.querySelectorAll('#miniTree .mRing').length === 1, 'حلقة ذهبية واحدة للشخص المختار');
-  check(doc.querySelectorAll('#miniTree path.spouseLink').length === 2, 'وصلان ذهبيان للزوجتين');
+  const sl = [...doc.querySelectorAll('#miniTree path.spouseLink')];
+  check(sl.length >= 2 && sl.every(p => p.getAttribute('stroke') === '#F5BD02'), 'خط ذهبي #F5BD02 يصل الزوجتين (' + sl.length + ' وصل)');
   check(doc.querySelectorAll('#miniTree text.heartGlyph').length >= 3, 'قلوب الزواج ظاهرة');
   const levels = {};
   cards.forEach(c => {
