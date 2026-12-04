@@ -1541,17 +1541,23 @@ function renderMini(){
     if(!wQ) return;
     const ax = fQ.px + CW / 2, bx = wQ.px + CW / 2;
     const dir = (bx < ax) ? -1 : 1;
-    const sx = ax + dir * CW * .27, ex = bx - dir * CW * .27;
-    const ay = fQ.py + 2, by = wQ.py + 2, my = Math.min(ay, by) - 42;
-    const d = `M${sx} ${ay} Q${(sx + ex) / 2} ${my} ${ex} ${by}`;
-    g.appendChild(el('path', { d, fill: 'none', stroke: '#F5BD02', 'stroke-width': 1.9,
-      'stroke-dasharray': '6 5', opacity: .95, filter: 'url(#mGold)', class: 'spouseLink' }));
-    const far = Math.abs(ex - sx) > CW * 1.4;
-    const t = far ? .26 : .5, mq = (sx + ex) / 2;
-    const hx = (1 - t) * (1 - t) * sx + 2 * t * (1 - t) * mq + t * t * ex;
-    const hy = (1 - t) * (1 - t) * ay + 2 * t * (1 - t) * my + t * t * by + 5;
-    g.appendChild(el('text', { x: hx, y: hy, 'text-anchor': 'middle', 'font-size': '17',
-      fill: '#F5BD02', filter: 'url(#mHeart)', class: 'heartGlyph' }, '♥'));
+    const link = at => g.appendChild(el('path', Object.assign({ fill: 'none', stroke: '#F5BD02',
+      'stroke-width': 1.9, 'stroke-dasharray': '6 5', opacity: .95, filter: 'url(#mGold)',
+      class: 'spouseLink' }, at)));
+    if(Math.abs(bx - ax) > CW * 1.45){
+      /* زوجة بعيدة عن بطاقة الزوجة الأولى: جسر أعلى البطاقات لا يمر فوقها */
+      const y = fQ.py - 15;
+      link({ d: `M${ax} ${fQ.py + 6} L${ax} ${y} L${bx} ${y} L${bx} ${wQ.py + 6}` });
+      g.appendChild(el('text', { x: bx - dir * 12, y: y + 5, 'text-anchor': 'middle', 'font-size': '16',
+        fill: '#F5BD02', filter: 'url(#mHeart)', class: 'heartGlyph' }, '♥'));
+    } else {
+      const sx = ax + dir * CW * .27, ex = bx - dir * CW * .27;
+      const ay = fQ.py + 2, by = wQ.py + 2, my = Math.min(ay, by) - 42;
+      link({ d: `M${sx} ${ay} Q${(sx + ex) / 2} ${my} ${ex} ${by}` });
+      g.appendChild(el('text', { x: (sx + ex) / 2, y: 0.25 * ay + 0.5 * my + 0.25 * by + 5,
+        'text-anchor': 'middle', 'font-size': '17', fill: '#F5BD02',
+        filter: 'url(#mHeart)', class: 'heartGlyph' }, '♥'));
+    }
   });
 
   /* أبناء كل أم من وصلتها/تحتها، ثم ذرية الأبناء */
