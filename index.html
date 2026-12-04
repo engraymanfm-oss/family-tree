@@ -1344,6 +1344,8 @@ const CW = Math.round(NW * MCK), CH = Math.round(NH * MCK);
 let miniId = null, miniCount = 0, mPos = {}, mExtra = [], mMeta = null;
 let mW = 0, mH = 0, mview = { s: 1, tx: 0, ty: 0 }, mAnim = null;
 const miniKidsOf = id => people.filter(k => !k.spouseOf && k.id !== id && (k.parentId === id || k.motherId === id)).sort(byOrder);
+/* زوجان مسجّلان لبعضهما داخل الشجرة */
+const marriedPair = (a, b) => !!a && !!b && (a.spouseOf === b.id || b.spouseOf === a.id || (a.partnerId === b.id && b.partnerId === a.id));
 
 /* بناء تخطيط الشجرة الخاصة — يعيد بيانات الوصلات ويضع البطاقات في mPos */
 function buildMini(){
