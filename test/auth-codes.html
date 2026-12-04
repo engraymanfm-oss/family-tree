@@ -103,6 +103,11 @@ const goodClaims = () => ({ iss:'https://accounts.google.com', aud: W().gClientI
   E("SESS = null; saveSess(); showAuth();"); await sleep(120);
   await AE(`googleEnter({ email:'Member@Family.test', name:'عضو' }, null)`); await sleep(200);
   ok('بريد فرد في الشجرة يدخل بصلاحيته', E('SESS && SESS.role') === 'editor' && E('SESS && SESS.pid') === pid0, String(E('SESS && SESS.role')) + ' / ' + String(E('SESS && SESS.pid')));
+  /* جلسة قوقل تبقى بعد إعادة تحميل الصفحة */
+  W().location.href = W().location.pathname;
+  await sleep(1500); await poll(() => W().document && W().document.readyState === 'complete'); hookErrors(); await sleep(500);
+  ok('جلسة قوقل للعضو تبقى بعد إعادة التحميل', E('SESS && SESS.role') === 'editor' && E('SESS && SESS.src') === 'google', String(E('SESS && SESS.role')));
+  E('gTokenInfo = async () => ({ skipped:true })');
 
   E("SESS = null; saveSess(); showAuth();"); await sleep(120);
   await AE(`googleEnter({ email:'stranger@nowhere.test', name:'غريب' }, null)`); await sleep(200);

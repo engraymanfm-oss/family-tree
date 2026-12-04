@@ -1270,6 +1270,13 @@ function normName(s){
     .replace(/[^\p{L}\p{N}]+/gu, ' ')
     .trim();
 }
+/* صلاحية الفرد المسجلة في تبويب الصلاحيات (دون شرط كلمة مرور — للدخول بقوقل وللعرض) */
+function memberRoleOf(treeId, pid){
+  const data = (treeId === curId) ? { settings } : (load(TREE_PREFIX + treeId, null) || {});
+  const mem = (data.settings && data.settings.members) || {};
+  const m = pid ? mem[pid] : null;
+  return (m && ROLE_LABELS[m.role]) ? m.role : '';
+}
 /* حساب عضو من بيانات شجرته كما هي محفوظة (لا من الشجرة الحالية) */
 function memberEntry(treeId, pid){
   const data = load(TREE_PREFIX + treeId, null);
@@ -1496,8 +1503,7 @@ function googleEnter(g, codeTree){
       authErr('بريدك مرتبط بشجرة «' + treeNameOf(hit.treeId) + '» — كود ' + (codeTree.code || '') + ' يفتح شجرة «' + codeTree.name + '». اترك كود الشجرة فاضي أو اكتب كود شجرتك.');
       return;
     }
-    const m = memberEntry(hit.treeId, hit.pid);
-    const role = (m && ROLE_LABELS[m.role]) ? m.role : 'viewer';
+    const role = memberRoleOf(hit.treeId, hit.pid) || 'viewer';
     enterSession({ role, name: hit.name, pid: hit.pid, treeId: hit.treeId, src:'google', email:mail });
     return;
   }
@@ -5692,10 +5698,13 @@ function bootAuthUI(){
   }
   /* جلسة عضو لم يعد حسابه موجودًا (حُذفت صلاحيته أو كلمة مروره) تنتهي تلقائيًا */
   if(SESS && SESS.role !== 'owner'){
-    if(SESS.pid){
+    if(SESS.src === 'google'){
+      /* جلسة قوقل: تبقى ما دام الفرد أو الشجرة موجودين (بلا شرط كلمة مرور) */
+      if(SESS.pid && !(treeDataOf(SESS.treeId || curId).people || []).some(p => p.id === SESS.pid)) SESS = null;
+    }else if(SESS.pid){
       const m = memberEntry(SESS.treeId || curId, SESS.pid);
       if(!m || !ROLE_LABELS[SESS.role]) SESS = null;
-    }else if(SESS.src !== 'google' && SESS.src !== 'creator'){
+    }else if(SESS.src !== 'creator'){
       SESS = null;
     }
   }
