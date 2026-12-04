@@ -121,10 +121,19 @@
     .stage.railOn .ctxRail::-webkit-scrollbar{width:8px}
     .stage.railOn .ctxRail::-webkit-scrollbar-thumb{background:rgba(127,178,229,.38); border-radius:99px}
     @media (min-width:900px){
-      .stage.railOn .ctxRail{height:clamp(460px, calc(100vh - 320px), 820px)}
+      .stage.railOn .ctxRail{height:clamp(460px, calc(100vh - 230px), 900px)}
       .rCard{padding:10px 11px}
       .rHead{margin-bottom:8px; font-size:12px}
       .gRow{margin-top:5px}
+    }
+    @media (min-width:900px) and (max-height:1100px){
+      .rCard{padding:9px 10px; border-radius:14px}
+      .rHead{margin-bottom:6px}
+      .gRow{margin-top:4px}
+      .rNote{font-size:11px}
+      .hist{max-height:84px}
+      .donut{width:84px; height:84px}
+      .rpIdle{padding:10px}
     }
     .stage.railOn #canvas{grid-column:2; grid-row:1}
   }
