@@ -324,6 +324,23 @@
   .linkbtn{background:none;border:0;color:var(--gold);font:inherit;cursor:pointer;padding:0;text-decoration:underline;text-underline-offset:3px}
   .genLegend{display:flex; gap:10px; flex-wrap:wrap; margin-top:10px; font-size:11.5px; color:var(--dim)}
   .genLegend i{display:inline-block;width:9px;height:9px;border-radius:3px; margin-inline-end:5px}
+  /* الحالة المقفلة: الشجرة لا تُرسم قبل الدخول */
+  .treeLock{position:absolute; inset:0; display:none; place-items:center; padding:24px; text-align:center; z-index:4}
+  .treeLock[hidden]{display:none !important}
+  .treeLock .tlBox{max-width:340px; display:flex; flex-direction:column; align-items:center; gap:10px;
+    padding:26px 22px; border:1px solid var(--line2); border-radius:20px;
+    background:linear-gradient(180deg, rgba(7,24,46,.92), rgba(4,11,22,.96));
+    box-shadow:0 24px 60px rgba(0,0,0,.5)}
+  .treeLock .tlIco{width:58px; height:58px; border-radius:18px; display:grid; place-items:center; color:var(--gold);
+    border:1px solid rgba(240,225,196,.42); background:rgba(240,225,196,.10); box-shadow:0 0 22px rgba(240,225,196,.18) inset}
+  .treeLock b{font-size:15px; color:var(--gold)}
+  .treeLock span{font-size:12.5px; color:var(--dim); line-height:1.7}
+  .treeLock .btn{margin-top:4px}
+  .syncPair{display:grid; grid-template-columns:1fr 1fr; gap:8px; margin:4px 0 10px}
+  .syncCard{border:1px solid var(--line); border-radius:12px; padding:10px; background:rgba(11,60,122,.22)}
+  .syncCard b{font-size:12.5px; color:var(--cream); display:block; margin-bottom:4px}
+  .syncCard .meta{font-size:11px; color:var(--dim); line-height:1.7}
+  @media (max-width:420px){ .syncPair{grid-template-columns:1fr} }
   @keyframes founderPulse{
     0%,100%{filter:drop-shadow(0 0 5px rgba(31,107,255,.55)) drop-shadow(0 0 12px rgba(58,140,255,.28))}
     50%{filter:drop-shadow(0 0 13px rgba(58,140,255,.95)) drop-shadow(0 0 26px rgba(31,107,255,.5))}
@@ -747,6 +764,7 @@
   .authHint{font-size:10.5px; color:#7D8FA8; text-align:center; margin-top:10px; line-height:1.7}
   .authFoot{display:flex; align-items:center; justify-content:center; gap:6px; margin-top:14px; font-size:10px; color:#5F7189}
   .authFoot b{color:#8FA6C2; font-weight:600; letter-spacing:.3px}
+  .authClose{position:absolute; top:8px; inset-inline-start:8px; width:32px; height:32px; padding:0; justify-content:center; display:none}
   @media (max-height:620px){ .authCard{margin-top:12px} .authLogo{width:62px; height:38px} }
 
   /* ---------- نافذة حسابي ---------- */
@@ -884,15 +902,15 @@
   </button>
 </header>
 
-<nav class="tabs">
-  <button data-view="tree" class="on">الشجرة</button>
-  <button data-view="events">المناسبات</button>
-  <button data-view="gifts">الإهداءات</button>
+<nav class="tabs" role="tablist" aria-label="أقسام الشجرة">
+  <button role="tab" id="tab-tree" aria-controls="view-tree" aria-selected="true" data-view="tree" class="on">الشجرة</button>
+  <button role="tab" id="tab-events" aria-controls="view-events" aria-selected="false" data-view="events">المناسبات</button>
+  <button role="tab" id="tab-gifts" aria-controls="view-gifts" aria-selected="false" data-view="gifts">الإهداءات</button>
 </nav>
 
 <div class="layout">
 <main>
-  <section class="view on" id="view-tree">
+  <section class="view on" id="view-tree" role="tabpanel" aria-labelledby="tab-tree">
     <div class="kpis" id="kpis" role="group" aria-label="ملخص الشجرة">
       <div class="kpi" style="--i:0">
         <svg class="ico kIco" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17" cy="9" r="2.4"/><path d="M15.5 14.2c3 .2 5.5 2.6 5.5 5.8"/></svg>
@@ -949,6 +967,17 @@
         <div>ما فيه أحد بعد في هذه الشجرة.<br><br>
         <button class="btn gold" id="emptyAdd">أضف أول فرد</button></div>
       </div>
+      <div id="treeLock" class="treeLock" hidden>
+        <div class="tlBox">
+          <span class="tlIco" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="4.5" y="10.5" width="15" height="10" rx="2.4"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/><circle cx="12" cy="15.2" r="1.2" fill="currentColor" stroke="none"/><path d="M12 16.4v2"/></svg>
+          </span>
+          <b>الشجرة مقفلة</b>
+          <span>سجّل الدخول لعرض الشجرة</span>
+          <button class="btn gold" id="lockLogin" type="button">تسجيل الدخول</button>
+          <button class="btn ghost" id="lockGuest" type="button" style="display:none">متابعة كمشاهد</button>
+        </div>
+      </div>
     </div>
     <aside class="ctxRail" id="ctxRail" aria-label="لوحة السياق والرسومات">
       <div class="rTop">
@@ -973,7 +1002,7 @@
         </div>
         <button class="btn ghost closeBtn" id="encClose" aria-label="إغلاق">✕</button>
       </div>
-      <div class="field" style="margin-top:6px"><label>كلمة مرور التشفير</label>
+      <div class="field" style="margin-top:6px"><label for="encPass">كلمة مرور التشفير</label>
         <input id="encPass" type="password" dir="ltr" autocomplete="current-password" spellcheck="false"></div>
       <div class="note" id="encHint" style="margin-top:8px">تُستخدم في هذا المتصفح فقط، ولا تُرسل إلى أي مكان.</div>
       <div class="acts" style="margin-top:10px">
@@ -993,67 +1022,67 @@
         <button class="btn ghost closeBtn" id="addClose" aria-label="إغلاق">✕</button>
       </div>
       <div class="row">
-        <div class="field"><label>الاسم</label><input id="fName" placeholder="الاسم — يكفي الاسم الأول"></div>
-        <div class="field" style="flex:0 0 110px"><label>الجنس</label><select id="fGender"><option value="m">ذكر</option><option value="f">أنثى</option></select></div>
+        <div class="field"><label for="fName">الاسم</label><input id="fName" placeholder="الاسم — يكفي الاسم الأول"></div>
+        <div class="field" style="flex:0 0 110px"><label for="fGender">الجنس</label><select id="fGender"><option value="m">ذكر</option><option value="f">أنثى</option></select></div>
       </div>
       <div class="row" style="margin-top:8px">
-        <div class="field"><label>الجد (لتصفية الأبناء)</label><select id="fGrand"></select></div>
-        <div class="field"><label>الأب/الأم داخل الشجرة</label><select id="fParent"></select></div>
+        <div class="field"><label for="fGrand">الجد (لتصفية الأبناء)</label><select id="fGrand"></select></div>
+        <div class="field"><label for="fParent">الأب/الأم داخل الشجرة</label><select id="fParent"></select></div>
       </div>
       <div class="row" id="rowFMother" style="margin-top:8px">
-        <div class="field"><label>الأم</label><select id="fMother"></select></div>
+        <div class="field"><label for="fMother">الأم</label><select id="fMother"></select></div>
       </div>
       <div class="row" id="rowFExtMother" style="margin-top:8px">
-        <div class="field"><label>أو اسم الأم من خارج الشجرة</label><input id="fExtMother" placeholder="مثال: سيادة — يُعرض في البطاقة فقط"></div>
+        <div class="field"><label for="fExtMother">أو اسم الأم من خارج الشجرة</label><input id="fExtMother" placeholder="مثال: سيادة — يُعرض في البطاقة فقط"></div>
       </div>
       <div class="row" id="rowFExtFather" style="margin-top:8px">
-        <div class="field"><label>أو اسم الأب من خارج الشجرة</label><input id="fExtFather" placeholder="مثال: فهد بن سعد — يُعرض في البطاقة فقط"></div>
+        <div class="field"><label for="fExtFather">أو اسم الأب من خارج الشجرة</label><input id="fExtFather" placeholder="مثال: فهد بن سعد — يُعرض في البطاقة فقط"></div>
       </div>
       <div class="row" style="margin-top:8px">
-        <div class="field"><label>سنة الميلاد</label><select id="fBirth"><option value="">—</option></select></div>
-        <div class="field"><label>الجنسية</label><select id="fNat"></select></div>
+        <div class="field"><label for="fBirth">سنة الميلاد</label><select id="fBirth"><option value="">—</option></select></div>
+        <div class="field"><label for="fNat">الجنسية</label><select id="fNat"></select></div>
       </div>
       <div class="row" style="margin-top:8px">
-        <div class="field"><label>المدينة</label><select id="fCity"><option value="">—</option></select></div>
-        <div class="field"><label>العمل</label><select id="fWork"><option value="">—</option></select></div>
+        <div class="field"><label for="fCity">المدينة</label><select id="fCity"><option value="">—</option></select></div>
+        <div class="field"><label for="fWork">العمل</label><select id="fWork"><option value="">—</option></select></div>
       </div>
       <div class="row" style="margin-top:8px">
-        <div class="field"><label>الجوال</label><input id="fPhone" inputmode="tel" placeholder="05xxxxxxxx"></div>
-        <div class="field"><label>البريد</label><input id="fMail" inputmode="email" placeholder="name@mail.com"></div>
+        <div class="field"><label for="fPhone">الجوال</label><input id="fPhone" inputmode="tel" placeholder="05xxxxxxxx"></div>
+        <div class="field"><label for="fMail">البريد</label><input id="fMail" inputmode="email" placeholder="name@mail.com"></div>
       </div>
       <label style="display:flex;gap:8px;align-items:center;margin-top:10px;font-size:13px;color:var(--cream)"><input type="checkbox" id="fDead" style="width:17px;height:17px"> متوفى — يظهر بإطار أسود</label>
       <div class="row" style="margin-top:8px">
-        <div class="field"><label>الزوج/الزوجة داخل الشجرة (اختياري)</label><select id="fSpouse"><option value="">— لا شيء —</option></select></div>
+        <div class="field"><label for="fSpouse">الزوج/الزوجة داخل الشجرة (اختياري)</label><select id="fSpouse"><option value="">— لا شيء —</option></select></div>
       </div>
       <div class="acts"><button class="btn gold" id="fSave">حفظ الفرد</button><button class="btn ghost" id="addCancel">إلغاء</button></div>
       <div class="note">الصلاحيات: الزائر لا يضيف، والمحرر يضيف داخل فرعه فقط.</div>
     </div>
   </div>
 
-  <section class="view" id="view-events">
+  <section class="view" id="view-events" role="tabpanel" aria-labelledby="tab-events">
     <div class="card">
       <h3>مناسبة جديدة</h3>
       <div class="row">
-        <div class="field"><label>المناسبة</label>
+        <div class="field"><label for="evTitle">المناسبة</label>
           <input id="evTitle" list="evKindList" placeholder="اكتب اسم المناسبة — أو اختر من القائمة" autocomplete="off" maxlength="90">
           <datalist id="evKindList"></datalist>
         </div>
-        <div class="field"><label>التاريخ</label><input id="evDate" type="date"></div>
+        <div class="field"><label for="evDate">التاريخ</label><input id="evDate" type="date"></div>
       </div>
       <div class="row" style="margin-top:8px">
-        <div class="field"><label>المكان</label>
+        <div class="field"><label for="evPlace">المكان</label>
           <input id="evPlace" list="evPlaceList" placeholder="اكتب المكان — أو اختر من القائمة" autocomplete="off" maxlength="90">
           <datalist id="evPlaceList"></datalist>
         </div>
       </div>
       <div class="row" style="margin-top:8px">
-        <div class="field"><label>تفاصيل إضافية <span style="opacity:.6">(اختياري)</span></label>
+        <div class="field"><label for="evDetails">تفاصيل إضافية <span style="opacity:.6">(اختياري)</span></label>
           <textarea id="evDetails" rows="3" maxlength="800" placeholder="تفاصيل تظهر مع المناسبة وفي نص الدعوة — برنامج الحفل، ملاحظات، توقيت الوصول…"></textarea>
         </div>
       </div>
       <div class="note">الكتابة حرّة: اكتب أي اسم مناسبة وأي مكان، والقائمة مجرد اقتراحات (وتتذكر ما كتبته سابقًا).</div>
-      <div style="margin-top:10px"><label style="font-size:11.5px;color:var(--dim)">الحضور</label>
-        <div class="chipSelect" id="evPeople"></div>
+      <div style="margin-top:10px"><label id="evPeopleLbl" style="font-size:11.5px;color:var(--dim)">الحضور</label>
+        <div role="group" aria-labelledby="evPeopleLbl" class="chipSelect" id="evPeople"></div>
       </div>
       <div class="acts"><button class="btn gold" id="evSave">حفظ المناسبة</button>
         <button class="btn ghost" id="evCancelEdit" style="display:none">إلغاء التعديل</button></div>
@@ -1061,10 +1090,10 @@
     <div class="card"><h3>المناسبات المسجّلة</h3><div id="evList"></div></div>
   </section>
 
-  <section class="view" id="view-gifts">
+  <section class="view" id="view-gifts" role="tabpanel" aria-labelledby="tab-gifts">
     <div class="card">
       <h3>إهداء أو دعوة</h3>
-      <div class="field"><label>القالب</label>
+      <div class="field"><label for="gTpl">القالب</label>
         <select id="gTpl">
           <option value="">— اختر قالبًا —</option>
           <option value="بمناسبة زواجكم المبارك، نبارك لكم ونسأل الله أن يبارك لكما ويبارك عليكما ويجمع بينكما في خير. الدعوة عامة للاحتفال.">زواج</option>
@@ -1076,18 +1105,18 @@
           <option value="عيد أضحى مبارك، تقبّل الله منا ومنكم، أعاده الله عليكم باليمن والبركات، وكل عام وأنتم وأحبابكم بخير.">عيد الأضحى</option>
         </select>
       </div>
-      <div class="field" style="margin-top:10px"><label>النص</label>
+      <div class="field" style="margin-top:10px"><label for="gText">النص</label>
         <textarea id="gText" rows="6" placeholder="اختر قالبًا فوق ويظهر هنا — وتقدر تعدّل"></textarea>
       </div>
-      <div style="margin-top:10px"><label style="font-size:11.5px;color:var(--dim)">مرسل الدعوة — اختر شخصًا أو أكثر</label>
-        <div class="chipSelect" id="gSender"></div>
+      <div style="margin-top:10px"><label id="gSenderLbl" style="font-size:11.5px;color:var(--dim)">مرسل الدعوة — اختر شخصًا أو أكثر</label>
+        <div role="group" aria-labelledby="gSenderLbl" class="chipSelect" id="gSender"></div>
         <div class="note" style="margin-top:6px">يُضاف تلقائيًا أسفل الرسالة بعد سطرين فارغين: «مرسل الدعوة: الاسم» لشخص واحد، و«مرسلو الدعوة: الاسم ١، الاسم ٢» لأكثر من شخص.</div>
       </div>
-      <div style="margin-top:10px"><label style="font-size:11.5px;color:var(--dim)">المستلمون</label>
-        <div class="chipSelect" id="gPeople"></div>
+      <div style="margin-top:10px"><label id="gPeopleLbl" style="font-size:11.5px;color:var(--dim)">المستلمون</label>
+        <div role="group" aria-labelledby="gPeopleLbl" class="chipSelect" id="gPeople"></div>
       </div>
-      <div style="margin-top:12px"><label style="font-size:11.5px;color:var(--dim)">طريقة إرسال الدعوة — اختر علامة صح أو أكثر</label>
-        <div class="chanRow" id="gChannels">
+      <div style="margin-top:12px"><label id="gChannelsLbl" style="font-size:11.5px;color:var(--dim)">طريقة إرسال الدعوة — اختر علامة صح أو أكثر</label>
+        <div role="group" aria-labelledby="gChannelsLbl" class="chanRow" id="gChannels">
           <label class="chan"><input type="checkbox" id="chEmail" value="email"><span>إيميل</span></label>
           <label class="chan"><input type="checkbox" id="chWhats" value="whatsapp" checked><span>واتساب</span></label>
           <label class="chan"><input type="checkbox" id="chSms" value="sms"><span>SMS</span></label>
@@ -1106,7 +1135,7 @@
 <div class="scrim" id="treeScrim"></div>
 <div id="treeModal" class="card" style="position:fixed; z-index:70; inset-inline:12px; top:22vh; max-width:400px; margin:auto; display:none; background:#071A31; box-shadow:0 24px 60px rgba(0,0,0,.6)">
   <h3 id="treeModalTitle">شجرة جديدة</h3>
-  <div class="field"><label>اسم الشجرة</label><input id="treeName" placeholder="مثال: شجرة آل فلان"></div>
+  <div class="field"><label for="treeName">اسم الشجرة</label><input id="treeName" placeholder="مثال: شجرة آل فلان"></div>
   <div class="treeCodeLine" id="treeCodeLine" style="display:none">
     <span>كود الشجرة</span><span class="codeChip" dir="ltr" id="treeCodeVal">—</span>
     <button class="btn ghost" id="treeCodeCopy" type="button" style="padding:5px 9px;font-size:11.5px">نسخ الكود</button>
@@ -1130,6 +1159,7 @@
     <div class="acts" style="margin-top:9px">
       <button class="btn gold" id="treeExport">تصدير JSON</button>
       <button class="btn ghost" id="treeImport">استيراد ملف</button>
+      <button class="btn ghost" id="treeRestorePre" type="button" style="display:none">استعادة ما قبل الاستيراد</button>
     </div>
   </div>
   <input type="file" id="treeImportFile" accept="application/json,.json" style="display:none">
@@ -1172,10 +1202,10 @@
 
       <div class="adminSec">
         <h4>إعطاء صلاحية أو تعديلها</h4>
-        <div class="field" style="margin-bottom:8px"><label>ابحث عن الشخص</label><input id="apFilter" type="search" placeholder="اكتب جزءًا من الاسم…" autocomplete="off"></div>
+        <div class="field" style="margin-bottom:8px"><label for="apFilter">ابحث عن الشخص</label><input id="apFilter" type="search" placeholder="اكتب جزءًا من الاسم…" autocomplete="off"></div>
         <div class="row">
-          <div class="field" style="flex:1 1 220px"><label>الشخص من أفراد الشجرة</label><select id="apPerson"></select></div>
-          <div class="field" style="flex:0 0 150px"><label>الصلاحية</label>
+          <div class="field" style="flex:1 1 220px"><label for="apPerson">الشخص من أفراد الشجرة</label><select id="apPerson"></select></div>
+          <div class="field" style="flex:0 0 150px"><label for="apRole">الصلاحية</label>
             <select id="apRole">
               <option value="">بدون صلاحية</option>
               <option value="viewer">مشاهدة</option>
@@ -1185,8 +1215,8 @@
             </select>
           </div>
         </div>
-        <div class="field" id="apTreeRow" style="margin-top:8px"><label>نطاق أدمن العائلة: الشجرة</label><select id="apTree"></select></div>
-        <div class="field" id="apPassRow" style="margin-top:8px"><label>كلمة المرور</label>
+        <div class="field" id="apTreeRow" style="margin-top:8px"><label for="apTree">نطاق أدمن العائلة: الشجرة</label><select id="apTree"></select></div>
+        <div class="field" id="apPassRow" style="margin-top:8px"><label for="apPass">كلمة المرور</label>
           <div class="passRow">
             <input id="apPass" type="password" autocomplete="new-password" placeholder="اكتب كلمة المرور هنا…">
             <button class="btn ghost" id="apEye" type="button" aria-label="إظهار كلمة المرور">
@@ -1212,6 +1242,14 @@
         <div class="authNeed" id="apMyRole">—</div>
         <div class="note">الدور مأخوذ من الحساب المسجّل الآن. لتغيير صلاحية أحد أفراد الشجرة اختره من الأعلى وأعطه صلاحية وكلمة مرور، ثم يسجّل الدخول بها.</div>
       </div>
+
+      <div class="adminSec">
+        <h4>إعدادات الشجرة</h4>
+        <div class="field" style="margin-bottom:8px"><label for="dialCode">رمز الدولة الافتراضي للجوال</label>
+          <input id="dialCode" dir="ltr" inputmode="numeric" maxlength="4" placeholder="966"></div>
+        <div class="note">أرقام الجوال المحلية بصيغة 05xxxxxxxx تُحوَّل إلى الرقم الدولي بهذا الرمز في روابط واتساب. الافتراضي 966. أي رقم لا يبدأ برمز دولة ولا بـ05 يُترك كما هو مع تنبيه في الواجهة.</div>
+        <div class="acts"><button class="btn gold" id="dialSave" type="button">حفظ رمز الدولة</button></div>
+      </div>
     </div>
 
     <div class="adminPane" id="apAccounts" role="tabpanel">
@@ -1231,8 +1269,8 @@
       </div>
       <div class="adminSec" id="loginCfgSec">
         <h4>إعدادات شاشة تسجيل الدخول</h4>
-        <div class="field" style="margin-bottom:8px"><label>العنوان</label><input id="cfgTitle" maxlength="48" placeholder="أهلاً بعودتك"></div>
-        <div class="field" style="margin-bottom:8px"><label>النص التوضيحي</label><input id="cfgSub" maxlength="96" placeholder="سجّل الدخول بحسابك للوصول إلى شجرة العائلة"></div>
+        <div class="field" style="margin-bottom:8px"><label for="cfgTitle">العنوان</label><input id="cfgTitle" maxlength="48" placeholder="أهلاً بعودتك"></div>
+        <div class="field" style="margin-bottom:8px"><label for="cfgSub">النص التوضيحي</label><input id="cfgSub" maxlength="96" placeholder="سجّل الدخول بحسابك للوصول إلى شجرة العائلة"></div>
         <div class="swRow">
           <div class="swTxt">السماح بالمتابعة كمشاهد<small>زر أسفل الشاشة لتصفح الشجرة بقراءة فقط بدون حساب</small></div>
           <button class="sw" id="cfgGuest" role="switch" aria-checked="true" aria-label="السماح بالمتابعة كمشاهد"></button>
@@ -1248,10 +1286,10 @@
       </div>
       <div class="adminSec" id="gCfgSec">
         <h4>ربط الدخول بحساب قوقل</h4>
-        <div class="field" style="margin-bottom:8px"><label>Google Client ID</label>
+        <div class="field" style="margin-bottom:8px"><label for="gClientId">Google Client ID</label>
           <input id="gClientId" dir="ltr" autocomplete="off" spellcheck="false" placeholder="1234567890-abc.apps.googleusercontent.com">
           <div class="note">من Google Cloud Console ← APIs &amp; Services ← Credentials ← OAuth client ID (Web). أضف رابط الموقع في Authorized JavaScript origins.</div></div>
-        <div class="field" style="margin-bottom:8px"><label>بريد قوقل للمالك (The ∞ Engineer)</label>
+        <div class="field" style="margin-bottom:8px"><label for="gMails">بريد قوقل للمالك (The ∞ Engineer)</label>
           <input id="gMails" dir="ltr" autocomplete="off" spellcheck="false" placeholder="engr.ayman.f.m@gmail.com">
           <div class="note">بريد واحد أو أكثر مفصولة بفاصلة. من يدخل بأحدها يصير <b>المالك · أدمن عام</b> على كل الأشجار.</div></div>
         <div class="swRow">
@@ -1291,20 +1329,20 @@
           <div class="swTxt">تشغيل المزامنة السحابية<small>رفع أي تغيير تلقائيًا، وجلب أحدث نسخة عند فتح التطبيق أو تسجيل الدخول</small></div>
           <button class="sw on" id="sbOn" role="switch" aria-checked="true" aria-label="تشغيل المزامنة السحابية"></button>
         </div>
-        <div class="field" style="margin-bottom:8px"><label>Supabase Project URL</label>
+        <div class="field" style="margin-bottom:8px"><label for="sbUrl">Supabase Project URL</label>
           <input id="sbUrl" dir="ltr" autocomplete="off" spellcheck="false" placeholder="https://xxxxx.supabase.co"></div>
-        <div class="field" style="margin-bottom:8px"><label>Publishable / Anon Key</label>
+        <div class="field" style="margin-bottom:8px"><label for="sbKey">Publishable / Anon Key</label>
           <input id="sbKey" dir="ltr" autocomplete="off" spellcheck="false" placeholder="sb_publishable_…"></div>
-        <div class="field" style="margin-bottom:8px"><label>معرّف مساحة العمل (workspace_key)</label>
+        <div class="field" style="margin-bottom:8px"><label for="sbWs">معرّف مساحة العمل (workspace_key)</label>
           <input id="sbWs" dir="ltr" autocomplete="off" spellcheck="false" placeholder="the-infinity-engineer"></div>
         <div class="swRow" style="margin-top:6px">
           <div class="swTxt">🔒 تشفير البيانات قبل الرفع<small>كلمة مرور التشفير تُشتق منها بالمتصفح ولا تُرفع ولا تُحفظ في السحابة. مع تشغيلها، الحمولة المرفوعة تصير نصًا مشفّرًا لا يُقرأ ولا يُعدّل من خارج العائلة.</small></div>
           <button class="sw" id="sbEnc" role="switch" aria-checked="false" aria-label="تشفير البيانات قبل الرفع"></button>
         </div>
         <div id="sbEncBox" style="display:none;margin-top:6px">
-          <div class="field" style="margin-bottom:8px"><label>كلمة مرور التشفير</label>
+          <div class="field" style="margin-bottom:8px"><label for="sbEncPass">كلمة مرور التشفير</label>
             <input id="sbEncPass" type="password" dir="ltr" autocomplete="new-password" spellcheck="false" placeholder="٨ أحرف على الأقل — احفظها في مكان آمن"></div>
-          <div class="field" style="margin-bottom:8px"><label>تأكيد كلمة المرور</label>
+          <div class="field" style="margin-bottom:8px"><label for="sbEncPass2">تأكيد كلمة المرور</label>
             <input id="sbEncPass2" type="password" dir="ltr" autocomplete="new-password" spellcheck="false"></div>
           <div class="acts" style="margin-top:4px">
             <button class="btn gold" id="sbEncSave">تفعيل التشفير</button>
@@ -1399,6 +1437,7 @@
       </div>
       <div class="gNote" style="text-align:start">أو اكتب «كود الشجرة» فوق ثم اضغط زر قوقل مرة ثانية لفتحها.</div>
     </div>
+    <button class="btn ghost closeBtn authClose" id="lgClose" type="button" aria-label="إغلاق شاشة الدخول">✕</button>
     <div class="authAlt">
       <button class="authLink" id="lgNew">＋ إنشاء شجرة جديدة</button>
       <button class="authLink" id="lgGuest">متابعة كمشاهد</button>
@@ -1421,6 +1460,25 @@
       <button class="btn ghost closeBtn" id="accClose" aria-label="إغلاق">✕</button>
     </div>
     <div id="accBody"></div>
+  </div>
+</div>
+
+<div class="modalWrap" id="syncModal" aria-hidden="true">
+  <div class="modalBox" role="dialog" aria-modal="true" aria-labelledby="syncTitle" style="max-width:470px">
+    <div class="modalHead">
+      <div><h3 id="syncTitle">نسختان مختلفتان</h3>
+        <div class="modalSub">في هذا الجهاز تعديلات لم تُرفع، وفي السحابة نسخة أحدث. اختر أيّهما تريد.</div></div>
+    </div>
+    <div class="syncPair">
+      <div class="syncCard"><b>نسخة السحابة</b><div class="meta" id="syncCloudMeta">—</div></div>
+      <div class="syncCard"><b>نسخة هذا الجهاز</b><div class="meta" id="syncLocalMeta">—</div></div>
+    </div>
+    <div class="note">قبل أي استبدال تُحفظ نسخة أمان تلقائية من بيانات هذا الجهاز.</div>
+    <div class="acts" style="flex-direction:column; align-items:stretch; gap:8px; margin-top:10px">
+      <button class="btn gold" id="syncUseCloud" type="button">استخدم نسخة السحابة</button>
+      <button class="btn" id="syncKeepLocal" type="button">أبقِ نسخة هذا الجهاز وارفعها</button>
+      <button class="btn ghost" id="syncLater" type="button">لاحقًا</button>
+    </div>
   </div>
 </div>
 
@@ -1452,7 +1510,7 @@ const SEED = [
   {id:'p_c1', name:'محمد بن عبدالله', gender:'m', birth:2016, parentId:'p_b1', city:'الرياض'},
   {id:'p_c2', name:'دانة بنت عبدالله', gender:'f', birth:2019, parentId:'p_b1', city:'الرياض'},
   {id:'p_c3', name:'عبدالعزيز بن عبدالله', gender:'m', birth:2022, parentId:'p_b1', city:'الرياض'},
-  {id:'p_c4', name:'سالمان بن عمر', gender:'m', birth:2021, parentId:'p_b4', city:'جدة'}
+  {id:'p_c4', name:'سلمان بن عمر', gender:'m', birth:2021, parentId:'p_b4', city:'جدة'}
 ];
 
 function load(key, fallback){
@@ -1468,7 +1526,7 @@ const SEED_EVENTS = [{id:'ev1', title:'غداء العائلة', date:'2026-06-0
 let trees = load(TREES_KEY, null);
 let curId = localStorage.getItem(CUR_KEY) || '';
 
-function blankSettings(){ return { hideFemale:false, hideFemalePhotos:false, role:'super', creatorId:null, canvasBg:'dark', members:{} }; }
+function blankSettings(){ return { hideFemale:false, hideFemalePhotos:false, role:'super', creatorId:null, canvasBg:'dark', dialCode:'966', members:{} }; }
 
 function migrateLegacy(){
   // one-time move from the single-tree keys
@@ -1520,6 +1578,7 @@ function addLog(act, detail){ log.push({ t: Date.now(), role: myRole(), act, det
    SHA-256 وملح عشوائي، وحسابات الأعضاء تُحفظ مع صلاحياتهم في بيانات شجرة كل فرد.
    الجلسة تحدد الدور الفعلي، وعليها تُبنى الصلاحيات في لوحة الأدمن وأزرار التعديل. */
 const AUTHK = 'ft:auth:v1', SESSK = 'ft:session:v1', CFGK = 'ft:authcfg:v1', CLOUDK = 'ft:cloud:v1', SYNCK = 'ft:sync:v1';
+const PREIMPORTK = 'ft:preimport:v1';   /* نسخة كاملة بصيغة التصدير قبل استبدال الشجرة باستيراد */
 const SYNC_TABLE = 'family_workspaces';
 /* مشروع Supabase الحقيقي (infinity-family) — تُحفظ القيم كإعداد افتراضي جاهز ويمكن تعديلها */
 const CLOUD_DEFAULTS = {
@@ -1627,6 +1686,23 @@ let SYNC = Object.assign({ at:0, uploadAt:0, pullAt:0, dirty:false, ok:null, msg
 let applyingRemote = false;
 let SESS = load(SESSK, null);
 if(SESS && !SESS.role) SESS = null;
+/* انتهاء صلاحية الجلسة: ١٢ ساعة من آخر دخول. ملاحظة: الكود كله على العميل،
+   فانتهاء الصلاحية هنا حماية من نسيان الجهاز المفتوح، وليست أمانًا حقيقيًا. */
+const SESS_TTL = 12 * 60 * 60 * 1000;
+if(SESS && Date.now() - (Number(SESS.at) || 0) > SESS_TTL){
+  SESS = null;
+  try{ localStorage.removeItem(SESSK); }catch(e){}
+}
+/* بوابة العرض: لا تُرسم الشجرة ولا تُدرج أسماؤها قبل الدخول أو اختيار «متابعة كمشاهد» */
+const gateOpen = () => !!(SESS || sessionStorage.getItem('ft:guest'));
+function sessionFresh(){
+  if(!SESS) return false;
+  if(Date.now() - (Number(SESS.at) || 0) <= SESS_TTL) return true;
+  SESS = null; try{ localStorage.removeItem(SESSK); }catch(e){}
+  try{ showAuth(); }catch(e){}
+  toast('انتهت الجلسة (١٢ ساعة) — سجّل الدخول من جديد');
+  return false;
+}
 
 const saveAuth = () => { localStorage.setItem(AUTHK, JSON.stringify(AUTH)); touchSync(); };
 const saveCfg = () => { localStorage.setItem(CFGK, JSON.stringify(CFG)); touchSync(); };
@@ -2281,6 +2357,11 @@ function paintBgBtn(){
 /* حركة أول فتح: تُستهلك مرة واحدة فقط */
 let introPending = true;
 function render(){
+  /* قبل الدخول: لا عُقد ولا أسماء ولا أرقام — تُعرض حالة مقفلة مكان الشجرة */
+  if(!gateOpen()){ renderLocked(); return; }
+  const lkEl = $('#treeLock'); if(lkEl){ lkEl.hidden = true; lkEl.style.display = 'none'; }
+  const railEl = $('#ctxRail'); if(railEl) railEl.style.display = '';
+  const railBtnEl = $('#railBtn'); if(railBtnEl) railBtnEl.style.visibility = '';
   layout();
   const cv = $('#canvas');
   if(cv) cv.classList.toggle('light', settings.canvasBg === 'light');
@@ -2512,9 +2593,38 @@ function render(){
   if(typeof renderRail === 'function') renderRail();
 }
 
+/* حالة مقفلة: تُفرَّغ الشجرة ولوحة السياق والمؤشرات من أي بيانات، ويظهر مكانها قفل ودعوة للدخول */
+function renderLocked(){
+  const svg = $('#tree'); if(svg) svg.innerHTML = '';
+  const eh = $('#emptyHint'); if(eh) eh.style.display = 'none';
+  const lg = $('#legend'); if(lg) lg.innerHTML = '';
+  const mini = $('#mini'); if(mini) mini.classList.remove('on', 'show');
+  const cv = $('#canvas'); if(cv) cv.classList.remove('miniMode');
+  const lock = $('#treeLock');
+  if(lock){
+    lock.hidden = false; lock.style.display = 'grid';
+    const gl = $('#lockGuest');
+    if(gl) gl.style.display = (CFG.allowGuest !== false) ? '' : 'none';
+  }
+  /* لوحة السياق لا تُعرض فارغة قبل الدخول */
+  const rail = $('#ctxRail'); if(rail) rail.style.display = 'none';
+  const railBtn = $('#railBtn'); if(railBtn) railBtn.style.visibility = 'hidden';
+  const set = (id, txt) => { const el = $(id); if(el) el.textContent = txt; };
+  set('#kPeople', '—'); set('#kGens', '—'); set('#kFams', '—'); set('#kDone', '—');
+  set('#kPeopleSub', ''); set('#kGensSub', ''); set('#kFamsSub', ''); set('#kDoneSub', '');
+  if($('#kpis')) $('#kpis').setAttribute('aria-label', 'ملخص الشجرة — يظهر بعد تسجيل الدخول');
+  const ring = $('#kRing'); if(ring) ring.style.strokeDashoffset = '100';
+  set('#treeStats', '');
+  set('#railPerson', ''); set('#railCharts', '');
+  const fb = $('#fbTxt'); if(fb) fb.textContent = '';
+  const fbar = $('#focusBar'); if(fbar) fbar.classList.remove('on');
+  syncAdminPick();
+}
+
 function syncAdminPick(){
   const ap = $('#adminPick');
   if(!ap) return;
+  if(!gateOpen()){ ap.innerHTML = ''; return; }
   const cur = settings.creatorId || '';
   ap.innerHTML = '<option value="">— بلا أدمن —</option>' + people
     .filter(x => !x.spouseOf)
@@ -2534,6 +2644,7 @@ function applyView(){
 
 let userZoomed = false;
 function initialView(){
+  if(!gateOpen()) return;
   const box = $('#canvas').getBoundingClientRect();
   if(!box.width) { setTimeout(initialView, 120); return; }
   if(window.innerWidth >= 900){ fit(); return; }
@@ -3472,6 +3583,7 @@ function mAnimate(target, dur = 400){
 
 /* فتح الشجرة الخاصة لشخص — وضغطة أخرى داخل الشجرة الخاصة تنقل لشجرة الشخص الآخر */
 function openMini(id){
+  if(!gateOpen()){ showAuth(); return; }
   const p = byId(id); if(!p) return;
   const wasOpen = !!miniId;
   miniId = id;
@@ -3617,7 +3729,41 @@ miniEl.addEventListener('wheel', e => {
 }, { passive: false });
 
 /* ---------- person panel ---------- */
+/* ---------- أرقام الجوال وروابط واتساب (C8) ----------
+   ٫05xxxxxxxx تُحوّل إلى رمز الدولة (966 افتراضيًا)، + و00 تُنظّف، وأي رقم بلا رمز دولة يُترك
+   كما هو مع تنبيه في الواجهة بدل إرساله خاطئًا. */
+const AR_DIGITS = '٠١٢٣٤٥٦٧٨٩';
+function normDigits(raw){
+  return String(raw == null ? '' : raw).replace(/[٠-٩]/g, d => String(AR_DIGITS.indexOf(d)))
+    .replace(/[۰-۹]/g, d => String('۰۱۲۳۴۵۶۷۸۹'.indexOf(d)));
+}
+function dialCodeOf(){
+  const c = String((settings && settings.dialCode) || '966').replace(/[^0-9]/g, '');
+  return c || '966';
+}
+function waNumber(raw){
+  const dial = dialCodeOf();
+  let s = normDigits(raw).replace(/[^0-9+]/g, '');
+  if(!s) return { num:'', ok:false };
+  if(s.charAt(0) === '+') s = s.slice(1);
+  else if(s.slice(0, 2) === '00') s = s.slice(2);
+  let intl = true;
+  if(s.charAt(0) === '0'){
+    s = dial + s.slice(1);              /* 05xxxxxxxx → 9665xxxxxxxx */
+  }else if(s.indexOf(dial) !== 0){
+    /* بلا رمز الدولة وبلا 0: إن كان طويلًا بما يكفي فالأرجح أنه دولي، وإلا يُترك مع تنبيه */
+    if(s.length < 11) intl = false;
+  }
+  const okLen = /^[0-9]{8,15}$/.test(s);
+  return { num: s, ok: intl && okLen };
+}
+function syncDialField(){
+  const el = $('#dialCode');
+  if(el && document.activeElement !== el) el.value = dialCodeOf();
+}
+
 function openPerson(id){
+  if(!gateOpen()){ showAuth(); return; }
   const samePerson = selected === id;
   selected = id;
   if(!samePerson) editOpen = false;   // بطاقة شخص آخر تبدأ وخانة التعديل مغلقة
@@ -3660,6 +3806,7 @@ function openPerson(id){
   /* جذر أنثوي ليس الأم نفسها (مثل جدة مسجّل تحتها) — يبقى ظاهراً بلا تكرار */
   const extraRoot = par && par.gender === 'f' && par.id !== p.id && par.id !== (momNode ? momNode.id : null) ? par : null;
   const panel = $('#panel');
+  const waLink = p.phone ? waNumber(p.phone) : null;
   /* زوجات صاحب البطاقة أولاً في «أضف علاقة» — الأم تُعبَّأ تلقائياً من أول زوجة،
      وإن لم تكن مسجّلة فمن اسم الأم المتكرر في أبنائه — ويبقى الحقل قابلاً للتعديل */
   const defaultMomId = (!female && wifeList.length)
@@ -3723,9 +3870,10 @@ function openPerson(id){
 
     <div class="acts">
       ${p.phone ? `<a class="btn" href="tel:${esc(p.phone)}">اتصال</a>` : ''}
-      ${p.phone ? `<a class="btn ghost" href="https://wa.me/${esc(String(p.phone).replace(/[^0-9]/g,''))}" target="_blank" rel="noopener noreferrer">واتساب</a>` : ''}
+      ${p.phone ? `<a class="btn ghost" href="https://wa.me/${esc(waLink.num)}" target="_blank" rel="noopener noreferrer">واتساب</a>` : ''}
       ${p.email ? `<a class="btn ghost" href="mailto:${esc(p.email)}">بريد</a>` : ''}
     </div>
+    ${waLink && !waLink.ok ? `<div class="note" style="color:#E6C48A">رقم الجوال بلا رمز دولة واضح (${esc(String(p.phone))}) — يُفتح رابط واتساب كما هو. أضف رمز الدولة في الرقم أو غيّره من إعدادات الشجرة.</div>` : ''}
     ${''}
 
     ${canEditPerson(p.id) ? `
@@ -3852,7 +4000,7 @@ function openPerson(id){
     saveP();
     const tag = spouseStateTag(p, s);
     addLog('حالة الزوجية', p.name + ' — ' + s.name + ': ' + tag);
-    render(); openPerson(p.id);
+    openPerson(p.id);
     toast('حالة ' + displayName(s) + ': ' + tag);
   });
   /* أسهم ترتيب الأبناء: ↑/↓ بدون فتح بطاقة الابن */
@@ -3909,7 +4057,7 @@ function openPerson(id){
       p.email = $('#epMail').value.trim();
       /* زوج/زوجة محفوظ من نافذة التعديل: يصبح أماً/أباً لأبنائه الذين لم يُسجَّل لهم طرف آخر */
       if(p.partnerId) fillDefaultParent(p.id, p.partnerId);
-      saveP(); addLog('تعديل بيانات', p.name); editOpen = false; render(); openPerson(p.id); toast('حُفظت البيانات');
+      saveP(); addLog('تعديل بيانات', p.name); editOpen = false; openPerson(p.id); toast('حُفظت البيانات');
     };
     const nf = $('#epNewFather');
     if(nf) nf.onclick = () => {
@@ -3917,18 +4065,18 @@ function openPerson(id){
       people.push(g);
       p.parentId = g.id;
       if(p.gender === 'f') { /* keep her name as is */ }
-      saveP(); addLog('أب جديد', p.name); render(); openPerson(g.id);
+      saveP(); addLog('أب جديد', p.name); openPerson(g.id);
       const inp = $('#epName'); if(inp){ inp.focus(); inp.select(); }
       toast('أُضيف فوقه — اكتب اسمه واحفظ');
     };
     const ph = $('#pPhoto');
     const show = $('#pShow');
     const pd = $('#pPhotoDel');
-    if(pd) pd.onclick = () => { p.photo = null; saveP(); openPerson(p.id); render(); toast('انحذفت الصورة'); };
+    if(pd) pd.onclick = () => { p.photo = null; saveP(); openPerson(p.id); toast('انحذفت الصورة'); };
     if(show) show.onchange = () => {
       p.showPhoto = show.checked;
       if(!p.showPhoto) p.photo = null;
-      saveP(); openPerson(p.id); render();
+      saveP(); openPerson(p.id);
       toast(p.showPhoto ? 'صار بإمكانها عرض صورتها' : 'رجعت الصورة مخفية');
     };
     if(ph) ph.onchange = e => {
@@ -3977,7 +4125,7 @@ function moveKid(parentId, kidId, dir){
   const t = a.sortOrder; a.sortOrder = b.sortOrder; b.sortOrder = t;
   saveP();
   addLog('ترتيب الأبناء', a.name + (dir < 0 ? ' ↑' : ' ↓') + (byId(parentId) ? ' — ' + byId(parentId).name : ''));
-  render(); openPerson(parentId);
+  openPerson(parentId);
   toast('تغيّر الترتيب');
 }
 
@@ -4108,7 +4256,7 @@ function addRelation(p, kind){
   if(linked) saveP();
   const relLabel = isSpouse ? (p.gender === 'm' ? 'زوجة' : 'زوج') : (kind === 'son' ? 'ابن' : 'بنت');
   addLog('إضافة فرد', np.name + ' — ' + relLabel + ' لـ ' + p.name);
-  render(); openPerson(np.id);
+  openPerson(np.id);
   toast('أُضيف ' + np.name + (linked ? ' — رُبط ' + linked + ' ابن/ابنة' : ''));
 }
 
@@ -4165,6 +4313,13 @@ function editEvent(id){
   $('#evTitle').focus();
 }
 function renderEvents(){
+  if(!gateOpen()){
+    fillDatalist('#evKindList', EVENT_KINDS, []);
+    fillDatalist('#evPlaceList', PLACES, []);
+    const b = $('#evPeople'); if(b) b.innerHTML = '';
+    const l = $('#evList'); if(l) l.innerHTML = '<div class="empty">سجّل الدخول لعرض المناسبات.</div>';
+    return;
+  }
   fillDatalist('#evKindList', EVENT_KINDS, events.map(e => e.title));
   fillDatalist('#evPlaceList', PLACES, events.map(e => e.place));
   const counts = nameCounts();
@@ -4254,6 +4409,13 @@ function applySenderTag(){
 }
 function renderGifts(){
   const box = $('#gPeople');
+  if(!gateOpen()){
+    if(box) box.innerHTML = '';
+    const s = $('#gSender'); if(s) s.innerHTML = '';
+    const l = $('#gLinks'); if(l) l.innerHTML = '';
+    const r = $('#gResult'); if(r) r.innerHTML = '<div class="empty">سجّل الدخول لعرض الإهداءات.</div>';
+    return;
+  }
   const counts = nameCounts();
   box.innerHTML = people.filter(p => !p.spouseOf)
     .map(p => {
@@ -4297,9 +4459,14 @@ function sendInvites(text, ids){
         if(!mail){ rec.status = 'فشل — ' + ch.miss; }
         else { rec.ok = true; rec.href = 'mailto:' + encodeURIComponent(mail) + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(text); rec.status = 'تم الإرسال بنجاح'; }
       } else {
-        const phone = (p.phone || '').replace(/[^0-9]/g, '');
-        if(!phone){ rec.status = 'فشل — ' + ch.miss; }
-        else if(ch.key === 'whatsapp'){ rec.ok = true; rec.href = 'https://wa.me/' + phone + '?text=' + encodeURIComponent(text); rec.status = 'تم الإرسال بنجاح'; }
+        const phone = normDigits(p.phone).replace(/[^0-9]/g, '');
+        const wa = ch.key === 'whatsapp' ? waNumber(p.phone) : null;
+        if(ch.key === 'whatsapp' ? !wa.num : !phone){ rec.status = 'فشل — ' + ch.miss; }
+        else if(ch.key === 'whatsapp'){
+          rec.ok = true;
+          rec.href = 'https://wa.me/' + wa.num + '?text=' + encodeURIComponent(text);
+          rec.status = wa.ok ? 'جُهّز رابط واتساب' : 'جُهّز الرابط — الرقم بلا رمز دولة، تحقّق منه قبل الإرسال';
+        }
         else { rec.ok = true; rec.href = 'sms:' + phone + '?body=' + encodeURIComponent(text); rec.status = 'تم الإرسال بنجاح'; }
       }
       addLog('دعوة', rec.ok
@@ -4354,17 +4521,40 @@ function inviteForEvent(id){
 }
 
 /* ---------- chrome ---------- */
-document.querySelectorAll('nav.tabs button').forEach(b => b.onclick = () => {
-  document.querySelectorAll('nav.tabs button').forEach(x => x.classList.toggle('on', x === b));
+function showTab(b){
+  document.querySelectorAll('nav.tabs button').forEach(x => {
+    const on = x === b;
+    x.classList.toggle('on', on);
+    x.setAttribute('aria-selected', on ? 'true' : 'false');
+    x.tabIndex = on ? 0 : -1;
+  });
   document.querySelectorAll('section.view').forEach(v => v.classList.toggle('on', v.id === 'view-' + b.dataset.view));
   if(b.dataset.view === 'tree'){ setTimeout(() => { if(!userZoomed) initialView(); }, 40); }
   if(b.dataset.view === 'events') renderEvents();
   if(b.dataset.view === 'gifts') renderGifts();
+}
+document.querySelectorAll('nav.tabs button').forEach((b, i, all) => {
+  b.onclick = () => showTab(b);
+  /* تبويبات وصولية: أسهم يمين/يسار تتنقل بينها (RTL) */
+  b.addEventListener('keydown', e => {
+    if(e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+    e.preventDefault();
+    const step = e.key === 'ArrowLeft' ? 1 : -1;
+    const next = all[(i + step + all.length) % all.length];
+    showTab(next); next.focus();
+  });
 });
 
 /* ---------- trees UI ---------- */
 function renderTreeSel(){
   const sel = $('#treeSel'); if(!sel) return;
+  /* قبل الدخول: لا تُعرض أسماء الأشجار، ولا يُتاح التبديل */
+  if(!gateOpen()){
+    sel.innerHTML = '<option value="">الشجرة</option>';
+    sel.disabled = true;
+    return;
+  }
+  sel.disabled = false;
   /* المالك والأدمن العام: كل الأشجار. غيرهما: شجرته/الشجرة المفتوحة فقط */
   let list = trees;
   if(!isSuper()){
@@ -4403,6 +4593,12 @@ function openTreeModal(mode){
     }
   }
   syncExportUI();
+  const rp = $('#treeRestorePre');
+  if(rp){
+    let has = false;
+    try{ has = !!localStorage.getItem(PREIMPORTK); }catch(e){}
+    rp.style.display = has ? '' : 'none';
+  }
   $('#treeModal').style.display = 'block';
   $('#treeScrim').classList.add('on');
   setTimeout(() => $('#treeName').focus(), 60);
@@ -4439,6 +4635,7 @@ if($('#cmdExport')) $('#cmdExport').onclick = () => {
   if(box) setTimeout(() => box.scrollIntoView({ block:'nearest' }), 80);
 };
 if($('#cmdSettings')) $('#cmdSettings').onclick = () => {
+  if(!gateOpen() && ownerReady()){ showAuth(); return; }
   if(isAdmin() || !ownerReady()) openAdmin('perm'); else openAccount();
 };
 const enNum = n => Number(n || 0).toLocaleString('en-US');
@@ -4454,6 +4651,7 @@ function relDay(ts){
 }
 function renderTreeStats(){
   const el = $('#treeStats'); if(!el) return;
+  if(!gateOpen()){ el.textContent = ''; return; }
   const n = people.length;
   if(!n){ el.textContent = 'شجرة فارغة — أضف أول فرد'; return; }
   const lv = Object.values(pos).map(p => p.level);
@@ -4508,6 +4706,11 @@ function countUp(el, to, ms){
 }
 function renderKpis(){
   const box = $('#kpis'); if(!box) return;
+  if(!gateOpen()){
+    ['#kPeople','#kGens','#kFams','#kDone'].forEach(id => { const el = $(id); if(el) el.textContent = '—'; });
+    ['#kPeopleSub','#kGensSub','#kFamsSub','#kDoneSub'].forEach(id => { const el = $(id); if(el) el.textContent = ''; });
+    return;
+  }
   const d = kpiData();
   const intro = !kpiIntroDone && d.n > 0;
   if(intro && !reduceMotion()) box.classList.add('intro');
@@ -4630,6 +4833,7 @@ function railEmpty(){
     <b>أضف أول فرد لتبدأ القصة</b><span>تظهر هنا الرسومات تلقائيًا من بيانات الشجرة.</span></div>`;
 }
 function renderRailPerson(){
+  if(!gateOpen()) return;
   if(!railReady || !railIsOn()) return;
   const box = $('#railPerson'); if(!box) return;
   const id = selected || miniId || focusId;
@@ -4667,6 +4871,7 @@ function renderRailPerson(){
   });
 }
 function renderRail(){
+  if(!gateOpen()){ const c = $('#railCharts'); if(c) c.innerHTML = ''; const p = $('#railPerson'); if(p) p.innerHTML = ''; return; }
   if(!railReady || !railIsOn()) return;
   const charts = $('#railCharts'); if(!charts) return;
   charts.innerHTML = people.length ? (chartRoot() + chartGens() + chartDecades() + chartLife()) : railEmpty();
@@ -4710,6 +4915,7 @@ $('#treeNew').onclick = () => { if(!isSuper()){ toast('الشجرة: للمال�
 $('#treeRename').onclick = () => { if(!isSuper()){ toast('تعديل الشجرة: للمالك أو الأدمن العام'); return; } openTreeModal('rename'); };
 document.addEventListener('keydown', e => { if(e.key === 'Escape') closeTreeModal(); });
 $('#treeDelete').onclick = (e) => {
+  if(!sessionFresh()) return;
   if(trees.length <= 1){ toast('لا يمكن حذف الشجرة الوحيدة'); return; }
   if(!armed){
     armed = true;
@@ -4827,12 +5033,15 @@ function saveBlob(blob, name){
 const kb = n => Math.max(1, Math.round(n / 1024)) + ' KB';
 
 /* ---- نسخة JSON الاحتياطية (كل الأشجار) ---- */
-function exportJSON(){
+function exportPayload(){
   saveTree();
   const data = {};
-  trees.forEach(t => { const raw = load(TREE_PREFIX + t.id, null); if(raw) data[t.id] = raw; });
+  trees.forEach(t => { const raw = (t.id === curId) ? current : load(TREE_PREFIX + t.id, null); if(raw) data[t.id] = raw; });
   data[curId] = current;
-  const payload = { app:'family-tree', version:1, exportedAt:new Date().toISOString(), trees, current:curId, data };
+  return { app:'family-tree', version:1, exportedAt:new Date().toISOString(), trees, current:curId, data };
+}
+function exportJSON(){
+  const payload = exportPayload();
   const blob = new Blob([JSON.stringify(payload, null, 1)], { type:'application/json' });
   saveBlob(blob, fileBase() + '.json');
   toast('نزّل JSON — احفظه في درايف أو أرسله لنفسك');
@@ -5053,6 +5262,17 @@ $('#treeExport').onclick = async () => {
   }
 };
 $('#treeImport').onclick = () => { $('#treeImportFile').value = ''; $('#treeImportFile').click(); };
+/* تراجع عن آخر استيراد خلال الجلسة (B3) */
+$('#treeRestorePre').onclick = () => {
+  let j = null;
+  try{ j = JSON.parse(localStorage.getItem(PREIMPORTK) || 'null'); }catch(e){ j = null; }
+  if(!j || !j.data || !Array.isArray(j.trees)){ toast('لا توجد نسخة محفوظة قبل الاستيراد'); return; }
+  if(!confirm('ترجع الشجرة كما كانت قبل آخر استيراد؟ الموجودة الآن تُستبدل، وتُحفظ منها نسخة أمان أولاً.')) return;
+  if(applyPayload(j)){
+    try{ localStorage.removeItem(PREIMPORTK); sessionStorage.removeItem('ft:preimport'); }catch(e){}
+    location.reload();
+  } else toast('تعذّرت الاستعادة');
+};
 $('#treeImportFile').onchange = (e) => {
   const f = e.target.files && e.target.files[0];
   if(!f) return;
@@ -5064,7 +5284,17 @@ $('#treeImportFile').onchange = (e) => {
     const ids = Object.keys(j.data).filter(id => j.data[id] && Array.isArray(j.data[id].people));
     if(!ids.length){ toast('الملف فاضي'); return; }
     const count = ids.reduce((a,id) => a + j.data[id].people.length, 0);
-    if(!confirm('استيراد ' + ids.length + ' شجرة و' + count + ' فرد؟ يبي يستبدل اللي عندك بنفس المعرّفات.')) return;
+    if(!confirm('استيراد ' + ids.length + ' شجرة و' + count + ' فرد؟ تُحفظ نسخة من بياناتك الحالية تلقائيًا قبل الاستبدال، وتقدر ترجعها من «استعادة ما قبل الاستيراد».')) return;
+    /* نسخة أمان بصيغة التصدير نفسها قبل أي استبدال (B3) */
+    let snapSaved = false;
+    try{
+      localStorage.setItem(PREIMPORTK, JSON.stringify(exportPayload()));
+      sessionStorage.setItem('ft:preimport', '1');
+      snapSaved = true;
+    }catch(err){
+      console.error('pre-import backup', err);
+      if(!confirm('تعذّر حفظ نسخة أمان قبل الاستيراد (مساحة التخزين ممتلئة؟). أكمل بلا نسخة؟')) return;
+    }
     /* تصفية السجلات قبل الكتابة: ملف ناقص أو معدّل يدويًا لا يوقف الرسم بعد الاستيراد */
     const cleanTree = d => ({
       people: (Array.isArray(d.people) ? d.people : []).filter(x => x && typeof x === 'object' && !Array.isArray(x))
@@ -5083,6 +5313,11 @@ $('#treeImportFile').onchange = (e) => {
     const next = j.current && trees.some(t => t.id === j.current) ? j.current : trees[0].id;
     localStorage.setItem(CUR_KEY, next);
     touchSync();
+    try{
+      sessionStorage.setItem('ft:afterimport', snapSaved
+        ? 'تم الاستيراد — وحُفظت نسخة من بياناتك السابقة. تراجعها من ⋯ ← «إعادة تسمية الشجرة» ← «استعادة ما قبل الاستيراد» في هذه الجلسة.'
+        : 'تم الاستيراد بلا نسخة أمان.');
+    }catch(err){}
     location.reload();
   };
   r.readAsText(f);
@@ -5199,6 +5434,12 @@ $('#fSave').onclick = () => {
 /* ---------- audit log ---------- */
 function renderLog(){
   const box = $('#logList'); if(!box) return;
+  if(!gateOpen()){
+    if($('#logCount')) $('#logCount').textContent = '0';
+    if($('#logCount2')) $('#logCount2').textContent = '0';
+    box.innerHTML = '<div class="empty">سجّل الدخول لعرض السجل.</div>';
+    return;
+  }
   if($('#logCount')) $('#logCount').textContent = log.length;
   if($('#logCount2')) $('#logCount2').textContent = log.length;
   if(!log.length){ box.innerHTML = '<div class="empty">ما فيه تعديلات بعد.</div>'; return; }
@@ -5216,14 +5457,14 @@ $('#hideF').onclick = () => {
   settings.hideFemale = !settings.hideFemale; saveS();
   $('#hideF').classList.toggle('gold', settings.hideFemale);
   $('#hideF').setAttribute('aria-pressed', settings.hideFemale ? 'true' : 'false');
-  render(); if(selected) openPerson(selected);
+  if(selected) openPerson(selected); else render();
   toast(settings.hideFemale ? 'أسماء الإناث مخفية' : 'الأسماء ظاهرة');
 };
 $('#hideFP').onclick = () => {
   settings.hideFemalePhotos = !settings.hideFemalePhotos; saveS();
   $('#hideFP').classList.toggle('gold', settings.hideFemalePhotos);
   $('#hideFP').setAttribute('aria-pressed', settings.hideFemalePhotos ? 'true' : 'false');
-  render(); if(selected) openPerson(selected);
+  if(selected) openPerson(selected); else render();
   toast(settings.hideFemalePhotos ? 'صور الإناث مخفية' : 'صور الإناث ظاهرة');
 };
 
@@ -5298,11 +5539,14 @@ async function hashPassword(pw, salt){
 }
 
 function openAdmin(tab){
+  /* قبل الدخول لا تُفتح اللوحة إلا لإعداد أول مالك (جهاز بلا مالك) */
+  if(!gateOpen() && ownerReady()){ showAuth(); return; }
   const box = $('#adminModal'); if(!box) return;
   box.classList.add('on'); box.setAttribute('aria-hidden', 'false');
   document.body.style.overflow = 'hidden';
   switchAdminTab(tab || 'perm');
   syncAdminPick(); apFillTree(); fillAdminPeople(); apSyncForm(); renderMembers(); renderLog();
+  syncDialField();
   renderOwnerSec(); renderAccList(); renderMyAcc(); syncLoginCfg(); paintCloud(); applyAuthChrome();
   renderTreeCodes();
 }
@@ -5330,6 +5574,7 @@ function renderAdminPanel(){
   const box = $('#adminModal');
   if(!box || !box.classList.contains('on')){ renderLog(); return; }
   fillAdminPeople(); apFillTree(); apSyncForm(); renderMembers(); renderLog();
+  syncDialField();
   renderOwnerSec(); renderAccList(); renderMyAcc(); syncLoginCfg(); paintCloud(); applyAuthChrome();
   if($('#apTrees') && $('#apTrees').classList.contains('on')) renderTreeCodes();
 }
@@ -5388,6 +5633,7 @@ async function apSave(){
     return;
   }
   const pw = $('#apPass').value;
+  if(pw && !sessionFresh()) return;   /* تعيين كلمة مرور عضو: جلسة سارية مطلوبة */
   if(!pw && !(prev && prev.password)){ toast('اكتب كلمة مرور للشخص'); $('#apPass').focus(); return; }
   if(pw && pw.length < PW_MIN){ toast('كلمة المرور ' + PW_MIN + ' أحرف على الأقل'); $('#apPass').focus(); return; }
   const entry = {
@@ -5461,6 +5707,15 @@ $('#apPerson').onchange = apSyncForm;
 $('#apRole').onchange = () => { if($('#apTreeRow')) $('#apTreeRow').style.display = $('#apRole').value === 'family' ? '' : 'none'; };
 $('#apEye').onclick = () => { const i = $('#apPass'); i.type = i.type === 'password' ? 'text' : 'password'; };
 $('#apSave').onclick = apSave;
+$('#dialSave').onclick = () => {
+  if(!isAdmin()){ toast('إعدادات الشجرة لأدمن الشجرة أو المالك'); return; }
+  const v = String(($('#dialCode') || {}).value || '').replace(/[^0-9]/g, '').slice(0, 4);
+  if(v && (v.length < 2)){ toast('رمز الدولة رقمين على الأقل'); return; }
+  settings.dialCode = v || '966';
+  saveS(); syncDialField();
+  addLog('إعدادات', 'رمز الدولة للجوال: ' + settings.dialCode);
+  toast('رمز الدولة الافتراضي: ' + settings.dialCode);
+};
 let apClearArm = 0;
 $('#apClear').onclick = () => {
   const pid = $('#apPerson').value;
@@ -5493,7 +5748,9 @@ function fillAccountList(){
   const dl = $('#lgList'), inp = $('#lgName');
   if(!dl || !inp) return;
   const seen = new Set(), names = [];
-  findAccounts().forEach(a => { const k = normName(a.name); if(!k || seen.has(k)) return; seen.add(k); names.push(a.name); });
+  /* قبل الدخول لا تُقترح أسماء أعضاء العائلة في شاشة الدخول — فقط اسم حساب المالك الظاهر في هوية الموقع */
+  const src = gateOpen() ? findAccounts() : (AUTH.owner && AUTH.owner.hash ? [{ name: AUTH.owner.name || OWNER_NAME }] : []);
+  src.forEach(a => { const k = normName(a.name); if(!k || seen.has(k)) return; seen.add(k); names.push(a.name); });
   dl.innerHTML = names.map(n => `<option value="${esc(n)}"></option>`).join('');
   if(CFG.showList !== false) inp.setAttribute('list', 'lgList'); else inp.removeAttribute('list');
 }
@@ -5509,7 +5766,7 @@ function showAuth(preview){
   if($('#lgBoot')) $('#lgBoot').style.display = (!has && !preview) ? '' : 'none';
   if($('#lgHint')) $('#lgHint').textContent = preview
     ? 'هذه معاينة فقط، ولا يُسجّل الدخول منها.'
-    : (has ? '' : 'ما فيه حساب مالك بعد. أنشئه من لوحة الأدمن ← تبويب «الحسابات»، أو سجّل بحساب قوقل.');
+    : (has ? '' : 'ما فيه حساب مالك بعد. اضغط «إعداد حساب المالك» أسفل الشاشة لإنشائه على هذا الجهاز، أو سجّل بحساب قوقل.');
   const go = $('#lgGo');
   if(go){ go.textContent = preview ? 'معاينة الشاشة' : 'تسجيل الدخول'; go.disabled = !!preview; }
   if($('#lgNewBox')) $('#lgNewBox').style.display = 'none';
@@ -5519,6 +5776,7 @@ function showAuth(preview){
   authErr('');
   wrap.classList.add('on'); wrap.setAttribute('aria-hidden', 'false');
   document.body.style.overflow = 'hidden';
+  const cl = $('#lgClose'); if(cl) cl.style.display = 'inline-flex';
   if(!preview){
     setTimeout(() => { const f = $('#lgPass'); if(f) f.value = ''; }, 0);
     setTimeout(() => { if($('#authScr').classList.contains('on')) initGoogleLogin(); }, 40);
@@ -5529,6 +5787,11 @@ function hideAuth(){
   wrap.classList.remove('on'); wrap.setAttribute('aria-hidden', 'true');
   wrap.dataset.preview = '';
   document.body.style.overflow = '';
+}
+/* فتح بوابة العرض بعد الدخول أو اختيار المشاهد: رسم الشجرة كاملة وكل ما تبقّى */
+function openGate(){
+  render(); renderEvents(); renderGifts(); renderLog();
+  applyAuthChrome();
 }
 async function doLogin(){
   if($('#authScr').dataset.preview === '1') return;
@@ -5599,7 +5862,7 @@ function enterSession(a){
   }
   addLog('دخول', detail);
   hideAuth();
-  applyAuthChrome(); render(); renderEvents(); renderGifts(); renderLog();
+  openGate();
   toast('أهلاً ' + a.name);
   /* أحدث نسخة سحابية بعد الدخول */
   if(cloudOn()) cloudPull().then(r => { if(r === 'applied') location.reload(); });
@@ -5614,7 +5877,7 @@ function doLogout(){
 /* شارة الحساب وأزرار الواجهة حسب الدور */
 function applyAuthChrome(){
   const role = myRole();
-  const admin = isAdmin() || !ownerReady();   /* قبل إنشاء المالك تُفتح اللوحة لإعداده */
+  const admin = gateOpen() && (isAdmin() || !ownerReady());   /* قبل الدخول لا يُفتح الإعداد؛ وإنشاء المالك من شاشة الدخول */
   if($('#adminBtn')) $('#adminBtn').style.display = admin ? '' : 'none';
   if($('#addTop')) $('#addTop').style.display = role === 'viewer' ? 'none' : '';
   if($('#emptyAdd')) $('#emptyAdd').style.display = role === 'viewer' ? 'none' : '';
@@ -5706,6 +5969,7 @@ async function setMemberPassword(treeId, pid, pw){
   return true;
 }
 async function applyOwnPassword(cur, nw, cf){
+  if(!sessionFresh()) return false;
   if(!SESS || SESS.role === 'owner'){ toast('كلمة مرور المالك تُدار من تبويب الحسابات'); return false; }
   const tid = SESS.treeId || curId;
   const m = (tid === curId) ? membersOf()[SESS.pid] : memberEntry(tid, SESS.pid);
@@ -5748,6 +6012,12 @@ function renderOwnerSec(){
 async function saveOwnerAccount(){
   const nm = (($('#owName') || {}).value || '').trim() || OWNER_NAME;
   const own = (AUTH.owner && AUTH.owner.hash) ? AUTH.owner : null;
+  if(own && !sessionFresh()) return;   /* تغيير كلمة المالك عملية حساسة: الجلسة لازم تكون سارية */
+  /* B4: الإنشاء يبقى ممكنًا (أول استخدام) لكن خلف تأكيد صريح */
+  if(!own){
+    const ok = confirm('سيُنشئ هذا حساب مالك على هذا الجهاز، ويسجّل دخولك به مالكًا وأدمنًا عامًا على كل الأشجار في هذا المتصفح.\n\nلا يمنحك صلاحية على جهاز آخر، ولا يُرفع فوق مالك آخر في السحابة إن كانت المزامنة مفعّلة.\n\nمتابعة؟');
+    if(!ok){ toast('أُلغي إنشاء حساب المالك'); return; }
+  }
   const cur = $('#owCur') ? ($('#owCur').value || '') : '';
   const pw = ($('#owPass') || {}).value || '';
   const pw2 = ($('#owPass2') || {}).value || '';
@@ -5832,6 +6102,7 @@ function renderAccList(){
         if(pw.length < PW_MIN){ toast('كلمة المرور ' + PW_MIN + ' أحرف على الأقل'); return; }
         if(pw !== cf){ toast('التأكيد لا يطابق كلمة المرور'); return; }
         const nm = row.querySelector('b') ? row.querySelector('b').textContent : '';
+        if(!sessionFresh()) return;
         const ok = await setMemberPassword(row.dataset.tid, row.dataset.pid, pw);
         if(!ok){ toast('تعذّر الحفظ — الحساب لم يعد موجودًا'); return; }
         addLog('كلمة المرور', `${nm} · تعيين كلمة مرور`);
@@ -6063,7 +6334,8 @@ function applyPayload(p){
   if(!p || !Array.isArray(p.trees) || !p.data) return false;
   applyingRemote = true;
   try{
-    if(!isLocalDefault()) backupLocal('قبل تطبيق نسخة سحابية');
+    /* نسخة أمان تلقائية قبل أي استبدال — دائمًا، حتى للجهاز الذي يبدو افتراضيًا */
+    backupLocal('قبل تطبيق نسخة سحابية');
     const nextTrees = p.trees.filter(t => t && t.id).map(t => ({ id:t.id, name:t.name || 'شجرة', made:t.made || Date.now(), code: t.code || null, by: t.by || null }));
     if(!nextTrees.length) return false;
     nextTrees.forEach(t => {
@@ -6097,6 +6369,68 @@ function applyPayload(p){
   }
 }
 let pushing = false;
+/* انتظار قرار بين نسختين (B2) — في الذاكرة لا في التخزين، فالسؤال يتكرر في الزيارة التالية بلا إلحاح */
+let syncHold = true;   /* مرفوع حتى ينتهي الجلب الأول، فلا يُرفع شيء قبل معرفة نسخة السحابة */
+let syncAsk = null;
+const fmtSyncStamp = ts => {
+  if(!ts) return 'غير معروف';
+  const d = new Date(Number(ts));
+  if(isNaN(d.getTime())) return 'غير معروف';
+  return d.toLocaleDateString('ar-SA') + ' · ' + d.toLocaleTimeString('ar-SA', { hour:'2-digit', minute:'2-digit' });
+};
+const payloadCount = p => {
+  if(!p || !p.data) return 0;
+  return Object.keys(p.data).reduce((n, id) => n + ((p.data[id] && p.data[id].people) || []).length, 0);
+};
+/* هل تسمح السحابة بالرفع فوق مالك آخر؟ (يفكّ التشفير إن كان مفتوحًا فقط) */
+async function ownerUploadBlock(rowPayload){
+  if(!rowPayload || typeof rowPayload !== 'object') return { block:'' };
+  let rp = rowPayload;
+  if(rp.enc === '1'){
+    /* نسخة مشفّرة: لا يُرفع فوقها إلا بعد فتح التشفير بكلمة المرور (إثبات الانتماء للعائلة) */
+    if(!ENC_KEY) return { block:'النسخة السحابية مشفّرة وتحمل حساب مالك — افتح التشفير بكلمة المرور أولًا (لوحة الأدمن ← المزامنة) ثم أعد المزامنة' };
+    try{ rp = await encUnpack(rp); }
+    catch(e){ return { block:'تعذّر فك تشفير النسخة السحابية — لم يُرفع شيء' }; }
+    const ro = rp && rp.auth && rp.auth.owner;
+    const lo = AUTH.owner;
+    if(ro && ro.hash && !(lo && lo.hash && String(lo.hash) === String(ro.hash))){
+      return { block:'', warn:'النسخة السحابية كانت تحمل مالكًا آخر — تُستبدل الآن بحساب المالك في هذا الجهاز بعد فتح التشفير بكلمة المرور' };
+    }
+    return { block:'' };
+  }
+  /* نسخة غير مشفّرة: لا يُرفع فوق مالك آخر أبدًا */
+  const ro = rp && rp.auth && rp.auth.owner;
+  const lo = AUTH.owner;
+  const roHash = ro && ro.hash ? String(ro.hash) : '';
+  if(!roHash) return { block:'' };
+  if(lo && lo.hash && String(lo.hash) === roHash) return { block:'' };
+  const who = ro.name ? '«' + ro.name + '»' : 'آخر';
+  return { block:'النسخة السحابية تحمل حساب مالك ' + who + ' — لا يُرفع فوقه من هذا الجهاز. سجّل الدخول بحساب المالك السحابي، أو فعّل التشفير وافتحه بكلمة المرور ثم أعد المزامنة، أو استخدم مساحة عمل أخرى.' };
+}
+/* نافذة اختيار بين نسخة السحابة ونسخة الجهاز (B2) */
+function askSyncChoice(p, remoteAt, localAt){
+  if(syncAsk) return syncAsk.promise;
+  const box = $('#syncModal');
+  if(!box) return Promise.resolve('later');
+  syncHold = true;
+  const cm = $('#syncCloudMeta'), lm = $('#syncLocalMeta');
+  if(cm) cm.innerHTML = 'آخر تعديل: ' + esc(fmtSyncStamp(remoteAt)) + '<br>' + payloadCount(p) + ' فردًا في ' + ((p.trees || []).length) + ' شجرة';
+  if(lm) lm.innerHTML = 'آخر تعديل: ' + esc(fmtSyncStamp(localAt)) + '<br>' + people.length + ' فردًا في ' + trees.length + ' شجرة';
+  box.classList.add('on'); box.setAttribute('aria-hidden', 'false');
+  let resolveFn;
+  const promise = new Promise(r => { resolveFn = r; });
+  syncAsk = { promise, resolve: resolveFn };
+  const done = val => {
+    box.classList.remove('on'); box.setAttribute('aria-hidden', 'true');
+    const r = syncAsk && syncAsk.resolve; syncAsk = null;
+    if(r) r(val);
+  };
+  if($('#syncUseCloud')) $('#syncUseCloud').onclick = () => done('cloud');
+  if($('#syncKeepLocal')) $('#syncKeepLocal').onclick = () => done('local');
+  if($('#syncLater')) $('#syncLater').onclick = () => done('later');
+  setTimeout(() => { const b = $('#syncUseCloud'); if(b) try{ b.focus(); }catch(e){} }, 60);
+  return promise;
+}
 
 /* ================= تشفير الحمولة قبل الرفع =================
    تُشفّر الحمولة كاملة (أشجار، أفراد، مناسبات، صلاحيات، بصمات كلمات المرور)
@@ -6189,6 +6523,8 @@ async function encTryUnlock(){
 async function cloudPush(opts){
   if(!cloudOn()) return { ok:false, off:true };
   if(pushing) return { ok:true, queued:true };
+  /* انتظار قرار المستخدم بين نسختين: لا رفع حتى يختار (بياناته تبقى على الجهاز) */
+  if(syncHold) return { ok:true, held:true };
   if(!SYNC.dirty && !(opts && opts.force)) return { ok:true, skipped:true };
   pushing = true;
   const p = buildPayload();
@@ -6202,6 +6538,15 @@ async function cloudPush(opts){
   try{
     const got = await sbGetRow();
     if(got.error) throw new Error(got.error);
+    /* لا يُرفع فوق مالك آخر في السحابة (B4): إن كانت النسخة مشفّرة فلا بد من فتحها
+       بكلمة المرور أولًا حتى نتأكد أن المالك نفسه، وإلا يُرفض الرفع برسالة واضحة. */
+    const guard = await ownerUploadBlock(got.row && got.row.payload);
+    if(guard && guard.block){
+      SYNC.ok = false; SYNC.msg = guard.block; saveSync(); paintCloud();
+      if(!SYNC.ownerWarned){ SYNC.ownerWarned = true; toast(guard.block); }
+      return { ok:false, error: guard.block };
+    }
+    if(guard && guard.warn && !SYNC.ownerWarned){ SYNC.ownerWarned = true; toast(guard.warn); }
     let res;
     if(got.row && got.row.id != null){
       res = await sbFetch(target + '?workspace_key=eq.' + encodeURIComponent(cloudWs()), {
@@ -6221,7 +6566,7 @@ async function cloudPush(opts){
     const changedDuringPush = Number(SYNC.at) > p.updatedAt;
     if(!changedDuringPush){ SYNC.at = p.updatedAt; SYNC.dirty = false; }
     SYNC.uploadAt = Date.now();
-    SYNC.ok = true; SYNC.msg = '';
+    SYNC.ok = true; SYNC.msg = ''; SYNC.ownerWarned = false;
     saveSync(); paintCloud();
     if(SYNC.dirty) scheduleCloudPush();
     return { ok:true };
@@ -6262,7 +6607,30 @@ async function cloudPull(){
   }
   if(!p || typeof p !== 'object'){ SYNC.pullAt = Date.now(); saveSync(); return 'empty'; }
   const remoteAt = Number(p.updatedAt) || 0;
-  if((remoteAt > (Number(SYNC.at) || 0) + 400) || isLocalDefault()){
+  const localAt = Number(SYNC.at) || 0;
+  const localChanged = !!SYNC.dirty || localAt > remoteAt + 1000;
+  const remoteNewer = remoteAt > localAt + 400;
+  /* تعارض حقيقي: في الجهاز تعديلات غير مرفوعة والسحابة أحدث ⇒ لا استبدال صامت (B2) */
+  if(remoteNewer && localChanged && !isLocalDefault()){
+    SYNC.pullAt = Date.now(); saveSync();
+    const pick = await askSyncChoice(p, remoteAt, localAt);
+    if(pick === 'cloud'){
+      if(applyPayload(p)) return 'applied';
+    }
+    if(pick === 'local'){
+      /* يبقى ما في الجهاز ويُرفع فوق السحابة — قرار صريح من المستخدم */
+      syncHold = false;
+      SYNC.at = Date.now(); SYNC.dirty = true; saveSync();
+      const r = await cloudPush({ force:true });
+      SYNC.msg = r && r.ok ? '' : ((r && r.error) || 'تعذّر رفع نسخة الجهاز');
+      saveSync(); paintCloud();
+      return r && r.ok ? 'kept' : 'deferred';
+    }
+    SYNC.ok = false; SYNC.msg = 'بانتظار اختيارك: نسخة السحابة أحدث وفي الجهاز تعديلات لم تُرفع';
+    saveSync(); paintCloud();
+    return 'deferred';
+  }
+  if((remoteAt > localAt + 400) || isLocalDefault()){
     if(applyPayload(p)) return 'applied';
   }
   SYNC.pullAt = Date.now();
@@ -6287,7 +6655,7 @@ function touchSync(){
 }
 let bootRunning = false;
 async function bootCloudPull(){
-  if(bootRunning || !cloudOn()) return;
+  if(bootRunning || !cloudOn()){ syncHold = false; return; }
   bootRunning = true;
   const res = await cloudPull();
   const reloads = Number(sessionStorage.getItem('ft:sync_reloads') || 0);
@@ -6300,7 +6668,9 @@ async function bootCloudPull(){
   }else if(res !== 'error'){
     sessionStorage.removeItem('ft:sync_reloads');
   }
-  if(SYNC.dirty) cloudPush({ force:true });
+  /* بعد انتهاء الجلب الأول يُفتح الرفغ إلا إذا كان القرار مؤجلًا */
+  if(res !== 'deferred') syncHold = false;
+  if(SYNC.dirty && !syncHold) cloudPush({ force:true });
 }
 
 function paintCloud(){
@@ -6391,7 +6761,7 @@ $('#sbNow').onclick = async () => {
   b.disabled = true; b.textContent = 'جارٍ المزامنة…';
   const r = await cloudPush({ force:true });
   b.disabled = false; b.textContent = l;
-  toast(r.ok ? 'تمت المزامنة مع Supabase' : (r.off ? 'المزامنة متوقفة' : (r.error || 'تعذّرت المزامنة')));
+  toast(r.held ? 'بانتظار اختيارك بين نسخة السحابة ونسخة الجهاز' : (r.ok ? 'تمت المزامنة مع Supabase' : (r.off ? 'المزامنة متوقفة' : (r.error || 'تعذّرت المزامنة'))));
 };
 $('#sbDef').onclick = () => {
   CLOUD.url = CLOUD_DEFAULTS.url;
@@ -6462,7 +6832,7 @@ $('#lgGView').onclick = () => {
   enterSession({ role:'viewer', name: nm, pid:null, treeId:null, src:'google', email: lastGoogle ? lastGoogle.email : '', openTree: code.tree ? code.tree.id : null });
 };
 $('#lgGuest').onclick = () => {
-  if($('#authScr').dataset.preview === '1'){ hideAuth(); return; }
+  if($('#authScr').dataset.preview === '1'){ hideAuth(); render(); return; }
   const code = readLoginCode();
   if(code.err){ authErr(code.err); return; }
   sessionStorage.setItem('ft:guest', '1');
@@ -6471,8 +6841,15 @@ $('#lgGuest').onclick = () => {
     location.reload();
     return;
   }
-  hideAuth(); toast('متابعة كمشاهد');
+  hideAuth(); openGate(); toast('متابعة كمشاهد');
 };
+/* الحالة المقفلة: زرّا الدخول والمشاهدة، وإغلاق شاشة الدخول لكشف الشجرة المقفلة */
+if($('#lockLogin')) $('#lockLogin').onclick = () => showAuth();
+if($('#lockGuest')) $('#lockGuest').onclick = () => {
+  sessionStorage.setItem('ft:guest', '1');
+  openGate(); toast('متابعة كمشاهد');
+};
+if($('#lgClose')) $('#lgClose').onclick = () => { hideAuth(); render(); };
 $('#lgBoot').onclick = () => { hideAuth(); openAdmin('accounts'); };
 $('#accToPerm').onclick = () => { switchAdminTab('perm'); const f = $('#apPerson'); if(f){ f.focus({ preventScroll:true }); f.scrollIntoView({ block:'center', behavior:'smooth' }); } };
 
@@ -6518,9 +6895,16 @@ $('#searchToggle').onclick = () => {
   $('#searchToggle').classList.toggle('gold', open);
   if(open) setTimeout(() => { const el = $('#search'); if(el) el.focus(); }, 30);
 };
+let searchTimer = null;
 $('#search').oninput = e => {
   if(miniId) closeMini({ instant: true });
+  /* بحث بتأخير 150ms: لا إعادة رسم كاملة مع كل حرف (D6) */
+  clearTimeout(searchTimer);
   const q = e.target.value.trim();
+  searchTimer = setTimeout(() => runSearch(q), 150);
+};
+function runSearch(q){
+  if(!gateOpen()) return;
   if(!q){ selected = null; render(); return; }
   const hit = people.find(p => String(p.name || '').includes(q) || String(displayName(p)).includes(q));
   if(hit){ selected = hit.id; clearFocus(); render(); if(pos[hit.id]) centerOn(hit.id); else openPerson(hit.id); }
@@ -6645,6 +7029,12 @@ function bootAuthUI(){
     const nm = i > 0 ? nc.slice(i + 1) : '';
     setTimeout(() => toast('شجرة «' + nm + '» جاهزة · كودها ' + code), 900);
   }
+  /* رسالة ما بعد الاستيراد (بعد إعادة التحميل) */
+  const ai = sessionStorage.getItem('ft:afterimport');
+  if(ai){
+    sessionStorage.removeItem('ft:afterimport');
+    setTimeout(() => toast(ai), 1200);
+  }
   /* جلسة عضو لم يعد حسابه موجودًا (حُذفت صلاحيته أو كلمة مروره) تنتهي تلقائيًا */
   if(SESS && SESS.role !== 'owner'){
     if(SESS.src === 'google'){
@@ -6694,6 +7084,49 @@ document.addEventListener('visibilitychange', () => { if(!document.hidden) rende
     }
   }catch(e){}
 })();
+/* ---------- وصولية المودالات: حصر التركيز داخل المفتوح وإعادته لمصدره عند الإغلاق ---------- */
+const FOCUSABLE = 'a[href],button:not([disabled]),input:not([disabled]):not([type="hidden"]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])';
+const MODAL_ROOTS = '#authScr, #treeModal, #panel, .modalWrap';
+function modalIsOpen(el){
+  if(!el) return false;
+  if(el.id === 'treeModal') return el.style.display !== 'none' && getComputedStyle(el).display !== 'none';
+  return el.classList.contains('on');
+}
+function topModal(){
+  const list = [...document.querySelectorAll(MODAL_ROOTS)].filter(modalIsOpen);
+  for(let i = list.length - 1; i >= 0; i--){
+    const el = list[i];
+    if(el.getClientRects().length) return el;
+  }
+  return null;
+}
+document.addEventListener('keydown', e => {
+  if(e.key !== 'Tab') return;
+  const m = topModal(); if(!m) return;
+  const f = [...m.querySelectorAll(FOCUSABLE)].filter(el => !el.disabled && el.tabIndex >= 0 && el.getClientRects().length);
+  if(!f.length){ e.preventDefault(); return; }
+  const first = f[0], last = f[f.length - 1];
+  if(!m.contains(document.activeElement)){ e.preventDefault(); first.focus(); return; }
+  if(e.shiftKey && document.activeElement === first){ e.preventDefault(); last.focus(); }
+  else if(!e.shiftKey && document.activeElement === last){ e.preventDefault(); first.focus(); }
+});
+const modalPrev = new WeakMap(), modalWas = new WeakMap();
+new MutationObserver(list => {
+  list.forEach(mu => {
+    const el = mu.target;
+    if(!el.matches || !el.matches(MODAL_ROOTS)) return;
+    const now = modalIsOpen(el), before = modalWas.get(el) === true;
+    modalWas.set(el, now);
+    if(now && !before){
+      const a = document.activeElement;
+      modalPrev.set(el, (a && a !== document.body && !el.contains(a)) ? a : null);
+    }else if(!now && before){
+      const back = modalPrev.get(el);
+      modalPrev.set(el, null);
+      if(back && document.contains(back) && back.getClientRects().length) setTimeout(() => { try{ back.focus({ preventScroll:true }); }catch(err){} }, 0);
+    }
+  });
+}).observe(document.body, { attributes:true, attributeFilter:['class', 'style', 'aria-hidden'], subtree:true });
 </script>
 </body>
 </html>

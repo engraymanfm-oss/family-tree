@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>تحضير مساحة اختبار معزولة</title>
+<style>body{background:#050a12;color:#DED6C2;font:14px/1.7 system-ui,sans-serif;padding:24px}</style>
+</head>
+<body>
+<p id="msg">تجهيز مساحة اختبار…</p>
+<script>
+/* مساحة اختبار معزولة: لا تمسّ بيانات المتصفح الحقيقية ولا Supabase.
+   تُصفّر التخزين، تُعطّل المزامنة، ويمكنها تهيئة شجرة وبريد مالك للاختبار:
+   ?seed=1   شجرة فيها فردان (أحدهم جواله 0551234567)
+   ?owner=1  مع الشجرة: حساب مالك وجلسة سارية (كلمة المرور own1234)
+   ?empty=1  جهاز بلا مالك وبلا جلسة (الحالة الافتراضية أصلًا) */
+(async () => {
+  const P = new URLSearchParams(location.search);
+  const msg = document.getElementById('msg');
+  try { localStorage.clear(); sessionStorage.clear(); } catch (e) {}
+  /* مزامنة معطّلة تمامًا: لا قراءة ولا كتابة على أي مشروع حقيقي */
+  localStorage.setItem('ft:cloud:v1', JSON.stringify({
+    url: 'https://gyufbddujnllmmahysdz.supabase.co',
+    key: 'sb_publishable_8s14niKbonh-czes1Ey4tQ_Cbyg4x5d',
+    workspace: 'shot-only', enabled: false
+  }));
+
+  if (P.get('seed') === '1' || P.get('owner') === '1') {
+    const people = [
+      { id:'p_root', name:'عبدالله بن محمد', gender:'m', birth:1938, city:'المدينة المنورة', work:'مزارع', parentId:null, dead:true },
+      { id:'p_s1', name:'منيرة بنت سالم', gender:'f', birth:1945, spouseOf:'p_root', city:'المدينة المنورة' },
+      { id:'p_a1', name:'محمد بن عبدالله', gender:'m', birth:1964, city:'الرياض', work:'مهندس', parentId:'p_root' },
+      { id:'p_b1', name:'عبدالله بن محمد', gender:'m', birth:1990, parentId:'p_a1', city:'الرياض', work:'مهندس برمجيات', phone:'0551234567' }
+    ];
+    const trees = [{ id:'t1', name:'شجرة عائلة الاختبار', made:Date.now(), code:'INF-TEST', by:null }];
+    localStorage.setItem('ft:trees:v1', JSON.stringify(trees));
+    localStorage.setItem('ft:current', 't1');
+    localStorage.setItem('ft:tree:t1', JSON.stringify({
+      people, events: [], log: [],
+      settings: { hideFemale:false, hideFemalePhotos:false, role:'super', creatorId:'p_root', canvasBg:'dark', dialCode:'966', members:{} }
+    }));
+  }
+
+  if (P.get('owner') === '1') {
+    msg.textContent = 'اشتقاق بصمة المالك…';
+    const salt = Array.from(crypto.getRandomValues(new Uint8Array(12))).map(b => b.toString(16).padStart(2, '0')).join('');
+    const enc = new TextEncoder();
+    const base = await crypto.subtle.importKey('raw', enc.encode('own1234'), 'PBKDF2', false, ['deriveBits']);
+    const bits = await crypto.subtle.deriveBits({ name:'PBKDF2', salt: enc.encode('ft-pass:' + salt), iterations: 150000, hash:'SHA-256' }, base, 256);
+    const hex = Array.from(new Uint8Array(bits)).map(b => b.toString(16).padStart(2, '0')).join('');
+    localStorage.setItem('ft:auth:v1', JSON.stringify({ owner: { name:'The ∞ Engineer', salt, hash:'pbkdf2:150000:' + hex, setAt: Date.now() } }));
+    localStorage.setItem('ft:session:v1', JSON.stringify({ role:'owner', name:'The ∞ Engineer', pid:null, treeId:null, at: Date.now() }));
+  }
+
+  const q = location.search ? location.search + '&' : '?';
+  /* ?frame=390x844: تُفتح الشجرة داخل إطار بعرض محدّد لاختبار التخطيط الضيّق */
+  const fr = P.get('frame');
+  if(fr){
+    const [fw, fh] = fr.split('x').map(Number);
+    document.body.style.margin = '0';
+    document.body.style.padding = '0';
+    document.body.innerHTML = '';
+    const f = document.createElement('iframe');
+    f.id = 'fr';
+    f.style.cssText = 'border:0;display:block;margin:0 auto;background:#000;width:' + (fw || 390) + 'px;height:' + (fh || 844) + 'px';
+    f.src = '../index.html' + q + 't=' + Date.now();
+    document.body.appendChild(f);
+    return;
+  }
+  location.replace('../index.html' + q + 't=' + Date.now());
+})();
+</script>
+</body>
+</html>
