@@ -404,7 +404,7 @@
   }
 
   /* ---------- تصدير الشجرة: اختيار الصيغة ---------- */
-  #treeModal{max-height:82vh; overflow-y:auto; overscroll-behavior:contain}
+  #treeModal{max-height:74vh; overflow-y:auto; overscroll-behavior:contain}
   .expBox{margin-top:10px; padding:10px 11px 11px; border-radius:14px; border:1px solid var(--line); background:rgba(4,18,34,.6)}
   .expTop{display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:8px}
   .expTop b{font-size:12.5px; color:var(--gold); font-weight:700}
@@ -3430,15 +3430,15 @@ function jpegPDF(jpeg, iw, ih, title){
 }
 
 async function exportVisual(fmt){
-  if(!people.some(p => !p.spouseOf)){ toast('الشجرة فاضية — أضف فردًا أولًا'); return; }
+  if(!people.some(p => !p.spouseOf)){ toast('الشجرة فاضية — أضف فردًا أولًا'); return false; }
   const base = fileBase();
   const probe = treeSVGMarkup();
-  if(!probe){ toast('ما فيه شجرة للتصدير'); return; }
+  if(!probe){ toast('ما فيه شجرة للتصدير'); return false; }
 
   if(fmt === 'svg'){
     saveBlob(new Blob([probe.markup], { type:'image/svg+xml;charset=utf-8' }), base + '.svg');
     toast('نزّل SVG — متجهي وواضح بأي مقاس · ' + kb(probe.markup.length));
-    return;
+    return true;
   }
 
   const mult = fmt === 'png' ? 1.9 : fmt === 'pdf' ? 1.7 : 1.15;
@@ -3461,18 +3461,19 @@ async function exportVisual(fmt){
     if(!blob) throw new Error('png-blob');
     saveBlob(blob, base + '.png');
     toast('نزّل PNG ' + cv.width + '×' + cv.height + ' · ' + kb(blob.size));
-    return;
+    return true;
   }
   const jpg = await canvasBlob(cv, 'image/jpeg', 0.93);
   if(!jpg) throw new Error('jpeg-blob');
   if(fmt === 'jpg'){
     saveBlob(jpg, base + '.jpg');
     toast('نزّل JPG ' + cv.width + '×' + cv.height + ' · ' + kb(jpg.size));
-    return;
+    return true;
   }
   const pdf = jpegPDF(new Uint8Array(await jpg.arrayBuffer()), cv.width, cv.height, curTreeName());
   saveBlob(new Blob([pdf], { type:'application/pdf' }), base + '.pdf');
   toast('نزّل PDF — جاهز للطباعة · ' + kb(pdf.length));
+  return true;
 }
 
 function syncExportUI(){
@@ -3492,9 +3493,8 @@ $('#treeExport').onclick = async () => {
   const fmt = exportFmt, label = btn.textContent;
   btn.textContent = 'جاري التصدير…';
   try{
-    if(fmt === 'json') exportJSON();
-    else await exportVisual(fmt);
-    addLog('تصدير', EXPORT_FMTS[fmt].name + ' — ' + curTreeName());
+    const ok = (fmt === 'json') ? (exportJSON(), true) : await exportVisual(fmt);
+    if(ok !== false) addLog('تصدير', EXPORT_FMTS[fmt].name + ' — ' + curTreeName());
   }catch(err){
     console.error('export ' + fmt, err);
     toast('ما قدر يصدّر ' + EXPORT_FMTS[fmt].name + ' — جرّب مرة ثانية');
