@@ -333,7 +333,7 @@
   .passRow{display:flex; gap:6px; align-items:center}
   .passRow input{flex:1}
   .passRow .btn{flex:0 0 auto; padding:8px 11px; justify-content:center}
-  .apCurrent{font-size:11.5px; color:var(--dim); margin-top:10px; min-height:16px}
+  .apCurrent{font-size:11.5px; color:#C6D4E6; margin-top:10px; min-height:16px}
   .apCurrent b{color:var(--cream); font-weight:600}
   .memberRow{display:flex; gap:8px; align-items:center; flex-wrap:wrap; padding:9px 0; border-bottom:1px dashed rgba(127,178,229,.16)}
   .memberRow:last-child{border-bottom:0}
@@ -3049,8 +3049,17 @@ function membersOf(){
 }
 const treeNameOf = id => { const t = trees.find(x => x.id === id); return t ? t.name : '—'; };
 
-async function hashPassword(pw){
-  const data = new TextEncoder().encode('ft-pass:' + pw);
+function randomSalt(){
+  try{
+    if(window.crypto && crypto.getRandomValues){
+      return Array.from(crypto.getRandomValues(new Uint8Array(12))).map(b => b.toString(16).padStart(2, '0')).join('');
+    }
+  }catch(e){}
+  return Math.random().toString(36).slice(2) + Math.random().toString(36).slice(2);
+}
+
+async function hashPassword(pw, salt){
+  const data = new TextEncoder().encode('ft-pass:' + salt + ':' + pw);
   try{
     if(window.crypto && crypto.subtle){
       const buf = await crypto.subtle.digest('SHA-256', data);
@@ -3150,8 +3159,8 @@ async function apSave(){
     updatedAt: Date.now(),
     by: settings.creatorId || null
   };
-  if(pw){ entry.password = await hashPassword(pw); entry.passwordSetAt = Date.now(); }
-  else if(prev && prev.password){ entry.password = prev.password; entry.passwordSetAt = prev.passwordSetAt || null; }
+  if(pw){ entry.salt = randomSalt(); entry.password = await hashPassword(pw, entry.salt); entry.passwordSetAt = Date.now(); }
+  else if(prev && prev.password){ entry.salt = prev.salt || ''; entry.password = prev.password; entry.passwordSetAt = prev.passwordSetAt || null; }
   mem[pid] = entry;
   saveS();
   const nm = byId(pid) ? byId(pid).name : pid;
