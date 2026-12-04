@@ -125,6 +125,56 @@
     .node .heartGlyph{ animation:none; opacity:1 }
   }
 
+  /* ---------- تركيز الفرع: إبراز العائلة المختارة وتخفيت الباقي ---------- */
+  #canvas{-webkit-user-select:none; user-select:none; -webkit-touch-callout:none}
+  .node, .edge{transition:opacity .32s ease}
+  .node.dim{opacity:.14}
+  .edge.dim{opacity:.07}
+  .node.dim:hover{opacity:.5}
+  .edge.lit{stroke-width:2.4; opacity:.95}
+  @keyframes focusDash{ to{ stroke-dashoffset:-64 } }
+  .node .focusBox{
+    fill:none; stroke:#F0E1C4; stroke-width:2.2; stroke-dasharray:8 6;
+    opacity:.95; animation:focusDash 3.8s linear infinite; pointer-events:none;
+    filter:drop-shadow(0 0 7px rgba(240,225,196,.85)) drop-shadow(0 0 16px rgba(127,178,229,.4));
+  }
+  #canvas.light .node .focusBox{stroke:#B8892A; filter:drop-shadow(0 0 6px rgba(184,137,42,.5))}
+  @media (prefers-reduced-motion: reduce){ .node .focusBox{animation:none} }
+
+  /* شريط التركيز العائم داخل مساحة الشجرة */
+  .focusBar{
+    position:absolute; z-index:6; inset-inline:10px; top:10px;
+    display:none; align-items:center; gap:8px;
+    padding:7px 10px; border-radius:14px;
+    background:linear-gradient(180deg, rgba(6,21,41,.94), rgba(4,12,24,.88));
+    border:1px solid rgba(240,225,196,.4);
+    box-shadow:0 10px 28px rgba(0,0,0,.5), 0 0 0 1px rgba(127,178,229,.1) inset;
+    backdrop-filter:blur(9px); -webkit-backdrop-filter:blur(9px);
+    font-size:12px; color:var(--cream);
+    animation:fbIn .22s ease-out;
+  }
+  .focusBar.on{display:flex}
+  @keyframes fbIn{ from{opacity:0; transform:translateY(-6px)} to{opacity:1; transform:none} }
+  #canvas.light .focusBar{background:linear-gradient(180deg,#FFFFFF,#F7F3EA); border-color:rgba(184,137,42,.45); color:#3A2E12; box-shadow:0 6px 20px rgba(11,60,122,.16)}
+  .fbDot{width:8px; height:8px; border-radius:999px; background:var(--gold); flex:0 0 auto; animation:fbPulse 2.4s ease-in-out infinite}
+  @keyframes fbPulse{0%,100%{box-shadow:0 0 0 3px rgba(240,225,196,.18)} 50%{box-shadow:0 0 0 6px rgba(240,225,196,.05)}}
+  .fbTxt{flex:1 1 110px; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+  .fbTxt b{color:var(--gold); font-weight:700}
+  #canvas.light .fbTxt b{color:#8A6A1C}
+  .fbTxt em{font-style:normal; color:var(--dim); font-size:11px}
+  #canvas.light .fbTxt em{color:#6B6350}
+  .fbBtn{
+    flex:0 0 auto; padding:6px 11px; border-radius:999px; font-size:11.5px; cursor:pointer;
+    border:1px solid rgba(240,225,196,.45); background:rgba(11,60,122,.5); color:var(--gold);
+  }
+  .fbBtn.ghost{background:transparent; color:var(--cream); border-color:rgba(127,178,229,.35)}
+  .fbBtn:active{transform:translateY(1px)}
+  @media (max-width:640px){
+    .focusBar{top:7px; inset-inline:7px; padding:6px 8px; gap:6px; border-radius:12px}
+    .fbBtn{padding:5px 9px; font-size:11px}
+    .fbTxt{font-size:11.5px}
+  }
+
   .card{background:linear-gradient(180deg, rgba(8,59,113,.42), rgba(0,34,75,.28)); border:1px solid var(--line); border-radius:16px; padding:14px; margin-bottom:12px}
   .card h3{margin:0 0 10px; font-size:15px; color:var(--gold); font-weight:600}
   .row{display:flex; gap:8px; flex-wrap:wrap}
@@ -251,6 +301,12 @@
       <button class="btn gold" id="addTop">+ إضافة فرد</button>
     </div>
     <div id="canvas"><svg id="tree"></svg>
+      <div id="focusBar" class="focusBar" role="status" aria-live="polite">
+        <span class="fbDot" aria-hidden="true"></span>
+        <span class="fbTxt" id="fbTxt"></span>
+        <button class="fbBtn" id="fbCard" type="button">البطاقة</button>
+        <button class="fbBtn ghost" id="fbClear" type="button">إظهار الكل</button>
+      </div>
       <div id="emptyHint" style="display:none; position:absolute; inset:0; place-items:center; text-align:center; color:#46586E; font-size:13px; padding:24px">
         <div>ما فيه أحد بعد في هذه الشجرة.<br><br>
         <button class="btn gold" id="emptyAdd">أضف أول فرد</button></div>
@@ -745,6 +801,7 @@ function render(){
     path.setAttribute('d', `M${x1} ${y1} C${x1} ${my} ${x2} ${my} ${x2} ${y2}`);
     path.setAttribute('class','edge');
     path.setAttribute('stroke', pal().gen[Math.min(b.level, pal().gen.length-1)]);
+    path.dataset.child = p.id;
     g.appendChild(path);
   });
   // spouse links
@@ -866,7 +923,27 @@ function render(){
       t.textContent = p.gender === 'f' ? 'رحمها الله' : 'رحمه الله';
       node.appendChild(t);
     }
-    node.addEventListener('click', e => { e.stopPropagation(); openPerson(p.id); });
+    node.addEventListener('click', e => {
+      e.stopPropagation();
+      if(bgMoved){ bgMoved = false; return; }   // سحب وليس نقرة
+      const now = performance.now();
+      /* ضغطتان على نفس الشخص = بطاقته مباشرة، وضغطة واحدة = تركيز وزووم على فرعه */
+      if(lastTap.id === p.id && now - lastTap.t < 340){
+        lastTap = { id: null, t: 0 };
+        openPerson(p.id);
+        return;
+      }
+      lastTap = { id: p.id, t: now };
+      focusBranch(p.id);
+    });
+    node.addEventListener('keydown', e => {
+      if(e.key !== 'Enter') return;
+      e.preventDefault(); e.stopPropagation();
+      if(focusId === p.id) openPerson(p.id); else focusBranch(p.id);
+    });
+    node.setAttribute('tabindex', '0');
+    node.setAttribute('role', 'button');
+    node.setAttribute('aria-label', displayName(p) + ' — اضغط للتركيز على فرعه');
     g.appendChild(node);
   });
 
@@ -883,6 +960,9 @@ function render(){
   const so = document.createElement('span');
   so.innerHTML = '<i style="background:' + FRAME.out + '"></i>نسب من فرع بنت';
   lg.appendChild(so);
+  if(focusId && !byId(focusId)) focusId = null;
+  applyFocus();
+  syncFocusBar();
   applyView();
 }
 
@@ -921,13 +1001,155 @@ function initialView(){
   applyView();
 }
 
-function fit(){
+function fitTarget(){
   const box = $('#canvas').getBoundingClientRect();
-  if(!treeW || !treeH || !box.width) return;
+  if(!treeW || !treeH || !box.width) return null;
   const s = Math.min(box.width / treeW, box.height / treeH, 1.1);
-  view = { s, tx: (box.width - treeW * s) / 2, ty: (box.height - treeH * s) / 2 };
+  return { s, tx: (box.width - treeW * s) / 2, ty: (box.height - treeH * s) / 2 };
+}
+function fit(smooth){
+  const t = fitTarget();
+  if(!t) return;
+  if(smooth){ animateCam(t, 420); return; }
+  view = { s: t.s, tx: t.tx, ty: t.ty };
   applyView();
 }
+
+/* ---------- التركيز والزووم على فرع العائلة ----------
+   ضغطة واحدة = تركيز وزووم سلس على الفرع (الشخص + أزواجه + ذريته كاملة)
+   ضغطتان = فتح بطاقة الشخص مباشرة */
+let focusId = null;
+let camAnim = null;
+let lastTap = { id: null, t: 0 };
+
+/* كل أفراد الفرع: الشخص + أزواجه/زوجاته + الأبناء والأحفاد وكل الذرية (+ أزواجهم) */
+function branchOf(id){
+  const out = new Set([id]);
+  const addSpouses = pid => spousesOf(pid).forEach(s => out.add(s.id));
+  addSpouses(id);
+  const walk = pid => kidsOf(pid).forEach(k => {
+    if(out.has(k.id)) return;
+    out.add(k.id);
+    addSpouses(k.id);
+    walk(k.id);
+  });
+  walk(id);
+  return out;
+}
+const arCount = n => n === 1 ? 'فرد واحد' : n === 2 ? 'فردان' : (n <= 10 ? n + ' أفراد' : n + ' فرداً');
+
+function stopCam(){ if(camAnim){ cancelAnimationFrame(camAnim); camAnim = null; } }
+function camNow(){
+  const box = canvas.getBoundingClientRect();
+  return { cx: (box.width/2 - view.tx) / view.s, cy: (box.height/2 - view.ty) / view.s, s: view.s, w: box.width, h: box.height };
+}
+/* تحريك الكاميرا بنعومة (requestAnimationFrame + ease-out) مع الحفاظ على مركز النظر */
+function animateCam(target, dur = 380){
+  stopCam();
+  const box = canvas.getBoundingClientRect();
+  if(!box.width){ view = { s: target.s, tx: target.tx, ty: target.ty }; applyView(); return; }
+  const from = camNow();
+  const to = { cx: (box.width/2 - target.tx) / target.s, cy: (box.height/2 - target.ty) / target.s, s: target.s };
+  if(Math.abs(from.s - to.s) < 1e-4 && Math.abs(from.cx - to.cx) < .5 && Math.abs(from.cy - to.cy) < .5) return;
+  const t0 = performance.now();
+  const ease = t => 1 - Math.pow(1 - t, 3);
+  const step = now => {
+    const t = Math.min(1, (now - t0) / dur), e = ease(t);
+    const s = from.s * Math.pow(to.s / from.s, e);   // الزووم يتدرج نسبياً · إحساس طبيعي
+    const cx = from.cx + (to.cx - from.cx) * e;
+    const cy = from.cy + (to.cy - from.cy) * e;
+    view.s = s;
+    view.tx = box.width/2 - cx * s;
+    view.ty = box.height/2 - cy * s;
+    applyView();
+    camAnim = t < 1 ? requestAnimationFrame(step) : null;
+  };
+  camAnim = requestAnimationFrame(step);
+}
+
+function focusBranch(id, dur){
+  const p = byId(id);
+  if(!p || !pos[id]) return;
+  focusId = id;
+  applyFocus();
+  syncFocusBar();
+  const ids = branchOf(id);
+  let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+  ids.forEach(i => {
+    const q = pos[i]; if(!q) return;
+    x0 = Math.min(x0, q.px); y0 = Math.min(y0, q.py);
+    x1 = Math.max(x1, q.px + NW); y1 = Math.max(y1, q.py + NH);
+  });
+  if(!isFinite(x0)) return;
+  const box = canvas.getBoundingClientRect();
+  const padTop = 68, padSide = 26, padBottom = 22;    // padTop: يترك مكان شريط التركيز
+  const availW = Math.max(140, box.width - padSide * 2);
+  const availH = Math.max(140, box.height - padTop - padBottom);
+  const bw = Math.max(48, x1 - x0), bh = Math.max(48, y1 - y0);
+  const s = Math.max(.18, Math.min(availW / bw, availH / bh, 1.3));
+  const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
+  animateCam({ s, tx: box.width/2 - cx * s, ty: padTop + availH/2 - cy * s }, dur || 380);
+}
+
+function clearFocus(opts){
+  if(focusId === null) return;
+  focusId = null;
+  lastTap = { id: null, t: 0 };
+  applyFocus();
+  syncFocusBar();
+  if(opts && opts.refit){
+    const t = fitTarget();
+    if(t) animateCam(t, 430);
+  }
+}
+
+/* إبراز عقد وخطوط الفرع، وتخفيت ما خارجه بهدوء */
+function applyFocus(){
+  const svg = $('#tree');
+  if(!svg) return;
+  const ids = focusId ? branchOf(focusId) : null;
+  let rootNode = null;
+  svg.querySelectorAll('.node').forEach(n => {
+    const inside = !ids || ids.has(n.dataset.id);
+    n.classList.toggle('dim', !inside);
+    n.classList.toggle('focusRoot', !!ids && n.dataset.id === focusId);
+    if(ids && n.dataset.id === focusId) rootNode = n;
+  });
+  svg.querySelectorAll('.edge').forEach(e => {
+    const inside = !ids || ids.has(e.dataset.child);
+    e.classList.toggle('dim', !inside);
+    e.classList.toggle('lit', !!ids && inside);
+  });
+  svg.querySelectorAll('.focusBox').forEach(b => b.remove());
+  if(rootNode){
+    const NS = 'http://www.w3.org/2000/svg';
+    const r = document.createElementNS(NS, 'rect');
+    r.setAttribute('class', 'focusBox');
+    r.setAttribute('x', -11); r.setAttribute('y', -11);
+    r.setAttribute('width', NW + 22); r.setAttribute('height', NH + 22);
+    r.setAttribute('rx', 22);
+    rootNode.insertBefore(r, rootNode.firstChild);
+  }
+}
+
+function syncFocusBar(){
+  const bar = $('#focusBar'), txt = $('#fbTxt');
+  if(!bar || !txt) return;
+  bar.classList.toggle('on', !!focusId);
+  if(!focusId) return;
+  const p = byId(focusId);
+  if(!p) return;
+  txt.textContent = '';
+  txt.appendChild(document.createTextNode('تركيز: عائلة '));
+  const b = document.createElement('b'); b.textContent = displayName(p);
+  txt.appendChild(b);
+  const em = document.createElement('em'); em.textContent = ' (' + arCount(branchOf(focusId).size) + ')';
+  txt.appendChild(em);
+}
+
+$('#fbCard').onclick = e => { e.stopPropagation(); if(focusId) openPerson(focusId); };
+$('#fbClear').onclick = e => { e.stopPropagation(); userZoomed = true; clearFocus(); fit(true); };
+
 
 /* خيارات «الأم» عند إضافة ابن/بنت: زوجات الشخص أولاً في مجموعة خاصة، ثم كل الإناث
    مع استبعاد الأمهات الجذور عندما يكون الأب معروفاً (الأب هو جذر الفرع) */
@@ -1578,9 +1800,9 @@ $('#hideF').onclick = () => {
   toast(settings.hideFemale ? 'أسماء الإناث مخفية' : 'الأسماء ظاهرة');
 };
 
-$('#zoomIn').onclick = () => { userZoomed = true; view.s = Math.min(view.s * 1.25, 2.6); applyView(); };
-$('#zoomOut').onclick = () => { userZoomed = true; view.s = Math.max(view.s / 1.25, .28); applyView(); };
-$('#fit').onclick = () => { userZoomed = true; fit(); };
+$('#zoomIn').onclick = () => { userZoomed = true; stopCam(); clearFocus(); view.s = Math.min(view.s * 1.25, 2.6); applyView(); };
+$('#zoomOut').onclick = () => { userZoomed = true; stopCam(); clearFocus(); view.s = Math.max(view.s / 1.25, .28); applyView(); };
+$('#fit').onclick = () => { userZoomed = true; clearFocus(); fit(true); };
 
 document.addEventListener('click', e => {
   if(e.target && e.target.id === 'bgBtn'){
@@ -1601,7 +1823,7 @@ $('#search').oninput = e => {
   const q = e.target.value.trim();
   if(!q){ selected = null; render(); return; }
   const hit = people.find(p => p.name.includes(q) || displayName(p).includes(q));
-  if(hit){ selected = hit.id; render(); if(pos[hit.id]) centerOn(hit.id); else openPerson(hit.id); }
+  if(hit){ selected = hit.id; clearFocus(); render(); if(pos[hit.id]) centerOn(hit.id); else openPerson(hit.id); }
 };
 
 function centerOn(id){
@@ -1616,6 +1838,7 @@ function centerOn(id){
 const canvas = $('#canvas');
 const pointers = new Map();
 let drag = null, pinch = null;
+let downPt = null, bgMoved = false;
 
 function midpoint(){
   const pts = [...pointers.values()];
@@ -1626,7 +1849,9 @@ function spread(){
   return Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y) || 1;
 }
 canvas.addEventListener('pointerdown', e => {
-  if(e.target.closest('.node')) return;
+  downPt = { x: e.clientX, y: e.clientY }; bgMoved = false;
+  if(e.target.closest('.node') || e.target.closest('#focusBar')) return;
+  stopCam();
   userZoomed = true;
   pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
   if(pointers.size === 2){
@@ -1639,6 +1864,7 @@ canvas.addEventListener('pointerdown', e => {
   }
 });
 canvas.addEventListener('pointermove', e => {
+  if(downPt && Math.hypot(e.clientX - downPt.x, e.clientY - downPt.y) > 8) bgMoved = true;
   if(!pointers.has(e.pointerId)) return;
   pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
   if(pinch && pointers.size >= 2){
@@ -1665,8 +1891,16 @@ function endPointer(e){
 canvas.addEventListener('pointerup', endPointer);
 canvas.addEventListener('pointercancel', endPointer);
 canvas.addEventListener('pointerleave', endPointer);
+/* نقرة على مساحة فارغة في الخريطة تلغي التركيز وتعيد الشجرة كاملة */
+canvas.addEventListener('click', e => {
+  if(e.target.closest('.node') || e.target.closest('#focusBar') || e.target.closest('#emptyHint')) return;
+  const moved = bgMoved; bgMoved = false; downPt = null;
+  if(moved) return;
+  if(focusId) clearFocus({ refit: true });
+});
 canvas.addEventListener('wheel', e => {
   e.preventDefault();
+  stopCam();
   userZoomed = true;
   const box = canvas.getBoundingClientRect();
   const mx = e.clientX - box.left, my = e.clientY - box.top;
