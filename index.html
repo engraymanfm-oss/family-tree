@@ -116,7 +116,16 @@
   #railBtn[aria-expanded="true"]{color:var(--gold); background:rgba(11,60,122,.55)}
   @media (min-width:900px){
     .stage.railOn{display:grid; grid-template-columns:290px minmax(0,1fr); gap:12px; align-items:start}
-    .stage.railOn .ctxRail{grid-column:1; grid-row:1; height:min(64vh, 560px); overflow-y:auto; overscroll-behavior:contain; padding-inline-end:2px}
+    .stage.railOn .ctxRail{grid-column:1; grid-row:1; height:min(64vh, 560px); overflow-y:auto; overscroll-behavior:contain; padding-inline-end:2px;
+      scrollbar-width:thin; scrollbar-color:rgba(127,178,229,.45) transparent}
+    .stage.railOn .ctxRail::-webkit-scrollbar{width:8px}
+    .stage.railOn .ctxRail::-webkit-scrollbar-thumb{background:rgba(127,178,229,.38); border-radius:99px}
+    @media (min-width:900px){
+      .stage.railOn .ctxRail{height:clamp(460px, calc(100vh - 320px), 820px)}
+      .rCard{padding:10px 11px}
+      .rHead{margin-bottom:8px; font-size:12px}
+      .gRow{margin-top:5px}
+    }
     .stage.railOn #canvas{grid-column:2; grid-row:1}
   }
   /* شاشة متوسطة + بطاقة فرد مفتوحة: الشجرة أولى بالمساحة */
@@ -184,7 +193,7 @@
   .hist .hBar{fill:var(--light); opacity:.75}
   .hist .hBar.peak{fill:var(--bright); opacity:1}
   .hist .hPeak{stroke:var(--gold); stroke-width:1.2; stroke-linecap:round}
-  .hist text{font-family:inherit; font-size:8px; fill:var(--dim); text-anchor:middle}
+  .hist text{font-family:inherit; font-size:9.6px; fill:var(--dim); text-anchor:middle; font-variant-numeric:tabular-nums}
   .hist text.pk{fill:var(--gold); font-weight:700}
   /* حالة السجل */
   .dWrap{display:flex; align-items:center; gap:14px}
@@ -317,6 +326,11 @@
   }
   @media (prefers-reduced-motion: reduce){
     .node .heartGlyph{ animation:none; opacity:1 }
+    /* الحركات اللانهائية: تتوقف تمامًا لمن يفضّل تقليل الحركة */
+    .node .ring.founder, .node.founder .ring, .node .ringGold,
+    #tree .spouseLink, #mini .mRing, .fbDot{ animation:none !important }
+    .node .ringGold{ opacity:.9 }
+    .kRingVal{ transition:none }
   }
 
   /* ---------- تركيز الفرع: إبراز العائلة المختارة وتخفيت الباقي ---------- */
@@ -590,9 +604,13 @@
   .adminSec h4{margin:0 0 8px; font-size:13px; color:var(--cream); display:flex; align-items:center; gap:8px}
   .cnt{background:rgba(240,225,196,.14); color:var(--gold); border:1px solid var(--line2); border-radius:999px; padding:1px 8px; font-size:11px}
   select.roleBox.wide{width:100%; border-radius:11px; padding:9px 11px; font-size:13px}
-  .passRow{display:flex; gap:6px; align-items:center}
-  .passRow input{flex:1}
-  .passRow .btn{flex:0 0 auto; padding:8px 11px; justify-content:center}
+  .passRow{display:block; position:relative}
+  .passRow input{width:100%; padding-inline-start:46px}
+  .passRow .btn{position:absolute; inset-inline-start:6px; top:50%; transform:translateY(-50%);
+    padding:0; width:32px; height:32px; border-radius:9px; display:flex; align-items:center; justify-content:center;
+    background:transparent; border:0; color:var(--bright)}
+  .passRow .btn:hover{color:var(--gold); background:rgba(127,178,229,.10)}
+  .passRow .btn svg{pointer-events:none}
   .apCurrent{font-size:11.5px; color:#C6D4E6; margin-top:10px; min-height:16px}
   .apCurrent b{color:var(--cream); font-weight:600}
   .memberRow{display:flex; gap:8px; align-items:center; flex-wrap:wrap; padding:9px 0; border-bottom:1px dashed rgba(127,178,229,.16)}
@@ -4551,7 +4569,9 @@ function chartDecades(){
   const W = 260, H = 96, top = 16, base = 76, gap = 4, bw = Math.max(6, (W - gap * (ds.length - 1)) / ds.length);
   const every = ds.length > 9 ? 2 : 1;
   const bars = ds.map((d, i) => {
-    const x = i * (bw + gap), h = cnt[i] ? Math.max(3, (cnt[i] / mx) * (base - top)) : 0, y = base - h, cx = x + bw / 2;
+    /* RTL: الأقدم يمينًا والأحدث يسارًا حتى يجري الزمن مع اتجاه القراءة العربية */
+    const xi = ds.length - 1 - i;
+    const x = xi * (bw + gap), h = cnt[i] ? Math.max(3, (cnt[i] / mx) * (base - top)) : 0, y = base - h, cx = x + bw / 2;
     const isPk = i === pk;
     return (h ? `<rect class="hBar${isPk ? ' peak' : ''}" x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${bw.toFixed(1)}" height="${h.toFixed(1)}" rx="2.5" style="--d:${i * 45}ms"><title>${d}–${d + 9}: ${cnt[i]}</title></rect>` : '') +
       (isPk ? `<line class="hPeak" x1="${(x - 1).toFixed(1)}" x2="${(x + bw + 1).toFixed(1)}" y1="${(y - 4).toFixed(1)}" y2="${(y - 4).toFixed(1)}"/><text class="pk" x="${cx.toFixed(1)}" y="${(y - 7).toFixed(1)}">${cnt[i]}</text>` : '') +
