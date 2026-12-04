@@ -105,8 +105,9 @@ async function run(){
   const ids = cards.map(c => c.id);
   const hy = (cards.find(c => c.id === 'h1') || {}).y;
   check(ids.includes('sid'), 'شجرة الزوج فيها زوجته');
-  check(ids.includes('k1') && ids.includes('k2') && ids.includes('k3'), 'وفيها أبناؤه الثلاثة (' + ids.length + ' بطاقة)');
-  check(cards.filter(c => ['k1','k2','k3'].includes(c.id)).every(c => c.y > hy + 100), 'الأبناء تحت الزوج في شجرته');
+  check(ids.includes('k1') && ids.includes('k2'), 'وفيها أبناؤه المرتبطون به (ك1، ك2) — ' + ids.length + ' بطاقة');
+  check(!ids.includes('k3'), 'البنت بلا أب مسجّل لا تُنسب إليه تلقائيًا (لا يُخترع نسب)');
+  check(cards.filter(c => ['k1','k2'].includes(c.id)).every(c => c.y > hy + 100), 'الأبناء تحت الزوج في شجرته');
 
   line('— الحفظ والتكرار', 'sec');
   await wait(300);
