@@ -4645,10 +4645,22 @@ function isLocalDefault(){
   const seedOnly = (people || []).length <= SEED.length;
   return one && noLog && seedOnly && !ownerReady();
 }
+/* نسخة أمان محلية قبل استبدال البيانات بنسخة أخرى (جهاز فيه أشجار لم تُرفع بعد) */
+function backupLocal(reason){
+  try{
+    const data = {};
+    trees.forEach(t => {
+      const d = (t.id === curId) ? { people, events, log, settings } : load(TREE_PREFIX + t.id, null);
+      if(d) data[t.id] = d;
+    });
+    localStorage.setItem('ft:backup:v1', JSON.stringify({ at: Date.now(), reason: reason || 'قبل المزامنة', trees, current: curId, data }));
+  }catch(e){}
+}
 function applyPayload(p){
   if(!p || !Array.isArray(p.trees) || !p.data) return false;
   applyingRemote = true;
   try{
+    if(!isLocalDefault()) backupLocal('قبل تطبيق نسخة سحابية');
     const nextTrees = p.trees.filter(t => t && t.id).map(t => ({ id:t.id, name:t.name || 'شجرة', made:t.made || Date.now() }));
     if(!nextTrees.length) return false;
     nextTrees.forEach(t => {
