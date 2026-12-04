@@ -121,7 +121,8 @@
     .stage.railOn .ctxRail::-webkit-scrollbar{width:8px}
     .stage.railOn .ctxRail::-webkit-scrollbar-thumb{background:rgba(127,178,229,.38); border-radius:99px}
     @media (min-width:900px){
-      .stage.railOn .ctxRail{height:clamp(460px, calc(100vh - 230px), 900px)}
+      /* على الشاشات العريضة: اللوحة تأخذ ارتفاع محتواها فلا يُقطع رسم، والصفحة تتمرر طبيعيًا */
+      .stage.railOn .ctxRail{height:auto; max-height:none; overflow:visible}
       .rCard{padding:10px 11px}
       .rHead{margin-bottom:8px; font-size:12px}
       .gRow{margin-top:5px}
