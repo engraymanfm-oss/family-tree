@@ -24,6 +24,8 @@ function loadFrame(){
 (async () => {
   localStorage.clear();
   sessionStorage.clear();
+  /* لقطات فقط: لا تلمس المزامنة السحابية الحقيقية */
+  localStorage.setItem('ft:cloud:v1', JSON.stringify({ url:'https://gyufbddujnllmmahysdz.supabase.co', key:'sb_publishable_8s14niKbonh-czes1Ey4tQ_Cbyg4x5d', workspace:'shot-only', enabled:false }));
   await loadFrame();
   await sleep(400);
 
