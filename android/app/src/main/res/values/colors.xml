@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- كحلي الهوية: خلفية الأيقونة وشاشة البداية -->
+    <color name="ic_launcher_background">#00224B</color>
+    <color name="splash_bg">#00224B</color>
+    <color name="gold">#F0E1C4</color>
+</resources>

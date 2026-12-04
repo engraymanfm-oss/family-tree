@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Infinity Family</string>
+    <string name="offline_title">تعذر الاتصال</string>
+    <string name="offline_body">تحقق من اتصال الإنترنت ثم أعد المحاولة. التطبيق يعرض شجرة العائلة الحيّة.</string>
+    <string name="retry">إعادة المحاولة</string>
+    <string name="pick_file">اختر الملف</string>
+    <string name="no_file_picker">ما فيه تطبيق لاختيار الملفات على الجوال</string>
+    <string name="saved_to_downloads">تم حفظ الملف في %1$s</string>
+    <string name="download_started">بدأ التنزيل</string>
+    <string name="download_failed">ما قدر يحفظ الملف — جرّب مرة ثانية</string>
+    <string name="download_failed_detail">ما قدر يحفظ الملف: %1$s</string>
+    <string name="blob_unsupported">حدّث الصفحة ثم أعد التصدير</string>
+    <string name="share_file">إرسال الملف</string>
+</resources>

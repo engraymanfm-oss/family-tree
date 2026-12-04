@@ -4,7 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>شجرة العائلة</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230B3C7A'/%3E%3Ctext x='32' y='45' font-size='40' text-anchor='middle' fill='%23F0E1C4'%3E%E2%88%9E%3C/text%3E%3C/svg%3E">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="assets/icon-192.png">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<meta name="theme-color" content="#00224B">
 <style>
   :root{
     --navy:#0B3C7A; --dark:#00224B; --mid:#083B71; --light:#3875B0;
@@ -3276,7 +3279,33 @@ function fileBase(){
   const d = new Date(), p = n => String(n).padStart(2, '0');
   return (s || 'شجرة-العائلة') + '-' + d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate());
 }
+/* ---- تنزيل ملفات التصدير ----
+   في المتصفح: رابط blob: عادي. داخل تطبيق الأندرويد (Infinity Family) لا يستطيع
+   WebView تنزيل روابط blob:، فيُمرَّر الملف إلى التطبيق على قطع Base64
+   (AndroidDownload.begin → chunk → finish) ليُحفظ في «التنزيلات/Infinity Family». */
+async function saveBlobViaApp(blob, name){
+  const app = window.AndroidDownload;
+  try{
+    const buf = new Uint8Array(await blob.arrayBuffer());
+    const token = app.begin(name, blob.type || 'application/octet-stream');
+    if(!token) return false;
+    const CH = 384 * 1024; /* مضاعف لـ3 فلا يبقى كسر في btoa */
+    for(let i = 0; i < buf.length; i += CH){
+      const part = buf.subarray(i, Math.min(buf.length, i + CH));
+      let s = '';
+      for(let j = 0; j < part.length; j++) s += String.fromCharCode(part[j]);
+      if(!app.chunk(token, btoa(s))){ app.abort(token); return false; }
+    }
+    return !!app.finish(token);
+  }catch(e){ return false; }
+}
 function saveBlob(blob, name){
+  if(window.AndroidDownload && window.AndroidDownload.begin){
+    saveBlobViaApp(blob, name).then(ok => {
+      if(!ok) toast('ما قدر التطبيق يحفظ الملف — جرّب مرة ثانية');
+    });
+    return;
+  }
   const a = document.createElement('a');
   const url = URL.createObjectURL(blob);
   a.href = url; a.download = name; a.rel = 'noopener';
