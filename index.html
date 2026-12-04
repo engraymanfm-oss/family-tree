@@ -5323,8 +5323,14 @@ function exportJSON(){
 function treeSVGMarkup(pxW, fontCSS){
   const saved = FX.collapsed;
   FX.collapsed = new Set();
-  try{ layout(); return treeSVGMarkupInner(pxW, fontCSS); }
-  finally{ FX.collapsed = saved; layout(); }
+  try{
+    render();                                   /* يرسم الشجرة كاملة ولو كان فرع مطويًّا */
+    return treeSVGMarkupInner(pxW, fontCSS);
+  }
+  finally{
+    FX.collapsed = saved;
+    render();
+  }
 }
 function treeSVGMarkupInner(pxW, fontCSS){
   layout();
@@ -7089,10 +7095,20 @@ function toggleCollapse(id){
   if(!p || !kidsOf(id).length) return;
   if(layoutAnim){ cancelAnimationFrame(layoutAnim); layoutAnim = null; }
   const from = snapshotPos();
+  const before = from[id] ? { px: from[id].px, py: from[id].py } : null;
+  /* الطيّ يلغي أي مسار مميّز (قد يختفي أحد أطرافه) */
+  FX.kin = null; FX.lineage = null; FX.hits = null; FX.gen = 0;
   if(FX.collapsed.has(id)) FX.collapsed.delete(id); else FX.collapsed.add(id);
   buzz(12);
   selected = null;
   render();
+  /* نُبقي العقدة التي ضُغطت في مكانها على الشاشة — لا تقفز الشجرة */
+  if(before && pos[id]){
+    view.tx += (before.px - pos[id].px) * view.s;
+    view.ty += (before.py - pos[id].py) * view.s;
+    applyView();
+  }
+  syncFocusBar(); syncViewUI();
   animateLayout(from, 260);
 }
 /* تحريك العُقد والخطوط من مواقعها القديمة إلى الجديدة — بلا قفزة */
@@ -7324,11 +7340,11 @@ function bloodKin(aId, bId){
   const ancA = ancestorMap(aId), ancB = ancestorMap(bId);
   if(ancB.has(aId)){
     const d = ancB.get(aId).dist;
-    return { label: ancLabel(d, A), ids: ancB.get(aId).path.slice(), edges: [], blood: true };
+    return { label: ancLabel(d, A), ids: ancB.get(aId).path.slice(), chain: ancB.get(aId).path.slice().reverse(), edges: [], blood: true };
   }
   if(ancA.has(bId)){
     const d = ancA.get(bId).dist;
-    return { label: descLabel(d, A), ids: ancA.get(bId).path.slice(), edges: [], blood: true };
+    return { label: descLabel(d, A), ids: ancA.get(bId).path.slice(), chain: ancA.get(bId).path.slice(), edges: [], blood: true };
   }
   let best = null;
   ancA.forEach((va, id) => {
@@ -7371,7 +7387,7 @@ function bloodKin(aId, bId){
       label = cousin + ' ' + who;
     }
   }
-  return { label: label.trim(), ids, edges, blood: true };
+  return { label: label.trim(), ids, chain: pa.concat(pb.slice(0, -1).reverse()), edges, blood: true };
 }
 function kinshipOf(aId, bId){
   if(aId === bId) return { label: 'نفس الشخص', ids: [aId], edges: [] };
@@ -7380,15 +7396,15 @@ function kinshipOf(aId, bId){
   const blood = bloodKin(aId, bId);
   if(blood) return blood;
   if(spousesOf(aId).some(s => s.id === bId))
-    return { label: A.gender === 'f' ? 'زوجة' : 'زوج', ids: [aId, bId], edges: [] };
+    return { label: A.gender === 'f' ? 'زوجة' : 'زوج', ids: [aId, bId], chain: [aId, bId], edges: [] };
   /* نسب عبر الزوج: زوج الأخت · زوجة الأخ … */
   for(const s of spousesOf(aId)){
     const r = bloodKin(s.id, bId);
-    if(r) return { label: (A.gender === 'f' ? 'زوجة ' : 'زوج ') + r.label, ids: [aId, ...r.ids], edges: r.edges.slice() };
+    if(r) return { label: (A.gender === 'f' ? 'زوجة ' : 'زوج ') + r.label, ids: [aId, ...r.ids], chain: [aId, ...(r.chain || r.ids)], edges: r.edges.slice() };
   }
   for(const s of spousesOf(bId)){
     const r = bloodKin(aId, s.id);
-    if(r) return { label: (B.gender === 'f' ? 'زوجة ' : 'زوج ') + r.label, ids: [bId, ...r.ids], edges: r.edges.slice() };
+    if(r) return { label: (B.gender === 'f' ? 'زوجة ' : 'زوج ') + r.label, ids: [bId, ...r.ids], chain: [bId, ...(r.chain || r.ids)], edges: r.edges.slice() };
   }
   return { label: 'لا توجد صلة قرابة مسجّلة داخل الشجرة', ids: [aId, bId], edges: [], none: true };
 }
@@ -7470,7 +7486,7 @@ function computeKin(){
       box.appendChild(w);
     }
     const c = document.createElement('div'); c.className = 'kinChain';
-    c.textContent = r.ids.map(id => { const p = byId(id); return p ? displayName(p).split(' ')[0] : ''; }).filter(Boolean).join(' ← ');
+    c.textContent = (r.chain || r.ids).map(id => { const p = byId(id); return p ? displayName(p).split(' ')[0] : ''; }).filter(Boolean).join(' ← ');
     box.appendChild(c);
   }
   applyFocus(); syncFocusBar(); syncViewUI();
@@ -7533,7 +7549,7 @@ function goTour(i){
   T.id = p.id;
   FX.kin = null; FX.lineage = null; FX.hits = null; FX.gen = 0;
   focusId = null; selected = null;
-  applyFocus(); syncFocusBar();
+  applyFocus(); syncFocusBar(); syncViewUI();
   const box = $('#canvas').getBoundingClientRect();
   const q = pos[p.id];
   const s = Math.max(.9, Math.min(view.s, 1.35));
@@ -7566,7 +7582,7 @@ function stopTour(silent){
   FX.tour = null;
   const bar = $('#tourBar'); if(bar) bar.classList.remove('on');
   const b = $('#tbPause'); if(b) b.textContent = 'إيقاف';
-  if(!silent){ applyFocus(); syncFocusBar(); }
+  if(!silent){ applyFocus(); syncFocusBar(); syncViewUI(); }
 }
 
 /* ---------- ⑧ تصدير صورة نظيفة عالية الدقة ---------- */
@@ -7853,6 +7869,8 @@ function runSearch(q){
   }
   FX.hits = new Set(hits.map(p => p.id));
   selected = hits[0].id;
+  /* البحث يكشف الفروع المطويّة كي لا يبقى اسم مطابق مخفيًا */
+  if(FX.collapsed.size) FX.collapsed.clear();
   render();
   const hit = hits[0];
   if(pos[hit.id]){
@@ -7886,8 +7904,10 @@ function spread(){
 }
 canvas.addEventListener('pointerdown', e => {
   downPt = { x: e.clientX, y: e.clientY }; bgMoved = false;
-  if(FX.tour) stopTour();
-  if(e.target.closest('.node') || e.target.closest('#focusBar') || e.target.closest('#mmap') || e.target.closest('#tourBar')) return;
+  const onPanel = !!(e.target.closest && (e.target.closest('#tourBar') || e.target.closest('#mmap')
+    || e.target.closest('#focusBar') || e.target.closest('#viewMenu')));
+  if(FX.tour && !onPanel) stopTour();
+  if(e.target.closest('.node') || onPanel) return;
   stopCam();
   userZoomed = true;
   pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
