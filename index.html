@@ -907,7 +907,7 @@
       <button class="btn ghost icon searchBtn" id="searchToggle" type="button" aria-label="بحث" aria-controls="search" aria-expanded="false" title="بحث">
         <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="11" cy="11" r="6.4"/><path d="m16 16 4.2 4.2"/></svg>
       </button>
-      <input type="search" id="search" class="grow" placeholder="ابحث عن اسم…">
+      <input type="search" id="search" class="grow" placeholder="ابحث عن اسم…" aria-label="بحث في الشجرة عن اسم">
       <div class="toolsGroup" role="group" aria-label="خصوصية العرض">
         <button class="btn ghost" id="hideF" aria-pressed="false" title="إخفاء أسماء الإناث">
           <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M2.6 12s3.5-6 9.4-6 9.4 6 9.4 6-3.5 6-9.4 6S2.6 12 2.6 12Z"/><circle cx="12" cy="12" r="2.5"/><path d="M4 20 20 4"/></svg>
@@ -936,7 +936,7 @@
         <button class="fbBtn" id="fbCard" type="button">البطاقة</button>
         <button class="fbBtn ghost" id="fbClear" type="button">إظهار الكل</button>
       </div>
-      <div id="emptyHint" style="display:none; position:absolute; inset:0; place-items:center; text-align:center; color:#46586E; font-size:13px; padding:24px">
+      <div id="emptyHint" style="display:none; position:absolute; inset:0; place-items:center; text-align:center; color:var(--dim); font-size:13px; padding:24px">
         <div>ما فيه أحد بعد في هذه الشجرة.<br><br>
         <button class="btn gold" id="emptyAdd">أضف أول فرد</button></div>
       </div>
@@ -1185,7 +1185,7 @@
             </button>
           </div>
         </div>
-        <div class="note" id="apPassNote">تُحفظ كلمة المرور بصمة SHA-256 مع ملح عشوائي داخل بيانات الشجرة، وهي مفتاح دخول الفرد باسمه في الشجرة.</div>
+        <div class="note" id="apPassNote">تُحفظ كلمة المرور بصمة PBKDF2-SHA256 (‏١٥٠ ألف تكرار) مع ملح عشوائي داخل بيانات الشجرة، وهي مفتاح دخول الفرد باسمه في الشجرة.</div>
         <div class="apCurrent" id="apCurrent"></div>
         <div class="acts">
           <button class="btn gold" id="apSave">حفظ الصلاحية</button>
@@ -1484,7 +1484,7 @@ if(!curId || !trees.some(t => t.id === curId)) curId = trees[0].id;
 
 function readTree(id){
   const raw = load(TREE_PREFIX + id, null);
-  if(raw && raw.people) return raw;
+  if(raw && Array.isArray(raw.people)) return raw;
   return { people: SEED, events: SEED_EVENTS, log: [], settings: blankSettings() };
 }
 let current = readTree(curId);
@@ -2031,7 +2031,7 @@ const motherChoices = (excludeRoots, keepId, excludeId) => people.filter(x => x.
 const motherPickHTML = (excludeRoots, keepId, excludeId) => motherChoices(excludeRoots, keepId, excludeId)
   .map(x => `<option value="${esc(x.id)}"${keepId === x.id ? ' selected' : ''}>${esc(displayName(x))}</option>`).join('');
 const showRow = (sel, on) => { const el = typeof sel === 'string' ? $(sel) : sel; if(el) el.style.display = on ? '' : 'none'; };
-const ageOf = p => p.birth ? (2026 - p.birth) : null;
+const ageOf = p => p.birth ? (new Date().getFullYear() - p.birth) : null;
 const isAdmin = () => ['super','admin'].includes(myRole());
 /* فرع المحرر: جذر فرعه هو حسابه إن كان عضوًا، وإلا أدمن الشجرة المسجّل */
 const branchRoot = () => (SESS && SESS.pid) ? SESS.pid : settings.creatorId;
@@ -2048,11 +2048,12 @@ const canEditPerson = id => isAdmin() || (myRole() === 'editor' && inMyBranch(id
 
 function displayName(p){
   if(!p) return '';
+  const own = String(p.name == null ? '' : p.name);
   if(isFemale(p) && settings.hideFemale){
     const par = byId(p.parentId) || byId(p.spouseOf);
-    return par ? 'ابنة ' + par.name.split(' ')[0] : 'ابنة العائلة';
+    return par && par.name ? 'ابنة ' + String(par.name).split(' ')[0] : 'ابنة العائلة';
   }
-  return p.name;
+  return own;
 }
 function chainOf(p){
   const parts = [];
@@ -2129,7 +2130,7 @@ function fillDatalist(sel, base, extra){
   const escAttr = v => v.replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
   el.innerHTML = vals.map(v => `<option value="${escAttr(v)}"></option>`).join('');
 }
-const YEARS = (()=>{ const a=[]; for(let y=2026;y>=1920;y--) a.push(String(y)); return a; })();
+const YEARS = (()=>{ const a=[], y0=new Date().getFullYear(); for(let y=y0;y>=1900;y--) a.push(String(y)); return a; })();
 const opt = (arr, cur) => arr.map(v => `<option value="${v}"${v === cur ? ' selected' : ''}>${v}</option>`).join('');
 
 /* ---------- avatars ---------- */
@@ -3860,7 +3861,7 @@ function openPerson(id){
     delBtn.querySelector('#delP').onclick = (e) => {
       if(!armed){
         armed = true;
-        e.target.textContent = 'تأكيد الحذف؟ أبناؤه ينتقلون لأبيه';
+        e.target.textContent = 'تأكيد الحذف؟';
         setTimeout(()=>{ armed = false; if(e.target) e.target.textContent = 'حذف الفرد'; }, 4000);
         return;
       }
@@ -4293,8 +4294,8 @@ function sendInvites(text, ids){
         else { rec.ok = true; rec.href = 'sms:' + phone + '?body=' + encodeURIComponent(text); rec.status = 'تم الإرسال بنجاح'; }
       }
       addLog('دعوة', rec.ok
-        ? 'تم إرسال الدعوة إلى ' + p.name + ' عبر ' + ch.label + ' بنجاح'
-        : 'فشل إرسال الدعوة إلى ' + p.name + ' عبر ' + ch.label + ' — السبب: ' + ch.miss);
+        ? 'جُهّزت دعوة إلى ' + p.name + ' عبر ' + ch.label + ' (الرابط جاهز — لم تُرسل تلقائيًا)'
+        : 'تعذّر تجهيز دعوة إلى ' + p.name + ' عبر ' + ch.label + ' — السبب: ' + ch.miss);
       out.push(rec);
     });
   });
@@ -5055,7 +5056,15 @@ $('#treeImportFile').onchange = (e) => {
     if(!ids.length){ toast('الملف فاضي'); return; }
     const count = ids.reduce((a,id) => a + j.data[id].people.length, 0);
     if(!confirm('استيراد ' + ids.length + ' شجرة و' + count + ' فرد؟ يبي يستبدل اللي عندك بنفس المعرّفات.')) return;
-    ids.forEach(id => localStorage.setItem(TREE_PREFIX + id, JSON.stringify(j.data[id])));
+    /* تصفية السجلات قبل الكتابة: ملف ناقص أو معدّل يدويًا لا يوقف الرسم بعد الاستيراد */
+    const cleanTree = d => ({
+      people: (Array.isArray(d.people) ? d.people : []).filter(x => x && typeof x === 'object' && !Array.isArray(x))
+        .map(x => Object.assign({}, x, { id: String(x.id || uid()), name: String(x.name == null ? '' : x.name) })),
+      events: (Array.isArray(d.events) ? d.events : []).filter(e => e && typeof e === 'object' && !Array.isArray(e)),
+      log: (Array.isArray(d.log) ? d.log : []).filter(e => e && typeof e === 'object' && !Array.isArray(e)),
+      settings: (d.settings && typeof d.settings === 'object' && !Array.isArray(d.settings)) ? d.settings : {}
+    });
+    ids.forEach(id => localStorage.setItem(TREE_PREFIX + id, JSON.stringify(cleanTree(j.data[id]))));
     const seen = new Set();
     trees = j.trees.filter(t => t && t.id && j.data[t.id] && !seen.has(t.id) && seen.add(t.id))
       .map(t => ({ id:t.id, name:t.name || 'شجرة', made:t.made || Date.now(), code:t.code || null, by:t.by || null }));
@@ -5333,7 +5342,7 @@ function applyPersonFilter(){
   Array.from(sel.options).forEach(o => {
     if(!o.value){ o.hidden = false; return; }
     const p = byId(o.value);
-    o.hidden = !!q && !(p && (p.name.includes(q) || displayName(p).includes(q)));
+    o.hidden = !!q && !(p && (String(p.name || '').includes(q) || String(displayName(p)).includes(q)));
   });
 }
 function apSyncForm(){
@@ -5371,6 +5380,7 @@ async function apSave(){
   }
   const pw = $('#apPass').value;
   if(!pw && !(prev && prev.password)){ toast('اكتب كلمة مرور للشخص'); $('#apPass').focus(); return; }
+  if(pw && pw.length < PW_MIN){ toast('كلمة المرور ' + PW_MIN + ' أحرف على الأقل'); $('#apPass').focus(); return; }
   const entry = {
     role,
     treeId: role === 'family' ? ($('#apTree').value || curId) : null,
@@ -5652,7 +5662,7 @@ function renderAccountBody(){
       <h4>تغيير كلمة المرور</h4>
       <div class="field" style="margin-bottom:8px"><label>كلمة المرور الحالية</label><input id="acCur" type="password" autocomplete="current-password"></div>
       <div class="row">
-        <div class="field"><label>الجديدة</label><input id="acNew" type="password" autocomplete="new-password" placeholder="4 أحرف على الأقل"></div>
+        <div class="field"><label>الجديدة</label><input id="acNew" type="password" autocomplete="new-password" placeholder="8 أحرف على الأقل"></div>
         <div class="field"><label>التأكيد</label><input id="acCf" type="password" autocomplete="new-password"></div>
       </div>
       <div class="acts"><button class="btn gold" id="acSave">حفظ كلمة المرور</button></div>
@@ -5692,7 +5702,7 @@ async function applyOwnPassword(cur, nw, cf){
   const m = (tid === curId) ? membersOf()[SESS.pid] : memberEntry(tid, SESS.pid);
   if(!m || !m.password){ toast('ما فيه كلمة مرور لهذا الحساب — يضبطها الأدمن'); return false; }
   if(!(await verifyPassword(cur || '', m.salt, m.password))){ toast('كلمة المرور الحالية غير صحيحة'); return false; }
-  if(!nw || nw.length < 4){ toast('كلمة المرور الجديدة 4 أحرف على الأقل'); return false; }
+  if(!nw || nw.length < PW_MIN){ toast('كلمة المرور الجديدة ' + PW_MIN + ' أحرف على الأقل'); return false; }
   if(nw !== cf){ toast('التأكيد لا يطابق كلمة المرور'); return false; }
   if(!await setMemberPassword(tid, SESS.pid, nw)){ toast('تعذّر الحفظ'); return false; }
   addLog('كلمة المرور', `${SESS.name} · غيّر كلمة مروره`);
@@ -5713,7 +5723,7 @@ function renderOwnerSec(){
       <input id="owName" value="${esc(own ? own.name : OWNER_NAME)}" maxlength="40" spellcheck="false" autocapitalize="none"></div>
     ${own ? '<div class="field" style="margin-bottom:8px"><label>كلمة المرور الحالية</label><input id="owCur" type="password" autocomplete="current-password" placeholder="مطلوبة لأي تغيير"></div>' : ''}
     <div class="row">
-      <div class="field"><label>${own ? 'كلمة المرور الجديدة' : 'كلمة المرور'}</label><input id="owPass" type="password" autocomplete="new-password" placeholder="4 أحرف على الأقل"></div>
+      <div class="field"><label>${own ? 'كلمة المرور الجديدة' : 'كلمة المرور'}</label><input id="owPass" type="password" autocomplete="new-password" placeholder="8 أحرف على الأقل"></div>
       <div class="field"><label>التأكيد</label><input id="owPass2" type="password" autocomplete="new-password" placeholder="أعد كتابتها"></div>
     </div>
     <div class="acts">
@@ -5721,7 +5731,7 @@ function renderOwnerSec(){
       ${own && !SESS ? '<button class="btn ghost" id="owGoLogin">تسجيل الدخول به</button>' : ''}
     </div>
     <div class="note">${own
-      ? `آخر تحديث لكلمة المرور: ${esc(when)} · تُحفظ بصمة <b>SHA-256</b> مع ملح عشوائي، بلا نص صريح، في هذا المتصفح.`
+      ? `آخر تحديث لكلمة المرور: ${esc(when)} · تُحفظ بصمة <b>PBKDF2-SHA256</b> مع ملح عشوائي، بلا نص صريح، في هذا المتصفح.`
       : 'أول مرة: أنشئ حساب المالك وسيُسجّل دخولك به فورًا كمالك وأدمن عام إلى كل الأشجار. الحساب يُحفظ في هذا المتصفح.'}</div>`;
   $('#owSave').onclick = saveOwnerAccount;
   if($('#owGoLogin')) $('#owGoLogin').onclick = () => { closeAdmin(); showAuth(); };
@@ -5738,7 +5748,7 @@ async function saveOwnerAccount(){
   }
   if(!own && !pw){ toast('اكتب كلمة مرور للمالك'); const f = $('#owPass'); if(f) f.focus(); return; }
   if(pw){
-    if(pw.length < 4){ toast('كلمة المرور 4 أحرف على الأقل'); return; }
+    if(pw.length < PW_MIN){ toast('كلمة المرور ' + PW_MIN + ' أحرف على الأقل'); return; }
     if(pw !== pw2){ toast('التأكيد لا يطابق كلمة المرور'); return; }
   }
   if(!own && !pw) return;
@@ -5751,6 +5761,8 @@ async function saveOwnerAccount(){
   addLog('حساب المالك', `${nm}${pw ? ' · كلمة المرور محدّثة' : ' · تحديث الاسم'}`);
   hideAuth();
   applyAuthChrome(); renderOwnerSec(); renderAccList(); renderMyAcc(); syncLoginCfg(); fillAccountList(); renderLog();
+  /* إنشاء المالك يفتح تبويب «الأشجار والأكواد» فورًا بدل انتظار إعادة فتح اللوحة */
+  try{ if(typeof renderTreeCodes === 'function') renderTreeCodes(); }catch(e){}
   if(first){ render(); renderEvents(); renderGifts(); }
   toast(pw ? (first ? 'أُنشئ حساب المالك ودخلت به' : 'حُفظ حساب المالك') : 'تحدّث اسم حساب المالك');
 }
@@ -5797,7 +5809,7 @@ function renderAccList(){
       if(!form.hidden){ form.hidden = true; form.innerHTML = ''; return; }
       form.hidden = false;
       form.innerHTML = `<div class="row">
-          <div class="field"><label>كلمة المرور الجديدة</label><input class="pw1" type="password" autocomplete="new-password" placeholder="4 أحرف على الأقل"></div>
+          <div class="field"><label>كلمة المرور الجديدة</label><input class="pw1" type="password" autocomplete="new-password" placeholder="8 أحرف على الأقل"></div>
           <div class="field"><label>التأكيد</label><input class="pw2" type="password" autocomplete="new-password"></div>
         </div>
         <div class="acts" style="margin-top:8px">
@@ -5808,7 +5820,7 @@ function renderAccList(){
       form.querySelector('[data-cancel]').onclick = () => { form.hidden = true; form.innerHTML = ''; };
       form.querySelector('[data-do]').onclick = async () => {
         const pw = form.querySelector('.pw1').value || '', cf = form.querySelector('.pw2').value || '';
-        if(pw.length < 4){ toast('كلمة المرور 4 أحرف على الأقل'); return; }
+        if(pw.length < PW_MIN){ toast('كلمة المرور ' + PW_MIN + ' أحرف على الأقل'); return; }
         if(pw !== cf){ toast('التأكيد لا يطابق كلمة المرور'); return; }
         const nm = row.querySelector('b') ? row.querySelector('b').textContent : '';
         const ok = await setMemberPassword(row.dataset.tid, row.dataset.pid, pw);
@@ -5830,11 +5842,11 @@ function renderMyAcc(){
     <div class="authNeed" style="margin-bottom:8px"><b>${esc(SESS.name || '')}</b> · ${esc(ROLE_SHORT[SESS.role] || '')}${SESS.treeId ? ' · ' + esc(treeNameOf(SESS.treeId)) : ''}</div>
     <div class="field" style="margin-bottom:8px"><label>كلمة المرور الحالية</label><input id="myCur" type="password" autocomplete="current-password"></div>
     <div class="row">
-      <div class="field"><label>كلمة المرور الجديدة</label><input id="myNew" type="password" autocomplete="new-password" placeholder="4 أحرف على الأقل"></div>
+      <div class="field"><label>كلمة المرور الجديدة</label><input id="myNew" type="password" autocomplete="new-password" placeholder="8 أحرف على الأقل"></div>
       <div class="field"><label>التأكيد</label><input id="myCf" type="password" autocomplete="new-password"></div>
     </div>
     <div class="acts"><button class="btn gold" id="mySave">حفظ كلمة المرور</button></div>
-    <div class="note">${m && m.password ? 'تُحفظ بصمة SHA-256 مع ملح عشوائي، بلا نص صريح.' : 'حسابك بلا كلمة مرور في هذه الشجرة — اطلب من الأدمن ضبطها.'}</div>`;
+    <div class="note">${m && m.password ? 'تُحفظ بصمة PBKDF2-SHA256 مع ملح عشوائي، بلا نص صريح.' : 'حسابك بلا كلمة مرور في هذه الشجرة — اطلب من الأدمن ضبطها.'}</div>`;
   $('#mySave').onclick = async () => {
     const ok = await applyOwnPassword($('#myCur').value, $('#myNew').value, $('#myCf').value);
     if(ok){ renderMyAcc(); renderAccountBody(); toast('تغيّرت كلمة المرور'); }
@@ -5968,6 +5980,21 @@ function syncTime(ts){
   try{ return new Date(ts).toLocaleTimeString('ar-SA', { hour:'2-digit', minute:'2-digit' }); }catch(e){ return ''; }
 }
 /* قراءة صف مساحة العمل (أو null) */
+/* رسالة خطأ مفهومة للمستخدم بدل نص HTTP الخام — النص الأصلي يُسجّل في الكونسول للتشخيص */
+function sbErrText(status){
+  const s = Number(status) || 0;
+  if(s === 401 || s === 403) return 'الوصول مرفوض (' + s + ') — تحقق من مفتاح المشروع وصلاحيات الجدول';
+  if(s === 404) return 'المسار غير موجود (' + s + ') — تحقق من رابط المشروع واسم الجدول';
+  if(s === 409) return 'تعارض في الحفظ (' + s + ') — أعد المحاولة';
+  if(s === 429) return 'طلبات كثيرة جدًا (' + s + ') — انتظر قليلاً ثم أعد المحاولة';
+  if(s >= 500) return 'خلل في الخادم (' + s + ') — حاول لاحقًا';
+  if(s >= 400) return 'طلب مرفوض (' + s + ')';
+  return 'استجابة غير متوقعة (' + s + ')';
+}
+function sbNetErr(e){
+  if(e && e.name === 'AbortError') return 'انتهت مهلة الاتصال';
+  return 'تعذّر الاتصال بالشبكة — تحقق من الإنترنت';
+}
 async function sbGetRow(){
   if(!cloudOn()) return { error: 'المزامنة متوقفة' };
   const url = cloudBase() + '/rest/v1/' + SYNC_TABLE
@@ -5975,11 +6002,12 @@ async function sbGetRow(){
     + '&select=id,payload,created_at&order=created_at.desc&limit=1';
   try{
     const r = await sbFetch(url, { headers: sbHeaders() });
-    if(!r.ok){ const t = await r.text(); return { error: 'HTTP ' + r.status + (t ? ' · ' + t.slice(0, 120) : '') }; }
+    if(!r.ok){ const t = await r.text(); console.error('supabase GET', r.status, t); return { error: sbErrText(r.status) }; }
     const rows = await r.json();
     return { row: (Array.isArray(rows) && rows.length) ? rows[0] : null };
   }catch(e){
-    return { error: (e && e.name === 'AbortError') ? 'انتهت مهلة الاتصال' : (e.message || 'تعذّر الاتصال') };
+    console.error('supabase GET', e);
+    return { error: sbNetErr(e) };
   }
 }
 /* حزمة واحدة كاملة: الأشجار وأفرادها ومناسباتها وسجلّها وصلاحياتها وكلمات مرورها + حساب المالك + إعدادات الشاشة */
@@ -6032,7 +6060,8 @@ function applyPayload(p){
     nextTrees.forEach(t => {
       const d = p.data[t.id] || { people:[], events:[], log:[], settings:{} };
       localStorage.setItem(TREE_PREFIX + t.id, JSON.stringify({
-        people: d.people || [], events: d.events || [], log: d.log || [], settings: d.settings || {}
+        people: Array.isArray(d.people) ? d.people : [], events: Array.isArray(d.events) ? d.events : [],
+        log: Array.isArray(d.log) ? d.log : [], settings: (d.settings && typeof d.settings === 'object') ? d.settings : {}
       }));
     });
     trees = nextTrees;
@@ -6176,8 +6205,9 @@ async function cloudPush(opts){
       });
     }
     if(!res.ok){
-      const txt = (await res.text()).slice(0, 160);
-      throw new Error('HTTP ' + res.status + (txt ? ' · ' + txt : ''));
+      const txt = await res.text();
+      console.error('supabase PUSH', res.status, txt);
+      throw new Error(sbErrText(res.status));
     }
     const changedDuringPush = Number(SYNC.at) > p.updatedAt;
     if(!changedDuringPush){ SYNC.at = p.updatedAt; SYNC.dirty = false; }
@@ -6187,8 +6217,10 @@ async function cloudPush(opts){
     if(SYNC.dirty) scheduleCloudPush();
     return { ok:true };
   }catch(e){
+    console.error('supabase PUSH', e);
+    const msg = (e && /Failed to fetch|NetworkError|load failed/i.test(String(e.message || ''))) ? sbNetErr(e) : (e.message || 'خطأ');
     SYNC.ok = false;
-    SYNC.msg = 'تعذّر الرفع: ' + (e.message || 'خطأ');
+    SYNC.msg = 'تعذّر الرفع: ' + msg;
     saveSync(); paintCloud();
     return { ok:false, error: SYNC.msg };
   }finally{
@@ -6481,7 +6513,7 @@ $('#search').oninput = e => {
   if(miniId) closeMini({ instant: true });
   const q = e.target.value.trim();
   if(!q){ selected = null; render(); return; }
-  const hit = people.find(p => p.name.includes(q) || displayName(p).includes(q));
+  const hit = people.find(p => String(p.name || '').includes(q) || String(displayName(p)).includes(q));
   if(hit){ selected = hit.id; clearFocus(); render(); if(pos[hit.id]) centerOn(hit.id); else openPerson(hit.id); }
 };
 
