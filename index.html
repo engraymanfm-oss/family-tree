@@ -36,6 +36,7 @@
   .brandTxt b{display:block;font-size:16px;letter-spacing:.2px;color:var(--gold)}
   .brandTxt span{display:block;font-size:11px;color:var(--dim);letter-spacing:.4px}
   header .spacer{flex:1}
+  .treeCtl{display:flex; align-items:center; gap:8px; min-width:0}
   select.roleBox{
     background:rgba(4,18,34,.9); border:1px solid var(--line2); color:var(--cream);
     border-radius:999px; padding:6px 10px; font-size:12px;
@@ -259,8 +260,9 @@
     body{font-size:14px}
     header.top{padding:8px 10px 8px; gap:6px; flex-wrap:wrap; row-gap:6px}
     header.top .brandTxt{flex:1 1 auto}
-    #treeSel{order:8; flex:1 1 auto; max-width:none; font-size:12px}
-    #treeNew,#treeRename{order:9; padding:6px 9px; font-size:12px}
+    #treeSel{font-size:12px}
+    .treeCtl{order:9; flex:0 1 auto; gap:6px; min-width:0}
+    .treeCtl #treeNew,.treeCtl #treeRename{padding:6px 9px; font-size:12px}
     #adminBtn{order:9; width:36px; height:36px; flex:0 0 auto}
     .brandTxt b{font-size:15px}
     .brandTxt span{font-size:10px}
@@ -367,6 +369,13 @@
     .memberRow .mActs{width:100%; justify-content:flex-start}
     .modalHead h3{font-size:15px}
   }
+  @media (max-width:340px){
+    #adminBtn{order:5}
+    .treeCtl{order:8; flex:1 1 100%; gap:6px}
+    .treeCtl #treeSel{flex:1 1 auto; max-width:none; min-width:0}
+    header.top .brandTxt b{font-size:14px}
+    header.top .brandTxt span{font-size:9px}
+  }
 </style>
 </head>
 <body>
@@ -386,9 +395,11 @@
     <span>The ∞ Engineer</span>
   </div>
   <div class="spacer"></div>
-  <select class="roleBox" id="treeSel" title="الشجرة الحالية"></select>
-  <button class="btn ghost" id="treeNew" style="padding:7px 10px" title="شجرة جديدة">＋</button>
-  <button class="btn ghost" id="treeRename" style="padding:7px 10px" title="إعادة تسمية الشجرة الحالية">✎</button>
+  <div class="treeCtl">
+    <select class="roleBox" id="treeSel" title="الشجرة الحالية"></select>
+    <button class="btn ghost" id="treeNew" style="padding:7px 10px" title="شجرة جديدة">＋</button>
+    <button class="btn ghost" id="treeRename" style="padding:7px 10px" title="إعادة تسمية الشجرة الحالية">✎</button>
+  </div>
   <button class="btn adminBtn" id="adminBtn" title="لوحة الأدمن: الصلاحيات وكلمات المرور والسجلات" aria-label="لوحة الأدمن" aria-haspopup="dialog">
     <svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round">
       <path d="M12 2.8 4.8 5.6v6.1c0 4.4 3 8.1 7.2 9.5 4.2-1.4 7.2-5.1 7.2-9.5V5.6Z"/>
