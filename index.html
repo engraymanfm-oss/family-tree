@@ -2360,6 +2360,8 @@ function render(){
   /* قبل الدخول: لا عُقد ولا أسماء ولا أرقام — تُعرض حالة مقفلة مكان الشجرة */
   if(!gateOpen()){ renderLocked(); return; }
   const lkEl = $('#treeLock'); if(lkEl){ lkEl.hidden = true; lkEl.style.display = 'none'; }
+  const railEl = $('#ctxRail'); if(railEl) railEl.style.display = '';
+  const railBtnEl = $('#railBtn'); if(railBtnEl) railBtnEl.style.visibility = '';
   layout();
   const cv = $('#canvas');
   if(cv) cv.classList.toggle('light', settings.canvasBg === 'light');
@@ -2604,6 +2606,9 @@ function renderLocked(){
     const gl = $('#lockGuest');
     if(gl) gl.style.display = (CFG.allowGuest !== false) ? '' : 'none';
   }
+  /* لوحة السياق لا تُعرض فارغة قبل الدخول */
+  const rail = $('#ctxRail'); if(rail) rail.style.display = 'none';
+  const railBtn = $('#railBtn'); if(railBtn) railBtn.style.visibility = 'hidden';
   const set = (id, txt) => { const el = $(id); if(el) el.textContent = txt; };
   set('#kPeople', '—'); set('#kGens', '—'); set('#kFams', '—'); set('#kDone', '—');
   set('#kPeopleSub', ''); set('#kGensSub', ''); set('#kFamsSub', ''); set('#kDoneSub', '');
@@ -3578,6 +3583,7 @@ function mAnimate(target, dur = 400){
 
 /* فتح الشجرة الخاصة لشخص — وضغطة أخرى داخل الشجرة الخاصة تنقل لشجرة الشخص الآخر */
 function openMini(id){
+  if(!gateOpen()){ showAuth(); return; }
   const p = byId(id); if(!p) return;
   const wasOpen = !!miniId;
   miniId = id;
@@ -3757,6 +3763,7 @@ function syncDialField(){
 }
 
 function openPerson(id){
+  if(!gateOpen()){ showAuth(); return; }
   const samePerson = selected === id;
   selected = id;
   if(!samePerson) editOpen = false;   // بطاقة شخص آخر تبدأ وخانة التعديل مغلقة
@@ -6887,6 +6894,7 @@ $('#search').oninput = e => {
   searchTimer = setTimeout(() => runSearch(q), 150);
 };
 function runSearch(q){
+  if(!gateOpen()) return;
   if(!q){ selected = null; render(); return; }
   const hit = people.find(p => String(p.name || '').includes(q) || String(displayName(p)).includes(q));
   if(hit){ selected = hit.id; clearFocus(); render(); if(pos[hit.id]) centerOn(hit.id); else openPerson(hit.id); }
