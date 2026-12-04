@@ -5546,6 +5546,7 @@ function openAdmin(tab){
   document.body.style.overflow = 'hidden';
   switchAdminTab(tab || 'perm');
   syncAdminPick(); apFillTree(); fillAdminPeople(); apSyncForm(); renderMembers(); renderLog();
+  syncDialField();
   renderOwnerSec(); renderAccList(); renderMyAcc(); syncLoginCfg(); paintCloud(); applyAuthChrome();
   renderTreeCodes();
 }
