@@ -429,6 +429,60 @@ async function run(){
   check(zIds.includes('b1') === false && zIds.length >= 4, 'شجرة خالد الخاصة فيها أبناؤه وزوجتاه فقط');
   doc.getElementById('fbClear').click(); await wait(400);
 
+  /* ================= ٨) زوج يُضاف لأم لها أبناء: يبقون تحت أمهم ويظهرون في شجرته ================= */
+  line('— ٨) إضافة زوج لأم لها أبناء (نفس حالة سيادة)', 'sec');
+  if(doc.getElementById('mini').classList.contains('on')){ doc.getElementById('fbClear').click(); await wait(500); }
+  if(doc.getElementById('panel').classList.contains('on')){ doc.getElementById('closeP').click(); await wait(400); }
+  const inject = code => { const sc = doc.createElement('script'); sc.textContent = code; doc.body.appendChild(sc); };
+  inject(`
+    people.push({id:'nw', name:'نوال بنت سالم', gender:'f', birth:1970, parentId:'g1', motherId:'g1w', nationality:'سعودي'});
+    people.push({id:'nk1', name:'بدر بن نوال', gender:'m', birth:1995, parentId:'nw', nationality:'سعودي'});
+    people.push({id:'nk2', name:'هيا بنت نوال', gender:'f', birth:1998, parentId:'nw', motherId:'nw', nationality:'سعودي'});
+    saveP(); render();
+  `);
+  await wait(700);
+  const nodeOf = id => doc.querySelector('#tree .node[data-id="' + id + '"]');
+  check(!!nodeOf('nw') && !!nodeOf('nk1') && !!nodeOf('nk2'), 'الأم وأبناؤها ظاهرون في الشجرة الأم قبل إضافة الزوج');
+  fr.contentWindow.openPerson('nw'); await wait(600);
+  check(!!doc.querySelector('.kidRow [data-open="nk1"]') && !!doc.querySelector('.kidRow [data-open="nk2"]'), 'بطاقة الأم تعرض ابنيها قبل الزوج');
+  doc.getElementById('npName').value = 'زايد بن فهد';
+  doc.querySelector('[data-add="spouse"]').click(); await wait(900);
+  let ppl8 = peek();
+  const hus8 = ppl8.find(x => x.name === 'زايد بن فهد' && x.spouseOf === 'nw');
+  const k1 = ppl8.find(x => x.id === 'nk1'), k2 = ppl8.find(x => x.id === 'nk2');
+  check(!!hus8, 'الزوج أُضيف مسجّلًا spouseOf لنوال');
+  check(!!k1 && k1.parentId === 'nw' && k1.motherId === 'nw', 'الابن بقي تحت أمه في الشجرة (parentId + motherId)');
+  check(!!k1 && k1.externalFatherName === 'زايد بن فهد' && k1.fatherId === hus8.id, 'الزوج سُجّل أبًا في بطاقة الابن (fatherId)');
+  check(!!k2 && k2.parentId === 'nw' && k2.fatherId === hus8.id, 'البنت الثانية رُبطت بالزوج أيضًا وبقيت تحت أمها');
+  fr.contentWindow.openPerson('nw'); await wait(700);
+  const p8 = doc.getElementById('panel').textContent;
+  check(/بدر بن نوال/.test(p8) && /هيا بنت نوال/.test(p8), 'بطاقة الأم تعرض أبناءها بعد إضافة الزوج');
+  const nr0 = nodeOf('nw') && nodeOf('nw').getBoundingClientRect();
+  const kr0 = nodeOf('nk1') && nodeOf('nk1').getBoundingClientRect();
+  check(!!nr0 && !!kr0 && kr0.top > nr0.top + 40 && Math.abs((kr0.left + kr0.right) / 2 - (nr0.left + nr0.right) / 2) < 260,
+    'الابن مرسوم تحت أمه في الشجرة الأم (لا في صف منفصل)');
+  /* شجرة الزوج الخاصة من بطاقته */
+  doc.getElementById('closeP').click(); await wait(300);
+  fr.contentWindow.openPerson(hus8.id); await wait(600);
+  const miniBtn = doc.getElementById('openMiniBtn');
+  check(!!miniBtn && /شجرته/.test(miniBtn.textContent), 'بطاقة الزوج فيها زر «شجرته»');
+  if(miniBtn) miniBtn.click();
+  await wait(1200);
+  check(doc.getElementById('mini').classList.contains('on'), 'شجرة الزوج الخاصة تُفتح من بطاقته');
+  const ids8 = cardsOf().map(c => c.id);
+  const hq = at(hus8.id), zq = at('nw'), bq = at('nk1'), qq = at('nk2');
+  check(!!zq && Math.abs(zq.y - (hq ? hq.y : -999)) < 2, 'الزوج وزوجته «نوال» في صف واحد في شجرته');
+  check(!!bq && !!qq, 'ابنا الزوج ظاهران في شجرته الخاصة (' + ids8.length + ' بطاقة)');
+  check(!!bq && !!hq && bq.y > hq.y + 100 && qq.y > hq.y + 100, 'الأبناء تحت الزوج في شجرته الخاصة');
+  /* العودة للشجرة الأم: تتمركز على شريكته */
+  doc.getElementById('fbClear').click(); await wait(1000);
+  check(!doc.getElementById('mini').classList.contains('on'), 'العودة للشجرة الأم من شجرة الزوج');
+  check(!doc.getElementById('focusBar').classList.contains('on'), 'لا شريط تركيز عالق بعد العودة');
+  const cvb = doc.getElementById('canvas').getBoundingClientRect();
+  const nr1 = nodeOf('nw') && nodeOf('nw').getBoundingClientRect();
+  check(!!nr1 && nr1.left > cvb.left - 60 && nr1.right < cvb.right + 60 && nr1.top > cvb.top - 60 && nr1.bottom < cvb.bottom + 60,
+    'العودة من شجرة الزوج تُظهر شريكته «نوال» في الشاشة');
+
   line(fails ? ('انتهى: ' + fails + ' فشل') : 'انتهى: كل الفحوص نجحت', fails ? 'bad' : 'ok');
   window.__done = fails;
 
