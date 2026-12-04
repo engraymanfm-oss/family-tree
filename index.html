@@ -1153,7 +1153,7 @@
             </button>
           </div>
         </div>
-        <div class="note" id="apPassNote">تُحفظ كلمة المرور بصمة SHA-256 مع ملح عشوائي داخل بيانات الشجرة، وهي مفتاح دخول الفرد باسمه في الشجرة.</div>
+        <div class="note" id="apPassNote">تُحفظ كلمة المرور بصمة PBKDF2-SHA256 (‏١٥٠ ألف تكرار) مع ملح عشوائي داخل بيانات الشجرة، وهي مفتاح دخول الفرد باسمه في الشجرة.</div>
         <div class="apCurrent" id="apCurrent"></div>
         <div class="acts">
           <button class="btn gold" id="apSave">حفظ الصلاحية</button>
@@ -5697,7 +5697,7 @@ function renderOwnerSec(){
       ${own && !SESS ? '<button class="btn ghost" id="owGoLogin">تسجيل الدخول به</button>' : ''}
     </div>
     <div class="note">${own
-      ? `آخر تحديث لكلمة المرور: ${esc(when)} · تُحفظ بصمة <b>SHA-256</b> مع ملح عشوائي، بلا نص صريح، في هذا المتصفح.`
+      ? `آخر تحديث لكلمة المرور: ${esc(when)} · تُحفظ بصمة <b>PBKDF2-SHA256</b> مع ملح عشوائي، بلا نص صريح، في هذا المتصفح.`
       : 'أول مرة: أنشئ حساب المالك وسيُسجّل دخولك به فورًا كمالك وأدمن عام إلى كل الأشجار. الحساب يُحفظ في هذا المتصفح.'}</div>`;
   $('#owSave').onclick = saveOwnerAccount;
   if($('#owGoLogin')) $('#owGoLogin').onclick = () => { closeAdmin(); showAuth(); };
@@ -5812,7 +5812,7 @@ function renderMyAcc(){
       <div class="field"><label>التأكيد</label><input id="myCf" type="password" autocomplete="new-password"></div>
     </div>
     <div class="acts"><button class="btn gold" id="mySave">حفظ كلمة المرور</button></div>
-    <div class="note">${m && m.password ? 'تُحفظ بصمة SHA-256 مع ملح عشوائي، بلا نص صريح.' : 'حسابك بلا كلمة مرور في هذه الشجرة — اطلب من الأدمن ضبطها.'}</div>`;
+    <div class="note">${m && m.password ? 'تُحفظ بصمة PBKDF2-SHA256 مع ملح عشوائي، بلا نص صريح.' : 'حسابك بلا كلمة مرور في هذه الشجرة — اطلب من الأدمن ضبطها.'}</div>`;
   $('#mySave').onclick = async () => {
     const ok = await applyOwnPassword($('#myCur').value, $('#myNew').value, $('#myCf').value);
     if(ok){ renderMyAcc(); renderAccountBody(); toast('تغيّرت كلمة المرور'); }
