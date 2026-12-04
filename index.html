@@ -7246,6 +7246,10 @@ function mmapJump(clientX, clientY, smooth){
 function syncViewUI(){
   const or = $('#vmOrientT');
   if(or) or.textContent = FX.orient === 'h' ? 'تخطيط رأسي' : 'تخطيط أفقي';
+  const ob = $('#vmOrient');
+  if(ob) ob.title = 'تبديل التخطيط إلى ' + (FX.orient === 'h' ? 'رأسي' : 'أفقي') + ' (الحالي: ' + (FX.orient === 'h' ? 'أفقي' : 'رأسي') + ')';
+  const tb = $('#vmTour');
+  if(tb) tb.title = FX.tour ? 'الجولة تعمل الآن' : 'جولة تلقائية على الأجيال';
   const mm = $('#vmMmap');
   if(mm) mm.setAttribute('aria-pressed', FX.mmap ? 'true' : 'false');
   syncGenPick();
