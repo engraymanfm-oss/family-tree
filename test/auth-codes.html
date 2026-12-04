@@ -25,7 +25,7 @@ function ok(n, c, x){
 function E(expr){ try{ return W().eval(expr); }catch(e){ return '__ERR__:' + e.message; } }
 async function AE(expr){ try{ return await W().eval(expr); }catch(e){ return '__ERR__:' + e.message; } }
 function loadFrame(){
-  return new Promise(res => { fr.onload = () => res(); fr.src = '/index.html?t=' + Date.now(); });
+  return new Promise(res => { fr.onload = () => res(); fr.src = '../index.html?t=' + Date.now(); });
 }
 async function poll(fn, ms = 9000){
   const t0 = Date.now();

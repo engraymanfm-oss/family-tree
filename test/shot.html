@@ -22,7 +22,7 @@ const W = () => fr.contentWindow;
 const GCLIENT = '123456789012-abcdefghijklmnopqrstuvwxyz123456.apps.googleusercontent.com';
 
 function loadFrame(){
-  return new Promise(res => { fr.onload = () => res(); fr.src = '/index.html?t=' + Date.now(); });
+  return new Promise(res => { fr.onload = () => res(); fr.src = '../index.html?t=' + Date.now(); });
 }
 
 (async () => {
