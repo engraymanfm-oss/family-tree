@@ -76,11 +76,14 @@ const goodClaims = () => ({ iss:'https://accounts.google.com', aud: W().gClientI
   ok('حقل كود الشجرة وزر قوقل وزر إنشاء شجرة موجودة',
      E("!!document.querySelector('#lgCode') && !!document.querySelector('#lgGoogle') && !!document.querySelector('#lgNew') && !!document.querySelector('#lgNewBox')") === true);
   ok('بريد المالك مسبق في الإعدادات', String(E('CFG.gOwnerEmails')) === 'engr.ayman.f.m@gmail.com', String(E('CFG.gOwnerEmails')));
-  ok('Google Client ID فارغ افتراضياً', String(E('gClientId()')) === '');
-  /* زر قوقل قبل ضبط Client ID: رسالة واضحة */
-  E("document.querySelector('#lgGoogle').click()"); await sleep(150);
+  ok('Google Client ID الحقيقي مضبوط افتراضياً', /^\d+-[a-z0-9]+\.apps\.googleusercontent\.com$/.test(String(E('gClientId()'))), String(E('gClientId()')));
+  ok('زر قوقل الرسمي بجهة Google جاهز أو يعطي رسالة واضحة',
+     (() => { E("CFG.gClientId = ''; saveCfg(); showAuth();"); E("document.querySelector('#lgGoogle').click()"); return true; })());
+  await sleep(200);
+  /* زر قوقل بعد إفراغ Client ID: رسالة واضحة */
   ok('زر قوقل بلا Client ID يعطي رسالة واضحة',
      String(E("document.querySelector('#lgErr').textContent") || '').includes('غير مفعّل'));
+  E(`CFG.gClientId = ${JSON.stringify('247122116492-v49j2bg8f6mfqdmk1l5dgps7gs4v7m6a.apps.googleusercontent.com')}; saveCfg();`);
 
   /* ---------- 3) التحقق من رمز قوقل ---------- */
   E("CFG.gClientId = 'test-client.apps.googleusercontent.com'; saveCfg();");

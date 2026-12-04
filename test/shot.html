@@ -19,7 +19,6 @@ if(P.get('h')) fr.style.height = P.get('h') + 'px';
 if(P.get('w') || P.get('h')) document.body.style.background = '#050506';
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const W = () => fr.contentWindow;
-const GCLIENT = '123456789012-abcdefghijklmnopqrstuvwxyz123456.apps.googleusercontent.com';
 
 function loadFrame(){
   return new Promise(res => { fr.onload = () => res(); fr.src = '../index.html?t=' + Date.now(); });
@@ -89,7 +88,6 @@ function loadFrame(){
     if (state === 'admin-google' || state === 'admin-trees') {
       W().eval(`(async () => {
         CFG.gOwnerEmails = 'engr.ayman.f.m@gmail.com';
-        CFG.gClientId = '';
         saveCfg();
         ${state === 'admin-trees' ? "createTree('شجرة آل الحربي'); createTree('شجرة آل الزهراني'); ensureTreeCodes();" : ''}
       })()`);
@@ -102,24 +100,24 @@ function loadFrame(){
         await sleep(250);
       }
     }
-    if (state === 'login-code' || state === 'login-gis' || state === 'login-newtree' || state === 'login-gate') {
+    if (state === 'login-code' || state === 'login-gis' || state === 'login-newtree' || state === 'login-gate' || state === 'login-nogid') {
       await W().eval(`(async () => {
         const salt = randomSalt();
         AUTH.owner = { name: 'The ∞ Engineer', salt, hash: await hashPassword('own1234', salt), setAt: Date.now() };
         saveAuth(); SESS = null; saveSess(); hideAuth();
         CFG.gOwnerEmails = 'engr.ayman.f.m@gmail.com';
         CFG.gAllowViewer = true;
-        CFG.gClientId = ${state === 'login-gis' ? JSON.stringify(GCLIENT) : "''"};
         saveCfg(); applyAuthChrome(); showAuth();
         document.querySelector('#lgName').value = 'The ∞ Engineer';
         document.querySelector('#lgPass').value = '••••••••';
         document.querySelector('#lgCode').value = trees[0].code;
         syncLoginCodeHint();
       })()`);
-      await sleep(state === 'login-gis' ? 4500 : 800);
+      await sleep(state === 'login-code' || state === 'login-nogid' ? 4500 : 800);
       /* إعادة ضبط الحقول بعد تهيئة الجلسة وظهور زر قوقل */
       W().eval("document.querySelector('#lgName').value = 'The ∞ Engineer'; document.querySelector('#lgPass').value = '••••••••'; document.querySelector('#lgCode').value = trees[0].code; syncLoginCodeHint();");
       await sleep(300);
+      if (state === 'login-nogid') { W().eval("CFG.gClientId=''; saveCfg(); showAuth(); document.querySelector('#lgName').value='The ∞ Engineer'; document.querySelector('#lgPass').value='••••••••'; document.querySelector('#lgCode').value=trees[0].code; syncLoginCodeHint();"); await sleep(500); }
       if (state === 'login-newtree') { W().eval("document.querySelector('#lgNew').click()"); await sleep(200); }
       if (state === 'login-gate') {
         W().eval("lastGoogle = { email:'ayman@example.com', name:'Ayman F M' }; showGoogleGate(lastGoogle);");

@@ -1149,11 +1149,13 @@ const CLOUD_DEFAULTS = {
   enabled: true
 };
 const OWNER_NAME = 'The ∞ Engineer';
-/* بريد قوقل المعتمد لحساب المالك — يُستخدم افتراضياً ويمكن تعديله من لوحة الأدمن */
+/* بريد قوقل المعتمد لحساب المالك، ومعرّف عميل قوقل (Google Cloud ← Infinity Family)
+   — يُستخدمان افتراضياً ويمكن تعديلهما وحفظهما من لوحة الأدمن ← الحسابات */
 const OWNER_GMAIL = 'engr.ayman.f.m@gmail.com';
+const GOOGLE_CLIENT_ID = '247122116492-v49j2bg8f6mfqdmk1l5dgps7gs4v7m6a.apps.googleusercontent.com';
 function cfgDefaults(){
   return { title:'أهلاً بعودتك', sub:'سجّل الدخول بحسابك للوصول إلى شجرة العائلة', allowGuest:true, showList:true,
-    gClientId:'', gOwnerEmails: OWNER_GMAIL, gAllowViewer:true };
+    gClientId: GOOGLE_CLIENT_ID, gOwnerEmails: OWNER_GMAIL, gAllowViewer:true };
 }
 const ROLE_LABELS = { owner:'المالك · أدمن عام', global:'أدمن عام', family:'أدمن عائلة', editor:'محرر', viewer:'مشاهدة' };
 const ROLE_SHORT = { owner:'المالك', global:'أدمن عام', family:'أدمن عائلة', editor:'محرر', viewer:'مشاهدة' };
