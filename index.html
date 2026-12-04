@@ -6285,6 +6285,14 @@ async function doLogin(){
       return;
     }
   }
+  /* حساب بريد ارتبط بشجرة: كود شجرة أخرى يُرفض كما في دخول قوقل */
+  if(hit.mail && code.tree){
+    const person = findPersonByEmail(hit.email);
+    if(person && person.treeId !== code.tree.id){
+      authErr('بريدك مرتبط بشجرة «' + treeNameOf(person.treeId) + '» — افتحها بلا كود، أو اطلب من أدمن «' + code.tree.name + '» يضيف بريدك.');
+      return;
+    }
+  }
   enterSession(mailSessionFor(hit, code.tree));
 }
 /* دور حساب البريد بعد التحقق: فرد في شجرة ← صلاحيته، شجرة أنشأها ← أدمن عائلة،
