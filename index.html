@@ -495,6 +495,41 @@
   html[dir=ltr] .sw.on::after{transform:translateX(18px)}
   .badge.owner{background:rgba(240,225,196,.22); color:#F7ECD2; border-color:rgba(240,225,196,.55)}
   .authNeed{font-size:11.5px; color:#C6D4E6; line-height:1.7}
+
+  /* ---------- ربط قوقل وأكواد الأشجار ---------- */
+  .gWrap{margin-top:10px}
+  .gDivider{display:flex; align-items:center; gap:10px; margin:12px 0 10px; color:#6E8098; font-size:10.5px}
+  .gDivider::before,.gDivider::after{content:''; flex:1; height:1px; background:rgba(127,178,229,.22)}
+  .gBtn{display:flex; align-items:center; justify-content:center; gap:9px; width:100%; padding:11px; border-radius:999px;
+    border:1px solid rgba(127,178,229,.45); background:#FFFFFF; color:#1F1F1F; font-size:13.5px; font-weight:600;
+    cursor:pointer; font-family:inherit; transition:background .15s ease}
+  .gBtn:hover{background:#F4F8FC}
+  .gBtn:disabled{opacity:.6; cursor:default}
+  .gBtn svg{flex:0 0 auto}
+  #lgGbtn{display:flex; justify-content:center}
+  #lgGbtn>div{width:100% !important}
+  .gNote{font-size:10.5px; color:#7D8FA8; text-align:center; margin-top:7px; line-height:1.7}
+  .lgHintLine{font-size:10.5px; margin-top:5px; min-height:13px; color:#7D8FA8}
+  .lgHintLine.ok{color:#9FD8B4}
+  .lgHintLine.bad{color:#F0A8A8}
+  .lgNewBox{margin-top:10px; padding:11px; border:1px solid rgba(240,225,196,.22); border-radius:13px; background:rgba(2,10,20,.5)}
+  .lgNewBox .acts{margin-top:8px; justify-content:flex-start}
+  .gBox{margin-top:12px; padding:12px; border-radius:13px; border:1px solid rgba(240,225,196,.26); background:rgba(240,225,196,.06)}
+  .gWho{font-size:12.5px; color:var(--cream); margin-bottom:6px; line-height:1.7}
+  .gWho span{color:var(--bright); font-size:11.5px}
+  .codeRow{display:flex; gap:8px; align-items:center; flex-wrap:wrap; padding:10px 0; border-bottom:1px dashed rgba(127,178,229,.16)}
+  .codeRow:last-child{border-bottom:0}
+  .codeRow.cur{background:rgba(240,225,196,.06); border-radius:10px; padding-inline:8px}
+  .codeMain{flex:1 1 160px; min-width:0; display:flex; align-items:center; gap:8px; flex-wrap:wrap}
+  .codeMain b{font-size:12.5px; color:var(--txt); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:100%}
+  .codeChip{font-family:ui-monospace,Menlo,Consolas,monospace; font-size:11.5px; letter-spacing:1px; color:var(--gold);
+    background:rgba(240,225,196,.10); border:1px solid rgba(240,225,196,.34); border-radius:8px; padding:2px 7px; direction:ltr}
+  .codeMeta{display:flex; gap:9px; align-items:center; font-size:10.5px; color:var(--dim); flex:1 1 130px; flex-wrap:wrap}
+  .codeMeta .curTag{color:var(--bright)}
+  .codeActs{display:flex; gap:6px; flex:0 0 auto}
+  .codeActs .btn{padding:6px 9px; font-size:11.5px}
+  .treeCodeLine{display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin:0 0 10px; font-size:11.5px; color:var(--dim)}
+  @media (max-width:430px){ .adminTabs button{font-size:11px; padding:8px 3px} }
 </style>
 </head>
 <body>
@@ -701,6 +736,10 @@
 <div id="treeModal" class="card" style="position:fixed; z-index:70; inset-inline:12px; top:22vh; max-width:400px; margin:auto; display:none; background:#071A31; box-shadow:0 24px 60px rgba(0,0,0,.6)">
   <h3 id="treeModalTitle">شجرة جديدة</h3>
   <div class="field"><label>اسم الشجرة</label><input id="treeName" placeholder="مثال: شجرة آل فلان"></div>
+  <div class="treeCodeLine" id="treeCodeLine" style="display:none">
+    <span>كود الشجرة</span><span class="codeChip" dir="ltr" id="treeCodeVal">—</span>
+    <button class="btn ghost" id="treeCodeCopy" type="button" style="padding:5px 9px;font-size:11.5px">نسخ الكود</button>
+  </div>
   <div class="acts">
     <button class="btn gold" id="treeSave">حفظ</button>
     <button class="btn ghost" id="treeCancel">إلغاء</button>
@@ -748,6 +787,7 @@
     <div class="adminTabs" role="tablist">
       <button data-atab="perm" class="on" role="tab" aria-selected="true">الصلاحيات</button>
       <button data-atab="accounts" role="tab" aria-selected="false">الحسابات</button>
+      <button data-atab="trees" role="tab" aria-selected="false" title="الأشجار والأكواد">الأشجار والأكواد</button>
       <button data-atab="cloud" role="tab" aria-selected="false">المزامنة</button>
       <button data-atab="logs" role="tab" aria-selected="false">السجلات <span class="cnt" id="logCount">0</span></button>
     </div>
@@ -835,6 +875,42 @@
           <button class="btn ghost" id="cfgPreview">معاينة الشاشة</button>
         </div>
       </div>
+      <div class="adminSec" id="gCfgSec">
+        <h4>ربط الدخول بحساب قوقل</h4>
+        <div class="field" style="margin-bottom:8px"><label>Google Client ID</label>
+          <input id="gClientId" dir="ltr" autocomplete="off" spellcheck="false" placeholder="1234567890-abc.apps.googleusercontent.com">
+          <div class="note">من Google Cloud Console ← APIs &amp; Services ← Credentials ← OAuth client ID (Web). أضف رابط الموقع في Authorized JavaScript origins.</div></div>
+        <div class="field" style="margin-bottom:8px"><label>بريد قوقل للمالك (The ∞ Engineer)</label>
+          <input id="gMails" dir="ltr" autocomplete="off" spellcheck="false" placeholder="engr.ayman.f.m@gmail.com">
+          <div class="note">بريد واحد أو أكثر مفصولة بفاصلة. من يدخل بأحدها يصير <b>المالك · أدمن عام</b> على كل الأشجار.</div></div>
+        <div class="swRow">
+          <div class="swTxt">السماح بدخول قوقل كمشاهد عند عدم مطابقة البريد<small>من لا بريده مالكاً ولا فرداً في شجرة يدخل للقراءة فقط، ويقدر ينشئ شجرة جديدة أو يدخل بكود شجرة</small></div>
+          <button class="sw" id="gAllow" role="switch" aria-checked="true" aria-label="السماح بدخول قوقل كمشاهد"></button>
+        </div>
+        <div class="acts" style="margin-top:10px">
+          <button class="btn gold" id="gSave">حفظ الإعدادات</button>
+          <button class="btn ghost" id="gLink">ربط حساب قوقل للمالك</button>
+        </div>
+        <div class="stLine"><i class="stDot" id="gDot"></i><span id="gStatus">—</span></div>
+        <div id="gBtnHost" style="display:none; margin-top:10px"></div>
+        <div class="note">التحقق من رمز قوقل داخل الصفحة: المصدر (<b>iss</b>) · التطبيق (<b>aud</b>) · الصلاحية (<b>exp</b>) · توثيق البريد (<b>email_verified</b>)، مع فحص التوقيع من قوقل. البريد المطابق للمالك يدخل مالكاً، وبريد فرد في الشجرة يدخل بصلاحيته من تبويب «الصلاحيات»، وغيرهما مشاهد إن كان مسموحاً.</div>
+      </div>
+    </div>
+
+    <div class="adminPane" id="apTrees" role="tabpanel">
+      <div class="adminSec">
+        <h4>الأشجار والأكواد <span class="cnt" id="treeCodeCount">0</span></h4>
+        <div class="note">كل شجرة لها كود فريد بصيغة <b>INF-XXXX</b>، يتولّد تلقائياً للجديد والقديم. يُكتب في حقل «كود الشجرة» بشاشة الدخول لفتح الشجرة مباشرة، ويُشارك مع أفراد العائلة.</div>
+        <div id="treeCodeList"></div>
+        <div class="acts" style="margin-top:10px">
+          <button class="btn ghost" id="treeCodeNew">＋ شجرة جديدة وكود جديد</button>
+          <button class="btn ghost" id="treeCodeFix">توليد أكواد الناقصة</button>
+        </div>
+      </div>
+      <div class="adminSec">
+        <h4>طريقة فتح شجرة بكودها</h4>
+        <div class="note">شاشة الدخول ← «كود الشجرة» ← اكتب <b>INF-XXXX</b> ← «الدخول بحساب قوقل» أو اسم الحساب وكلمة المرور. المالك والأدمن العام يفتحان أي كود، والعضو يفتح شجرته فقط، والزائر يدخلها للقراءة إن كان مسموحاً.</div>
+      </div>
     </div>
 
     <div class="adminPane" id="apCloud" role="tabpanel">
@@ -897,8 +973,48 @@
         </button>
       </div>
     </div>
+    <div class="field" style="margin-bottom:12px">
+      <label for="lgCode">كود الشجرة</label>
+      <input id="lgCode" dir="ltr" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="INF-XXXX" maxlength="12">
+      <div class="lgHintLine" id="lgCodeHint"></div>
+    </div>
     <button class="btn gold authBtn" id="lgGo">تسجيل الدخول</button>
+    <div class="gWrap">
+      <div class="gDivider"><span>أو</span></div>
+      <div id="lgGbtn" style="display:none"></div>
+      <button class="gBtn" id="lgGoogle" type="button">
+        <svg viewBox="0 0 48 48" width="18" height="18" aria-hidden="true">
+          <path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9 3.5l6.7-6.7C35.6 2.6 30.2.5 24 .5 14.6.5 6.5 5.9 2.6 13.7l7.8 6.1C12.3 13.6 17.6 9.5 24 9.5Z"/>
+          <path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-2.8-.4-4.1H24v8.3h12.7c-.3 2.1-1.6 5.2-4.5 7.3l7.6 5.9c4.5-4.1 6.7-10.2 6.7-17.4Z"/>
+          <path fill="#34A853" d="M10.4 28.2A14.6 14.6 0 0 1 9.6 24c0-1.5.3-2.9.7-4.2l-7.8-6.1A23.9 23.9 0 0 0 0 24c0 3.9.9 7.5 2.6 10.7l7.8-6.5Z"/>
+          <path fill="#FBBC05" d="M24 47.5c6.2 0 11.5-2 15.3-5.6l-7.6-5.9c-2 1.4-4.7 2.4-7.7 2.4-6.4 0-11.7-4.1-13.6-9.9l-7.8 6.5C6.5 42.1 14.6 47.5 24 47.5Z"/>
+        </svg>
+        <span>الدخول بحساب قوقل</span>
+      </button>
+      <div class="gNote" id="lgGnote"></div>
+    </div>
+    <div class="lgNewBox" id="lgNewBox" style="display:none">
+      <div class="field" style="margin-bottom:0">
+        <label for="lgNewName">اسم الشجرة الجديدة</label>
+        <input id="lgNewName" maxlength="48" placeholder="مثال: شجرة آل فلان">
+      </div>
+      <div class="acts">
+        <button class="btn gold" id="lgNewGo">إنشاء الشجرة</button>
+        <button class="btn ghost" id="lgNewCancel">إلغاء</button>
+      </div>
+      <div class="gNote" style="text-align:start">تُنشأ الشجرة بكود جديد، وتُحفظ وتُزامن مع Supabase، وتظهر فوراً في لوحة الأدمن ← «الأشجار والأكواد».</div>
+    </div>
+    <div class="gBox" id="lgGBox" style="display:none">
+      <div class="gWho" id="lgGWho"></div>
+      <div class="gNote" id="lgGMsg" style="text-align:start; margin-top:0"></div>
+      <div class="acts" style="margin-top:10px">
+        <button class="btn gold" id="lgGNew">إنشاء شجرة جديدة</button>
+        <button class="btn ghost" id="lgGView">متابعة كمشاهد</button>
+      </div>
+      <div class="gNote" style="text-align:start">أو اكتب «كود الشجرة» فوق ثم اضغط زر قوقل مرة ثانية لفتحها.</div>
+    </div>
     <div class="authAlt">
+      <button class="authLink" id="lgNew">＋ إنشاء شجرة جديدة</button>
       <button class="authLink" id="lgGuest">متابعة كمشاهد</button>
       <button class="authLink" id="lgBoot" style="display:none">إعداد حساب المالك</button>
     </div>
@@ -1027,13 +1143,93 @@ const CLOUD_DEFAULTS = {
   enabled: true
 };
 const OWNER_NAME = 'The ∞ Engineer';
+/* بريد قوقل المعتمد لحساب المالك — يُستخدم افتراضياً ويمكن تعديله من لوحة الأدمن */
+const OWNER_GMAIL = 'engr.ayman.f.m@gmail.com';
+function cfgDefaults(){
+  return { title:'أهلاً بعودتك', sub:'سجّل الدخول بحسابك للوصول إلى شجرة العائلة', allowGuest:true, showList:true,
+    gClientId:'', gOwnerEmails: OWNER_GMAIL, gAllowViewer:true };
+}
 const ROLE_LABELS = { owner:'المالك · أدمن عام', global:'أدمن عام', family:'أدمن عائلة', editor:'محرر', viewer:'مشاهدة' };
 const ROLE_SHORT = { owner:'المالك', global:'أدمن عام', family:'أدمن عائلة', editor:'محرر', viewer:'مشاهدة' };
 const treeNameOf = id => { const t = trees.find(x => x.id === id); return t ? t.name : '—'; };
 
+/* ---------- أكواد الأشجار ----------
+   كل شجرة لها كود فريد بصيغة INF-XXXX يُحفظ معها في ft:trees:v1 ومع المزامنة السحابية،
+   ويُولد تلقائياً للشجرة الجديدة ولأي شجرة قديمة بلا كود. */
+const CODE_ALPHA = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+const CODE_RE = /^INF-[A-Z0-9]{4}$/;
+function normCode(s){
+  const ar = '٠١٢٣٤٥٦٧٨٩';
+  return String(s == null ? '' : s)
+    .replace(/[\u0660-\u0669]/g, d => String(ar.indexOf(d)))
+    .toUpperCase()
+    .replace(/[^A-Z0-9]/g, '');
+}
+function genTreeCode(){
+  for(let i = 0; i < 300; i++){
+    let s = '';
+    for(let k = 0; k < 4; k++) s += CODE_ALPHA[Math.floor(Math.random() * CODE_ALPHA.length)];
+    const c = 'INF-' + s;
+    if(!trees.some(t => normCode(t.code) === normCode(c))) return c;
+  }
+  return 'INF-' + Date.now().toString(36).slice(-4).toUpperCase();
+}
+function treeByCode(s){
+  const c = normCode(s);
+  if(!c) return null;
+  return trees.find(t => normCode(t.code) === c) || null;
+}
+/* يضمن وجود كود لكل شجرة (بما فيها القديمة) ويحفظ التغيير */
+function ensureTreeCodes(opts){
+  let changed = false, added = 0;
+  trees.forEach(t => { if(!t || !normCode(t.code)){ t.code = genTreeCode(); changed = true; added++; } });
+  if(changed) localStorage.setItem(TREES_KEY, JSON.stringify(trees));
+  if(changed && !(opts && opts.silent)){ try{ touchSync(); }catch(e){} }
+  return added;
+}
+/* بيانات شجرة محفوظة — الشجرة المفتوحة من الذاكرة وغيرها من التخزين */
+function treeDataOf(id){
+  if(id === curId) return { people, events, log, settings };
+  return load(TREE_PREFIX + id, null) || { people:[], events:[], log:[], settings:{} };
+}
+function treePeopleCount(id){ const d = treeDataOf(id); return (d.people || []).length; }
+function madeDate(ts){
+  const d = new Date(Number(ts) || 0);
+  if(!ts || isNaN(d.getTime())) return '—';
+  return d.getDate() + '/' + (d.getMonth() + 1) + '/' + d.getFullYear();
+}
+/* شجرة جديدة (اسم + كود) مع بيانات فارغة، ومنشئها إن عُرف بريده */
+function createTree(name, opts){
+  const id = 't' + Date.now().toString(36) + Math.random().toString(36).slice(2, 4);
+  const t = { id, name: String(name || '').trim() || 'شجرة جديدة', made: Date.now(), code: genTreeCode() };
+  if(opts && opts.email) t.by = normMail(opts.email);
+  trees.push(t);
+  localStorage.setItem(TREES_KEY, JSON.stringify(trees));
+  localStorage.setItem(TREE_PREFIX + id, JSON.stringify({ people: [], events: [], log: [], settings: blankSettings() }));
+  return t;
+}
+/* نسخ نص للحافظة: Clipboard API وإلا البديل القديم (file:// وWebView) */
+async function copyText(txt){
+  const s = String(txt == null ? '' : txt);
+  if(!s) return false;
+  try{
+    if(navigator.clipboard && navigator.clipboard.writeText){ await navigator.clipboard.writeText(s); return true; }
+  }catch(e){}
+  try{
+    const ta = document.createElement('textarea');
+    ta.value = s; ta.setAttribute('readonly', '');
+    ta.style.position = 'fixed'; ta.style.top = '-1000px'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select();
+    try{ ta.setSelectionRange(0, s.length); }catch(e){}
+    const ok = document.execCommand ? document.execCommand('copy') : false;
+    document.body.removeChild(ta);
+    return !!ok;
+  }catch(e){ return false; }
+}
+
 let AUTH = load(AUTHK, null);
 if(!AUTH || typeof AUTH !== 'object' || !('owner' in AUTH)) AUTH = { owner: null };
-let CFG = Object.assign({ title:'أهلاً بعودتك', sub:'سجّل الدخول بحسابك للوصول إلى شجرة العائلة', allowGuest:true, showList:true }, load(CFGK, {}) || {});
+let CFG = Object.assign(cfgDefaults(), load(CFGK, {}) || {});
 let CLOUD = Object.assign({}, CLOUD_DEFAULTS, load(CLOUDK, {}) || {});
 if(!CLOUD.url) CLOUD.url = CLOUD_DEFAULTS.url;
 if(!CLOUD.key) CLOUD.key = CLOUD_DEFAULTS.key;
@@ -1107,6 +1303,244 @@ async function verifyPassword(pw, salt, hash){
     if((await hashPassword(pw, salt || '')) === hash) return true;
     return fnvPassword(pw, salt || '') === hash;
   }catch(e){ return false; }
+}
+
+/* ================= كود الشجرة في شاشة الدخول ================= */
+function normMail(s){ return String(s == null ? '' : s).trim().toLowerCase(); }
+function ownerEmails(){
+  return String(CFG.gOwnerEmails || '').split(/[,;\s]+/).map(x => normMail(x)).filter(Boolean);
+}
+function gClientId(){ return String(CFG.gClientId || '').trim(); }
+function loginCodeValue(){
+  const el = $('#lgCode');
+  return el ? String(el.value || '').trim() : '';
+}
+/* يقرأ حقل الكود: فراغ = بلا كود، كود معروف = شجرته، غير معروف = خطأ واضح */
+function readLoginCode(){
+  const v = loginCodeValue();
+  if(!v) return { tree:null };
+  const t = treeByCode(v);
+  if(!t) return { tree:null, err:'كود الشجرة غير معروف — تأكد منه أو اترك الحقل فاضي' };
+  return { tree:t };
+}
+function syncLoginCodeHint(){
+  const h = $('#lgCodeHint');
+  if(!h) return;
+  const v = loginCodeValue();
+  if(!v){ h.textContent = ''; h.className = 'lgHintLine'; return; }
+  const t = treeByCode(v);
+  if(t){ h.textContent = '✓ ' + t.name; h.className = 'lgHintLine ok'; }
+  else { const c = normCode(v); h.textContent = (c.length >= 7 ? 'كود غير معروف' : 'اكتب الكود كامل مثل INF-AB12'); h.className = 'lgHintLine bad'; }
+}
+
+/* ================= الدخول بحساب قوقل (Google Identity Services) =================
+   سكربت قوقل لا يُحمّل إلا عند الحاجة، ويُستخدم بـGoogle Client ID المحفوظ في إعدادات
+   لوحة الأدمن. يُتحقق من رمز الهوية داخل الصفحة (iss · aud · exp · email_verified)
+   مع فحص التوقيع من قوقل، ثم يُفتح الدور حسب البريد: مالك ← فرد في الشجرة ← مشاهد. */
+const GSI_SRC = 'https://accounts.google.com/gsi/client';
+let gsiPromise = null, gsiOk = false;
+let lastGoogle = null;   /* آخر بريد تحقق منه قوقل في هذه الجلسة */
+
+function loadGsi(){
+  if(window.google && google.accounts && google.accounts.id) return Promise.resolve(true);
+  if(gsiPromise) return gsiPromise;
+  gsiPromise = new Promise(res => {
+    let done = false;
+    const finish = ok => { if(done) return; done = true; res(ok); };
+    try{
+      const s = document.createElement('script');
+      s.src = GSI_SRC; s.async = true; s.defer = true;
+      s.onload = () => finish(!!(window.google && google.accounts && google.accounts.id));
+      s.onerror = () => finish(false);
+      document.head.appendChild(s);
+    }catch(e){ finish(false); }
+    setTimeout(() => finish(!!(window.google && google.accounts && google.accounts.id)), 9000);
+  }).then(ok => { gsiOk = ok; if(!ok) gsiPromise = null; return ok; });
+  return gsiPromise;
+}
+
+async function initGoogleLogin(){
+  const host = $('#lgGbtn'), fb = $('#lgGoogle'), note = $('#lgGnote');
+  if(!host || !fb) return;
+  host.innerHTML = ''; host.style.display = 'none';
+  fb.style.display = '';
+  const cid = gClientId();
+  if(!cid){
+    if(note) note.textContent = 'الدخول بحساب قوقل غير مفعّل بعد — يضبطه الأدمن من لوحة الأدمن ← الحسابات ← «ربط الدخول بحساب قوقل».';
+    return;
+  }
+  if(note) note.textContent = '';
+  const ok = await loadGsi();
+  if(!ok){
+    if(note) note.textContent = 'تعذّر تحميل خدمة قوقل — تحقق من الاتصال، أو سجّل الدخول باسم الحساب وكلمة المرور.';
+    return;
+  }
+  try{
+    google.accounts.id.initialize({
+      client_id: cid, callback: onGoogleCredential,
+      ux_mode: 'popup', auto_select: false, cancel_on_tap_outside: true, itp_support: true
+    });
+    google.accounts.id.renderButton(host, {
+      type: 'standard', theme: 'outline', size: 'large', text: 'signin_with',
+      shape: 'pill', logo_alignment: 'left', locale: 'ar', width: 320
+    });
+    host.style.display = 'flex';
+    fb.style.display = 'none';
+    if(note) note.textContent = '';
+  }catch(e){
+    if(note) note.textContent = 'تعذّر تجهيز زر قوقل — تأكد من صحة Google Client ID في إعدادات الأدمن.';
+  }
+}
+
+async function initGoogleLink(){
+  const host = $('#gBtnHost');
+  const cid = gClientId();
+  if(!cid){ toast('أضف Google Client ID أولاً'); return false; }
+  if(!host) return false;
+  const ok = await loadGsi();
+  if(!ok){ toast('تعذّر تحميل خدمة قوقل — تحقق من الاتصال'); return false; }
+  try{
+    google.accounts.id.initialize({ client_id: cid, callback: onGoogleLinkCredential, ux_mode:'popup', auto_select:false, cancel_on_tap_outside:true });
+    host.innerHTML = '';
+    google.accounts.id.renderButton(host, {
+      type: 'standard', theme: 'outline', size: 'large', text: 'continue_with',
+      shape: 'pill', logo_alignment: 'left', locale: 'ar', width: 300
+    });
+    host.style.display = '';
+    return true;
+  }catch(e){ toast('تعذّر تهيئة زر قوقل — تأكد من صحة Client ID'); return false; }
+}
+
+function b64urlDecode(str){
+  let s = String(str || '').replace(/-/g, '+').replace(/_/g, '/');
+  while(s.length % 4) s += '=';
+  const bin = atob(s);
+  const bytes = new Uint8Array(bin.length);
+  for(let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  try{ return new TextDecoder('utf-8').decode(bytes); }catch(e){ return bin; }
+}
+/* فحص توقيع الرمز من قوقل — يُتجاوز إن تعذّر الاتصال (يُفحص المحتوى محلياً) */
+async function gTokenInfo(idToken){
+  try{
+    const ctrl = new AbortController();
+    const tm = setTimeout(() => { try{ ctrl.abort(); }catch(e){} }, 7000);
+    const r = await fetch('https://oauth2.googleapis.com/tokeninfo?id_token=' + encodeURIComponent(idToken), { signal: ctrl.signal, cache:'no-store' });
+    clearTimeout(tm);
+    if(r.ok){ const j = await r.json(); return (j && j.email) ? { ok:true, data:j } : { bad:true }; }
+    if(r.status === 400 || r.status === 401) return { bad:true };
+    return { skipped:true, status:r.status };
+  }catch(e){ return { skipped:true }; }
+}
+async function verifyGoogleIdToken(idToken, clientId){
+  if(!idToken || typeof idToken !== 'string') return { ok:false, msg:'لم يصل رمز قوقل — أعد المحاولة' };
+  const parts = idToken.split('.');
+  if(parts.length !== 3) return { ok:false, msg:'رمز قوقل غير صالح' };
+  let p = null;
+  try{ p = JSON.parse(b64urlDecode(parts[1])); }catch(e){ return { ok:false, msg:'تعذّر قراءة رمز قوقل' }; }
+  if(!p || typeof p !== 'object') return { ok:false, msg:'تعذّر قراءة رمز قوقل' };
+  const iss = String(p.iss || '');
+  if(iss !== 'accounts.google.com' && iss !== 'https://accounts.google.com'){
+    return { ok:false, msg:'رمز قوقل من مصدر غير موثوق' };
+  }
+  if(!clientId || String(p.aud || '') !== String(clientId)){
+    return { ok:false, msg:'رمز قوقل غير صادر لهذا التطبيق (aud)' };
+  }
+  const now = Math.floor(Date.now() / 1000);
+  const exp = Number(p.exp || 0);
+  if(!exp || exp < now - 30) return { ok:false, msg:'انتهت صلاحية رمز قوقل — أعد المحاولة' };
+  if(p.iat && Number(p.iat) > now + 300) return { ok:false, msg:'وقت إصدار الرمز غير صحيح' };
+  if(p.email_verified !== true && p.email_verified !== 'true') return { ok:false, msg:'بريد قوقل غير موثّق' };
+  const email = normMail(p.email);
+  if(!email || email.indexOf('@') < 1) return { ok:false, msg:'لا يوجد بريد في رمز قوقل' };
+  const sig = await gTokenInfo(idToken);
+  if(sig && sig.bad) return { ok:false, msg:'توقيع رمز قوقل غير صالح' };
+  return { ok:true, email, name: String(p.name || email.split('@')[0]), picture: p.picture || '', sub: p.sub || '' };
+}
+/* البحث عن الفرد ببريده في كل أشجار المنصة */
+function findPersonByEmail(mail){
+  const m = normMail(mail);
+  if(!m) return null;
+  for(const t of trees){
+    const d = treeDataOf(t.id);
+    const p = (d.people || []).find(x => normMail(x.email) === m);
+    if(p) return { treeId:t.id, pid:p.id, name:p.name };
+  }
+  return null;
+}
+async function onGoogleCredential(resp){
+  if($('#authScr') && $('#authScr').dataset.preview === '1'){ hideAuth(); return; }
+  authErr('');
+  const note = $('#lgGnote');
+  if(note) note.textContent = 'جارٍ التحقق من حساب قوقل…';
+  const v = await verifyGoogleIdToken(resp && resp.credential, gClientId());
+  if(note) note.textContent = '';
+  if(!v.ok){ authErr(v.msg); return; }
+  lastGoogle = { email: v.email, name: v.name };
+  const code = readLoginCode();
+  if(code.err){ authErr(code.err); return; }
+  googleEnter(v, code.tree);
+}
+/* فتح الدور بعد التحقق من البريد */
+function googleEnter(g, codeTree){
+  const mail = normMail(g.email);
+  /* 1) بريد المالك ← المالك · أدمن عام على كل الأشجار */
+  if(ownerEmails().includes(mail)){
+    const nm = (AUTH.owner && AUTH.owner.name) || OWNER_NAME;
+    enterSession({ role:'owner', name:nm, pid:null, treeId:null, src:'google', email:mail, openTree: codeTree ? codeTree.id : null });
+    return;
+  }
+  /* 2) بريد فرد في شجرة ← صلاحيته المسجلة في تبويب الصلاحيات */
+  const hit = findPersonByEmail(mail);
+  if(hit){
+    if(codeTree && codeTree.id !== hit.treeId){
+      authErr('بريدك مرتبط بشجرة «' + treeNameOf(hit.treeId) + '» — كود ' + (codeTree.code || '') + ' يفتح شجرة «' + codeTree.name + '». اترك كود الشجرة فاضي أو اكتب كود شجرتك.');
+      return;
+    }
+    const m = memberEntry(hit.treeId, hit.pid);
+    const role = (m && ROLE_LABELS[m.role]) ? m.role : 'viewer';
+    enterSession({ role, name: hit.name, pid: hit.pid, treeId: hit.treeId, src:'google', email:mail });
+    return;
+  }
+  /* 3) من أنشأ شجرة من شاشة الدخول بهذا البريد ← أدمن عائلة عليها */
+  const made = trees.find(t => normMail(t.by) === mail);
+  if(made){
+    if(codeTree && codeTree.id !== made.id){
+      authErr('بريدك مرتبط بشجرة «' + made.name + '» — اترك كود الشجرة فاضي أو اكتب كود شجرتك.');
+      return;
+    }
+    enterSession({ role:'family', name: g.name || mail, pid:null, treeId: made.id, src:'google', email:mail });
+    return;
+  }
+  /* 4) بلا مطابقة */
+  showGoogleGate(g);
+}
+function showGoogleGate(g){
+  const box = $('#lgGBox');
+  if(!box) return;
+  const allow = CFG.gAllowViewer !== false;
+  if($('#lgGWho')) $('#lgGWho').innerHTML = `<b>${esc(g.name || '')}</b> · <span dir="ltr">${esc(g.email)}</span>`;
+  if($('#lgGMsg')) $('#lgGMsg').textContent = allow
+    ? 'بريد قوقل هذا غير مرتبط بشجرة ولا بصلاحية في المنصة. تقدر تنشئ شجرة جديدة، أو تكتب كود شجرة فوق وتضغط زر قوقل مرة ثانية، أو تتصفح كمشاهد.'
+    : 'بريد قوقل هذا غير مرتبط بشجرة ولا بصلاحية، والدخول كمشاهد متوقف من الأدمن. اطلب من الأدمن يضيف بريدك أو يعطيك كود شجرة.';
+  if($('#lgGView')) $('#lgGView').style.display = allow ? '' : 'none';
+  box.style.display = '';
+}
+function resetGoogleGate(){
+  const box = $('#lgGBox');
+  if(box) box.style.display = 'none';
+  if($('#lgGWho')) $('#lgGWho').textContent = '';
+}
+/* ربط بريد المالك من لوحة الأدمن: يتحقق من بريد قوقل ويضيفه للقائمة */
+async function onGoogleLinkCredential(resp){
+  authErr('');
+  const v = await verifyGoogleIdToken(resp && resp.credential, gClientId());
+  if(!v.ok){ toast(v.msg); return; }
+  if(ownerEmails().includes(v.email)){ toast('هذا البريد مضاف أصلاً لبريد المالك'); return; }
+  const okAdd = window.confirm('أضيف بريد قوقل ' + v.email + ' إلى بريد المالك؟');
+  if(!okAdd) return;
+  CFG.gOwnerEmails = (String(CFG.gOwnerEmails || '').trim() ? String(CFG.gOwnerEmails).trim() + ', ' : '') + v.email;
+  saveCfg(); syncGoogleCfg(); addLog('إعدادات', 'ربط قوقل: إضافة بريد المالك ' + v.email);
+  toast('أُضيف ' + v.email + ' لبريد المالك');
 }
 
 /* ---------- helpers ---------- */
@@ -3483,7 +3917,14 @@ document.querySelectorAll('nav.tabs button').forEach(b => b.onclick = () => {
 /* ---------- trees UI ---------- */
 function renderTreeSel(){
   const sel = $('#treeSel'); if(!sel) return;
-  sel.innerHTML = trees.map(t => `<option value="${t.id}"${t.id === curId ? ' selected' : ''}>${t.name}</option>`).join('');
+  /* المالك والأدمن العام: كل الأشجار. غيرهما: شجرته/الشجرة المفتوحة فقط */
+  let list = trees;
+  if(!isSuper()){
+    const only = (SESS && SESS.treeId) ? SESS.treeId : curId;
+    list = trees.filter(t => t.id === only);
+    if(!list.length) list = trees.filter(t => t.id === curId);
+  }
+  sel.innerHTML = list.map(t => `<option value="${t.id}"${t.id === curId ? ' selected' : ''}>${t.name}</option>`).join('');
   sel.onchange = e => {
     if(e.target.value === curId) return;
     saveTree();
@@ -3502,6 +3943,17 @@ function openTreeModal(mode){
   armed = false;
   $('#treeDelete').textContent = 'حذف هذه الشجرة';
   $('#treeName').value = mode === 'rename' ? (cur ? cur.name : '') : '';
+  const line = $('#treeCodeLine');
+  if(line){
+    if(mode === 'rename' && cur){
+      ensureTreeCodes({ silent:true });
+      if($('#treeCodeVal')) $('#treeCodeVal').textContent = cur.code || '—';
+      if($('#treeCodeCopy')) $('#treeCodeCopy').setAttribute('data-code', cur.code || '');
+      line.style.display = 'flex';
+    } else {
+      line.style.display = 'none';
+    }
+  }
   syncExportUI();
   $('#treeModal').style.display = 'block';
   $('#treeScrim').classList.add('on');
@@ -3540,16 +3992,44 @@ $('#treeSave').onclick = () => {
     closeTreeModal(); renderTreeSel(); toast('تغيّر الاسم');
     return;
   }
-  const id = 't' + Date.now().toString(36);
-  trees.push({ id, name, made: Date.now() });
-  localStorage.setItem(TREES_KEY, JSON.stringify(trees));
-  localStorage.setItem(TREE_PREFIX + id, JSON.stringify({ people: [], events: [], log: [], settings: blankSettings() }));
-  localStorage.setItem(CUR_KEY, id);
+  const t = createTree(name);
+  ensureTreeCodes({ silent:true });
+  localStorage.setItem(CUR_KEY, t.id);
   touchSync();
   closeTreeModal();
+  try{
+    sessionStorage.setItem('ft:newcode', t.code + '|' + t.name);
+    sessionStorage.setItem('ft:pendinglog', JSON.stringify({ act:'شجرة جديدة', detail: t.name + ' · كود ' + t.code }));
+  }catch(e){}
   location.reload();
 };
-/* ================= تصدير الشجرة: JSON · PNG · JPG · PDF · SVG =================
+/* نسخ كود الشجرة من نافذة الشجرة */
+if($('#treeCodeCopy')) $('#treeCodeCopy').onclick = async () => {
+  const c = $('#treeCodeCopy').getAttribute('data-code') || '';
+  if(!c) return;
+  const ok = await copyText(c);
+  toast(ok ? ('نُسخ الكود ' + c) : ('كود الشجرة: ' + c));
+};
+$('#treeCodeNew').onclick = () => {
+  if(!isSuper()){ toast('الشجرة: للمالك أو الأدمن العام'); return; }
+  closeAdmin(); openTreeModal('new');
+};
+$('#treeCodeFix').onclick = () => {
+  const n = ensureTreeCodes();
+  renderTreeCodes();
+  toast(n ? ('وُلّدت أكواد ' + n + ' شجرة') : 'كل الأشجار لها أكواد');
+  if(n) addLog('شجرة', 'توليد أكواد ' + n + ' شجرة بلا كود');
+};
+$('#gAllow').onclick = () => { CFG.gAllowViewer = !(CFG.gAllowViewer !== false); setSw('#gAllow', CFG.gAllowViewer !== false); };
+$('#gSave').onclick = saveGoogleCfg;
+$('#gLink').onclick = async () => {
+  if(!isSuper()){ toast('ربط قوقل للمالك أو الأدمن العام'); return; }
+  const cid = (($('#gClientId').value || '').trim()) || gClientId();
+  if(!cid){ toast('أضف Google Client ID واحفظه أولاً'); const f = $('#gClientId'); if(f) f.focus(); return; }
+  if(cid !== gClientId()){ CFG.gClientId = cid; }
+  const ok = await initGoogleLink();
+  if(ok){ toast('اضغط زر قوقل الظاهر للتحقق من بريدك وإضافته للمالك'); const h = $('#gBtnHost'); if(h && h.scrollIntoView) h.scrollIntoView({ block:'center', behavior:'smooth' }); }
+};/* ================= تصدير الشجرة: JSON · PNG · JPG · PDF · SVG =================
    JSON = نسخة احتياطية كاملة (نفس صيغة «استيراد ملف»)
    PNG/JPG/PDF = صورة للشجرة كاملة تُرسم من بيانات الشجرة لا من الشاشة، بكل العقد والخطوط والأسماء
    SVG = نفس الرسم كملف متجهي                                                     */
@@ -3844,9 +4324,10 @@ $('#treeImportFile').onchange = (e) => {
     ids.forEach(id => localStorage.setItem(TREE_PREFIX + id, JSON.stringify(j.data[id])));
     const seen = new Set();
     trees = j.trees.filter(t => t && t.id && j.data[t.id] && !seen.has(t.id) && seen.add(t.id))
-      .map(t => ({ id:t.id, name:t.name || 'شجرة', made:t.made || Date.now() }));
-    ids.forEach(id => { if(!trees.some(t => t.id === id)) trees.push({ id, name:'شجرة مستوردة', made:Date.now() }); });
+      .map(t => ({ id:t.id, name:t.name || 'شجرة', made:t.made || Date.now(), code:t.code || null, by:t.by || null }));
+    ids.forEach(id => { if(!trees.some(t => t.id === id)) trees.push({ id, name:'شجرة مستوردة', made:Date.now(), code:null }); });
     localStorage.setItem(TREES_KEY, JSON.stringify(trees));
+    ensureTreeCodes({ silent:true });
     const next = j.current && trees.some(t => t.id === j.current) ? j.current : trees[0].id;
     localStorage.setItem(CUR_KEY, next);
     touchSync();
@@ -4052,6 +4533,7 @@ function openAdmin(tab){
   switchAdminTab(tab || 'perm');
   syncAdminPick(); apFillTree(); fillAdminPeople(); apSyncForm(); renderMembers(); renderLog();
   renderOwnerSec(); renderAccList(); renderMyAcc(); syncLoginCfg(); paintCloud(); applyAuthChrome();
+  renderTreeCodes();
 }
 function closeAdmin(){
   const box = $('#adminModal'); if(!box) return;
@@ -4065,10 +4547,12 @@ function switchAdminTab(name){
   });
   if($('#apPerm')) $('#apPerm').classList.toggle('on', name === 'perm');
   if($('#apAccounts')) $('#apAccounts').classList.toggle('on', name === 'accounts');
+  if($('#apTrees')) $('#apTrees').classList.toggle('on', name === 'trees');
   if($('#apCloud')) $('#apCloud').classList.toggle('on', name === 'cloud');
   if($('#apLogs')) $('#apLogs').classList.toggle('on', name === 'logs');
   if(name === 'logs') renderLog();
   if(name === 'accounts'){ renderOwnerSec(); renderAccList(); renderMyAcc(); syncLoginCfg(); }
+  if(name === 'trees') renderTreeCodes();
   if(name === 'cloud') paintCloud();
 }
 function renderAdminPanel(){
@@ -4076,6 +4560,7 @@ function renderAdminPanel(){
   if(!box || !box.classList.contains('on')){ renderLog(); return; }
   fillAdminPeople(); apFillTree(); apSyncForm(); renderMembers(); renderLog();
   renderOwnerSec(); renderAccList(); renderMyAcc(); syncLoginCfg(); paintCloud(); applyAuthChrome();
+  if($('#apTrees') && $('#apTrees').classList.contains('on')) renderTreeCodes();
 }
 function apFillTree(){
   const sel = $('#apTree'); if(!sel) return;
@@ -4252,14 +4737,20 @@ function showAuth(preview){
   if($('#lgBoot')) $('#lgBoot').style.display = (!has && !preview) ? '' : 'none';
   if($('#lgHint')) $('#lgHint').textContent = preview
     ? 'هذه معاينة فقط، ولا يُسجّل الدخول منها.'
-    : (has ? '' : 'ما فيه حساب مالك بعد. أنشئه من لوحة الأدمن ← تبويب «الحسابات».');
+    : (has ? '' : 'ما فيه حساب مالك بعد. أنشئه من لوحة الأدمن ← تبويب «الحسابات»، أو سجّل بحساب قوقل.');
   const go = $('#lgGo');
   if(go){ go.textContent = preview ? 'معاينة الشاشة' : 'تسجيل الدخول'; go.disabled = !!preview; }
+  if($('#lgNewBox')) $('#lgNewBox').style.display = 'none';
+  resetGoogleGate();
+  syncLoginCodeHint();
   fillAccountList();
   authErr('');
   wrap.classList.add('on'); wrap.setAttribute('aria-hidden', 'false');
   document.body.style.overflow = 'hidden';
-  if(!preview) setTimeout(() => { const f = $('#lgPass'); if(f) f.value = ''; }, 0);
+  if(!preview){
+    setTimeout(() => { const f = $('#lgPass'); if(f) f.value = ''; }, 0);
+    setTimeout(() => { if($('#authScr').classList.contains('on')) initGoogleLogin(); }, 40);
+  }
 }
 function hideAuth(){
   const wrap = $('#authScr'); if(!wrap) return;
@@ -4274,27 +4765,63 @@ async function doLogin(){
   authErr('');
   if(!name){ authErr('اكتب اسم الحساب'); const f = $('#lgName'); if(f) f.focus(); return; }
   if(!pw){ authErr('اكتب كلمة المرور'); const f = $('#lgPass'); if(f) f.focus(); return; }
+  const code = readLoginCode();
+  if(code.err){ authErr(code.err); return; }
   const cands = findAccounts().filter(a => normName(a.name) === normName(name));
-  if(!cands.length){ authErr('ما فيه حساب بهذا الاسم. اكتب الاسم كما هو في الشجرة، أو اسم حساب المالك.'); return; }
+  if(!cands.length){ authErr('ما فيه حساب بهذا الاسم. اكتب الاسم كما هو في الشجرة، أو اسم حساب المالك، أو ادخل بحساب قوقل.'); return; }
   const go = $('#lgGo'), label = go.textContent;
   go.disabled = true; go.textContent = 'جارٍ التحقق…';
   let hit = null;
   for(const a of cands){ if(await verifyPassword(pw, a.salt, a.hash)){ hit = a; break; } }
   go.disabled = false; go.textContent = label;
   if(!hit){ authErr('اسم الحساب أو كلمة المرور غير صحيحة'); const f = $('#lgPass'); if(f){ f.value = ''; f.focus(); } return; }
-  enterSession(hit);
+  /* كود الشجرة: المالك والأدمن العام يفتحان أي شجرة، والعضو شجرته فقط */
+  if(code.tree && !(hit.role === 'owner' || hit.role === 'global')){
+    if(hit.treeId && code.tree.id !== hit.treeId){
+      authErr('كود ' + (code.tree.code || '') + ' يفتح شجرة «' + code.tree.name + '»، وحسابك مرتبط بشجرة «' + treeNameOf(hit.treeId) + '». اترك كود الشجرة فاضي أو اكتب كود شجرتك.');
+      return;
+    }
+  }
+  enterSession(Object.assign({}, hit, { openTree: code.tree ? code.tree.id : null }));
+}
+/* إنشاء شجرة جديدة مباشرة من شاشة الدخول: تسمية + كود + جلسة تُفتح عليها + مزامنة */
+function createTreeFromLogin(){
+  const nm = (($('#lgNewName') || {}).value || '').trim();
+  if(!nm){ authErr('اكتب اسم الشجرة'); const f = $('#lgNewName'); if(f) f.focus(); return; }
+  const who = (lastGoogle && lastGoogle.email) || (SESS && SESS.email) || '';
+  const t = createTree(nm, { email: who });
+  ensureTreeCodes({ silent:true });
+  touchSync();
+  /* المالك والأدمن العام يبقيان على صلاحياتهما، وأي أحد آخر يصير أدمن الشجرة الجديدة */
+  let role = 'family';
+  if(SESS && (SESS.role === 'owner' || SESS.role === 'global')) role = SESS.role;
+  else if(SESS && SESS.role === 'family') role = 'family';
+  const nmSess = (lastGoogle && lastGoogle.name) || (SESS && SESS.name) || 'مالك الشجرة';
+  SESS = { role, name: nmSess, pid: null, treeId: (role === 'owner' || role === 'global') ? null : t.id, src:'creator', at: Date.now() };
+  if(lastGoogle) SESS.email = lastGoogle.email;
+  saveSess();
+  try{
+    sessionStorage.setItem('ft:pendinglog', JSON.stringify({ act:'شجرة جديدة', detail: nm + ' · كود ' + t.code + ' · من شاشة الدخول' }));
+    sessionStorage.setItem('ft:newcode', t.code + '|' + nm);
+  }catch(e){}
+  saveTree();
+  localStorage.setItem(CUR_KEY, t.id);
+  location.reload();
 }
 function enterSession(a){
   SESS = { role:a.role, name:a.name, pid:a.pid || null, treeId:a.treeId || null, at:Date.now() };
+  if(a.src) SESS.src = a.src;
+  if(a.email) SESS.email = a.email;
   saveSess();
   sessionStorage.removeItem('ft:guest');
   const scope = (a.role === 'owner' || a.role === 'global') ? '' : (a.treeId ? ' · ' + treeNameOf(a.treeId) : '');
   const detail = `${a.name} — ${ROLE_LABELS[a.role] || a.role}${scope}`;
-  /* عضو في شجرة غير المفتوحة: ننتقل لشجرته ثم نكمل */
-  if(a.treeId && a.treeId !== curId && trees.some(t => t.id === a.treeId)){
+  /* شجرة مطلوبة (كود شجرة أو شجرة العضو): ننقل الشجرة المفتوحة ثم نكمل */
+  const wantTree = a.openTree || a.treeId;
+  if(wantTree && wantTree !== curId && trees.some(t => t.id === wantTree)){
     try{ sessionStorage.setItem('ft:pendinglog', JSON.stringify({ act:'دخول', detail })); }catch(e){}
     saveTree();
-    localStorage.setItem(CUR_KEY, a.treeId);
+    localStorage.setItem(CUR_KEY, wantTree);
     location.reload();
     return;
   }
@@ -4332,6 +4859,8 @@ function applyAuthChrome(){
   if($('#apMyRole')) $('#apMyRole').innerHTML = SESS
     ? `<b>${esc(SESS.name || '')}</b> · ${esc(ROLE_LABELS[SESS.role] || SESS.role)}${SESS.treeId ? ' · ' + esc(treeNameOf(SESS.treeId)) : ' · كل الأشجار'}`
     : 'زائر · مشاهدة فقط — سجّل الدخول من شارة الحساب.';
+  /* قائمة الأشجار تتسع للمالك والأدمن العام، وتضيق للعضو على شجرته */
+  renderTreeSel();
 }
 
 /* ---------- نافذة حسابي ---------- */
@@ -4488,7 +5017,7 @@ function renderAccList(){
       if(!m || !ROLE_SHORT[m.role]) return;
       const p = ppl.find(x => x.id === pid);
       if(!p) return;
-      rows.push({ tid:t.id, pid, m, name:p.name, birth:p.birth });
+      rows.push({ tid:t.id, pid, m, name:p.name, birth:p.birth, mail:p.email || '' });
     });
   });
   if($('#accCount')) $('#accCount').textContent = rows.length;
@@ -4500,7 +5029,7 @@ function renderAccList(){
     const treeTag = (isSuper() && trees.length > 1) ? ' · ' + esc(treeNameOf(r.tid)) : '';
     const pwTag = r.m.password ? '<span class="pwTag set">🔑 مضبوطة</span>' : '<span class="pwTag">بلا كلمة مرور</span>';
     return `<div class="accRow" data-tid="${esc(r.tid)}" data-pid="${esc(r.pid)}">
-      <div class="aMain"><b>${esc(r.name)}</b><div class="meta">${r.birth ? 'الميلاد ' + esc(r.birth) : 'فرد في الشجرة'}${treeTag}</div></div>
+      <div class="aMain"><b>${esc(r.name)}</b><div class="meta">${r.birth ? 'الميلاد ' + esc(r.birth) : 'فرد في الشجرة'}${r.mail ? ' · ' + esc(r.mail) : ''}${treeTag}</div></div>
       <span class="badge ${esc(r.m.role)}">${esc(ROLE_SHORT[r.m.role])}</span>
       ${pwTag}
       <button class="btn ghost" data-pw="1" style="padding:6px 9px;font-size:11.5px">${r.m.password ? 'تغيير كلمة المرور' : 'تعيين كلمة المرور'}</button>
@@ -4558,6 +5087,52 @@ function renderMyAcc(){
   };
 }
 
+/* ---------- تبويب الأشجار والأكواد ---------- */
+function renderTreeCodes(){
+  const box = $('#treeCodeList');
+  const tabBtn = document.querySelector('.adminTabs button[data-atab="trees"]');
+  const can = isSuper();
+  if(tabBtn) tabBtn.style.display = can ? '' : 'none';
+  if(!box) return;
+  if(!can){
+    if($('#treeCodeCount')) $('#treeCodeCount').textContent = '0';
+    box.innerHTML = '<div class="note">قائمة كل الأشجار وأكوادها تظهر للمالك والأدمن العام.</div>';
+    return;
+  }
+  ensureTreeCodes({ silent:true });
+  if($('#treeCodeCount')) $('#treeCodeCount').textContent = trees.length;
+  if(!trees.length){ box.innerHTML = '<div class="empty">ما فيه أشجار بعد.</div>'; return; }
+  box.innerHTML = trees.map(t => {
+    const code = t.code || '—';
+    return `<div class="codeRow${t.id === curId ? ' cur' : ''}">
+      <div class="codeMain"><b>${esc(t.name)}</b><span class="codeChip" dir="ltr">${esc(code)}</span></div>
+      <div class="codeMeta"><span>${treePeopleCount(t.id)} فرد</span><span>${madeDate(t.made)}</span>${t.id === curId ? '<span class="curTag">المفتوحة الآن</span>' : ''}</div>
+      <div class="codeActs">
+        <button class="btn ghost" type="button" data-copy="${esc(code)}">نسخ الكود</button>
+        ${t.id === curId ? '' : `<button class="btn ghost" type="button" data-open="${esc(t.id)}">فتح</button>`}
+      </div>
+    </div>`;
+  }).join('');
+  box.querySelectorAll('[data-copy]').forEach(b => {
+    b.onclick = async () => {
+      const code = b.getAttribute('data-copy') || '';
+      const ok = await copyText(code);
+      if(ok){ b.textContent = '✓ نُسخ'; setTimeout(() => { if(b) b.textContent = 'نسخ الكود'; }, 1800); }
+      toast(ok ? ('نُسخ الكود ' + code) : ('كود الشجرة: ' + code));
+    };
+  });
+  box.querySelectorAll('[data-open]').forEach(b => {
+    b.onclick = () => {
+      if(!isSuper()){ toast('فتح الشجرة: للمالك أو الأدمن العام'); return; }
+      const id = b.getAttribute('data-open');
+      if(!trees.some(t => t.id === id)) return;
+      saveTree();
+      localStorage.setItem(CUR_KEY, id);
+      location.reload();
+    };
+  });
+}
+
 /* ---------- إعدادات شاشة الدخول ---------- */
 function setSw(sel, on){
   const b = $(sel); if(!b) return;
@@ -4570,6 +5145,42 @@ function syncLoginCfg(){
   if($('#cfgSub')) $('#cfgSub').value = CFG.sub || '';
   setSw('#cfgGuest', CFG.allowGuest !== false);
   setSw('#cfgList', CFG.showList !== false);
+  syncGoogleCfg();
+}
+/* إعدادات ربط قوقل في تبويب «الحسابات» */
+function syncGoogleCfg(){
+  const sec = $('#gCfgSec');
+  if(sec) sec.style.display = isSuper() ? '' : 'none';
+  const cid = $('#gClientId');
+  if(cid && document.activeElement !== cid) cid.value = CFG.gClientId || '';
+  const mails = $('#gMails');
+  if(mails && document.activeElement !== mails) mails.value = CFG.gOwnerEmails || '';
+  setSw('#gAllow', CFG.gAllowViewer !== false);
+  const dot = $('#gDot'), st = $('#gStatus');
+  if(!dot || !st) return;
+  if(gClientId()){
+    dot.className = 'stDot ok';
+    st.textContent = 'الدخول بقوقل مفعّل · بريد المالك: ' + (ownerEmails().join('، ') || '—');
+  }else{
+    dot.className = 'stDot';
+    st.textContent = 'غير مضبوط — أضف Google Client ID من Google Cloud Console ثم احفظ';
+  }
+}
+async function saveGoogleCfg(){
+  if(!isSuper()){ toast('إعدادات قوقل للمالك أو الأدمن العام'); return; }
+  const cid = (($('#gClientId').value || '').trim());
+  if(cid && !/\.apps\.googleusercontent\.com$/i.test(cid)){
+    toast('Google Client ID ينتهي بـ .apps.googleusercontent.com');
+    const f = $('#gClientId'); if(f) f.focus();
+    return;
+  }
+  CFG.gClientId = cid;
+  CFG.gOwnerEmails = (($('#gMails').value || '').split(/[,;\n]+/).map(s => s.trim()).filter(Boolean)).join(', ');
+  CFG.gAllowViewer = CFG.gAllowViewer !== false;
+  saveCfg(); syncGoogleCfg();
+  if(gClientId()) initGoogleLogin();
+  addLog('إعدادات', 'ربط قوقل: ' + (gClientId() ? 'Client ID مضبوط' : 'بلا Client ID') + ' · بريد المالك ' + (CFG.gOwnerEmails || '—') + (CFG.gAllowViewer ? ' · المشاهد مسموح' : ' · المشاهد متوقف'));
+  toast('حُفظت إعدادات قوقل');
 }
 $('#cfgGuest').onclick = () => { CFG.allowGuest = !(CFG.allowGuest !== false); setSw('#cfgGuest', CFG.allowGuest !== false); };
 $('#cfgList').onclick = () => { CFG.showList = !(CFG.showList !== false); setSw('#cfgList', CFG.showList !== false); fillAccountList(); };
@@ -4619,6 +5230,7 @@ async function sbGetRow(){
 }
 /* حزمة واحدة كاملة: الأشجار وأفرادها ومناسباتها وسجلّها وصلاحياتها وكلمات مرورها + حساب المالك + إعدادات الشاشة */
 function buildPayload(){
+  ensureTreeCodes({ silent:true });
   const data = {};
   trees.forEach(t => {
     const raw = (t.id === curId)
@@ -4631,7 +5243,7 @@ function buildPayload(){
     updatedAt: Date.now(),
     app: 'infinity-family',
     workspace: cloudWs(),
-    trees: trees.map(t => ({ id:t.id, name:t.name, made:t.made || null })),
+    trees: trees.map(t => ({ id:t.id, name:t.name, made:t.made || null, code:t.code || null, by:t.by || null })),
     data,
     current: curId,
     auth: { owner: AUTH.owner || null },
@@ -4661,7 +5273,7 @@ function applyPayload(p){
   applyingRemote = true;
   try{
     if(!isLocalDefault()) backupLocal('قبل تطبيق نسخة سحابية');
-    const nextTrees = p.trees.filter(t => t && t.id).map(t => ({ id:t.id, name:t.name || 'شجرة', made:t.made || Date.now() }));
+    const nextTrees = p.trees.filter(t => t && t.id).map(t => ({ id:t.id, name:t.name || 'شجرة', made:t.made || Date.now(), code: t.code || null, by: t.by || null }));
     if(!nextTrees.length) return false;
     nextTrees.forEach(t => {
       const d = p.data[t.id] || { people:[], events:[], log:[], settings:{} };
@@ -4671,6 +5283,7 @@ function applyPayload(p){
     });
     trees = nextTrees;
     localStorage.setItem(TREES_KEY, JSON.stringify(trees));
+    const codesAdded = ensureTreeCodes({ silent:true });
     const next = (p.current && p.data[p.current]) ? p.current : trees[0].id;
     localStorage.setItem(CUR_KEY, next);
     /* لا تُمسح بصمة المالك المحلية بنسخة سحابية بلا مالك (جهاز لم يُعدّ فيه المالك بعد) */
@@ -4679,12 +5292,12 @@ function applyPayload(p){
       localStorage.setItem(AUTHK, JSON.stringify(AUTH));
     }
     if(p.cfg && typeof p.cfg === 'object'){
-      CFG = Object.assign({ title:'أهلاً بعودتك', sub:'سجّل الدخول بحسابك للوصول إلى شجرة العائلة', allowGuest:true, showList:true }, p.cfg);
+      CFG = Object.assign(cfgDefaults(), p.cfg);
       localStorage.setItem(CFGK, JSON.stringify(CFG));
     }
     SYNC.at = Number(p.updatedAt) || Date.now();
     SYNC.pullAt = Date.now();
-    SYNC.dirty = false; SYNC.ok = true; SYNC.msg = '';
+    SYNC.dirty = !!codesAdded; SYNC.ok = true; SYNC.msg = '';
     saveSync();
     return true;
   } finally {
@@ -4860,9 +5473,57 @@ $('#lgGo').onclick = doLogin;
 $('#lgEye').onclick = () => { const i = $('#lgPass'); i.type = i.type === 'password' ? 'text' : 'password'; };
 $('#lgName').addEventListener('keydown', e => { if(e.key === 'Enter'){ e.preventDefault(); const p = $('#lgPass'); if(p) p.focus(); } });
 $('#lgPass').addEventListener('keydown', e => { if(e.key === 'Enter'){ e.preventDefault(); doLogin(); } });
+if($('#lgCode')){
+  $('#lgCode').addEventListener('input', syncLoginCodeHint);
+  $('#lgCode').addEventListener('keydown', e => { if(e.key === 'Enter'){ e.preventDefault(); doLogin(); } });
+}
+/* زر قوقل الاحتياطي: يظهر إذا لم يُرسم زر قوقل الرسمي ويشرح الحالة بوضوح */
+$('#lgGoogle').onclick = async () => {
+  if($('#authScr').dataset.preview === '1') return;
+  authErr('');
+  if(!gClientId()){
+    authErr('الدخول بحساب قوقل غير مفعّل بعد. يضبطه الأدمن من لوحة الأدمن ← «الحسابات» ← «ربط الدخول بحساب قوقل» (Google Client ID)، أو سجّل الدخول باسم الحساب وكلمة المرور.');
+    return;
+  }
+  const ok = await loadGsi();
+  if(!ok){ authErr('تعذّر تحميل خدمة قوقل — تحقق من الاتصال، أو سجّل الدخول باسم الحساب وكلمة المرور.'); return; }
+  await initGoogleLogin();
+  if($('#lgGbtn') && $('#lgGbtn').style.display !== 'none') { const n = $('#lgGnote'); if(n) n.textContent = 'اضغط زر قوقل الظاهر.'; }
+  else authErr('تعذّر تجهيز زر قوقل — تأكد من صحة Google Client ID في إعدادات الأدمن.');
+};
+/* إنشاء شجرة جديدة من شاشة الدخول */
+function openLoginNewTree(){
+  const box = $('#lgNewBox');
+  if(!box) return;
+  box.style.display = '';
+  resetGoogleGate();
+  const f = $('#lgNewName');
+  if(f){ f.value = ''; setTimeout(() => f.focus(), 60); }
+}
+$('#lgNew').onclick = () => {
+  if($('#authScr').dataset.preview === '1') return;
+  openLoginNewTree();
+};
+$('#lgNewCancel').onclick = () => { const b = $('#lgNewBox'); if(b) b.style.display = 'none'; };
+$('#lgNewGo').onclick = createTreeFromLogin;
+$('#lgNewName').addEventListener('keydown', e => { if(e.key === 'Enter'){ e.preventDefault(); createTreeFromLogin(); } });
+$('#lgGNew').onclick = () => openLoginNewTree();
+$('#lgGView').onclick = () => {
+  const code = readLoginCode();
+  if(code.err){ authErr(code.err); return; }
+  const nm = (lastGoogle && lastGoogle.name) || 'زائر';
+  enterSession({ role:'viewer', name: nm, pid:null, treeId:null, src:'google', email: lastGoogle ? lastGoogle.email : '', openTree: code.tree ? code.tree.id : null });
+};
 $('#lgGuest').onclick = () => {
   if($('#authScr').dataset.preview === '1'){ hideAuth(); return; }
+  const code = readLoginCode();
+  if(code.err){ authErr(code.err); return; }
   sessionStorage.setItem('ft:guest', '1');
+  if(code.tree && code.tree.id !== curId){
+    localStorage.setItem(CUR_KEY, code.tree.id);
+    location.reload();
+    return;
+  }
   hideAuth(); toast('متابعة كمشاهد');
 };
 $('#lgBoot').onclick = () => { hideAuth(); openAdmin('accounts'); };
@@ -5013,15 +5674,30 @@ let authBooted = false;
 function bootAuthUI(){
   if(authBooted) return;
   authBooted = true;
+  /* أكواد الأشجار: تُولّد لأي شجرة قديمة بلا كود وتُحفظ وتُزامن */
+  ensureTreeCodes();
   const pl = sessionStorage.getItem('ft:pendinglog');
   if(pl){
     sessionStorage.removeItem('ft:pendinglog');
     try{ const o = JSON.parse(pl); if(o && o.act) addLog(o.act, o.detail || ''); }catch(e){}
   }
+  /* شجرة جديدة أُنشئت من شاشة الدخول: يُعرض كودها بعد فتحها */
+  const nc = sessionStorage.getItem('ft:newcode');
+  if(nc){
+    sessionStorage.removeItem('ft:newcode');
+    const i = nc.indexOf('|');
+    const code = i > 0 ? nc.slice(0, i) : nc;
+    const nm = i > 0 ? nc.slice(i + 1) : '';
+    setTimeout(() => toast('شجرة «' + nm + '» جاهزة · كودها ' + code), 900);
+  }
   /* جلسة عضو لم يعد حسابه موجودًا (حُذفت صلاحيته أو كلمة مروره) تنتهي تلقائيًا */
   if(SESS && SESS.role !== 'owner'){
-    const m = memberEntry(SESS.treeId || curId, SESS.pid);
-    if(!m || !ROLE_LABELS[SESS.role]) SESS = null;
+    if(SESS.pid){
+      const m = memberEntry(SESS.treeId || curId, SESS.pid);
+      if(!m || !ROLE_LABELS[SESS.role]) SESS = null;
+    }else if(SESS.src !== 'google' && SESS.src !== 'creator'){
+      SESS = null;
+    }
   }
   saveSess();
   applyAuthChrome(); syncLoginCfg(); paintCloud(); fillAccountList(); renderAccountBody();

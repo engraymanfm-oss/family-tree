@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>اختبار الدخول بقوقل وأكواد الأشجار</title>
+<style>
+  body{margin:0;background:#0b1018;color:#e8eef7;font-family:Tahoma,system-ui,sans-serif;display:flex;gap:14px;align-items:flex-start;padding:12px}
+  iframe{border:1px solid #2a3c56;border-radius:10px;background:#000;width:430px;height:820px;flex:0 0 auto}
+  #out{white-space:pre-wrap;background:#0f1a2b;border:1px solid #24374f;border-radius:10px;padding:10px;font:12px/1.65 monospace;flex:1;max-height:820px;overflow:auto}
+  .p{color:#6FE0C4} .f{color:#F0A8A8}
+</style>
+</head>
+<body>
+<iframe id="fr"></iframe>
+<div id="out">جارٍ…</div>
+<script>
+const R = [], fr = document.getElementById('fr'), out = document.getElementById('out');
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const W = () => fr.contentWindow;
+function ok(n, c, x){
+  const line = (c ? 'PASS' : 'FAIL') + ' | ' + n + (x ? ' | ' + x : '');
+  R.push(line);
+  out.innerHTML = R.map(l => `<span class="${l.startsWith('PASS') ? 'p' : 'f'}">${l.replace(/[<>&]/g, m => ({'<':'&lt;','>':'&gt;','&':'&amp;'}[m]))}</span>`).join('\n');
+}
+function E(expr){ try{ return W().eval(expr); }catch(e){ return '__ERR__:' + e.message; } }
+async function AE(expr){ try{ return await W().eval(expr); }catch(e){ return '__ERR__:' + e.message; } }
+function loadFrame(){
+  return new Promise(res => { fr.onload = () => res(); fr.src = '/index.html?t=' + Date.now(); });
+}
+async function poll(fn, ms = 9000){
+  const t0 = Date.now();
+  while(Date.now() - t0 < ms){ let v = null; try{ v = fn(); }catch(e){} if(v) return v; await sleep(120); }
+  return null;
+}
+function hookErrors(){
+  try{
+    W().__errs = [];
+    W().addEventListener('error', e => { try{ W().__errs.push(String(e.message || e.type)); }catch(_){} });
+    W().addEventListener('unhandledrejection', e => { try{ W().__errs.push('rejection: ' + String((e.reason && e.reason.message) || e.reason)); }catch(_){} });
+  }catch(e){}
+}
+/* رمز JWT للاختبار: نص بلا توقيع حقيقي — نفحص المزاعم داخل الصفحة */
+function b64u(o){ return btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''); }
+function jwt(claims){ return b64u({alg:'RS256', typ:'JWT'}) + '.' + b64u(claims) + '.sig'; }
+const nowS = () => Math.floor(Date.now() / 1000);
+const goodClaims = () => ({ iss:'https://accounts.google.com', aud: W().gClientId(), exp: nowS() + 3600, iat: nowS(), email_verified: true, email: 'Engr.Ayman.F.M@Gmail.com', name:'Ayman F M', sub:'123' });
+
+(async () => {
+  localStorage.clear(); sessionStorage.clear();
+  localStorage.setItem('ft:cloud:v1', JSON.stringify({ url:'https://gyufbddujnllmmahysdz.supabase.co', key:'sb_publishable_8s14niKbonh-czes1Ey4tQ_Cbyg4x5d', workspace:'test-only', enabled:false }));
+  await loadFrame(); await sleep(600); hookErrors();
+
+  /* ---------- 1) التحميل وأكواد الأشجار ---------- */
+  ok('التطبيق حمل بلا خطأ (المتغيرات موجودة)', E('typeof trees === "object" && Array.isArray(trees) && trees.length >= 1') === true);
+  const codes0 = E('trees.map(t => t.code)');
+  ok('كل شجرة قديمة حصلت على كود INF-XXXX',
+     Array.isArray(codes0) && codes0.length && codes0.every(c => /^INF-[A-Z0-9]{4}$/.test(String(c))), JSON.stringify(codes0));
+  ok('الأكواد محفوظة في التخزين المحلي',
+     (() => { const s = JSON.parse(localStorage.getItem('ft:trees:v1') || '[]'); return s.length && s.every(t => /^INF-[A-Z0-9]{4}$/.test(String(t.code))); })());
+  ok('الأكواد فريدة', E('new Set(trees.map(t => t.code)).size') === E('trees.length'));
+  ok('توليد 200 كود بلا تكرار', E('new Set(Array.from({length:200}, () => genTreeCode())).size') === 200);
+  ok('قراءة الكود بحروف صغيرة وبلا شرطة',
+     E("!!treeByCode(trees[0].code.toLowerCase().replace('-', ' ')) && treeByCode(trees[0].code.toLowerCase().replace('-', ' ')).id === trees[0].id") === true);
+  ok('كود غير معروف يرجع خطأ واضح', String(E("readLoginCode().err") || '').length === 0 && (() => { E("document.querySelector('#lgCode').value='INF-ZZZZ'"); E('syncLoginCodeHint()'); const r = E('readLoginCode()'); return r && r.err && r.err.includes('غير معروف'); })() === true);
+  ok('تلميح الكود يعرض اسم الشجرة',
+     (() => { const c = E('trees[0].code'); E(`document.querySelector('#lgCode').value=${JSON.stringify(c)}`); E('syncLoginCodeHint()'); const h = E("document.querySelector('#lgCodeHint').textContent"); return h && h.includes('✓'); })() === true);
+  E("document.querySelector('#lgCode').value=''; syncLoginCodeHint();");
+
+  /* ---------- 2) شاشة الدخول ---------- */
+  ok('حقل كود الشجرة وزر قوقل وزر إنشاء شجرة موجودة',
+     E("!!document.querySelector('#lgCode') && !!document.querySelector('#lgGoogle') && !!document.querySelector('#lgNew') && !!document.querySelector('#lgNewBox')") === true);
+  ok('بريد المالك مسبق في الإعدادات', String(E('CFG.gOwnerEmails')) === 'engr.ayman.f.m@gmail.com', String(E('CFG.gOwnerEmails')));
+  ok('Google Client ID فارغ افتراضياً', String(E('gClientId()')) === '');
+  /* زر قوقل قبل ضبط Client ID: رسالة واضحة */
+  E("document.querySelector('#lgGoogle').click()"); await sleep(150);
+  ok('زر قوقل بلا Client ID يعطي رسالة واضحة',
+     String(E("document.querySelector('#lgErr').textContent") || '').includes('غير مفعّل'));
+
+  /* ---------- 3) التحقق من رمز قوقل ---------- */
+  E("CFG.gClientId = 'test-client.apps.googleusercontent.com'; saveCfg();");
+  E('gTokenInfo = async () => ({ skipped:true })');   /* بلا شبكة للاختبار */
+  const vGood = await AE(`verifyGoogleIdToken(${JSON.stringify(jwt(goodClaims()))}, gClientId())`);
+  ok('رمز صالح: يمر ويطبع البريد بحروف صغيرة', vGood && vGood.ok === true && vGood.email === 'engr.ayman.f.m@gmail.com', JSON.stringify(vGood));
+  const cGood = goodClaims();
+  const vIss = await AE(`verifyGoogleIdToken(${JSON.stringify(jwt(Object.assign({}, cGood, { iss:'https://evil.example' })))}, gClientId())`);
+  ok('مصدر غير موثوق مرفوض', vIss && vIss.ok === false && String(vIss.msg).includes('مصدر'), JSON.stringify(vIss));
+  const vAud = await AE(`verifyGoogleIdToken(${JSON.stringify(jwt(Object.assign({}, cGood, { aud:'someone-else.apps.googleusercontent.com' })))}, gClientId())`);
+  ok('aud مختلف مرفوض', vAud && vAud.ok === false && String(vAud.msg).includes('aud'), JSON.stringify(vAud));
+  const vExp = await AE(`verifyGoogleIdToken(${JSON.stringify(jwt(Object.assign({}, cGood, { exp: nowS() - 120 })))}, gClientId())`);
+  ok('رمز منتهي مرفوض', vExp && vExp.ok === false && String(vExp.msg).includes('انتهت'), JSON.stringify(vExp));
+  const vVer = await AE(`verifyGoogleIdToken(${JSON.stringify(jwt(Object.assign({}, cGood, { email_verified:false })))}, gClientId())`);
+  ok('بريد غير موثّق مرفوض', vVer && vVer.ok === false && String(vVer.msg).includes('موثّق'), JSON.stringify(vVer));
+  ok('رمز غير مكتمل مرفوض', (await AE("verifyGoogleIdToken('abc','x')")).ok === false);
+
+  /* ---------- 4) توجيه الأدوار بعد قوقل ---------- */
+  E("SESS = null; saveSess(); showAuth();"); await sleep(120);
+  await AE(`googleEnter({ email:'engr.ayman.f.m@gmail.com', name:'Ayman' }, null)`); await sleep(200);
+  ok('بريد المالك يدخل بصلاحية المالك', E('SESS && SESS.role') === 'owner' && E('SESS.src') === 'google', String(E('SESS && SESS.role')));
+  ok('شاشة الدخول أُغلقت بعد الدخول', E("document.querySelector('#authScr').classList.contains('on')") === false);
+
+  const pid0 = E('people[0].id');
+  E(`people[0].email = 'member@family.test'; membersOf()[${JSON.stringify(pid0)}] = { role:'editor', treeId: curId }; saveS();`);
+  E("SESS = null; saveSess(); showAuth();"); await sleep(120);
+  await AE(`googleEnter({ email:'Member@Family.test', name:'عضو' }, null)`); await sleep(200);
+  ok('بريد فرد في الشجرة يدخل بصلاحيته', E('SESS && SESS.role') === 'editor' && E('SESS && SESS.pid') === pid0, String(E('SESS && SESS.role')) + ' / ' + String(E('SESS && SESS.pid')));
+
+  E("SESS = null; saveSess(); showAuth();"); await sleep(120);
+  await AE(`googleEnter({ email:'stranger@nowhere.test', name:'غريب' }, null)`); await sleep(200);
+  ok('بريد غير مطابق يظهر صندوق الخيارات', E("document.querySelector('#lgGBox').style.display") !== 'none');
+  ok('خيار «متابعة كمشاهد» ظاهر عند السماح', E("document.querySelector('#lgGView').style.display") !== 'none');
+  E('CFG.gAllowViewer = false; saveCfg();');
+  await AE(`googleEnter({ email:'stranger@nowhere.test', name:'غريب' }, null)`); await sleep(150);
+  ok('إيقاف السماح يخفي خيار المشاهد', E("document.querySelector('#lgGView').style.display") === 'none');
+  ok('رسالة البريد غير المطابق تشرح الخطوات', String(E("document.querySelector('#lgGMsg').textContent") || '').includes('كود') === true);
+  E('CFG.gAllowViewer = true; saveCfg();');
+
+  /* ---------- 5) إعدادات لوحة الأدمن ---------- */
+  E("SESS = { role:'owner', name:'The ∞ Engineer', pid:null, treeId:null, at:Date.now() }; saveSess(); hideAuth(); applyAuthChrome(); openAdmin('accounts');");
+  await sleep(250);
+  const gStatus = String(E("document.querySelector('#gStatus').textContent") || '');
+  ok('قسم ربط قوقل ظاهر للمالك', E("document.querySelector('#gCfgSec').style.display") !== 'none' && gStatus.includes('مفعّل'), gStatus);
+  ok('حقل Client ID يعرض المحفوظ', String(E("document.querySelector('#gClientId').value")) === E('gClientId()'));
+  ok('حقل بريد المالك يعرض البريد المعتمد', String(E("document.querySelector('#gMails').value")) === 'engr.ayman.f.m@gmail.com');
+  E("document.querySelector('#gMails').value = 'engr.ayman.f.m@gmail.com, second@family.test'; document.querySelector('#gSave').click()");
+  await sleep(200);
+  const savedCfg = JSON.parse(localStorage.getItem('ft:authcfg:v1') || '{}');
+  ok('حفظ الإعدادات يكتب البريدين في التخزين', String(savedCfg.gOwnerEmails || '').includes('second@family.test'), String(savedCfg.gOwnerEmails));
+  ok('التحقق يقبل البريد الثاني كمالك', E("ownerEmails().length") === 2);
+  E("document.querySelector('#gClientId').value = 'bad-id'; document.querySelector('#gSave').click()"); await sleep(120);
+  ok('Client ID غير صالح يُرفض', E('gClientId()') !== 'bad-id');
+  E("document.querySelector('#gMails').value = 'engr.ayman.f.m@gmail.com'; document.querySelector('#gClientId').value = 'test-client.apps.googleusercontent.com'; document.querySelector('#gSave').click()");
+  await sleep(200);
+
+  /* ---------- 6) الأشجار والأكواد في لوحة الأدمن ---------- */
+  E("openAdmin('trees')"); await sleep(250);
+  const rows = E("document.querySelectorAll('#treeCodeList .codeRow').length");
+  ok('كل أشجار المنصة ظاهرة في تبويب الأشجار', rows === E('trees.length'), String(rows) + ' / ' + String(E('trees.length')));
+  const listTxt = String(E("document.querySelector('#treeCodeList').textContent") || '');
+  ok('الكود ظاهر مع زر النسخ', listTxt.includes(E('trees[0].code')) && !!E("document.querySelector('#treeCodeList [data-copy]')"));
+  ok('اسم الشجرة وعدد الأفراد والتاريخ ظاهرين',
+     listTxt.includes(String(E('trees[0].name'))) && listTxt.includes('فرد') && /\d+\/\d+\/\d{4}/.test(listTxt));
+  ok('زر الفتح يظهر لشجرة غير المفتوحة أو زر الكود موجود', E("document.querySelectorAll('#treeCodeList [data-copy]').length") >= 1);
+  const newTab = E("!!document.querySelector('.adminTabs button[data-atab=\"trees\"]').offsetParent");
+  ok('تبويب الأشجار والأكواد ظاهر للمالك', newTab === true);
+
+  /* ---------- 7) دخول المالك بكود شجرة يفتحها ---------- */
+  await AE(`(async () => { const salt = randomSalt(); AUTH.owner = { name:'The ∞ Engineer', salt, hash: await hashPassword('own1234', salt), setAt: Date.now() }; saveAuth(); })()`);
+  const tB = await AE("(() => { const t = createTree('شجرة الاختبار الثانية'); touchSync(); return t; })()");
+  ok('الشجرة الجديدة لها كود فريد', tB && /^INF-[A-Z0-9]{4}$/.test(String(tB.code)), JSON.stringify(tB));
+  E("SESS = null; saveSess(); location.href = location.pathname;");   /* إعادة تحميل نظيفة */
+  await sleep(1400); await poll(() => W().document && W().document.readyState === 'complete'); hookErrors();
+  E('showAuth()'); await sleep(150);
+  E(`document.querySelector('#lgName').value = 'The ∞ Engineer';
+     document.querySelector('#lgPass').value = 'own1234';
+     document.querySelector('#lgCode').value = ${JSON.stringify(tB.code)};
+     document.querySelector('#lgGo').click();`);
+  const switched = await poll(() => { try{ return localStorage.getItem('ft:current') === tB.id ? 'y' : null; }catch(e){ return null; } }, 9000);
+  ok('الدخول بكود الشجرة يفتح تلك الشجرة', switched === 'y', String(switched));
+  await poll(() => W().document && W().document.readyState === 'complete'); await sleep(500);
+  ok('المالك دخل بالكود وبقي مالكاً', E('SESS && SESS.role') === 'owner', String(E('SESS && SESS.role')));
+
+  /* ---------- 8) عضو بكود شجرة غير شجرته ---------- */
+  await AE(`(async () => {
+    const id = trees[0].id;
+    const d = load(TREE_PREFIX + id, null);
+    d.settings = d.settings || {}; d.settings.members = d.settings.members || {};
+    const salt = randomSalt();
+    d.settings.members['p_a1'] = { role:'family', treeId: id, salt, password: await hashPassword('member1234', salt) };
+    localStorage.setItem(TREE_PREFIX + id, JSON.stringify(d));
+  })()`);
+  E("SESS = { role:'family', name:'محمد بن عبدالله', pid:'p_a1', treeId: trees[0].id }; saveSess(); hideAuth(); applyAuthChrome();");
+  E('showAuth()'); await sleep(150);
+  E(`document.querySelector('#lgName').value = 'محمد بن عبدالله';
+     document.querySelector('#lgPass').value = 'member1234';
+     document.querySelector('#lgCode').value = ${JSON.stringify(tB.code)};
+     document.querySelector('#lgGo').click();`);
+  await sleep(700);
+  const errT = String(E("document.querySelector('#lgErr').textContent") || '');
+  ok('عضو بكود شجرة أخرى يُمنع برسالة واضحة', errT.includes('مرتبط بشجرة'), errT.slice(0, 90));
+
+  /* ---------- 9) إنشاء شجرة من شاشة الدخول ---------- */
+  const before = E('trees.length');
+  E('showAuth()'); await sleep(150);
+  E("document.querySelector('#lgNew').click()"); await sleep(120);
+  ok('زر إنشاء شجرة يفتح خانة الاسم', E("document.querySelector('#lgNewBox').style.display") !== 'none');
+  E("document.querySelector('#lgNewName').value = 'شجرة من شاشة الدخول'; document.querySelector('#lgNewGo').click();");
+  await sleep(1500); await poll(() => W().document && W().document.readyState === 'complete'); hookErrors(); await sleep(600);
+  ok('عدد الأشجار زاد بعد الإنشاء', E('trees.length') === before + 1, String(E('trees.length')) + ' / ' + String(before));
+  const madeTree = E("trees.find(t => t.name === 'شجرة من شاشة الدخول') || null");
+  ok('الشجرة الجديدة كودها بصيغة INF-XXXX', madeTree && /^INF-[A-Z0-9]{4}$/.test(String(madeTree.code)), JSON.stringify(madeTree && madeTree.code));
+  ok('الشجرة الجديدة مفتوحة بعد الإنشاء', E('curId') === (madeTree && madeTree.id), String(E('curId')));
+  ok('من أنشأها صار أدمنها', E('SESS && SESS.role') === 'family' && E('SESS && SESS.treeId') === (madeTree && madeTree.id), String(E('SESS && SESS.role')));
+  ok('الشجرة ظهرت مع كودها في لوحة الأدمن',
+     (() => { E("SESS = { role:'owner', name:'The ∞ Engineer', pid:null, treeId:null, at:Date.now() }; saveSess(); applyAuthChrome(); openAdmin('trees');"); const txt = String(E("document.querySelector('#treeCodeList').textContent") || ''); return txt.includes(madeTree.code) && txt.includes('شجرة من شاشة الدخول'); })());
+  ok('عدد الأشجار في العنوان يطابق', String(E("document.querySelector('#treeCodeCount').textContent")) === String(E('trees.length')));
+
+  /* ---------- 10) تكرار الشجرة عبر المزامنة (payload) ---------- */
+  const pl = await AE('JSON.stringify(buildPayload().trees.map(t => ({ id:t.id, code:t.code })))');
+  ok('كل شجرة في حزمة المزامنة تحمل كودها', (() => { try{ const a = JSON.parse(pl); return a.length === E('trees.length') && a.every(x => /^INF-[A-Z0-9]{4}$/.test(String(x.code))); }catch(e){ return false; } })(), String(pl).slice(0, 120));
+
+  /* ---------- 11) صفر أخطاء JS ---------- */
+  const errs = E('(window.__errs || []).join(" ; ")');
+  ok('صفر أخطاء JavaScript', !errs || String(errs).length === 0, String(errs || ''));
+
+  const fails = R.filter(l => l.startsWith('FAIL')).length;
+  out.innerHTML += `\n\n${fails ? '❌ فشل ' + fails : '✅ كل الاختبارات ناجحة'} (${R.length} فحص)`;
+  document.title = fails ? ('FAIL ' + fails) : 'ALL PASS';
+  localStorage.clear();
+})();
+</script>
+</body>
+</html>
