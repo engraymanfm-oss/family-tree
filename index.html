@@ -713,9 +713,9 @@
   .node .collapseBadge{cursor:pointer}
   .node .collapseBadge .cbg{fill:rgba(3,12,24,.92); stroke:rgba(240,225,196,.42); stroke-width:1.2; transition:stroke .16s}
   .node .collapseBadge text{fill:#DED6C2; font-size:11.5px; font-weight:800; pointer-events:none; letter-spacing:.2px}
-  .node .collapseBadge.on .cbg{stroke:rgba(245,189,2,.85)}
-  .node .collapseBadge.on text{fill:#F5BD02}
-  .node .collapseBadge:hover .cbg{stroke:#F5BD02}
+  .node .collapseBadge.on .cbg{stroke:rgba(56,189,248,.9)}
+  .node .collapseBadge.on text{fill:#38BDF8}
+  .node .collapseBadge:hover .cbg{stroke:#F0E1C4}
   #canvas.light .node .collapseBadge .cbg{fill:rgba(255,255,255,.95); stroke:rgba(11,60,122,.32)}
   #canvas.light .node .collapseBadge text{fill:#0B3C7A}
   /* ② مسار القرابة: سماوي #38BDF8 — والذهبي يبقى حصرًا لقلوب الأزواج داخل الشجرة */
@@ -737,7 +737,7 @@
   #mmap.on{display:block}
   #mmap canvas{width:100%; height:100%; display:block}
   #canvas.light #mmap{background:rgba(255,255,255,.93); border-color:rgba(11,60,122,.22); box-shadow:0 8px 18px rgba(11,60,122,.14)}
-  @media (max-width:640px){ #mmap{width:120px; height:78px; inset-inline-start:8px; bottom:calc(112px + env(safe-area-inset-bottom))} }
+  @media (max-width:640px){ #mmap{width:120px; height:78px; inset-inline-start:8px; bottom:calc(132px + env(safe-area-inset-bottom))} }
 
   /* لوحة أدوات العرض (⋯) فوق الشريط العائم */
   .viewMenu{position:absolute; z-index:9; inset-inline-end:10px; bottom:62px; width:272px; display:none;
@@ -749,7 +749,7 @@
   .vmBtn{display:flex; align-items:center; gap:7px; padding:9px 9px; border-radius:11px; cursor:pointer; font-family:inherit;
     border:1px solid rgba(127,178,229,.2); background:rgba(11,60,122,.32); color:var(--cream); font-size:12px; text-align:start; min-height:40px}
   .vmBtn:hover{background:rgba(11,60,122,.55)}
-  .vmBtn[aria-pressed="true"]{border-color:rgba(245,189,2,.75); color:#F5BD02; background:rgba(245,189,2,.1)}
+  .vmBtn[aria-pressed="true"]{border-color:rgba(56,189,248,.7); color:#38BDF8; background:rgba(56,189,248,.1)}
   .vmBtn svg{flex:0 0 auto; opacity:.85}
   .vmRow{display:flex; align-items:center; gap:8px; margin-top:7px; padding-top:7px; border-top:1px solid rgba(127,178,229,.16)}
   .vmRow label{font-size:11.5px; color:var(--dim); white-space:nowrap}
@@ -2354,7 +2354,8 @@ function layout(expandAll){
       pos[id].py = PAD + pos[id].level * ROW;
     }
   });
-  if(horiz){ treeW = PAD * 2 + maxLvl * HROW + 60; treeH = PAD * 2 + maxX * HCELL + 60; }
+  /* بما فيها عرض/ارتفاع البطاقة الأخيرة — وإلا قُصّت بطاقة الجذر (أقصى اليمين) */
+  if(horiz){ treeW = PAD + maxLvl * HROW + NW + PAD; treeH = PAD + maxX * HCELL + NH + PAD; }
   else { treeW = PAD + maxX * CELL + PAD + 60; treeH = PAD * 2 + maxLvl * ROW + 60; }
 }
 
