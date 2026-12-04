@@ -1688,7 +1688,7 @@ function applySenderTag(){
 function renderGifts(){
   const box = $('#gPeople');
   box.innerHTML = people.filter(p => !p.spouseOf)
-    .map(p => `<span class="chip" data-id="${p.id}"${p.phone ? '' : ' title="بلا رقم جوال — يُفتح واتساب لاختيار المحادثة"'}>${displayName(p)}${p.phone ? '' : ' <em style="font-style:normal;opacity:.55;font-size:10px">بلا جوال</em>'}</span>`).join('');
+    .map(p => `<span class="chip" data-id="${p.id}"${p.phone ? '' : ' title="بلا رقم جوال — يُفتح واتساب لاختيار المحادثة"'}>${displayName(p)}</span>`).join('');
   box.querySelectorAll('.chip').forEach(c => c.onclick = () => c.classList.toggle('on'));
   if(!box.children.length) box.innerHTML = '<div class="empty">ما فيه أفراد في هذه الشجرة بعد.</div>';
   const sel = $('#gSender');
