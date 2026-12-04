@@ -693,6 +693,7 @@ function frameColor(p){ return p.dead ? FRAME.dead : (lineFromDaughter(p) ? FRAM
 const rootPerson = () => people.find(p => !p.parentId && !p.spouseOf) || people[0];
 let view = { s: window.innerWidth < 900 ? .72 : 1, tx: 0, ty: 0 };
 let selected = null;
+let editOpen = false;   // خانة التعديل مفتوحة في البطاقة الحالية
 
 function removePerson(id){
   const p = people.find(x => x.id === id); if(!p) return;
@@ -1023,6 +1024,7 @@ function syncEditFields(){
 function openPerson(id){
   const samePerson = selected === id;
   selected = id;
+  if(!samePerson) editOpen = false;   // بطاقة شخص آخر تبدأ وخانة التعديل مغلقة
   render();
   const p = byId(id); if(!p) return;
   /* كل الزوجات/الأزواج — تعدد الزوجات: spouseOf متعدد للشخص نفسه + الشريك داخل الشجرة */
@@ -1081,10 +1083,7 @@ function openPerson(id){
       const m = k.motherId ? byId(k.motherId) : null;
       const mn = m && m.id !== p.id ? displayName(m).split(' ')[0] : '';
       const note = mn ? 'من ' + mn : (k.birth ? String(k.birth) : '');
-      return `<div class="kidRow"><button class="kidOpen" data-open="${k.id}"><span>${displayName(k)}</span><em>${note}</em></button>${canEditPerson(p.id) ? `<span class="kidMove">
-        <button class="mvBtn" data-mv="${k.id}" data-dir="-1" title="قدّم في الترتيب" aria-label="قدّم ${displayName(k)}"${idx === 0 ? ' disabled' : ''}>↑</button>
-        <button class="mvBtn" data-mv="${k.id}" data-dir="1" title="أخّر في الترتيب" aria-label="أخّر ${displayName(k)}"${idx === kids.length - 1 ? ' disabled' : ''}>↓</button>
-      </span>` : ''}</div>`;
+      return `<div class="kidRow"><button class="kidOpen" data-open="${k.id}"><span>${displayName(k)}</span><em>${note}</em></button></div>`;
     }).join('')}</div>` : ''}
     ${momNode ? `<div class="kv"><span>الأم</span><span><button class="linkbtn" data-open="${momNode.id}">${displayName(momNode)} ›</button></span></div>` : (extMom ? `<div class="kv"><span>الأم (من خارج الشجرة)</span><span>${extMom}</span></div>` : '')}
     ${dadNode ? `<div class="kv"><span>الأب</span><span><button class="linkbtn" data-open="${dadNode.id}">${displayName(dadNode)} ›</button></span></div>` : ((p.externalFatherName || '').trim() ? `<div class="kv"><span>الأب (من خارج الشجرة)</span><span>${p.externalFatherName}</span></div>` : '')}
@@ -1148,6 +1147,16 @@ function openPerson(id){
       </div>
       <div class="field" id="epMotherField" style="margin-top:8px"><label>الأم (اختياري)</label><select id="epMother"><option value="">—</option>${motherPickHTML(!!par && par.gender !== 'f', p.motherId || '', p.id)}</select></div>
       <div class="field" id="epMotherNameField" style="margin-top:8px"><label>أو اكتب اسم الأم (اختياري)</label><input id="epMotherName" value="${p.externalMotherName || ''}" placeholder="اسم الأم إن لم تكن في القائمة — يُعرض في البطاقة فقط"></div>
+      ${kids.length ? `<div class="field" style="margin-top:12px"><label>ترتيب الأبناء — الأسهم تغيّره في البطاقة والخريطة</label>
+        <div class="kidsBox" id="epKidsOrder">${kids.map((k, idx) => {
+          const m = k.motherId ? byId(k.motherId) : null;
+          const mn = m && m.id !== p.id ? displayName(m).split(' ')[0] : '';
+          const note = mn ? 'من ' + mn : (k.birth ? String(k.birth) : '');
+          return `<div class="kidRow"><div class="kidOpen" style="cursor:default"><span>${displayName(k)}</span><em>${note}</em></div><span class="kidMove">
+            <button class="mvBtn" data-mv="${k.id}" data-dir="-1" title="قدّم في الترتيب" aria-label="قدّم ${displayName(k)}"${idx === 0 ? ' disabled' : ''}>↑</button>
+            <button class="mvBtn" data-mv="${k.id}" data-dir="1" title="أخّر في الترتيب" aria-label="أخّر ${displayName(k)}"${idx === kids.length - 1 ? ' disabled' : ''}>↓</button>
+          </span></div>`;
+        }).join('')}</div></div>` : ''}
       <label style="display:flex;gap:8px;align-items:center;margin-top:10px;font-size:13px;color:var(--cream)"><input type="checkbox" id="epDead" ${p.dead ? 'checked' : ''} style="width:17px;height:17px"> متوفى — يظهر بإطار أسود</label>
       <div class="acts"><button class="btn gold" id="epSave">حفظ</button></div>
     </div>
@@ -1178,9 +1187,15 @@ function openPerson(id){
   if(eb && ebox) eb.onclick = () => {
     const open = ebox.style.display === 'none';
     ebox.style.display = open ? 'block' : 'none';
+    editOpen = open;
     eb.textContent = open ? '✎ إخفاء التعديل' : '✎ تعديل';
     if(open) ebox.scrollIntoView({behavior:'smooth', block:'start'});
   };
+  /* تبقى خانة التعديل مفتوحة بعد إعادة الرسم (مثل تبديل ترتيب الأبناء بالأسهم) */
+  if(eb && ebox && editOpen){
+    ebox.style.display = 'block';
+    eb.textContent = '✎ إخفاء التعديل';
+  }
   panel.querySelectorAll('[data-open]').forEach(b => b.onclick = () => openPerson(b.dataset.open));
   /* أسهم ترتيب الأبناء: ↑/↓ بدون فتح بطاقة الابن */
   panel.querySelectorAll('[data-mv]').forEach(b => b.onclick = (e) => {
@@ -1233,7 +1248,7 @@ function openPerson(id){
       p.work = $('#epWork').value;
       p.phone = $('#epPhone').value.trim();
       p.email = $('#epMail').value.trim();
-      saveP(); addLog('تعديل بيانات', p.name); render(); openPerson(p.id); toast('حُفظت البيانات');
+      saveP(); addLog('تعديل بيانات', p.name); editOpen = false; render(); openPerson(p.id); toast('حُفظت البيانات');
     };
     const nf = $('#epNewFather');
     if(nf) nf.onclick = () => {
@@ -1273,6 +1288,7 @@ function openPerson(id){
 }
 
 function closePanel(){
+  editOpen = false;
   $('#panel').classList.remove('on');
   $('#panel').setAttribute('aria-hidden','true');
   $('#scrim').classList.remove('on');
