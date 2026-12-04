@@ -107,6 +107,7 @@ const goodClaims = () => ({ iss:'https://accounts.google.com', aud: W().gClientI
   W().location.href = W().location.pathname;
   await sleep(1500); await poll(() => W().document && W().document.readyState === 'complete'); hookErrors(); await sleep(500);
   ok('جلسة قوقل للعضو تبقى بعد إعادة التحميل', E('SESS && SESS.role') === 'editor' && E('SESS && SESS.src') === 'google', String(E('SESS && SESS.role')));
+  ok('تشخيص الجلسة', false, String(E("JSON.stringify({ href: location.href, ready: document.readyState, sess: localStorage.getItem('ft:session:v1'), cur: curId, ppl: people.length })")));
   E('gTokenInfo = async () => ({ skipped:true })');
 
   E("SESS = null; saveSess(); showAuth();"); await sleep(120);
