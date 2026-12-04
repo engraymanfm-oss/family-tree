@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>اختبار الشجرة الخاصة الرأسية</title>
+<style>
+  body{margin:0;background:#0b1018;color:#e8eef7;font-family:"STC Forward",Tahoma,system-ui,sans-serif;display:flex;gap:16px;justify-content:center;align-items:flex-start;padding:14px;flex-wrap:wrap}
+  iframe{border:1px solid #2a3c56;border-radius:12px;background:#000}
+  #report{width:420px;background:#0f1a2b;border:1px solid #24374f;border-radius:12px;padding:14px;font-size:12.5px;line-height:1.85}
+  #report h1{font-size:14px;margin:0 0 10px;color:#F0E1C4}
+  .ok{color:#6FE0C4}
+  .bad{color:#FF8A8A}
+  .muted{color:#8EA6C4}
+  #report button{margin-top:10px;padding:7px 12px;border-radius:999px;border:1px solid #3a5a86;background:#12233a;color:#F0E1C4;cursor:pointer;font:inherit;font-size:12px}
+</style>
+</head>
+<body>
+<iframe id="app" width="420" height="900"></iframe>
+<div id="report">
+  <h1>اختبار الشجرة الخاصة الرأسية</h1>
+  <div id="log">—</div>
+  <button id="again">إعادة الاختبار</button>
+</div>
+<script>
+const fr = document.getElementById('app');
+const log = document.getElementById('log');
+const wait = ms => new Promise(r => setTimeout(r, ms));
+const line = (txt, cls) => { const d = document.createElement('div'); d.className = cls || ''; d.textContent = txt; log.appendChild(d); };
+let fails = 0;
+const check = (cond, txt) => { if(!cond) fails++; line((cond ? '✅ ' : '❌ ') + txt, cond ? 'ok' : 'bad'); };
+
+/* بيانات اختبار: أبوين مسجّلين · زوجتان · أبناء من كل أم · ابن بلا أم مسجّلة · أحفاد وأبناء أحفاد */
+const PEOPLE = [
+  {id:'g1', name:'عبدالله بن محمد', gender:'m', birth:1938, parentId:null},
+  {id:'g1w', name:'منيرة بنت سالم', gender:'f', birth:1945, spouseOf:'g1'},
+  {id:'a1', name:'محمد بن عبدالله', gender:'m', birth:1964, parentId:'g1', motherId:'g1w'},
+  {id:'a1w1', name:'نورة بنت فهد', gender:'f', birth:1968, spouseOf:'a1'},
+  {id:'a1w2', name:'هيا بنت عمر', gender:'f', birth:1972, spouseOf:'a1'},
+  {id:'a2', name:'سالم بن عبدالله', gender:'m', birth:1968, parentId:'g1', motherId:'g1w'},
+  {id:'a3', name:'خديجة بنت عبدالله', gender:'f', birth:1971, parentId:'g1', motherId:'g1w'},
+  {id:'b1', name:'عبدالله بن محمد', gender:'m', birth:1990, parentId:'a1', motherId:'a1w1'},
+  {id:'b2', name:'سارة بنت محمد', gender:'f', birth:1993, parentId:'a1', motherId:'a1w1'},
+  {id:'b3', name:'فيصل بن محمد', gender:'m', birth:1996, parentId:'a1', motherId:'a1w2'},
+  {id:'b4', name:'ماجد بن محمد', gender:'m', birth:1998, parentId:'a1'},
+  {id:'b1w', name:'ريم بنت سعد', gender:'f', birth:1993, spouseOf:'b1'},
+  {id:'c1', name:'محمد بن عبدالله', gender:'m', birth:2016, parentId:'b1', motherId:'b1w'},
+  {id:'c2', name:'دانة بنت عبدالله', gender:'f', birth:2019, parentId:'b1', motherId:'b1w'},
+  {id:'c3', name:'عبدالعزيز بن عبدالله', gender:'m', birth:2022, parentId:'b1', motherId:'b1w'},
+  {id:'d1', name:'سعد بن محمد', gender:'m', birth:2038, parentId:'c1'}
+];
+
+function seed(){
+  const id = 'tTEST';
+  localStorage.setItem('ft:trees:v1', JSON.stringify([{id, name:'شجرة الاختبار', made: Date.now()}]));
+  localStorage.setItem('ft:current', id);
+  localStorage.setItem('ft:tree:' + id, JSON.stringify({ people: PEOPLE, events: [], log: [], settings: { hideFemale:false, role:'super', creatorId:null, canvasBg:'dark' } }));
+  sessionStorage.removeItem('ft_autoupd');
+}
+
+function tap(el, x, y){
+  const r = el.getBoundingClientRect();
+  const cx = (x == null ? r.left + r.width / 2 : x);
+  const cy = (y == null ? r.top + r.height / 2 : y);
+  const opts = { bubbles:true, cancelable:true, clientX:cx, clientY:cy, view:fr.contentWindow };
+  el.dispatchEvent(new PointerEvent('pointerdown', { ...opts, pointerId:1, pointerType:'touch', isPrimary:true }));
+  el.dispatchEvent(new PointerEvent('pointerup',   { ...opts, pointerId:1, pointerType:'touch', isPrimary:true }));
+  el.dispatchEvent(new MouseEvent('click', opts));
+}
+
+async function run(){
+  fails = 0; log.textContent = '';
+  seed();
+  fr.src = '../index.html?mini=' + Date.now();
+  await new Promise(r => fr.addEventListener('load', r, { once:true }));
+  await wait(1700);
+  const doc = fr.contentDocument, win = fr.contentWindow;
+  const mini = doc.getElementById('mini');
+  const bar = doc.getElementById('focusBar');
+  const nodes = [...doc.querySelectorAll('#tree .node[data-id]')];
+  if(!nodes.length){ line('ما فيه عقد في الشجرة', 'bad'); return; }
+
+  /* 1) ضغطة واحدة على «محمد» = الشجرة الخاصة */
+  const t = nodes.find(n => n.dataset.id === 'a1');
+  check(!!t, 'وجدت عقدة محمد');
+  tap(t);
+  await wait(900);
+  check(mini.classList.contains('on'), 'شريط الشجرة الخاصة ظهر (ضغطة واحدة)');
+  check(bar.classList.contains('on'), 'شريط التركيز العائم ظهر');
+  const txt = doc.getElementById('fbTxt').textContent;
+  line('الشريط: ' + txt, 'muted');
+  check(/^شجرة:/.test(txt.trim()) && /أفراد|فرد/.test(txt), 'نص الشريط «شجرة: [الاسم] (N أفراد)»');
+  const cards = [...doc.querySelectorAll('#miniTree g.node')];
+  check(cards.length === 15, 'عدد بطاقات الشجرة الخاصة = 15 (' + cards.length + ')');
+  const ids = cards.map(c => c.dataset.id);
+  check(ids.includes('g1') && ids.includes('g1w'), 'الأب والأم في الأعلى');
+  check(ids.includes('a1w1') && ids.includes('a1w2'), 'الزوجتان ظاهرتان');
+  check(ids.includes('a2') && ids.includes('a3'), 'الإخوة ظاهرون');
+  check(ids.includes('d1'), 'ابن الحفيد (الذرية) ظاهر');
+  check(!ids.includes('b1w'), 'لا يدخل أزواج الأبناء في شجرة الأب');
+  check(doc.querySelectorAll('#miniTree .mRing').length === 1, 'حلقة ذهبية واحدة للشخص المختار');
+  check(doc.querySelectorAll('#miniTree path.spouseLink').length === 2, 'وصلان ذهبيان للزوجتين');
+  check(doc.querySelectorAll('#miniTree text.heartGlyph').length >= 3, 'قلوب الزواج ظاهرة');
+  const levels = {};
+  cards.forEach(c => {
+    const tr = c.getAttribute('transform');
+    const y = parseFloat(tr.replace(/.*translate\(([-\d.]+) ([-\d.]+)\).*/, '$2'));
+    levels[c.dataset.id] = Math.round(y);
+  });
+  check(levels['g1'] < levels['a1'], 'الأبوان فوق الشخص');
+  check(levels['a1'] < levels['b1'], 'الأبناء تحت الشخص');
+  check(levels['b1'] < levels['c1'], 'الأحفاد تحت الأبناء');
+  check(Math.abs(levels['a1'] - levels['a1w1']) < 2, 'الزوجة في صف الشخص نفسه');
+  const mx = doc.getElementById('miniTree .mroot').getAttribute('transform');
+  line('كاميرا الشجرة الخاصة: ' + mx, 'muted');
+
+  /* 2) ضغطة واحدة على الابن داخل الشجرة الخاصة = شجرته هو */
+  const son = doc.querySelector('#miniTree g.node[data-id="b1"]');
+  tap(son);
+  await wait(700);
+  const txt2 = doc.getElementById('fbTxt').textContent;
+  check(/عبدالله/.test(txt2) && txt2 !== txt, 'الضغط على الابن نقل لشجرته: ' + txt2);
+  const cards2 = [...doc.querySelectorAll('#miniTree g.node')].map(c => c.dataset.id);
+  check(cards2.includes('c1') && cards2.includes('b1w'), 'شجرة الابن فيها زوجته وأبناؤه');
+  check(!cards2.includes('a2'), 'شجرة الابن لا تعرض أعمامه');
+
+  /* 3) ضغطتان على بطاقة = البطاقة · نعود لمحمد أولاً */
+  tap(doc.querySelector('#miniTree g.node[data-id="a1"]'));
+  await wait(500);
+  const back = doc.querySelector('#miniTree g.node[data-id="b2"]');
+  tap(back); await wait(160);
+  tap(back); await wait(600);
+  check(doc.getElementById('panel').classList.contains('on'), 'ضغطتان داخل الشجرة الخاصة تفتح البطاقة');
+  const panelName = (doc.querySelector('#panel h2') || {}).textContent || '';
+  check(/سارة/.test(panelName), 'البطاقة المفتوحة هي المطلوبة: ' + panelName);
+  doc.getElementById('closeP').click();
+  await wait(420);
+
+  /* 4) زر «العودة للشجرة الكاملة» */
+  const ghost = doc.getElementById('fbClear');
+  line('نص زر العودة: ' + ghost.textContent.trim(), 'muted');
+  ghost.click();
+  await wait(700);
+  check(!mini.classList.contains('on'), 'زر العودة أغلق الشجرة الخاصة');
+  check(!bar.classList.contains('on'), 'شريط التركيز اختفى');
+
+  /* 5) ضغطة على مساحة فارغة داخل الشجرة الخاصة ترجع للكاملة */
+  tap(doc.querySelector('#tree .node[data-id="a1"]'));
+  await wait(800);
+  check(mini.classList.contains('on'), 'عودة الشجرة الخاصة (فتح ثانٍ)');
+  const box = mini.getBoundingClientRect();
+  const blank = { bubbles:true, cancelable:true, clientX: box.left + 12, clientY: box.bottom - 12, view:win };
+  mini.dispatchEvent(new PointerEvent('pointerdown', { ...blank, pointerId:9, pointerType:'touch', isPrimary:true }));
+  mini.dispatchEvent(new PointerEvent('pointerup', { ...blank, pointerId:9, pointerType:'touch', isPrimary:true }));
+  mini.dispatchEvent(new MouseEvent('click', blank));
+  await wait(800);
+  check(!mini.classList.contains('on'), 'الضغط على مساحة فارغة يرجع للشجرة الكاملة');
+
+  /* 6) زر «ملاءمة» يرجع للكاملة */
+  tap(doc.querySelector('#tree .node[data-id="a1"]'));
+  await wait(800);
+  doc.getElementById('fit').click();
+  await wait(700);
+  check(!mini.classList.contains('on'), '«ملاءمة» ترجع للشجرة الكاملة');
+
+  /* 7) شخص بلا أبوين مسجّلين */
+  tap(doc.querySelector('#tree .node[data-id="g1"]'));
+  await wait(800);
+  check(doc.getElementById('mini').classList.contains('on'), 'شجرة الجد تُفتح');
+  check(doc.querySelectorAll('#miniTree .mRing').length === 1, 'حلقة ذهبية للجد');
+  const gcards = [...doc.querySelectorAll('#miniTree g.node')].map(c => c.dataset.id);
+  check(gcards.includes('g1w') && gcards.includes('a1'), 'شجرة الجد فيها زوجته وأبناؤه');
+  doc.getElementById('fbClear').click();
+  await wait(500);
+
+  line(fails ? ('انتهى: ' + fails + ' فشل') : 'انتهى: كل الفحوص نجحت', fails ? 'bad' : 'ok');
+  window.__done = fails;
+}
+document.getElementById('again').onclick = run;
+run();
+</script>
+</body>
+</html>

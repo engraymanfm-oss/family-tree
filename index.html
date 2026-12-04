@@ -177,6 +177,28 @@
     .fbTxt{font-size:11.5px}
   }
 
+  /* ---------- الشجرة الخاصة الرأسية للفرد (Mini Family View) ---------- */
+  #mini{
+    position:absolute; inset:0; z-index:4; display:none; opacity:0;
+    transition:opacity .24s ease; touch-action:none; overflow:hidden;
+    background:radial-gradient(700px 360px at 50% 0%, rgba(11,60,122,.32), transparent 72%), #050b14;
+    -webkit-user-select:none; user-select:none; -webkit-touch-callout:none;
+  }
+  #mini.on{display:block}
+  #mini.show{opacity:1}
+  #canvas.light #mini{background:radial-gradient(700px 360px at 50% 0%, rgba(11,60,122,.07), transparent 72%), #FFFFFF}
+  #miniTree{width:100%; height:100%; display:block; cursor:grab}
+  #miniTree.drag{cursor:grabbing}
+  #mini .node{cursor:pointer}
+  #mini .mRing{ animation:heartGlow 3s ease-in-out infinite }
+  @keyframes mRingSpin{ to{ transform:rotate(360deg) } }
+  #mini .mRingSpin{ transform-box:fill-box; transform-origin:center; animation:mRingSpin 11s linear infinite }
+  @media (prefers-reduced-motion: reduce){ #mini .mRing, #mini .mRingSpin{ animation:none } }
+  .fbTag{color:var(--dim)}
+  #canvas.light .fbTag{color:#6B6350}
+  .fbS{display:none}
+  @media (max-width:640px){ .fbL{display:none} .fbS{display:inline} }
+
   .card{background:linear-gradient(180deg, rgba(8,59,113,.42), rgba(0,34,75,.28)); border:1px solid var(--line); border-radius:16px; padding:14px; margin-bottom:12px}
   .card h3{margin:0 0 10px; font-size:15px; color:var(--gold); font-weight:600}
   .row{display:flex; gap:8px; flex-wrap:wrap}
@@ -310,6 +332,7 @@
       <button class="btn gold" id="addTop">+ إضافة فرد</button>
     </div>
     <div id="canvas"><svg id="tree"></svg>
+      <div id="mini" aria-hidden="true"><svg id="miniTree"></svg></div>
       <div id="focusBar" class="focusBar" role="status" aria-live="polite">
         <span class="fbDot" aria-hidden="true"></span>
         <span class="fbTxt" id="fbTxt"></span>
@@ -714,7 +737,7 @@ function heartsOf(p){
 const SIL_M = '<path d="M16 9.4a4.3 4.3 0 1 1 0 8.6 4.3 4.3 0 0 1 0-8.6Z" fill="#7C8DA6"/><path d="M6.6 27.4c1.3-4.7 5-7.2 9.4-7.2s8.1 2.5 9.4 7.2Z" fill="#7C8DA6"/>';
 const SIL_F = '<path d="M16 8.6c3.4 0 5.9 2.6 5.9 6.1 0 2.2-.7 4.2-1.7 5.9h-8.4c-1-1.7-1.7-3.7-1.7-5.9 0-3.5 2.5-6.1 5.9-6.1Z" fill="#C7AE86"/><path d="M16 8.6c-4.9 0-8.2 3.4-8.2 8.2 0 3.6 1.3 6.6 2.4 8.7h11.6c1.1-2.1 2.4-5.1 2.4-8.7 0-4.8-3.3-8.2-8.2-8.2Z" fill="none" stroke="#C7AE86" stroke-width="1.6" opacity=".85"/><path d="M7.4 27.4c1.5-4.4 4.7-6.9 8.6-6.9s7.1 2.5 8.6 6.9Z" fill="#C7AE86"/>';
 
-function avatarNode(p, color){
+function avatarNode(p, color, clipId){
   const R = 32, cx = NW/2, cy = R + 8;
   const P = pal();
   const female = p.gender === 'f';
@@ -724,7 +747,7 @@ function avatarNode(p, color){
   const isFounder = settings.creatorId === p.id;
   if(showPhoto){
     const cg = document.createElementNS('http://www.w3.org/2000/svg','g');
-    cg.setAttribute('clip-path','url(#avclip)');
+    cg.setAttribute('clip-path','url(#' + (clipId || 'avclip') + ')');
     const img = document.createElementNS('http://www.w3.org/2000/svg','image');
     img.setAttribute('x', -R); img.setAttribute('y', -R);
     img.setAttribute('width', 2*R); img.setAttribute('height', 2*R);
@@ -962,16 +985,16 @@ function render(){
       const hit = doubleTapHit(p.id, e.clientX, e.clientY);
       if(hit){ openPerson(hit); return; }        // ضغطتان = البطاقة مباشرة
       lastTap = { id: p.id, t: performance.now(), x: e.clientX, y: e.clientY };
-      focusBranch(p.id);                          // ضغطة واحدة = تركيز وزووم على الفرع
+      openMini(p.id);                            // ضغطة واحدة = الشجرة الخاصة الرأسية
     });
     node.addEventListener('keydown', e => {
       if(e.key !== 'Enter') return;
       e.preventDefault(); e.stopPropagation();
-      if(focusId === p.id) openPerson(p.id); else focusBranch(p.id);
+      if(miniId === p.id) openPerson(p.id); else openMini(p.id);
     });
     node.setAttribute('tabindex', '0');
     node.setAttribute('role', 'button');
-    node.setAttribute('aria-label', displayName(p) + ' — اضغط للتركيز على فرعه');
+    node.setAttribute('aria-label', displayName(p) + ' — اضغط لعرض شجرته الخاصة');
     g.appendChild(node);
   });
 
@@ -990,6 +1013,7 @@ function render(){
   lg.appendChild(so);
   if(focusId && !byId(focusId)) focusId = null;
   applyFocus();
+  if(miniId) renderMini();
   syncFocusBar();
   applyView();
 }
@@ -1175,13 +1199,30 @@ function applyFocus(){
 }
 
 function syncFocusBar(){
-  const bar = $('#focusBar'), txt = $('#fbTxt');
+  const bar = $('#focusBar'), txt = $('#fbTxt'), ghost = $('#fbClear');
   if(!bar || !txt) return;
-  bar.classList.toggle('on', !!focusId);
-  if(!focusId) return;
+  const on = !!miniId || !!focusId;
+  bar.classList.toggle('on', on);
+  if(ghost){
+    ghost.innerHTML = miniId
+      ? '<span class="fbL">العودة للشجرة الكاملة</span><span class="fbS">← الشجرة الكاملة</span>'
+      : '<span>إظهار الكل</span>';
+  }
+  if(!on) return;
+  txt.textContent = '';
+  if(miniId){
+    const mp = byId(miniId);
+    if(!mp) return;
+    const tag = document.createElement('span'); tag.className = 'fbTag'; tag.textContent = 'شجرة: ';
+    txt.appendChild(tag);
+    const mb = document.createElement('b'); mb.textContent = displayName(mp);
+    txt.appendChild(mb);
+    const mem = document.createElement('em'); mem.textContent = ' (' + arCount(miniCount) + ')';
+    txt.appendChild(mem);
+    return;
+  }
   const p = byId(focusId);
   if(!p) return;
-  txt.textContent = '';
   txt.appendChild(document.createTextNode('تركيز: '));
   const fam = document.createElement('span'); fam.className = 'fbFam'; fam.textContent = 'عائلة ';
   txt.appendChild(fam);
@@ -1191,8 +1232,16 @@ function syncFocusBar(){
   txt.appendChild(em);
 }
 
-$('#fbCard').onclick = e => { e.stopPropagation(); if(focusId) openPerson(focusId); };
-$('#fbClear').onclick = e => { e.stopPropagation(); userZoomed = true; clearFocus(); fit(true); };
+$('#fbCard').onclick = e => {
+  e.stopPropagation();
+  const id = miniId || focusId;
+  if(id) openPerson(id);
+};
+$('#fbClear').onclick = e => {
+  e.stopPropagation();
+  if(miniId){ closeMini(); return; }
+  userZoomed = true; clearFocus(); fit(true);
+};
 
 
 /* خيارات «الأم» عند إضافة ابن/بنت: زوجات الشخص أولاً في مجموعة خاصة، ثم كل الإناث
@@ -1285,6 +1334,468 @@ function syncEditFields(){
   const emn = $('#epMotherName'); if(emn) emn.disabled = motherKnown;
   const efd = $('#epExtFather'); if(efd) efd.disabled = fatherKnown;
 }
+
+/* ---------- الشجرة الخاصة الرأسية للفرد (Mini Family View) ----------
+   ضغطة واحدة على أي شخص في الخريطة تفتح شجرته الخاصة وحدها مرتّبة رأسياً:
+   الأبوان أعلى · الشخص (بحلقة ذهبية) وزوجاته وإخوته في الوسط · أبناؤه وأحفاده وذريته أسفل،
+   بلا أعمام ولا أخوال ولا أبناء عم. */
+const MCELL = 178, MROW = 198, MPAD = 78, MPY = 62, MCK = .88;
+const CW = Math.round(NW * MCK), CH = Math.round(NH * MCK);
+let miniId = null, miniCount = 0, mPos = {}, mExtra = [], mMeta = null;
+let mW = 0, mH = 0, mview = { s: 1, tx: 0, ty: 0 }, mAnim = null;
+const miniKidsOf = id => people.filter(k => !k.spouseOf && k.id !== id && (k.parentId === id || k.motherId === id)).sort(byOrder);
+
+/* بناء تخطيط الشجرة الخاصة — يعيد بيانات الوصلات ويضع البطاقات في mPos */
+function buildMini(){
+  const F = byId(miniId);
+  mPos = {}; mExtra = []; mMeta = null; mW = 0; mH = 0;
+  if(!F) return null;
+  const X = {}, L = {}, REL = {};
+  let slot = 0, right = -Infinity;
+
+  /* توزيع الذرية: الأوراق تأخذ أعمدة متتالية، والأب يتمركز فوق أبنائه */
+  const placeSub = (pid, level, acc) => {
+    const kids = miniKidsOf(pid);
+    if(!kids.length){
+      const sx = slot++; X[pid] = sx; L[pid] = level; acc.push(pid);
+      return { x0: sx, x1: sx, ax: sx };
+    }
+    const spans = kids.map(k => placeSub(k.id, level + 1, acc));
+    const ax = (spans[0].ax + spans[spans.length - 1].ax) / 2;
+    X[pid] = ax; L[pid] = level; acc.push(pid);
+    return { x0: Math.min(...spans.map(s => s.x0)), x1: Math.max(...spans.map(s => s.x1)), ax };
+  };
+
+  /* مجموعات الأبناء: مجموعة الشخص نفسه (بلا أم مسجّلة) ثم كل زوجة/أم بأبنائها */
+  const spouses = spousesOf(miniId).filter(s => s.id !== miniId);
+  const kids = miniKidsOf(miniId);
+  const groups = [], gmap = new Map();
+  const addGroup = (key, wife) => {
+    if(gmap.has(key)) return gmap.get(key);
+    const g = { key, wife: wife || null, kids: [] };
+    gmap.set(key, g); groups.push(g); return g;
+  };
+  addGroup('', null);
+  spouses.forEach(w => addGroup(w.id, w));
+  kids.forEach(k => {
+    const m = k.motherId ? byId(k.motherId) : null;
+    const key = (m && m.id !== miniId) ? m.id : '';
+    (gmap.get(key) || addGroup(key, m)).kids.push(k);
+  });
+
+  let firstCardX = null, lastCardX = null;
+  groups.forEach(g => {
+    slot = Math.max(slot, right + 1, lastCardX === null ? 0 : lastCardX + 1);
+    const who = g.wife ? g.wife.id : miniId;
+    if(g.kids.length){
+      const acc = [];
+      const spans = g.kids.map(k => placeSub(k.id, 2, acc));
+      const x0 = Math.min(...spans.map(s => s.x0));
+      const x1 = Math.max(...spans.map(s => s.x1));
+      const center = (spans[0].ax + spans[spans.length - 1].ax) / 2;
+      const minX = lastCardX === null ? center : Math.max(center, lastCardX + 1.05);
+      const dx = minX - center;
+      if(dx) acc.forEach(i => { X[i] += dx; });
+      X[who] = minX; L[who] = 1;
+      g.cx = minX; g.x0 = x0 + dx; g.x1 = x1 + dx;
+      right = Math.max(g.x1, minX + .45);
+    } else {
+      const c = lastCardX === null ? slot : lastCardX + 1.05;
+      X[who] = c; L[who] = 1;
+      g.cx = c; g.x0 = c; g.x1 = c;
+      right = Math.max(right, c + .45);
+      slot = Math.max(slot, c + 1);
+    }
+    lastCardX = X[who];
+    if(g !== groups[0] && firstCardX === null) firstCardX = X[who];
+  });
+  /* الشخص نفسه: إن لم يكن أبناؤه في مجموعته يجلس ملاصقاً لأول زوجة */
+  if(!groups[0].kids.length && firstCardX !== null) X[miniId] = firstCardX - 1.05;
+
+  /* الإخوة والأخوات على طرف واحد — بلا أعمام ولا أخوال ولا أبناء عم */
+  const sibs = siblingsOf(F).filter(s => s.id !== miniId && !s.spouseOf).sort(byOrder);
+  sibs.forEach((s, i) => { X[s.id] = X[miniId] - 1.05 - (sibs.length - 1 - i); L[s.id] = 1; });
+
+  /* الأبوان: داخل الشجرة، أو بالاسم من خارجها */
+  const dadId = dadIdOf(F), momId = momIdOf(F);
+  const dad = dadId && dadId !== miniId ? byId(dadId) : null;
+  const mom = momId && momId !== miniId && (!dad || momId !== dad.id) ? byId(momId) : null;
+  /* أم غير مسجّلة: تُعرض زوجة الأب المسجّلة في الشجرة بتسميتها الصحيحة */
+  const stepMom = (!mom && dad) ? (spousesOf(dad.id).filter(s => s.gender === 'f' && s.id !== miniId)[0] || null) : null;
+  const momCard = mom || stepMom;
+  const extDad = (!dad && (F.externalFatherName || '').trim()) || '';
+  const extMom = (!momCard && (F.externalMotherName || '').trim()) || '';
+  const pKids = [miniId].concat(sibs.map(s => s.id));
+  const pc = (Math.min(...pKids.map(i => X[i])) + Math.max(...pKids.map(i => X[i]))) / 2;
+  const hasP = !!(dad || momCard || extDad || extMom);
+  const bothP = !!(dad || extDad) && !!(momCard || extMom);
+  const dadX = bothP ? pc - .55 : pc, momX = bothP ? pc + .55 : pc;
+  if(dad){ X[dad.id] = dadX; L[dad.id] = 0; REL[dad.id] = 'الأب'; }
+  if(momCard){ X[momCard.id] = momX; L[momCard.id] = 0; REL[momCard.id] = mom ? 'الأم' : 'زوجة الأب'; }
+  if(!hasP) Object.keys(L).forEach(k => { L[k] -= 1; });
+
+  /* علاقة كل بطاقة — أوضح من الاسم وحده */
+  const rowLvl = hasP ? 1 : 0;
+  sibs.forEach(s => { REL[s.id] = s.gender === 'f' ? 'أخت' : 'أخ'; });
+  spouses.forEach(s => { REL[s.id] = s.gender === 'f' ? 'الزوجة' : 'الزوج'; });
+  kids.forEach(k => { REL[k.id] = k.gender === 'f' ? 'ابنة' : 'ابن'; });
+  Object.keys(X).forEach(id => {
+    if(REL[id]) return;
+    const lv = L[id] - rowLvl;
+    if(lv <= 0) return;
+    const p = byId(id), f = p && p.gender === 'f';
+    REL[id] = lv === 1 ? (f ? 'ابنة' : 'ابن') : lv === 2 ? (f ? 'حفيدة' : 'حفيد') : 'من الذرية';
+  });
+
+  /* الإحداثيات على الشاشة — بانعكاس أفقي ليقرأ الترتيب من اليمين لليسار */
+  const allX = Object.keys(X).map(k => X[k]);
+  const minX = Math.min(...allX), maxX = Math.max(...allX);
+  const cxOf = x => MPAD + (maxX - x) * MCELL + CW / 2;
+  Object.keys(X).forEach(id => {
+    mPos[id] = { px: MPAD + (maxX - X[id]) * MCELL, py: MPY + L[id] * MROW, lvl: L[id] };
+  });
+  const maxL = Math.max(0, ...Object.keys(L).map(k => L[k]));
+  if(extDad) mExtra.push({ name: extDad, label: 'الأب — من خارج الشجرة', px: MPAD + (maxX - dadX) * MCELL, py: MPY });
+  if(extMom) mExtra.push({ name: extMom, label: 'الأم — من خارج الشجرة', px: MPAD + (maxX - momX) * MCELL, py: MPY });
+  mW = (maxX - minX) * MCELL + CW + MPAD * 2;
+  mH = MPY + maxL * MROW + CH + 46;
+  miniCount = Object.keys(X).length;
+  mMeta = { F, groups, sibs, dad, mom, momCard, extDad, extMom, bothP, rowLvl, hasP, REL, maxL, X, L,
+    dadCx: (dad || extDad) ? cxOf(dadX) : null, momCx: (momCard || extMom) ? cxOf(momX) : null };
+  return mMeta;
+}
+
+/* رسم الشجرة الخاصة */
+function renderMini(){
+  const svg = $('#miniTree');
+  if(!svg) return;
+  if(!miniId || !byId(miniId)){ if(miniId) closeMini({ instant: true }); return; }
+  const M = buildMini();
+  if(!M) return;
+  const NS = 'http://www.w3.org/2000/svg', P = pal(), GEN = P.gen;
+  const gc = lvl => GEN[Math.min(Math.max(lvl, 0), GEN.length - 1)];
+  svg.innerHTML = '';
+  const defs = document.createElementNS(NS, 'defs');
+  defs.innerHTML = `<filter id="mGlow" x="-60%" y="-60%" width="220%" height="220%">
+      <feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+    <filter id="mGold" x="-40%" y="-140%" width="180%" height="380%">
+      <feGaussianBlur stdDeviation="2.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+    <filter id="mHeart" x="-200%" y="-200%" width="500%" height="500%">
+      <feGaussianBlur stdDeviation="1.6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+    <clipPath id="mclip"><circle cx="0" cy="0" r="30"/></clipPath>`;
+  svg.appendChild(defs);
+  const g = document.createElementNS(NS, 'g');
+  g.setAttribute('class', 'mroot');
+  svg.appendChild(g);
+
+  const el = (tag, at, txt) => {
+    const n = document.createElementNS(NS, tag);
+    for(const k in at) n.setAttribute(k, at[k]);
+    if(txt != null) n.textContent = txt;
+    return n;
+  };
+  const line = (x1, y1, x2, y2, color) => g.appendChild(el('path', {
+    d: `M${x1} ${y1} L${x2} ${y2}`, fill: 'none', stroke: color, 'stroke-width': 1.6,
+    'stroke-linecap': 'round', opacity: .8, class: 'medge' }));
+  const fQ = mPos[miniId];
+
+  /* وصل الأب والأم: خط ذهبي وقلب إن كانا زوجين داخل الشجرة */
+  if(M.dadCx != null && M.momCx != null){
+    const married = (M.dad && M.mom) ? marriedPair(M.dad, M.mom) : false;
+    const y = MPY + CH / 2;
+    const xa = Math.min(M.dadCx, M.momCx) + CW / 2 - 1;
+    const xb = Math.max(M.dadCx, M.momCx) - CW / 2 + 1;
+    const at = { d: `M${xa} ${y} L${xb} ${y}`, fill: 'none',
+      stroke: married ? '#F5BD02' : P.sub, 'stroke-width': married ? 1.9 : 1.3,
+      'stroke-dasharray': married ? '5 4' : '3 4', opacity: married ? .95 : .6 };
+    if(married) at.filter = 'url(#mGold)';
+    g.appendChild(el('path', at));
+    if(married) g.appendChild(el('text', { x: (xa + xb) / 2, y: y + 5.5, 'text-anchor': 'middle',
+      'font-size': '15', fill: '#F5BD02', filter: 'url(#mHeart)', class: 'heartGlyph' }, '♥'));
+  }
+
+  /* وصل الأبوين بأبنائهما (الإخوة + الشخص) */
+  if(M.sibs.length || M.hasP){
+    const ry = MPY + M.rowLvl * MROW - 44;
+    const kidsX = [fQ.px + CW / 2].concat(M.sibs.map(s => mPos[s.id].px + CW / 2));
+    const x0 = Math.min(...kidsX), x1 = Math.max(...kidsX);
+    let srcX = fQ.px + CW / 2;
+    const cxs = [];
+    if(M.dadCx != null) cxs.push(M.dadCx);
+    if(M.momCx != null) cxs.push(M.momCx);
+    if(cxs.length){
+      srcX = cxs.reduce((a, b) => a + b, 0) / cxs.length;
+      line(srcX, MPY + CH, srcX, ry, gc(0));
+    }
+    line(Math.min(srcX, x0), ry - 0, Math.max(srcX, x1), ry, gc(0));
+    kidsX.forEach(x => line(x, ry, x, fQ.py, gc(0)));
+  }
+
+  /* وصل الزوجين: خط ذهبي متوهج + قلب ملكي */
+  M.groups.forEach(gr => {
+    if(!gr.wife) return;
+    const wQ = mPos[gr.wife.id];
+    if(!wQ) return;
+    const ax = fQ.px + CW / 2, bx = wQ.px + CW / 2;
+    const dir = (bx < ax) ? -1 : 1;
+    const sx = ax + dir * CW * .27, ex = bx - dir * CW * .27;
+    const ay = fQ.py + 2, by = wQ.py + 2, my = Math.min(ay, by) - 42;
+    const d = `M${sx} ${ay} Q${(sx + ex) / 2} ${my} ${ex} ${by}`;
+    g.appendChild(el('path', { d, fill: 'none', stroke: '#F5BD02', 'stroke-width': 1.9,
+      'stroke-dasharray': '6 5', opacity: .95, filter: 'url(#mGold)', class: 'spouseLink' }));
+    const hx = (sx + ex) / 2, hy = 0.25 * ay + 0.5 * my + 0.25 * by + 5;
+    g.appendChild(el('text', { x: hx, y: hy, 'text-anchor': 'middle', 'font-size': '17',
+      fill: '#F5BD02', filter: 'url(#mHeart)', class: 'heartGlyph' }, '♥'));
+  });
+
+  /* أبناء كل أم من وصلتها/تحتها، ثم ذرية الأبناء */
+  M.groups.forEach(gr => {
+    const whoId = gr.wife ? gr.wife.id : miniId;
+    const q = mPos[whoId];
+    if(!q || !gr.kids.length) return;
+    const aud = gr.kids.filter(k => mPos[k.id]);
+    if(!aud.length) return;
+    const lvl = mPos[aud[0].id].lvl;
+    const ry = MPY + lvl * MROW - 44;
+    const kx = aud.map(k => mPos[k.id].px + CW / 2);
+    const srcX = q.px + CW / 2;
+    line(srcX, q.py + CH, srcX, ry, gc(lvl - 1));
+    line(Math.min(srcX, ...kx), ry, Math.max(srcX, ...kx), ry, gc(lvl));
+    aud.forEach(k => line(mPos[k.id].px + CW / 2, ry, mPos[k.id].px + CW / 2, mPos[k.id].py, gc(lvl)));
+    if(gr.wife) g.appendChild(el('text', { x: srcX, y: ry + 5, 'text-anchor': 'middle', 'font-size': '12',
+      fill: HEART_MOM, filter: 'url(#mHeart)', class: 'heartGlyph' }, '♥'));
+  });
+  Object.keys(mPos).forEach(id => {
+    const q = mPos[id];
+    if(q.lvl <= M.rowLvl) return;
+    const ch = miniKidsOf(id).filter(k => mPos[k.id]);
+    if(!ch.length) return;
+    const lvl = mPos[ch[0].id].lvl;
+    const ry = MPY + lvl * MROW - 44;
+    const kx = ch.map(k => mPos[k.id].px + CW / 2);
+    const srcX = q.px + CW / 2;
+    line(srcX, q.py + CH, srcX, ry, gc(lvl - 1));
+    line(Math.min(srcX, ...kx), ry, Math.max(srcX, ...kx), ry, gc(lvl));
+    ch.forEach(k => line(mPos[k.id].px + CW / 2, ry, mPos[k.id].px + CW / 2, mPos[k.id].py, gc(lvl)));
+  });
+
+  /* الأبوان المسجّلان بالاسم من خارج الشجرة */
+  mExtra.forEach(x => {
+    const node = document.createElementNS(NS, 'g');
+    node.setAttribute('transform', `translate(${x.px} ${x.py})`);
+    node.appendChild(el('rect', { width: CW, height: CH, rx: 13, fill: 'rgba(240,225,196,.05)',
+      stroke: 'rgba(240,225,196,.45)', 'stroke-width': 1.4, 'stroke-dasharray': '7 6' }));
+    const nm = el('text', { x: CW / 2, y: CH / 2 - 4, 'text-anchor': 'middle', fill: '#F0E1C4',
+      'font-size': '16', 'font-weight': '700' });
+    nm.textContent = x.name.length > 18 ? x.name.slice(0, 17) + '…' : x.name;
+    node.appendChild(nm);
+    node.appendChild(el('text', { x: CW / 2, y: CH / 2 + 16, 'text-anchor': 'middle',
+      fill: P.sub, 'font-size': '11' }, x.label));
+    g.appendChild(node);
+  });
+
+  /* البطاقات */
+  Object.keys(mPos).forEach(id => {
+    const p = byId(id), q = mPos[id];
+    if(!p) return;
+    const isFocus = id === miniId;
+    const node = document.createElementNS(NS, 'g');
+    node.setAttribute('class', 'node' + (isFocus ? ' mfocus' : '') + (p.dead ? ' dead' : ''));
+    node.setAttribute('transform', `translate(${q.px} ${q.py}) scale(${MCK})`);
+    node.dataset.id = p.id;
+    node.setAttribute('tabindex', '0');
+    node.setAttribute('role', 'button');
+    node.setAttribute('aria-label', displayName(p) + (isFocus ? ' — الشخص المختار' : ' — اضغط لعرض شجرته'));
+    node.appendChild(el('rect', { width: NW, height: NH, rx: 13, fill: 'transparent', stroke: 'none' }));
+    if(isFocus){
+      node.appendChild(el('circle', { cx: NW / 2, cy: 40, r: 42, fill: 'none', stroke: '#F5BD02',
+        'stroke-width': 2.6, filter: 'url(#mGold)', class: 'mRing' }));
+      node.appendChild(el('circle', { cx: NW / 2, cy: 40, r: 49, fill: 'none', stroke: '#F5BD02',
+        'stroke-width': 1.1, 'stroke-dasharray': '5 9', opacity: .6, class: 'mRingSpin' }));
+    }
+    node.appendChild(avatarNode(p, frameColor(p), 'mclip'));
+    const nm = el('text', { x: NW / 2, y: 102, 'text-anchor': 'middle', fill: frameColor(p),
+      'font-size': '22', 'font-weight': '800', class: 'nm' });
+    const first = displayName(p).split(' ')[0];
+    nm.textContent = first.length > 13 ? first.slice(0, 12) + '…' : first;
+    node.appendChild(nm);
+    const bits = [];
+    if(M.REL[p.id]) bits.push(M.REL[p.id]);
+    const ag = ageOf(p);
+    if(ag !== null) bits.push(ag + ' سنة');
+    if(!bits.length && p.work) bits.push(p.work);
+    node.appendChild(el('text', { x: NW / 2, y: 122, 'text-anchor': 'middle', fill: P.sub, 'font-size': '13' }, bits.join(' · ')));
+    if(p.dead) node.appendChild(el('text', { x: NW / 2, y: 140, 'text-anchor': 'middle', fill: P.sub,
+      'font-size': '12' }, p.gender === 'f' ? 'رحمها الله' : 'رحمه الله'));
+    node.addEventListener('click', e => {
+      e.stopPropagation();
+      if(mMoved){ mMoved = false; return; }
+      const hit = doubleTapHit(p.id, e.clientX, e.clientY);
+      if(hit){ openPerson(hit); return; }
+      lastTap = { id: p.id, t: performance.now(), x: e.clientX, y: e.clientY };
+      if(p.id !== miniId) openMini(p.id);
+    });
+    node.addEventListener('keydown', e => {
+      if(e.key !== 'Enter') return;
+      e.preventDefault(); e.stopPropagation();
+      if(p.id === miniId) openPerson(p.id); else openMini(p.id);
+    });
+    g.appendChild(node);
+  });
+
+  mApply();
+}
+
+function mApply(){
+  const g = document.querySelector('#miniTree .mroot');
+  if(g) g.setAttribute('transform', `translate(${mview.tx} ${mview.ty}) scale(${mview.s})`);
+}
+function mFitTarget(){
+  const el = $('#mini'); if(!el) return null;
+  const box = el.getBoundingClientRect();
+  if(!box.width || !mW || !mH) return null;
+  const top = 52, bot = 14;
+  const avH = Math.max(120, box.height - top - bot);
+  const s = Math.min(box.width / mW, avH / mH, 1.25);
+  return { s, tx: (box.width - mW * s) / 2, ty: top + (avH - mH * s) / 2 };
+}
+function stopMAnim(){ if(mAnim){ cancelAnimationFrame(mAnim); mAnim = null; } }
+function mAnimate(target, dur = 400){
+  stopMAnim();
+  const el = $('#mini'); if(!el || !target) return;
+  const box = el.getBoundingClientRect();
+  if(!box.width){ mview = { s: target.s, tx: target.tx, ty: target.ty }; mApply(); return; }
+  const from = { cx: (box.width / 2 - mview.tx) / mview.s, cy: (box.height / 2 - mview.ty) / mview.s, s: mview.s };
+  const to = { cx: (box.width / 2 - target.tx) / target.s, cy: (box.height / 2 - target.ty) / target.s, s: target.s };
+  if(Math.abs(from.s - to.s) < 1e-4 && Math.abs(from.cx - to.cx) < .5 && Math.abs(from.cy - to.cy) < .5){
+    mview = { s: target.s, tx: target.tx, ty: target.ty }; mApply(); return;
+  }
+  const t0 = performance.now(), ease = t => 1 - Math.pow(1 - t, 3);
+  const step = now => {
+    const t = Math.min(1, (now - t0) / dur), e = ease(t);
+    const s = from.s * Math.pow(to.s / from.s, e);
+    const cx = from.cx + (to.cx - from.cx) * e, cy = from.cy + (to.cy - from.cy) * e;
+    mview.s = s; mview.tx = box.width / 2 - cx * s; mview.ty = box.height / 2 - cy * s;
+    mApply();
+    mAnim = t < 1 ? requestAnimationFrame(step) : null;
+  };
+  mAnim = requestAnimationFrame(step);
+}
+
+/* فتح الشجرة الخاصة لشخص — وضغطة أخرى داخل الشجرة الخاصة تنقل لشجرة الشخص الآخر */
+function openMini(id){
+  const p = byId(id); if(!p) return;
+  const wasOpen = !!miniId;
+  miniId = id;
+  renderMini();
+  const el = $('#mini'); if(!el) return;
+  el.classList.add('on');
+  requestAnimationFrame(() => el.classList.add('show'));
+  const box = el.getBoundingClientRect();
+  const t = mFitTarget();
+  const q = mPos[id];
+  if(t){
+    if(!wasOpen && q){
+      const s0 = Math.min(Math.max(t.s * 1.7, t.s), 1.5);
+      mview = { s: s0, tx: box.width / 2 - (q.px + CW / 2) * s0, ty: box.height / 2 - (q.py + CH / 2) * s0 };
+      mApply();
+    } else if(!wasOpen){
+      mview = { s: t.s, tx: t.tx, ty: t.ty }; mApply();
+    }
+    mAnimate(t, wasOpen ? 350 : 470);
+  }
+  syncFocusBar();
+}
+
+/* الرجوع للشجرة الأصلية الكاملة بحركة زووم أوت */
+function closeMini(opts){
+  if(!miniId) return;
+  const el = $('#mini');
+  miniId = null; miniCount = 0; mMeta = null;
+  stopMAnim();
+  if(el){
+    el.classList.remove('show');
+    if(opts && opts.instant) el.classList.remove('on');
+    else setTimeout(() => { if(!miniId) el.classList.remove('on'); }, 240);
+  }
+  lastTap = { id: null, t: 0, x: 0, y: 0 };
+  syncFocusBar();
+  if(opts && opts.instant) return;
+  userZoomed = true;
+  clearFocus();
+  const t = fitTarget();
+  if(t) animateCam(t, 430);
+}
+
+/* سحب وزووم داخل الشجرة الخاصة */
+const miniEl = $('#mini');
+const mPtr = new Map();
+let mDrag = null, mPinch = null, mDownPt = null, mMoved = false;
+miniEl.addEventListener('pointerdown', e => {
+  mDownPt = { x: e.clientX, y: e.clientY }; mMoved = false;
+  if(e.target.closest('.node')) return;
+  stopMAnim();
+  mPtr.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  if(mPtr.size === 2){
+    const a = [...mPtr.values()];
+    mPinch = { d: Math.hypot(a[0].x - a[1].x, a[0].y - a[1].y) || 1, s: mview.s,
+      m: { x: (a[0].x + a[1].x) / 2, y: (a[0].y + a[1].y) / 2 }, box: miniEl.getBoundingClientRect() };
+    mDrag = null;
+  } else if(mPtr.size === 1){
+    mDrag = { x: e.clientX, y: e.clientY, tx: mview.tx, ty: mview.ty };
+    $('#miniTree').classList.add('drag');
+  }
+});
+miniEl.addEventListener('pointermove', e => {
+  if(mDownPt && Math.hypot(e.clientX - mDownPt.x, e.clientY - mDownPt.y) > 8) mMoved = true;
+  if(!mPtr.has(e.pointerId)) return;
+  mPtr.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  if(mPinch && mPtr.size >= 2){
+    const box = mPinch.box, a = [...mPtr.values()];
+    const d = Math.hypot(a[0].x - a[1].x, a[0].y - a[1].y) || 1;
+    const mx = mPinch.m.x - box.left, my = mPinch.m.y - box.top;
+    const ns = Math.min(Math.max(mPinch.s * (d / mPinch.d), .2), 3);
+    const cx = (a[0].x + a[1].x) / 2 - box.left, cy = (a[0].y + a[1].y) / 2 - box.top;
+    mview.tx = cx - (mx - mview.tx) * (ns / mview.s);
+    mview.ty = cy - (my - mview.ty) * (ns / mview.s);
+    mview.s = ns;
+    mApply();
+    return;
+  }
+  if(!mDrag) return;
+  mview.tx = mDrag.tx + (e.clientX - mDrag.x);
+  mview.ty = mDrag.ty + (e.clientY - mDrag.y);
+  mApply();
+});
+const mEnd = e => {
+  mPtr.delete(e.pointerId);
+  if(mPtr.size < 2) mPinch = null;
+  if(mPtr.size === 0){ mDrag = null; $('#miniTree').classList.remove('drag'); }
+};
+miniEl.addEventListener('pointerup', mEnd);
+miniEl.addEventListener('pointercancel', mEnd);
+miniEl.addEventListener('pointerleave', mEnd);
+/* ضغطة على مساحة فارغة داخل الشجرة الخاصة = رجوع للشجرة الكاملة */
+miniEl.addEventListener('click', e => {
+  if(e.target.closest('.node')) return;
+  const moved = mMoved; mMoved = false; mDownPt = null;
+  if(moved) return;
+  const hit = doubleTapHit(null, e.clientX, e.clientY);
+  if(hit){ openPerson(hit); return; }
+  closeMini();
+});
+miniEl.addEventListener('wheel', e => {
+  if(!miniId) return;
+  e.preventDefault();
+  stopMAnim();
+  const box = miniEl.getBoundingClientRect();
+  const mx = e.clientX - box.left, my = e.clientY - box.top;
+  const ns = Math.min(Math.max(mview.s * (e.deltaY < 0 ? 1.12 : 1 / 1.12), .2), 3);
+  mview.tx = mx - (mx - mview.tx) * (ns / mview.s);
+  mview.ty = my - (my - mview.ty) * (ns / mview.s);
+  mview.s = ns;
+  mApply();
+}, { passive: false });
 
 /* ---------- person panel ---------- */
 function openPerson(id){
@@ -1902,9 +2413,30 @@ $('#hideF').onclick = () => {
   toast(settings.hideFemale ? 'أسماء الإناث مخفية' : 'الأسماء ظاهرة');
 };
 
-$('#zoomIn').onclick = () => { userZoomed = true; stopCam(); clearFocus(); view.s = Math.min(view.s * 1.25, 2.6); applyView(); };
-$('#zoomOut').onclick = () => { userZoomed = true; stopCam(); clearFocus(); view.s = Math.max(view.s / 1.25, .28); applyView(); };
-$('#fit').onclick = () => { userZoomed = true; clearFocus(); fit(true); };
+$('#zoomIn').onclick = () => {
+  if(miniId){ mZoom(1.25); return; }
+  userZoomed = true; stopCam(); clearFocus(); view.s = Math.min(view.s * 1.25, 2.6); applyView();
+};
+$('#zoomOut').onclick = () => {
+  if(miniId){ mZoom(1 / 1.25); return; }
+  userZoomed = true; stopCam(); clearFocus(); view.s = Math.max(view.s / 1.25, .28); applyView();
+};
+/* «ملاءمة» داخل الشجرة الخاصة = رجوع للشجرة الكاملة */
+$('#fit').onclick = () => {
+  if(miniId){ closeMini(); return; }
+  userZoomed = true; clearFocus(); fit(true);
+};
+function mZoom(f){
+  stopMAnim();
+  const el = $('#mini'); if(!el) return;
+  const box = el.getBoundingClientRect();
+  const ns = Math.min(Math.max(mview.s * f, .2), 3);
+  const mx = box.width / 2, my = box.height / 2;
+  mview.tx = mx - (mx - mview.tx) * (ns / mview.s);
+  mview.ty = my - (my - mview.ty) * (ns / mview.s);
+  mview.s = ns;
+  mApply();
+}
 
 document.addEventListener('click', e => {
   if(e.target && e.target.id === 'bgBtn'){
@@ -1922,6 +2454,7 @@ $('#addTop').onclick = () => {
 };
 
 $('#search').oninput = e => {
+  if(miniId) closeMini({ instant: true });
   const q = e.target.value.trim();
   if(!q){ selected = null; render(); return; }
   const hit = people.find(p => p.name.includes(q) || displayName(p).includes(q));
@@ -2027,7 +2560,10 @@ if(settings.hideFemale) $('#hideF').classList.add('gold');
 render();
 renderEvents(); renderGifts();
 requestAnimationFrame(() => setTimeout(initialView, 90));
-window.addEventListener('resize', () => { if(!userZoomed && window.innerWidth >= 900) fit(); });
+window.addEventListener('resize', () => {
+  if(miniId){ const t = mFitTarget(); if(t){ mview = { s: t.s, tx: t.tx, ty: t.ty }; mApply(); } return; }
+  if(!userZoomed && window.innerWidth >= 900) fit();
+});
 document.addEventListener('visibilitychange', () => { if(!document.hidden) render(); });
 
 // تحديث ذاتي: GitHub Pages يخزّن الصفحة 10 دقائق، فهنا نقارن تاريخ الملف بالنسخة المحمّلة
