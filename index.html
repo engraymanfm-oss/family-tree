@@ -270,13 +270,13 @@
         <div class="field"><label>الجد (لتصفية الأبناء)</label><select id="fGrand"></select></div>
         <div class="field"><label>الأب/الأم داخل الشجرة</label><select id="fParent"></select></div>
       </div>
-      <div class="row" style="margin-top:8px">
+      <div class="row" id="rowFMother" style="margin-top:8px">
         <div class="field"><label>الأم</label><select id="fMother"></select></div>
       </div>
-      <div class="row" style="margin-top:8px">
+      <div class="row" id="rowFExtMother" style="margin-top:8px">
         <div class="field"><label>أو اسم الأم من خارج الشجرة</label><input id="fExtMother" placeholder="مثال: سيادة — يُعرض في البطاقة فقط"></div>
       </div>
-      <div class="row" style="margin-top:8px">
+      <div class="row" id="rowFExtFather" style="margin-top:8px">
         <div class="field"><label>أو اسم الأب من خارج الشجرة</label><input id="fExtFather" placeholder="مثال: فهد بن سعد — يُعرض في البطاقة فقط"></div>
       </div>
       <div class="row" style="margin-top:8px">
@@ -484,6 +484,15 @@ const spousesOf = id => {
 };
 const wivesOf = id => people.filter(x => x.spouseOf === id && x.gender === 'f');
 const isFemale = p => p.gender === 'f';
+/* جذر الشجرة: فرد بلا أب/أم داخل الشجرة وليس زوجاً مسجّلاً لأحد */
+const isRootPerson = x => !!x && !x.parentId && !x.spouseOf;
+/* قائمة الأمهات المتاحة: تُستبعد الأمهات الجذور إذا كان الأب معروفاً في الشجرة */
+const motherChoices = (excludeRoots, keepId, excludeId) => people.filter(x => x.gender === 'f'
+  && x.id !== excludeId
+  && (!excludeRoots || !isRootPerson(x) || x.id === keepId));
+const motherPickHTML = (excludeRoots, keepId, excludeId) => motherChoices(excludeRoots, keepId, excludeId)
+  .map(x => `<option value="${x.id}"${keepId === x.id ? ' selected' : ''}>${displayName(x)}</option>`).join('');
+const showRow = (sel, on) => { const el = typeof sel === 'string' ? $(sel) : sel; if(el) el.style.display = on ? '' : 'none'; };
 const ageOf = p => p.birth ? (2026 - p.birth) : null;
 const isAdmin = () => ['super','admin'].includes(settings.role);
 const inMyBranch = id => {
@@ -919,11 +928,13 @@ function fit(){
   applyView();
 }
 
-/* خيارات «الأم» عند إضافة ابن/بنت: زوجات الشخص أولاً في مجموعة خاصة، ثم كل الإناث */
-function motherOptionsHTML(personId, selectedId){
-  const wives = wivesOf(personId);
+/* خيارات «الأم» عند إضافة ابن/بنت: زوجات الشخص أولاً في مجموعة خاصة، ثم كل الإناث
+   مع استبعاد الأمهات الجذور عندما يكون الأب معروفاً (الأب هو جذر الفرع) */
+function motherOptionsHTML(personId, selectedId, excludeRoots){
+  const ok = x => !excludeRoots || !isRootPerson(x) || x.id === selectedId;
+  const wives = wivesOf(personId).filter(ok);
   const wifeIds = new Set(wives.map(w => w.id));
-  const rest = people.filter(x => x.gender === 'f' && x.id !== personId && !wifeIds.has(x.id));
+  const rest = people.filter(x => x.gender === 'f' && x.id !== personId && !wifeIds.has(x.id) && ok(x));
   const row = x => `<option value="${x.id}"${selectedId === x.id ? ' selected' : ''}>${displayName(x)}</option>`;
   return (wives.length ? `<optgroup label="الزوجات">${wives.map(row).join('')}</optgroup>` : '') + rest.map(row).join('');
 }
@@ -965,6 +976,47 @@ function grandparentsOf(p){
     add(grandmas, s.mLabel, gm, par.externalMotherName);
   });
   return { grandpas, grandmas };
+}
+
+/* خيارات «الأب/الأم داخل الشجرة» في التعديل: تُستبعد جذور الطرف الآخر
+   حتى لا يُربط أب جذور والأم جذرة، أو بالعكس */
+function parentChoicesHTML(p, keepId){
+  const keep = keepId === undefined ? (p.parentId || '') : (keepId || '');
+  const keepObj = keep ? byId(keep) : null;
+  const motherChosen = !!keepObj && keepObj.gender === 'f';
+  return people.filter(x => x.id !== p.id && !descendantsOf(p.id).includes(x.id) && !x.spouseOf
+      && !(motherChosen && x.gender !== 'f' && isRootPerson(x)))
+    .map(x => `<option value="${x.id}"${keep === x.id ? ' selected' : ''}>${displayName(x)}</option>`).join('');
+}
+
+/* حقول التعديل تتغيّر حسب الجذر: إن كان الأب هو الجذر ⇒ يختفي «اسم الأب من خارج الشجرة»
+   وتُستبعد الأمهات الجذور · وإن كانت الأم هي الجذر ⇒ تختفي كل حقول الأم و«＋ أب جديد فوقه» */
+function syncEditFields(){
+  const parSel = $('#epParent');
+  const p = selected ? byId(selected) : null;
+  if(!parSel || !p) return;
+  const keep = parSel.value || '';
+  parSel.innerHTML = '<option value="">— بلا أب/أم داخل الشجرة (جذر) —</option>' + parentChoicesHTML(p, keep);
+  parSel.value = keep;
+  const par = keep ? byId(keep) : null;
+  const fatherKnown = !!par && par.gender !== 'f';   // الأب هو الجذر/الأب المختار
+  const motherKnown = !!par && par.gender === 'f';   // الأم هي الجذر/الأم المختارة
+  showRow('#epExtFatherField', !fatherKnown);
+  showRow('#epNewFatherRow', !motherKnown);
+  showRow('#epMotherField', !motherKnown);
+  showRow('#epMotherNameField', !motherKnown);
+  const mom = $('#epMother');
+  if(mom){
+    if(motherKnown){ mom.disabled = true; }
+    else {
+      const mkeep = mom.value || '';
+      mom.innerHTML = '<option value="">—</option>' + motherPickHTML(fatherKnown, mkeep, p.id);
+      mom.value = mkeep;
+      mom.disabled = false;
+    }
+  }
+  const emn = $('#epMotherName'); if(emn) emn.disabled = motherKnown;
+  const efd = $('#epExtFather'); if(efd) efd.disabled = fatherKnown;
 }
 
 /* ---------- person panel ---------- */
@@ -1063,13 +1115,13 @@ function openPerson(id){
         <div class="field" style="flex:0 0 100px"><label>سنة الميلاد</label><select id="npBirth"><option value="">—</option>${opt(YEARS)}</select></div>
       </div>
       <div class="row" style="margin-top:8px">
-        <div class="field"><label>الأم (اختياري)</label><select id="npMother"><option value="">—</option>${motherOptionsHTML(p.id, defaultMomId)}</select></div>
+        ${female ? '' : `<div class="field"><label>الأم (اختياري)</label><select id="npMother"><option value="">—</option>${motherOptionsHTML(p.id, defaultMomId, true)}</select></div>`}
         <div class="field" style="flex:0 0 120px;justify-content:flex-end"><label style="display:flex;gap:7px;align-items:center"><input type="checkbox" id="npDead" style="width:17px;height:17px"> متوفى</label></div>
       </div>
       ${wifeList.length > 1 ? `<div class="note">له ${wifeList.length} زوجات — اختر أم الابن/البنت من القائمة فوق، أو اتركها فارغة وأضفهم من بطاقة الزوجة نفسها.</div>` : ''}
-      <div class="row" style="margin-top:8px">
+      ${female ? '' : `<div class="row" style="margin-top:8px">
         <div class="field"><label>أو اكتب اسم الأم (اختياري)</label><input id="npMotherName" placeholder="اسم الأم إن لم تكن في القائمة — يُعرض في البطاقة فقط"></div>
-      </div>
+      </div>`}
       <div class="acts">
         <button class="btn" data-add="son">+ ابن</button>
         <button class="btn" data-add="daughter">+ بنت</button>
@@ -1087,15 +1139,15 @@ function openPerson(id){
       <div class="field" style="margin-top:8px"><label>الجوال</label><input id="epPhone" inputmode="tel" value="${p.phone || ''}" placeholder="05xxxxxxxx"></div>
       <div class="field" style="margin-top:8px"><label>البريد</label><input id="epMail" inputmode="email" value="${p.email || ''}" placeholder="name@mail.com"></div>
       <div class="field" style="margin-top:8px"><label>الأب/الأم داخل الشجرة — ينتقل فوقه في الشجرة</label>
-        <select id="epParent"><option value="">— بلا أب/أم داخل الشجرة (جذر) —</option>${people.filter(x => x.id !== p.id && !descendantsOf(p.id).includes(x.id) && !x.spouseOf).map(x => `<option value="${x.id}"${p.parentId === x.id ? ' selected' : ''}>${displayName(x)}</option>`).join('')}</select>
+        <select id="epParent"><option value="">— بلا أب/أم داخل الشجرة (جذر) —</option>${parentChoicesHTML(p)}</select>
       </div>
-      <div class="field" style="margin-top:8px"><label>اسم الأب من خارج الشجرة (اختياري)</label><input id="epExtFather" value="${p.externalFatherName || ''}" placeholder="يُعرض في البطاقة فقط — لا يدخل الشجرة"></div>
-      <div class="acts"><button class="btn ghost" id="epNewFather">＋ أب جديد فوقه</button></div>
+      <div class="field" id="epExtFatherField" style="margin-top:8px"><label>اسم الأب من خارج الشجرة (اختياري)</label><input id="epExtFather" value="${p.externalFatherName || ''}" placeholder="يُعرض في البطاقة فقط — لا يدخل الشجرة"></div>
+      <div class="acts" id="epNewFatherRow"><button class="btn ghost" id="epNewFather">＋ أب جديد فوقه</button></div>
       <div class="field" style="margin-top:8px"><label>الزوج/الزوجة داخل الشجرة — يظهر بينهما وصل ♥</label>
         <select id="epPartner"><option value="">— لا —</option>${people.filter(x => x.id !== p.id && !descendantsOf(p.id).includes(x.id)).map(x => `<option value="${x.id}"${p.partnerId === x.id ? ' selected' : ''}>${displayName(x)}</option>`).join('')}</select>
       </div>
-      <div class="field" style="margin-top:8px"><label>الأم (اختياري)</label><select id="epMother"><option value="">—</option>${people.filter(x => x.gender === 'f' && x.id !== p.id).map(x => `<option value="${x.id}"${p.motherId === x.id ? ' selected' : ''}>${displayName(x)}</option>`).join('')}</select></div>
-      <div class="field" style="margin-top:8px"><label>أو اكتب اسم الأم (اختياري)</label><input id="epMotherName" value="${p.externalMotherName || ''}" placeholder="اسم الأم إن لم تكن في القائمة — يُعرض في البطاقة فقط"></div>
+      <div class="field" id="epMotherField" style="margin-top:8px"><label>الأم (اختياري)</label><select id="epMother"><option value="">—</option>${motherPickHTML(!!par && par.gender !== 'f', p.motherId || '', p.id)}</select></div>
+      <div class="field" id="epMotherNameField" style="margin-top:8px"><label>أو اكتب اسم الأم (اختياري)</label><input id="epMotherName" value="${p.externalMotherName || ''}" placeholder="اسم الأم إن لم تكن في القائمة — يُعرض في البطاقة فقط"></div>
       <label style="display:flex;gap:8px;align-items:center;margin-top:10px;font-size:13px;color:var(--cream)"><input type="checkbox" id="epDead" ${p.dead ? 'checked' : ''} style="width:17px;height:17px"> متوفى — يظهر بإطار أسود</label>
       <div class="acts"><button class="btn gold" id="epSave">حفظ</button></div>
     </div>
@@ -1156,6 +1208,7 @@ function openPerson(id){
     };
   }
   if(canEditPerson(p.id)){
+    if($('#epParent')){ $('#epParent').onchange = syncEditFields; syncEditFields(); }
     panel.querySelectorAll('[data-add]').forEach(b => b.onclick = () => addRelation(p, b.dataset.add));
     $('#epSave').onclick = () => {
       const newName = $('#epName').value.trim();
@@ -1165,12 +1218,17 @@ function openPerson(id){
       p.city = $('#epCity').value;
       p.nationality = $('#epNat').value;
       p.partnerId = $('#epPartner').value || null;
-      p.parentId = $('#epParent').value || null;
-      p.motherId = $('#epMother').value || null;
-      p.externalMotherName = $('#epMotherName').value.trim() || null;
+      const parId = $('#epParent').value || null;
+      const parObj = parId ? byId(parId) : null;
+      const fatherKnown = !!parObj && parObj.gender !== 'f';
+      const motherKnown = !!parObj && parObj.gender === 'f';
+      p.parentId = parId;
+      /* الحقول المخفية تُفرّغ عند الحفظ حتى لا تبقى قيم متعارضة */
+      p.motherId = motherKnown ? null : ($('#epMother').value || null);
+      p.externalMotherName = motherKnown ? null : ($('#epMotherName').value.trim() || null);
       if(p.motherId) p.externalMotherName = null;   // أم داخل الشجرة تغلب الاسم الحر
       p.externalMotherName = p.externalMotherName || null;
-      p.externalFatherName = ($('#epExtFather').value || '').trim() || null;
+      p.externalFatherName = fatherKnown ? null : (($('#epExtFather').value || '').trim() || null);
       p.dead = $('#epDead').checked;
       p.work = $('#epWork').value;
       p.phone = $('#epPhone').value.trim();
@@ -1407,7 +1465,7 @@ renderTreeSel();
 
 /* ---------- full add page ---------- */
 function renderAdd(){
-  const par = $('#fParent'), mom = $('#fMother'), gr = $('#fGrand');
+  const par = $('#fParent'), gr = $('#fGrand');
   const fillParents = (grandId) => {
     const pool = people.filter(x => !x.spouseOf && (!grandId || x.parentId === grandId));
     par.innerHTML = '<option value="">— جذر الشجرة (بلا أب/أم داخل الشجرة) —</option>' +
@@ -1416,15 +1474,40 @@ function renderAdd(){
   if(gr){
     gr.innerHTML = '<option value="">— بلا تصفية —</option>' +
       people.filter(x => !x.spouseOf && kidsOf(x.id).length).map(x => `<option value="${x.id}">${displayName(x)}</option>`).join('');
-    gr.onchange = e => fillParents(e.target.value);
+    gr.onchange = e => { fillParents(e.target.value); syncAddFields(); };
   }
   fillParents('');
-  mom.innerHTML = '<option value="">—</option>' +
-    people.filter(x => x.gender === 'f').map(x => `<option value="${x.id}">${displayName(x)}</option>`).join('');
+  if(par) par.onchange = syncAddFields;
   $('#fBirth').innerHTML = '<option value="">—</option>' + opt(YEARS);
   $('#fNat').innerHTML = opt(NATIONS, 'سعودي');
   $('#fCity').innerHTML = '<option value="">—</option>' + opt(CITIES);
   $('#fWork').innerHTML = '<option value="">—</option>' + opt(WORKS);
+  syncAddFields();
+}
+
+/* حقول الإضافة تتغيّر حسب الجذر: إن كان الأب هو الجذر ⇒ يختفي «اسم الأب من خارج الشجرة»
+   وتُستبعد الأمهات الجذور · وإن كانت الأم هي الجذر ⇒ تختفي كل حقول الأم */
+function syncAddFields(){
+  const parSel = $('#fParent');
+  if(!parSel) return;
+  const par = parSel.value ? byId(parSel.value) : null;
+  const fatherKnown = !!par && par.gender !== 'f';
+  const motherKnown = !!par && par.gender === 'f';
+  showRow('#rowFMother', !motherKnown);
+  showRow('#rowFExtMother', !motherKnown);
+  showRow('#rowFExtFather', !fatherKnown);
+  const mom = $('#fMother');
+  if(mom){
+    if(motherKnown){ mom.disabled = true; }
+    else {
+      const keep = mom.value || '';
+      mom.innerHTML = '<option value="">—</option>' + motherPickHTML(fatherKnown, keep, '');
+      mom.value = keep;
+      mom.disabled = false;
+    }
+  }
+  const em = $('#fExtMother'); if(em) em.disabled = motherKnown;
+  const ef = $('#fExtFather'); if(ef) ef.disabled = fatherKnown;
 }
 
 $('#fSave').onclick = () => {
@@ -1433,14 +1516,17 @@ $('#fSave').onclick = () => {
   if(!name){ toast('الاسم مطلوب'); return; }
   const parentId = $('#fParent').value || null;
   if(settings.role === 'editor' && !inMyBranch(parentId || settings.creatorId)){ toast('فرعك فقط'); return; }
+  const parObj = parentId ? byId(parentId) : null;
+  const fatherKnown = !!parObj && parObj.gender !== 'f';
+  const motherKnown = !!parObj && parObj.gender === 'f';
   const p = {
     id: uid(), name,
     gender: $('#fGender').value,
     birth: parseInt($('#fBirth').value, 10) || null,
     parentId,
-    motherId: $('#fMother').value || null,
-    externalMotherName: (($('#fMother').value || '') ? null : (($('#fExtMother').value || '').trim() || null)),
-    externalFatherName: ($('#fExtFather').value || '').trim() || null,
+    motherId: motherKnown ? null : ($('#fMother').value || null),
+    externalMotherName: motherKnown ? null : ((($('#fMother').value || '') ? null : (($('#fExtMother').value || '').trim() || null))),
+    externalFatherName: fatherKnown ? null : (($('#fExtFather').value || '').trim() || null),
     nationality: $('#fNat').value,
     city: $('#fCity').value,
     work: $('#fWork').value,
@@ -1450,7 +1536,8 @@ $('#fSave').onclick = () => {
   };
   people.push(p); saveP();
   addLog('إضافة', `${p.name} — ${parentId ? displayName(byId(parentId)) : 'جذر الشجرة'}`);
-  $('#fName').value = ''; $('#fPhone').value = ''; $('#fMail').value = ''; $('#fDead').checked = false; $('#fExtFather').value = ''; $('#fExtMother').value = '';
+  $('#fName').value = ''; $('#fPhone').value = ''; $('#fMail').value = ''; $('#fDead').checked = false; $('#fExtFather').value = ''; $('#fExtMother').value = ''; $('#fMother').value = '';
+  syncAddFields();
   render(); toast('أُضيف ' + p.name);
 };
 
