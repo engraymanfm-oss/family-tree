@@ -663,6 +663,7 @@
   .badge.family{background:rgba(127,178,229,.16); color:var(--bright)}
   .badge.editor{background:rgba(111,224,196,.14); color:#6FE0C4}
   .badge.viewer{background:rgba(147,169,196,.14); color:var(--dim)}
+  .badge.tree_admin{background:rgba(46,134,222,.18); color:#9FD0FF; border-color:rgba(46,134,222,.55)}
   .pwTag{font-size:10.5px; color:var(--dim); white-space:nowrap}
   .pwTag.set{color:#9FD8B4}
   .memberRow .mActs{display:flex; gap:5px; flex-wrap:wrap}
@@ -877,6 +878,46 @@
   .badge.owner{background:rgba(240,225,196,.22); color:#F7ECD2; border-color:rgba(240,225,196,.55)}
   .authNeed{font-size:11.5px; color:#C6D4E6; line-height:1.7}
 
+  /* ---------- شارات الصلاحيات الملوّنة (رأس التطبيق + بطاقة الشخص) ---------- */
+  .roleBadge{display:inline-flex; align-items:center; justify-content:center; gap:4px; padding:2px 8px; border-radius:7px;
+    font-size:10px; font-weight:700; line-height:1.6; white-space:nowrap; letter-spacing:0;
+    box-shadow:0 0 0 1px rgba(255,255,255,.18) inset, 0 2px 6px rgba(0,0,0,.35)}
+  .roleBadge.owner{background:linear-gradient(180deg,#5A9BFF,#1F6BFF); color:#fff; text-shadow:0 1px 2px rgba(0,0,0,.4)}
+  .roleBadge.global{background:linear-gradient(180deg,#FF7A7A,#E04A4A); color:#fff}
+  .roleBadge.tree_admin{background:linear-gradient(180deg,#6FB6F2,#2E86DE); color:#fff}
+  .roleBadge.family{background:linear-gradient(180deg,#FFB066,#F08A24); color:#1A1206}
+  .roleBadge.editor{background:linear-gradient(180deg,#FFE066,#F5C518); color:#1A1406}
+  .roleBadge.viewer{background:linear-gradient(180deg,#7FE3AE,#3FBF7F); color:#06170E}
+  #acctBtn{position:relative}
+  #acctBadge{flex:0 0 auto; margin-inline-start:2px}
+  @media (max-width:560px){
+    #acctBadge{position:absolute; top:-3px; inset-inline-end:-3px; margin:0; padding:1px 4px; font-size:8px; border-radius:5px}
+  }
+  /* بطاقة معلومات الصلاحيات في تبويب الصلاحيات */
+  .roleInfo{display:grid; gap:8px; margin-top:8px}
+  .roleInfoCard{display:flex; gap:9px; align-items:flex-start; padding:9px 10px; border-radius:11px;
+    border:1px solid var(--line); background:rgba(2,10,20,.5)}
+  .roleInfoCard .riDot{width:9px; height:9px; border-radius:3px; margin-top:6px; flex:0 0 auto; box-shadow:0 0 8px currentColor}
+  .roleInfoCard b{font-size:12px; color:var(--txt)}
+  .roleInfoCard p{margin:2px 0 0; font-size:11px; color:var(--dim); line-height:1.85}
+  .roleInfoCard p .no{color:#E6A0A0}
+
+  /* ---------- إطار مالك التطبيق الحصري: رويال بلو + ذهبي ملكي متوهجان ---------- */
+  .node.roleOwner .ring{stroke:#1F6BFF; stroke-width:3.8; animation:ownerBluePulse 3.2s ease-in-out infinite}
+  .node.roleOwner .ringGold, .node .ringGold.ownerArc{
+    animation:ownerGoldRun 2.4s linear infinite, ownerGoldPulse 2.4s ease-in-out infinite;
+    filter:drop-shadow(0 0 6px rgba(245,189,2,.95))}
+  @keyframes ownerBluePulse{
+    0%,100%{ filter:drop-shadow(0 0 6px rgba(31,107,255,.8)) }
+    50%{ filter:drop-shadow(0 0 17px rgba(31,107,255,1)) }
+  }
+  @keyframes ownerGoldRun{ from{ stroke-dashoffset:0 } to{ stroke-dashoffset:-209 } }
+  @keyframes ownerGoldPulse{ 0%,100%{ opacity:.42 } 50%{ opacity:1 } }
+  .node.roleTreeAdmin .ring{stroke:#2E86DE}
+  .node.roleFamily .ring{stroke:#F08A24}
+  .node.roleEditor .ring{stroke:#F5C518}
+  .node.roleViewer .ring{stroke:#3FBF7F}
+
   /* ---------- ربط قوقل وأكواد الأشجار ---------- */
   .gWrap{margin-top:10px}
   .gDivider{display:flex; align-items:center; gap:10px; margin:12px 0 10px; color:#6E8098; font-size:10.5px}
@@ -1012,6 +1053,7 @@
   <button class="btn acctChip guest" id="acctBtn" title="حسابي" aria-haspopup="dialog" aria-label="حسابي">
     <span class="acctAv" id="acctAv" aria-hidden="true">ز</span>
     <span class="acctTxt"><b id="acctName">زائر</b><i id="acctRole">مشاهدة فقط</i></span>
+    <span class="roleBadge viewer" id="acctBadge" style="display:none">مشاهد</span>
   </button>
 </header>
 
@@ -1238,7 +1280,7 @@
   </div>
 
   <section class="view" id="view-events" role="tabpanel" aria-labelledby="tab-events">
-    <div class="card">
+    <div class="card" id="evFormCard">
       <h3>مناسبة جديدة</h3>
       <div class="row">
         <div class="field"><label for="evTitle">المناسبة</label>
@@ -1265,11 +1307,11 @@
       <div class="acts"><button class="btn gold" id="evSave">حفظ المناسبة</button>
         <button class="btn ghost" id="evCancelEdit" style="display:none">إلغاء التعديل</button></div>
     </div>
-    <div class="card"><h3>المناسبات المسجّلة</h3><div id="evList"></div></div>
+    <div class="card"><h3>المناسبات المسجّلة</h3><div class="note" id="evReadNote" style="display:none">سجل المناسبات للعرض فقط بدورك الحالي — الإضافة والتعديل لمالك التطبيق أو أدمن الشجرة.</div><div id="evList"></div></div>
   </section>
 
   <section class="view" id="view-gifts" role="tabpanel" aria-labelledby="tab-gifts">
-    <div class="card">
+    <div class="card" id="gFormCard">
       <h3>إهداء أو دعوة</h3>
       <div class="field"><label for="gTpl">القالب</label>
         <select id="gTpl">
@@ -1388,9 +1430,10 @@
           <div class="field" style="flex:0 0 150px"><label for="apRole">الصلاحية</label>
             <select id="apRole">
               <option value="">بدون صلاحية</option>
-              <option value="viewer">مشاهدة</option>
+              <option value="viewer">مشاهد</option>
               <option value="editor">محرر</option>
-              <option value="family">أدمن عائلة</option>
+              <option value="family">أدمن الشجرة المحددة (فرع)</option>
+              <option value="tree_admin">أدمن الشجرة (الشجرة كاملة)</option>
               <option value="global">أدمن عام</option>
             </select>
           </div>
@@ -1421,6 +1464,12 @@
         <h4>الدور الحالي</h4>
         <div class="authNeed" id="apMyRole">—</div>
         <div class="note">الدور مأخوذ من الحساب المسجّل الآن. لتغيير صلاحية أحد أفراد الشجرة اختره من الأعلى وأعطه صلاحية وكلمة مرور، ثم يسجّل الدخول بها.</div>
+      </div>
+
+      <div class="adminSec">
+        <h4>معلومات ايش معنى كل صلاحية</h4>
+        <div class="note">ما يقدره كل دور وما لا يقدره — والتقييد مطبّق داخل التطبيق نفسه لا في الواجهة فقط. <b>مالك التطبيق</b> واحد فقط ولا يُمنح لأحد من هنا.</div>
+        <div class="roleInfo" id="roleInfo"></div>
       </div>
 
       <div class="adminSec">
@@ -1525,10 +1574,11 @@
           <input id="sbKey" dir="ltr" autocomplete="off" spellcheck="false" placeholder="sb_publishable_…"></div>
         <div class="field" style="margin-bottom:8px"><label for="sbWs">معرّف مساحة العمل (workspace_key)</label>
           <input id="sbWs" dir="ltr" autocomplete="off" spellcheck="false" placeholder="the-infinity-engineer"></div>
-        <div class="swRow" style="margin-top:6px">
+        <div class="swRow" id="sbEncRow" style="margin-top:6px">
           <div class="swTxt">🔒 تشفير البيانات قبل الرفع<small>كلمة مرور التشفير تُشتق منها بالمتصفح ولا تُرفع ولا تُحفظ في السحابة. مع تشغيلها، الحمولة المرفوعة تصير نصًا مشفّرًا لا يُقرأ ولا يُعدّل من خارج العائلة.</small></div>
           <button class="sw" id="sbEnc" role="switch" aria-checked="false" aria-label="تشفير البيانات قبل الرفع"></button>
         </div>
+        <div class="note" id="encOwnerNote" style="display:none">🔒 التشفير وكود الاسترداد يديرهما <b>مالك التطبيق</b> وحده — ليست للأدمن العام.</div>
         <div id="sbEncBox" style="display:none;margin-top:6px">
           <div class="field" style="margin-bottom:8px"><label for="sbEncPass">كلمة مرور التشفير</label>
             <input id="sbEncPass" type="password" dir="ltr" autocomplete="new-password" spellcheck="false" placeholder="٨ أحرف على الأقل — احفظها في مكان آمن"></div>
@@ -1848,8 +1898,14 @@ function cfgDefaults(){
   return { title:'أهلاً بعودتك', sub:'سجّل الدخول بحسابك للوصول إلى شجرة العائلة', allowGuest:true, showList:true,
     gClientId: GOOGLE_CLIENT_ID, gOwnerEmails: OWNER_GMAIL, gAllowViewer:true };
 }
-const ROLE_LABELS = { owner:'المالك · أدمن عام', global:'أدمن عام', family:'أدمن عائلة', editor:'محرر', viewer:'مشاهدة' };
-const ROLE_SHORT = { owner:'المالك', global:'أدمن عام', family:'أدمن عائلة', editor:'محرر', viewer:'مشاهدة' };
+/* أدوار المنصة: مالك التطبيق واحد فقط (The ∞ Engineer) ولا يُمنح لأحد من الواجهة.
+   أدمن عام مساعد بلا لوحة المنصة ولا تشفير ولا استعادة كلمات مرور، وأدمن الشجرة يدير شجرته كاملة،
+   وأدمن عائلته يحكم جذره وما تحته، والمحرر يعدّل فرعه، والمشاهد للقراءة. */
+const ROLE_LABELS = { owner:'مالك التطبيق', global:'أدمن عام', tree_admin:'أدمن الشجرة', family:'أدمن عائلته', editor:'محرر', viewer:'مشاهد' };
+const ROLE_SHORT = { owner:'مالك التطبيق', global:'أدمن عام', tree_admin:'أدمن', family:'أدمن الشجرة المحددة', editor:'محرر', viewer:'مشاهد' };
+/* ألوان شارات الصلاحيات: مالك رويال بلو · أدمن عام أحمر · أدمن أزرق · أدمن الشجرة المحددة برتقالي · محرر أصفر · مشاهد أخضر */
+const ROLE_COLOR = { owner:'#1F6BFF', global:'#E04A4A', tree_admin:'#2E86DE', family:'#F08A24', editor:'#F5C518', viewer:'#3FBF7F' };
+const ROLE_BADGE_LABEL = { owner:'مالك التطبيق', global:'أدمن عام', tree_admin:'أدمن', family:'أدمن الشجرة المحددة', editor:'محرر', viewer:'مشاهد' };
 const treeNameOf = id => { const t = trees.find(x => x.id === id); return t ? t.name : '—'; };
 
 /* ---------- أكواد الأشجار ----------
@@ -1985,13 +2041,20 @@ const saveSync = () => { try{ localStorage.setItem(SYNCK, JSON.stringify(SYNC));
 
 const ownerReady = () => !!(AUTH.owner && AUTH.owner.hash);
 const isOwner = () => !!SESS && SESS.role === 'owner';
-const isSuper = () => !!SESS && (SESS.role === 'owner' || SESS.role === 'global');
-/* الدور الفعلي: المالك والأدمن العام على كل الأشجار، وأدمن العائلة والمحرر والمشاهد داخل شجرتهم فقط */
+/* مالك التطبيق: واحد فقط (The ∞ Engineer أو بريده) — لا يُرقّى إليه أحد من الواجهة */
+const isPlatformOwner = () => !!SESS && SESS.role === 'owner';
+const isGlobalAdmin = () => !!SESS && SESS.role === 'global';
+/* المالك والأدمن العام: كل الأشجار */
+const isSuper = () => isPlatformOwner() || isGlobalAdmin();
+/* أدمن الشجرة: شجرة واحدة كاملة (بإذن المالك) — بلا لوحة المنصة ولا تشفير */
+const isTreeAdmin = () => !!SESS && SESS.role === 'tree_admin' && (!SESS.treeId || SESS.treeId === curId);
+/* الدور الفعلي: مالك/أدمن عام على كل الأشجار، وأدمن الشجرة على شجرته، وأدمن عائلته على فرعه، والمحرر في فرعه */
 function myRole(){
   if(!SESS) return 'viewer';
   if(SESS.role === 'owner' || SESS.role === 'global') return 'super';
   if(SESS.treeId && SESS.treeId !== curId) return 'viewer';
-  if(SESS.role === 'family') return 'admin';
+  if(SESS.role === 'tree_admin') return 'admin';
+  if(SESS.role === 'family') return 'branch';
   if(SESS.role === 'editor') return 'editor';
   return 'viewer';
 }
@@ -2415,6 +2478,7 @@ function resetGoogleGate(){
 }
 /* ربط بريد المالك من لوحة الأدمن: يتحقق من بريد قوقل ويضيفه للقائمة */
 async function onGoogleLinkCredential(resp){
+  if(!isPlatformOwner()){ toast('ربط بريد المالك يتم من حساب مالك التطبيق'); return; }
   authErr('');
   const v = await verifyGoogleIdToken(resp && resp.credential, gClientId());
   if(!v.ok){ toast(v.msg); return; }
@@ -2513,8 +2577,8 @@ const motherPickHTML = (excludeRoots, keepId, excludeId) => motherChoices(exclud
   .map(x => `<option value="${esc(x.id)}"${keepId === x.id ? ' selected' : ''}>${esc(displayName(x))}</option>`).join('');
 const showRow = (sel, on) => { const el = typeof sel === 'string' ? $(sel) : sel; if(el) el.style.display = on ? '' : 'none'; };
 const ageOf = p => p.birth ? (new Date().getFullYear() - p.birth) : null;
-const isAdmin = () => ['super','admin'].includes(myRole());
-/* فرع المحرر: جذر فرعه هو حسابه إن كان عضوًا، وإلا أدمن الشجرة المسجّل */
+const isAdmin = () => isSuper() || isTreeAdmin();
+/* فرع المحرر/أدمن العائلة: جذر فرعه هو حسابه إن كان عضوًا، وإلا أدمن الشجرة المسجّل */
 const branchRoot = () => (SESS && SESS.pid) ? SESS.pid : settings.creatorId;
 const inMyBranch = id => {
   let cur = id, guard = 0;
@@ -2525,7 +2589,24 @@ const inMyBranch = id => {
   return false;
 };
 const canEdit = () => myRole() !== 'viewer';
-const canEditPerson = id => isAdmin() || (myRole() === 'editor' && inMyBranch(id));
+/* أدمن الشجرة يعدّل كل الشجرة، وأدمن عائلته والمحرر يعدّلان داخل فرعهما فقط */
+const canEditPerson = id => isAdmin() || ((myRole() === 'branch' || myRole() === 'editor') && inMyBranch(id));
+/* الإهداء: للمالك والأدمن العام وأدمن الشجرة — لا لأدمن العائلة ولا المحرر ولا المشاهد */
+const canGift = () => isSuper() || isTreeAdmin();
+/* سجل المناسبات: إضافة وتعديل للمالك والأدمن العام وأدمن الشجرة، ومشاهدة فقط للبقية */
+const canEditEvents = () => isAdmin();
+/* استعادة كلمات مرور الحسابات: ليست للأدمن العام */
+const canResetPasswords = () => !!SESS && SESS.role !== 'global';
+/* دور الفرد كما يُعرض في بطاقته ونجمه: من صلاحيات الشجرة، أو دور الجالس، أو منشئ الشجرة */
+function roleOfPerson(p){
+  if(!p) return '';
+  const m = membersOf()[p.id];
+  if(m && ROLE_LABELS[m.role]) return m.role;
+  if(SESS && SESS.pid && SESS.pid === p.id && ROLE_LABELS[SESS.role]) return SESS.role;
+  if(isPlatformOwner() && settings.creatorId === p.id) return 'owner';
+  if(settings.creatorId === p.id && !m) return 'tree_admin';
+  return '';
+}
 
 function displayName(p){
   if(!p) return '';
@@ -2695,7 +2776,10 @@ function avatarNode(p, color, clipId){
   const showPhoto = p.photo && (!female || (p.showPhoto && !settings.hideFemalePhotos));
   const g = document.createElementNS('http://www.w3.org/2000/svg','g');
   g.setAttribute('transform', `translate(${cx} ${cy})`);
+  const role = roleOfPerson(p);
+  const isOwnerRole = role === 'owner';
   const isFounder = settings.creatorId === p.id;
+  const ringColor = role && ROLE_COLOR[role] ? ROLE_COLOR[role] : (isFounder ? '#2E86DE' : color);
   if(showPhoto){
     const cg = document.createElementNS('http://www.w3.org/2000/svg','g');
     cg.setAttribute('clip-path','url(#' + (clipId || 'avclip') + ')');
@@ -2719,18 +2803,18 @@ function avatarNode(p, color, clipId){
   }
   const ring = document.createElementNS('http://www.w3.org/2000/svg','circle');
   ring.setAttribute('r', R); ring.setAttribute('fill','none');
-  ring.setAttribute('stroke', isFounder ? '#1F6BFF' : color);
-  ring.setAttribute('stroke-width', p.dead ? 4 : 3.4);
-  ring.setAttribute('class', 'ring' + (isFounder ? ' founder' : ''));
+  ring.setAttribute('stroke', ringColor);
+  ring.setAttribute('stroke-width', p.dead ? 4 : (isOwnerRole ? 3.8 : 3.4));
+  ring.setAttribute('class', 'ring');
   g.appendChild(ring);
-  if(isFounder){
+  if(isOwnerRole){
     const arc = document.createElementNS('http://www.w3.org/2000/svg','circle');
-    arc.setAttribute('r', R); arc.setAttribute('fill','none');
-    arc.setAttribute('stroke', '#E8C86A');
-    arc.setAttribute('stroke-width', 3.6);
+    arc.setAttribute('r', R + 1.5); arc.setAttribute('fill','none');
+    arc.setAttribute('stroke', '#F5BD02');
+    arc.setAttribute('stroke-width', 3.8);
     arc.setAttribute('stroke-linecap','round');
     arc.setAttribute('stroke-dasharray','52 157');
-    arc.setAttribute('class','ringGold');
+    arc.setAttribute('class','ringGold ownerArc');
     g.appendChild(arc);
   }
   return g;
@@ -2919,14 +3003,16 @@ function render(){
     node.setAttribute('transform', `translate(${q.px} ${q.py})`);
     node.dataset.id = p.id;
     if(intro) node.setAttribute('data-lvl', String(Math.min(q.level,5)));
-
     const rect = document.createElementNS(NS,'rect');
     rect.setAttribute('width', NW); rect.setAttribute('height', NH); rect.setAttribute('rx', 13);
     rect.setAttribute('fill', 'transparent');
     rect.setAttribute('stroke', 'none');
     node.appendChild(rect);
     if(p.dead) node.classList.add('dead');
-    if(settings.creatorId === p.id) node.classList.add('founder');
+    /* إطار الدور: مالك التطبيق وحده يأخذ الإطار المزدوج المتحرك (رويال بلو + ذهبي)،
+       والأدوار الأخرى إطار ساكن بلون شاراتها — لا توهج متحرك للأدمن العام. */
+    const pRole = roleOfPerson(p);
+    if(pRole) node.classList.add('role' + (pRole === 'tree_admin' ? 'TreeAdmin' : pRole.charAt(0).toUpperCase() + pRole.slice(1)));
 
     node.appendChild(avatarNode(p, frameColor(p)));
 
@@ -4347,6 +4433,7 @@ function openPerson(id){
       <div style="flex:1">
         <h2>${esc(displayName(p))}</h2>
         <div class="sub">${esc(chainOf(p))} · الجيل ${['الأول','الثاني','الثالث','الرابع','الخامس'][pos[p.id]?.level ?? 0] || ''}</div>
+        ${(() => { const r = roleOfPerson(p); return r ? `<div style="margin-top:5px"><span class="roleBadge ${r}" title="${esc(ROLE_LABELS[r] || '')}">${esc(ROLE_BADGE_LABEL[r] || ROLE_LABELS[r] || '')}</span></div>` : ''; })()}
       </div>
       <div style="display:flex;gap:6px;align-items:flex-start">
         ${p.spouseOf ? `<button class="btn ghost" id="openMiniBtn" style="font-size:12px;padding:6px 10px">${p.gender === 'f' ? 'شجرتها' : 'شجرته'}</button>` : ''}
@@ -4531,7 +4618,7 @@ function openPerson(id){
   });
 
   const delBtn = document.createElement('div');
-  if(isAdmin()){
+  if(isAdmin() || canEditPerson(p.id)){
     delBtn.className = 'acts';
     delBtn.innerHTML = '<button class="btn ghost" id="delP" style="color:#E6A0A0;border-color:rgba(230,160,160,.45)">حذف الفرد</button>';
     $('#panel').appendChild(delBtn);
@@ -4834,6 +4921,10 @@ function editEvent(id){
   $('#evTitle').focus();
 }
 function renderEvents(){
+  /* سجل المناسبات: إضافة وتعديل للمالك والأدمن العام وأدمن الشجرة، ومشاهدة فقط للبقية */
+  const canEv = gateOpen() && canEditEvents();
+  if($('#evFormCard')) $('#evFormCard').style.display = canEv ? '' : 'none';
+  if($('#evReadNote')) $('#evReadNote').style.display = (!canEv && gateOpen()) ? '' : 'none';
   if(!gateOpen()){
     fillDatalist('#evKindList', EVENT_KINDS, []);
     fillDatalist('#evPlaceList', PLACES, []);
@@ -4863,9 +4954,9 @@ function renderEvents(){
         <div class="meta">الحضور: ${att.length ? esc(att.join('، ')) : 'لم يُسجّل'}</div>
       </div>
       <div style="display:flex; flex-direction:column; gap:6px">
-        <button class="btn ghost" data-invite="${esc(ev.id)}">دعوة الحضور</button>
-        ${canEdit() ? `<button class="btn ghost" data-edit="${esc(ev.id)}">تعديل</button>` : ''}
-        ${canEdit() ? `<button class="btn ghost" data-del="${esc(ev.id)}">حذف</button>` : ''}
+        ${canGift() ? `<button class="btn ghost" data-invite="${esc(ev.id)}">دعوة الحضور</button>` : ''}
+        ${canEditEvents() ? `<button class="btn ghost" data-edit="${esc(ev.id)}">تعديل</button>` : ''}
+        ${canEditEvents() ? `<button class="btn ghost" data-del="${esc(ev.id)}">حذف</button>` : ''}
       </div>
     </div>`;
   }).join('');
@@ -4878,6 +4969,7 @@ function renderEvents(){
   list.querySelectorAll('[data-invite]').forEach(b => b.onclick = () => inviteForEvent(b.dataset.invite));
 }
 $('#evSave').onclick = () => {
+  if(!canEditEvents()){ toast('سجل المناسبات للعرض فقط بدورك الحالي'); return; }
   const title = $('#evTitle').value.trim();
   if(!title){ toast('اسم المناسبة مطلوب'); return; }
   const place = $('#evPlace').value.trim();
@@ -4929,6 +5021,9 @@ function applySenderTag(){
   ta.value = line ? (base ? base + '\n\n\n' + line : line) : base;
 }
 function renderGifts(){
+  /* الإهداء: للمالك والأدمن العام وأدمن الشجرة فقط — أدمن العائلة والمحرر والمشاهد بلا صلاحية */
+  const canG = gateOpen() && canGift();
+  if($('#gFormCard')) $('#gFormCard').style.display = canG ? '' : 'none';
   const box = $('#gPeople');
   if(!gateOpen()){
     if(box) box.innerHTML = '';
@@ -5011,6 +5106,7 @@ function renderSendResults(rows){
       </div>`).join('');
 }
 $('#gMake').onclick = () => {
+  if(!canGift()){ toast('الإهداء لمالك التطبيق أو أدمن الشجرة — دورك الحالي للعرض فقط'); return; }
   const text = $('#gText').value.trim();
   const ids = [...$('#gPeople').querySelectorAll('.chip.on')].map(c => c.dataset.id).filter(id => byId(id));
   if(!text){ toast('اكتب نص الإهداء'); return; }
@@ -5935,7 +6031,7 @@ $('#fSave').onclick = () => {
   const name = $('#fName').value.trim();
   if(!name){ toast('الاسم مطلوب'); return; }
   const parentId = $('#fParent').value || null;
-  if(myRole() === 'editor' && !inMyBranch(parentId || branchRoot())){ toast('فرعك فقط'); return; }
+  if((myRole() === 'editor' || myRole() === 'branch') && !inMyBranch(parentId || branchRoot())){ toast('فرعك فقط'); return; }
   const parObj = parentId ? byId(parentId) : null;
   const fatherKnown = !!parObj && parObj.gender !== 'f';
   const motherKnown = !!parObj && parObj.gender === 'f';
@@ -6093,6 +6189,7 @@ function openAdmin(tab){
   syncDialField();
   renderOwnerSec(); renderAccList(); renderMyAcc(); syncLoginCfg(); paintCloud(); paintEncKeys(); applyAuthChrome();
   renderTreeCodes();
+  renderRoleInfo();
   renderPlatform();
 }
 function closeAdmin(){
@@ -6114,6 +6211,7 @@ function switchAdminTab(name){
   if(name === 'logs') renderLog();
   if(name === 'accounts'){ renderOwnerSec(); renderAccList(); renderMyAcc(); syncLoginCfg(); }
   if(name === 'trees') renderTreeCodes();
+  if(name === 'perm'){ renderMembers(); renderRoleInfo(); }
   if(name === 'cloud'){ paintCloud(); paintEncKeys(); }
   if(name === 'platform'){ renderPlatform(); if(!PLAT.at && !PLAT.busy) platLoad(); }
 }
@@ -6159,17 +6257,53 @@ function apSyncForm(){
   if($('#apCurrent')) $('#apCurrent').innerHTML = !pid
     ? 'اختر شخصًا لعرض صلاحيته الحالية.'
     : m
-      ? `الصلاحية الحالية: <b>${ROLE_LABELS[m.role] || esc(m.role)}</b>${m.role === 'family' ? ' · ' + esc(treeNameOf(m.treeId || curId)) : ''}${m.password ? ' · 🔑 كلمة المرور مضبوطة' : ' · بلا كلمة مرور'}`
+      ? `الصلاحية الحالية: <b>${ROLE_LABELS[m.role] || esc(m.role)}</b>${(m.role === 'family' || m.role === 'tree_admin') ? ' · ' + esc(treeNameOf(m.treeId || curId)) : ''}${m.password ? ' · 🔑 كلمة المرور مضبوطة' : ' · بلا كلمة مرور'}`
       : `لا صلاحية لـ <b>${esc(p ? displayName(p) : '')}</b> حاليًا.`;
   if($('#apPassNote')) $('#apPassNote').textContent = (m && m.password)
     ? 'كلمة المرور مضبوطة. اكتب كلمة جديدة لتغييرها، أو اتركها فارغة للإبقاء عليها.'
     : 'لا توجد كلمة مرور لهذا الشخص بعد. اكتبها الآن لتُحفظ مع بيانات الشجرة.';
+}
+/* ---------- معلومات الصلاحيات: ماذا يستطيع كل دور وماذا لا يستطيع ---------- */
+const ROLE_INFO = [
+  { r:'owner', t:'مالك التطبيق',
+    can:'صلاحيات كاملة على المنصة وكل الأشجار، لوحة مالك التطبيق (إدارة المنصة)، تشغيل التشفير وكود الاسترداد، واستعادة كلمات مرور الحسابات.',
+    no:'حصري لحساب المالك الوحيد، ولا تُمنح ولا تُنقل لأي شخص آخر من التطبيق.' },
+  { r:'global', t:'أدمن عام',
+    can:'كل صلاحيات الإدارة على الأشجار: الأفراد والصلاحيات والإعدادات والإهداء والمناسبات.',
+    no:'بلا لوحة مالك التطبيق، وبلا تشفير، وبلا استعادة كلمات مرور الحسابات.' },
+  { r:'tree_admin', t:'أدمن الشجرة',
+    can:'يدير شجرة كاملة بإذن المالك: الأفراد والصلاحيات والإهداء والمناسبات وإعدادات الشجرة.',
+    no:'بلا لوحة مالك التطبيق ولا تشفير ولا استعادة كلمات مرور خارج نطاق ما يسمح به المالك.' },
+  { r:'family', t:'أدمن الشجرة المحددة',
+    can:'صلاحيات كاملة على جذره وما تحته فقط: يعدّل بياناتهم ويضيف تحتهم.',
+    no:'لا يعدّل جذور الآخرين، ولا يملك الإهداء، وسجل المناسبات مشاهدة فقط.' },
+  { r:'editor', t:'محرر',
+    can:'يعدّل بيانات الأشخاص داخل فرعه فقط.',
+    no:'لا يملك الإهداء، وسجل المناسبات مشاهدة فقط.' },
+  { r:'viewer', t:'مشاهد',
+    can:'يشاهد الشجرة وبطاقات الأفراد.',
+    no:'لا يحرر ولا يضيف، ولا يملك الإهداء، وسجل المناسبات مشاهدة فقط.' }
+];
+function renderRoleInfo(){
+  const box = $('#roleInfo'); if(!box) return;
+  box.innerHTML = ROLE_INFO.map(x => `
+    <div class="roleInfoCard">
+      <span class="riDot" style="background:${ROLE_COLOR[x.r]};color:${ROLE_COLOR[x.r]}"></span>
+      <div style="flex:1">
+        <b>${esc(x.t)} <span class="roleBadge ${x.r}" style="margin-inline-start:6px">${esc(ROLE_BADGE_LABEL[x.r])}</span></b>
+        <p>${esc(x.can)}<br><span class="no">✗ ${esc(x.no)}</span></p>
+      </div>
+    </div>`).join('');
 }
 async function apSave(){
   if(!isAdmin()){ toast('دورك الحالي لا يسمح بإدارة الصلاحيات'); return; }
   const pid = $('#apPerson').value;
   if(!pid){ toast('اختر شخصًا من الشجرة'); return; }
   const role = $('#apRole').value;
+  /* مالك التطبيق واحد فقط: لا يُمنح ولا يُنقل من الواجهة */
+  if(role === 'owner'){ toast('مالك التطبيق واحد فقط (The ∞ Engineer) ولا يُمنح لأحد'); return; }
+  if(role && !ROLE_LABELS[role]){ toast('صلاحية غير معروفة'); return; }
+  if(role === 'global' && !isPlatformOwner()){ toast('الأدمن العام يمنحه مالك التطبيق فقط'); return; }
   const mem = membersOf();
   const prev = mem[pid] || null;
   if(!role){
@@ -6179,13 +6313,15 @@ async function apSave(){
     renderAdminPanel(); toast('أُزيلت الصلاحية');
     return;
   }
-  const pw = $('#apPass').value;
+  let pw = $('#apPass').value;
+  /* استعادة كلمات مرور الحسابات ليست للأدمن العام */
+  if(pw && !canResetPasswords()){ toast('استعادة كلمات المرور لمالك التطبيق أو أدمن الشجرة — لا تُحفظ كلمة مرور جديدة من دورك'); pw = ''; }
   if(pw && !sessionFresh()) return;   /* تعيين كلمة مرور عضو: جلسة سارية مطلوبة */
   if(!pw && !(prev && prev.password)){ toast('اكتب كلمة مرور للشخص'); $('#apPass').focus(); return; }
   if(pw && pw.length < PW_MIN){ toast('كلمة المرور ' + PW_MIN + ' أحرف على الأقل'); $('#apPass').focus(); return; }
   const entry = {
     role,
-    treeId: role === 'family' ? ($('#apTree').value || curId) : null,
+    treeId: (role === 'global') ? null : ($('#apTree').value || curId),
     updatedAt: Date.now(),
     by: settings.creatorId || null
   };
@@ -6212,7 +6348,7 @@ function renderMembers(){
     const p = byId(id), m = mem[id];
     const nm = p ? displayName(p) : 'فرد لم يعد في الشجرة';
     const sub = p ? (p.birth ? 'الميلاد ' + p.birth : chainOf(p)) : 'احذف صلاحيته أو أعد إضافته للشجرة';
-    const scope = m.role === 'global' ? ' · كل الأشجار' : (m.role === 'family' ? ' · ' + treeNameOf(m.treeId || curId) : '');
+    const scope = m.role === 'global' ? ' · كل الأشجار' : ((m.role === 'family' || m.role === 'tree_admin') ? ' · ' + treeNameOf(m.treeId || curId) : '');
     const pw = m.password ? '<span class="pwTag set">🔑 مضبوطة</span>' : '<span class="pwTag">بلا كلمة مرور</span>';
     return `<div class="memberRow" data-id="${esc(id)}">
       <div class="mMain"><b>${esc(nm)}</b><div class="meta">${esc(sub)}${esc(scope)}</div></div>
@@ -6494,10 +6630,10 @@ function createTreeFromLogin(){
   const t = createTree(nm, { email: who });
   ensureTreeCodes({ silent:true });
   touchSync();
-  /* المالك والأدمن العام يبقيان على صلاحياتهما، وأي أحد آخر يصير أدمن الشجرة الجديدة */
-  let role = 'family';
+  /* المالك والأدمن العام يبقيان على صلاحياتهما، وأي أحد آخر يصير أدمن الشجرة الجديدة (ملك شجرته فقط، لا مالك التطبيق) */
+  let role = 'tree_admin';
   if(SESS && (SESS.role === 'owner' || SESS.role === 'global')) role = SESS.role;
-  else if(SESS && SESS.role === 'family') role = 'family';
+  else if(SESS && (SESS.role === 'tree_admin' || SESS.role === 'family')) role = 'tree_admin';
   const nmSess = (lastGoogle && lastGoogle.name) || (SESS && SESS.name) || 'مالك الشجرة';
   SESS = { role, name: nmSess, pid: null, treeId: (role === 'owner' || role === 'global') ? null : t.id, src:'creator', at: Date.now() };
   if(lastGoogle) SESS.email = lastGoogle.email;
@@ -6562,6 +6698,19 @@ function applyAuthChrome(){
     if(nm) nm.textContent = SESS ? (SESS.name || '') : 'زائر';
     if(rl) rl.textContent = SESS ? myRoleLabel() : 'مشاهدة فقط';
     chip.title = SESS ? ('حسابي — ' + (SESS.name || '') + ' · ' + myRoleLabel()) : 'حسابي — زائر';
+    /* شارة الدور الملوّنة في رأس التطبيق (مالك رويال بلو · أدمن عام أحمر · أدمن أزرق · برتقالي · أصفر · أخضر) */
+    const rb = $('#acctBadge');
+    if(rb){
+      const r = SESS && ROLE_LABELS[SESS.role] ? SESS.role : '';
+      if(r){
+        rb.style.display = '';
+        rb.className = 'roleBadge ' + r;
+        rb.textContent = ROLE_BADGE_LABEL[r] || ROLE_LABELS[r];
+        rb.title = 'دورك: ' + ROLE_LABELS[r];
+      } else {
+        rb.style.display = 'none';
+      }
+    }
   }
   if($('#apMyRole')) $('#apMyRole').innerHTML = SESS
     ? `<b>${esc(SESS.name || '')}</b> · ${esc(ROLE_LABELS[SESS.role] || SESS.role)}${SESS.treeId ? ' · ' + esc(treeNameOf(SESS.treeId)) : ' · كل الأشجار'}`
@@ -6657,7 +6806,8 @@ async function applyOwnPassword(cur, nw, cf){
 function renderOwnerSec(){
   const box = $('#ownerBody'), sec = $('#ownerSec');
   if(!box || !sec) return;
-  const can = isSuper() || !ownerReady();
+  /* حساب المالك (مالك التطبيق) يُنشأ مرة واحدة ويُدار من مالكه فقط — لا من أدمن عام */
+  const can = isPlatformOwner() || !ownerReady();
   sec.style.display = can ? '' : 'none';
   if(!can){ box.innerHTML = ''; return; }
   const own = AUTH.owner && AUTH.owner.hash ? AUTH.owner : null;
@@ -6683,6 +6833,7 @@ function renderOwnerSec(){
 async function saveOwnerAccount(){
   const nm = (($('#owName') || {}).value || '').trim() || OWNER_NAME;
   const own = (AUTH.owner && AUTH.owner.hash) ? AUTH.owner : null;
+  if(own && !isPlatformOwner()){ toast('حساب مالك التطبيق يُدار من المالك نفسه فقط'); return; }
   if(own && !sessionFresh()) return;   /* تغيير كلمة المالك عملية حساسة: الجلسة لازم تكون سارية */
   /* B4: الإنشاء يبقى ممكنًا (أول استخدام) لكن خلف تأكيد صريح */
   if(!own){
@@ -6934,8 +7085,14 @@ async function saveGoogleCfg(){
     const f = $('#gClientId'); if(f) f.focus();
     return;
   }
+  /* بريد المالك = هوية مالك التطبيق الوحيد: يُعدّله مالك التطبيق فقط، لا أدمن عام */
+  const mailsIn = (($('#gMails').value || '').split(/[,;\n]+/).map(s => s.trim()).filter(Boolean)).join(', ');
+  if(!isPlatformOwner() && mailsIn !== String(CFG.gOwnerEmails || '').split(/[,;\n]+/).map(s => s.trim()).filter(Boolean).join(', ')){
+    toast('بريد المالك يُعدّله مالك التطبيق وحده');
+    syncGoogleCfg(); return;
+  }
   CFG.gClientId = cid;
-  CFG.gOwnerEmails = (($('#gMails').value || '').split(/[,;\n]+/).map(s => s.trim()).filter(Boolean)).join(', ');
+  if(isPlatformOwner()) CFG.gOwnerEmails = mailsIn;
   CFG.gAllowViewer = CFG.gAllowViewer !== false;
   saveCfg(); syncGoogleCfg();
   if(gClientId()) initGoogleLogin();
@@ -7652,7 +7809,11 @@ $('#sbSave').onclick = sbSave;
 function paintEncKeys(){
   try{
     const c = encCfg(cloudWs());
-    if($('#sbKeyBox')) $('#sbKeyBox').style.display = c.on ? '' : 'none';
+    const owner = isPlatformOwner();
+    if($('#sbEncRow')) $('#sbEncRow').style.display = owner ? '' : 'none';
+    if($('#encOwnerNote')) $('#encOwnerNote').style.display = owner ? 'none' : '';
+    if(!owner && $('#sbEncBox')) $('#sbEncBox').style.display = 'none';
+    if($('#sbKeyBox')) $('#sbKeyBox').style.display = (c.on && owner) ? '' : 'none';
     if($('#sbForget')) $('#sbForget').style.display = c.k ? '' : 'none';
     if($('#sbRec')) $('#sbRec').textContent = c.rec ? '🔑 إصدار كود استرداد جديد' : '🔑 إصدار كود استرداد';
   }catch(e){}
@@ -7667,6 +7828,7 @@ function closeRecovery(){
   if(box){ box.classList.remove('on'); box.setAttribute('aria-hidden', 'true'); }
 }
 $('#sbEnc').onclick = () => {
+  if(!isPlatformOwner()){ toast('التشفير لمالك التطبيق وحده'); return; }
   const ws = cloudWs();
   const c = encCfg(ws);
   if(c.on){
@@ -7682,6 +7844,7 @@ $('#sbEnc').onclick = () => {
 };
 $('#sbEncCancel').onclick = () => { const box = $('#sbEncBox'); if(box) box.style.display = 'none'; };
 $('#sbEncSave').onclick = async () => {
+  if(!isPlatformOwner()){ toast('التشفير لمالك التطبيق وحده'); return; }
   const p1 = ($('#sbEncPass').value || ''), p2 = ($('#sbEncPass2').value || '');
   if(p1.length < 8){ toast('كلمة المرور قصيرة — ٨ أحرف على الأقل'); return; }
   if(p1 !== p2){ toast('التأكيد لا يطابق كلمة المرور'); return; }
@@ -7709,6 +7872,7 @@ $('#sbEncSave').onclick = async () => {
   }finally{ btn.disabled = false; btn.textContent = lbl; }
 };
 $('#sbRec').onclick = async () => {
+  if(!isPlatformOwner()){ toast('كود الاسترداد لمالك التطبيق وحده'); return; }
   const ws = cloudWs();
   const c = encCfg(ws);
   if(!c.on){ toast('التشفير غير مفعّل'); return; }
