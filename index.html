@@ -8191,7 +8191,9 @@ function createTreeFromLogin(){
   location.reload();
 }
 function enterSession(a){
-  SESS = { role:a.role, name: a.role === 'owner' ? OWNER_NAME : a.name, pid:a.pid || null, treeId:a.treeId || null, at:Date.now() };
+  /* اسم مالك التطبيق ثابت «The ∞ Engineer» في كل جلسة يُدخلها ببريده، مالكًا كان أو مشاهدًا */
+  const ownerMail = a.email && normMail(a.email) === normMail(OWNER_GMAIL);
+  SESS = { role:a.role, name: (a.role === 'owner' || ownerMail) ? OWNER_NAME : a.name, pid:a.pid || null, treeId:a.treeId || null, at:Date.now() };
   /* الأدمن العام يُنسب لشجرته (المطلوبة أو المفتوحة) فلا يتعدّاها، وأدمن الشجرة تُثبت له شجرته */
   if(SESS.role === 'global' && !SESS.treeId) SESS.treeId = a.openTree || curId || null;
   if(SESS.role === 'tree_admin' && !SESS.treeId) SESS.treeId = a.openTree || curId || null;
