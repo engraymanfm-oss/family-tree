@@ -10352,7 +10352,8 @@ $('#searchToggle').onclick = () => {
   const open = tb.classList.toggle('searchOpen');
   $('#searchToggle').setAttribute('aria-expanded', open ? 'true' : 'false');
   $('#searchToggle').classList.toggle('gold', open);
-  if(open) setTimeout(() => { const el = $('#search'); if(el) el.focus(); }, 30);
+  /* تركيز بلا تمرير: لا تقفز الصفحة فيختفي ملخص الشجرة تحت التبويبات */
+  if(open) setTimeout(() => { const el = $('#search'); if(el){ try{ el.focus({ preventScroll:true }); }catch(e){ el.focus(); } } }, 30);
 };
 let searchTimer = null;
 $('#search').oninput = e => {

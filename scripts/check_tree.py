@@ -55,7 +55,9 @@ def check_js(blocks: list[str], label: str) -> None:
     bad = 0
     with tempfile.TemporaryDirectory() as tmp:
         for i, src in enumerate(blocks, 1):
-            f = Path(tmp) / f"b{i}.js"
+            # ملفات الوحدات (import/export) تُفحص بامتداد .mjs وإلا عدّها node وحدة CommonJS
+            ext = "mjs" if re.search(r"^\s*(import|export)\s", src, re.M) else "js"
+            f = Path(tmp) / f"b{i}.{ext}"
             f.write_text(src, encoding="utf-8")
             r = subprocess.run([exe, "--check", str(f)], capture_output=True, text=True)
             if r.returncode != 0:
