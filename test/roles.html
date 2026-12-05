@@ -141,9 +141,9 @@ async function seed(sess){
   await seed({ role:'family', name:'سالم الحفيد', pid:'r2', treeId:'tr' });
   p = nextLoad(); fr.src = '../index.html?t=' + Date.now();
   await p; await sleep(800);
-  W().showTab && W().showTab('gifts'); await sleep(200);
+  q('#tab-gifts').click(); await sleep(250);
   ok('إهداء أدمن العائلة مخفي', q('#gFormCard') && getComputedStyle(q('#gFormCard')).display === 'none', q('#gFormCard') ? getComputedStyle(q('#gFormCard')).display : 'x');
-  W().showTab('events'); await sleep(200);
+  q('#tab-events').click(); await sleep(250);
   ok('مناسبات أدمن العائلة مشاهدة فقط', q('#evFormCard') && getComputedStyle(q('#evFormCard')).display === 'none' && getComputedStyle(q('#evReadNote')).display !== 'none');
   ok('أدمن العائلة يحرر داخل فرعه', W().canEditPerson('r2') === true);
   ok('أدمن العائلة لا يحرر جذور الآخرين', W().canEditPerson('r4') === false && W().canEditPerson('r0') === false);
@@ -153,9 +153,9 @@ async function seed(sess){
   await seed({ role:'editor', name:'نورا الحفيدة', pid:'r3', treeId:'tr' });
   p = nextLoad(); fr.src = '../index.html?t=' + Date.now();
   await p; await sleep(800);
-  W().showTab && W().showTab('gifts'); await sleep(200);
+  q('#tab-gifts').click(); await sleep(250);
   ok('إهداء المحرر مخفي', q('#gFormCard') && getComputedStyle(q('#gFormCard')).display === 'none');
-  W().showTab('events'); await sleep(200);
+  q('#tab-events').click(); await sleep(250);
   ok('مناسبات المحرر مشاهدة فقط', q('#evFormCard') && getComputedStyle(q('#evFormCard')).display === 'none');
   ok('المحرر لا يحرر خارج فرعه', W().canEditPerson('r1') === false);
   ok('شارة المحرر صفراء', q('#acctBadge') && /rgb\(245,\s*197,\s*24\)/.test(getComputedStyle(q('#acctBadge')).backgroundImage),
