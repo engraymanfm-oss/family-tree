@@ -31,9 +31,9 @@ open index.html      # أو أي خادم ملفات ثابتة
 | --- | --- |
 | الاسم | Infinity Family |
 | الحزمة | `com.theengineer.infinityfamily` |
-| الإصدار | `1.0` · `versionCode 1` |
+| الإصدار | `1.1` · `versionCode 2` |
 | الحد الأدنى | أندرويد 7.0 (`minSdk 24`) · الهدف `34` |
-| الملف | `downloads/Infinity-Family.apk` · Release `v1.0` |
+| الملف | `Infinity-Family.apk` · Release `v1.1` |
 
 ما يضيفه التطبيق فوق المتصفح:
 
@@ -42,12 +42,24 @@ open index.html      # أو أي خادم ملفات ثابتة
 - **الدعوات**: `mailto:` يفتح تطبيق البريد، و`wa.me` يُفتح في واتساب (أو واتساب أعمال) قبل المتصفح، و`sms:` يفتح الرسائل بنص الدعوة جاهزًا.
 - **حوارات الصفحة** (`confirm`/`alert`) تظهر في التطبيق، وزر الرجوع يرجع في سجل الصفحة أولًا، وشاشة بداية بلون `#00224B` بلا وميض أبيض.
 
+### دخول قوقل داخل التطبيق (v1.1)
+
+قوقل ترفض تسجيل الدخول داخل WebView، فالمسار صار:
+
+1. زر «الدخول بحساب قوقل» داخل التطبيق يفتح صفحة موافقة قوقل في **Chrome Custom Tab** بلا أي مكتبة خارجية (`android.support.customtabs.extra.SESSION` بساقٍ فارغة)، والرجوع لمتصفح الجهاز إن لم يكن Chrome مثبتًا.
+2. قوقل تعيد الرمز إلى `auth-callback.html` (`response_type=id_token`)، والصفحة تحوّله فورًا إلى `infinityfamily://auth?id_token=…` مع زر «متابعة إلى التطبيق» احتياطًا.
+3. `MainActivity` يستقبل الرابط (`onCreate` و`onNewIntent`) ويمرّر الرمز للصفحة عبر `window.__onNativeGoogleToken(idToken)` فيتحقق منه الموقع ويكمل الدخول بالدور نفسه (مالك/فرد/مشاهد).
+
+ملاحظتان: `intent://` صار يُفكّ بـ `Intent.parseUri` (كان يُمرَّر إلى `ACTION_VIEW` فلا يفتح شيئًا في v1.0)، و`accounts.google.com` و`auth-callback.html` تُفتحان في النافذة الآمنة لا في WebView. ويجب أن يكون `https://engraymanfm-oss.github.io/family-tree/auth-callback.html` مضافًا في **Authorized redirect URIs** لمعرّف عميل قوقل في Google Cloud Console.
+
 البناء (بلا Gradle، بنفس أدوات SDK وأسلوب التوقيع في `Infinity Perfume` و`Infinity`):
 
 ```bash
-cd android && python3 make-icons.py   # أيقونات الشعار بكل المقاسات + أصول الموقع
-cd .. && ./build-apk-local.sh         # ⇒ downloads/Infinity-Family.apk
+JAVA_HOME=/path/to/jdk17 ANDROID_HOME=/path/to/sdk bash android/build.sh
+# ⇒ Infinity-Family.apk من versionCode/versionName في AndroidManifest.xml
 ```
+
+التوقيع بمفتاح `android/debug.keystore` الثابت في المستودع حتى تُثبّت التحديثات فوق النسخة القديمة بلا حذف التطبيق وفقدان شجرة الجهاز. وعلى GitHub Actions: `.github/workflows/build-family-apk.yml` (يبني ويرفع على Release `v1.1`).
 
 الأيقونة: الشعار `downloads/infinity-family-logo-1.png` على خلفية `#00224B` مع توحيد خلفية الشعار مع اللون نفسه (فلا خط فاصل)، والمحتوى داخل المنطقة الآمنة: 76% للأيقونة التقليدية و60% للطبقة الأمامية التكيّفية (`mipmap-anydpi-v26`) حتى لا يقصّ قناع سامسونج أطراف الشجرة أو ∞. وأصول الموقع (`assets/`) هي أيقونة المتصفح و`apple-touch-icon`.
 

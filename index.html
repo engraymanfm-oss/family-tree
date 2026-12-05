@@ -802,7 +802,7 @@
   .expHint{margin-top:8px; font-size:11px; color:var(--dim); line-height:1.5; min-height:2.9em; text-align:start}
 
   /* ---------- شارة الحساب في الشريط العلوي ---------- */
-  .acctChip{width:auto; max-width:200px; gap:7px; padding:3px 10px 3px 4px; border-radius:999px; color:var(--cream);
+  .acctChip{width:auto; max-width:258px; gap:7px; padding:3px 10px 3px 4px; border-radius:999px; color:var(--cream);
     border-color:rgba(240,225,196,.36); background:linear-gradient(180deg, rgba(11,60,122,.6), rgba(4,18,34,.78));
     box-shadow:0 0 14px rgba(240,225,196,.10)}
   .acctChip:hover{background:linear-gradient(180deg, rgba(11,60,122,.85), rgba(4,18,34,.9))}
@@ -906,10 +906,44 @@
   .roleBadge.family{background:linear-gradient(180deg,#FFB066,#F08A24); color:#1A1206}
   .roleBadge.editor{background:linear-gradient(180deg,#FFE066,#F5C518); color:#1A1406}
   .roleBadge.viewer{background:linear-gradient(180deg,#7FE3AE,#3FBF7F); color:#06170E}
+  /* ---------- إطار مالك التطبيق على مربع التصنيف نفسه ----------
+     نفس إطار صورة المالك: رويال بلو #1F6BFF متوهج + قوس ذهبي #F5BD02 يدور حول الشارة.
+     بقية الأدوار تبقى بشاراتها الملوّنة الساكنة بلا إطار متحرك (قاعدة .roleBadge وحدها). */
+  @property --ownerArcAngle{syntax:'<angle>'; initial-value:0deg; inherits:false}
+  .roleBadge.owner{
+    position:relative;
+    border:1.6px solid #1F6BFF;
+    background:linear-gradient(180deg,#5A9BFF,#1F6BFF);
+    box-shadow:0 0 0 1px rgba(245,189,2,.30) inset, 0 0 6px rgba(31,107,255,.75), 0 2px 6px rgba(0,0,0,.35);
+    animation:ownerBadgeBlue 3.2s ease-in-out infinite;
+  }
+  .roleBadge.owner::after{
+    content:''; position:absolute; inset:-3.2px; border-radius:inherit; padding:2px; pointer-events:none;
+    background:conic-gradient(from var(--ownerArcAngle),
+      rgba(245,189,2,0) 0deg, rgba(245,189,2,0) 198deg,
+      #F5BD02 268deg, #FFE9A8 306deg, rgba(245,189,2,0) 354deg, rgba(245,189,2,0) 360deg);
+    -webkit-mask:linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite:xor;
+    mask:linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    mask-composite:exclude;
+    animation:ownerArcRun 2.4s linear infinite;
+    filter:drop-shadow(0 0 5px rgba(245,189,2,.95));
+  }
+  @keyframes ownerBadgeBlue{
+    0%,100%{ box-shadow:0 0 0 1px rgba(245,189,2,.28) inset, 0 0 6px rgba(31,107,255,.70), 0 2px 6px rgba(0,0,0,.35) }
+    50%{ box-shadow:0 0 0 1px rgba(245,189,2,.46) inset, 0 0 17px rgba(31,107,255,1), 0 0 26px rgba(31,107,255,.5), 0 2px 6px rgba(0,0,0,.35) }
+  }
+  @keyframes ownerArcRun{ from{ --ownerArcAngle:0deg } to{ --ownerArcAngle:360deg } }
+  @media (prefers-reduced-motion: reduce){
+    .roleBadge.owner, .roleBadge.owner::after{ animation:none !important }
+    .roleBadge.owner::after{ opacity:.9 }
+  }
   #acctBtn{position:relative}
   #acctBadge{flex:0 0 auto; margin-inline-start:2px}
+  /* الجوال: الشارة أسفل الدائرة داخل ارتفاع الهيدر — لا تبرز فوق الحافة العلوية ولا تخرب الشريط */
   @media (max-width:560px){
-    #acctBadge{position:absolute; top:-3px; inset-inline-end:-3px; margin:0; padding:1px 4px; font-size:8px; border-radius:5px}
+    .acctChip{padding:1px 3px 2px; width:auto; height:auto; min-height:38px; flex-direction:column; gap:1px; justify-content:center; border-radius:12px}
+    #acctBadge{position:static; margin:0; padding:0 5px; font-size:9px; line-height:1.55; border-radius:6px; max-width:74px}
   }
   /* بطاقة معلومات الصلاحيات في تبويب الصلاحيات */
   .roleInfo{display:grid; gap:8px; margin-top:8px}
@@ -2220,6 +2254,80 @@ function gClientId(){ return String(CFG.gClientId || '').trim(); }
 function inFamilyApp(){
   try{ return /InfinityFamilyApp\//.test(navigator.userAgent || '') || typeof window.AndroidDownload !== 'undefined'; }catch(e){ return false; }
 }
+/* إصدار تطبيق أندرويد من الـUA — v1.1 فما فوق يعرف دخول قوقل الأصلي (Custom Tab + infinityfamily://auth) */
+function appBuild(){
+  try{ const m = /InfinityFamilyApp\/(\d+)\.(\d+)/.exec(navigator.userAgent || ''); return m ? (+m[1]) * 100 + (+m[2]) : 0; }catch(e){ return 0; }
+}
+function appNativeAuth(){ return inFamilyApp() && appBuild() >= 101; }
+
+/* ================= دخول قوقل داخل التطبيق (Chrome Custom Tab) =================
+   WebView لا يسمح بنافذة قوقل المنبثقة، فداخل التطبيق نفتح صفحة موافقة قوقل في نافذة آمنة
+   (Custom Tab)، وقوقل تعيد الرمز إلى auth-callback.html التي تحوّله إلى
+   infinityfamily://auth?id_token=… فيستقبله MainActivity ويمرّره إلى window.__onNativeGoogleToken هنا.
+   في المتصفح العادي يبقى الطريق كما هو: زر GIS داخل الصفحة. */
+const GOOGLE_AUTH_CALLBACK = 'https://engraymanfm-oss.github.io/family-tree/auth-callback.html';
+const OAUTH_STATE_KEY = 'ft:goauth:state';
+function rndB64url(n){
+  const b = new Uint8Array(n || 16);
+  try{ crypto.getRandomValues(b); }catch(e){ for(let i = 0; i < b.length; i++) b[i] = Math.floor(Math.random() * 256); }
+  let s = '';
+  for(let i = 0; i < b.length; i++) s += String.fromCharCode(b[i]);
+  return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+function googleOAuthUrl(){
+  const cid = gClientId();
+  if(!cid) return '';
+  const state = rndB64url(16), nonce = rndB64url(16);
+  try{ sessionStorage.setItem(OAUTH_STATE_KEY, JSON.stringify({ state, nonce, code: loginCodeValue(), at: Date.now() })); }catch(e){}
+  const q = [
+    'client_id=' + encodeURIComponent(cid),
+    'redirect_uri=' + encodeURIComponent(GOOGLE_AUTH_CALLBACK),
+    'response_type=id_token',
+    'scope=' + encodeURIComponent('openid email profile'),
+    'nonce=' + encodeURIComponent(nonce),
+    'state=' + encodeURIComponent(state),
+    'prompt=select_account',
+    'include_granted_scopes=true'
+  ].join('&');
+  return 'https://accounts.google.com/o/oauth2/v2/auth?' + q;
+}
+/* نقرة رابط حقيقية: التطبيق يعترض accounts.google.com ويفتحها في Custom Tab،
+   وإن لم يجد متصفحاً يمضي بها داخل WebView كملاذ أخير */
+function openGoogleAuthTab(){
+  const url = googleOAuthUrl();
+  if(!url){ authErr('دخول قوقل غير مفعّل بعد — أضف Google Client ID من لوحة الأدمن.'); return false; }
+  try{
+    const a = document.createElement('a');
+    a.href = url; a.rel = 'noopener'; a.style.display = 'none';
+    document.body.appendChild(a); a.click();
+    setTimeout(() => { try{ a.remove(); }catch(e){} }, 1500);
+    return true;
+  }catch(e){ try{ location.href = url; }catch(e2){} return true; }
+}
+/* يستقبل رمز قوقل من التطبيق بعد العودة من النافذة الآمنة */
+window.__onNativeGoogleToken = async function(idToken){
+  try{
+    if(!idToken) return;
+    let saved = null;
+    try{ saved = JSON.parse(sessionStorage.getItem(OAUTH_STATE_KEY) || 'null'); }catch(e){}
+    const parts = String(idToken).split('.');
+    if(parts.length === 3 && saved && saved.nonce){
+      let pl = null;
+      try{ pl = JSON.parse(b64urlDecode(parts[1])); }catch(e){}
+      if(pl && pl.nonce && pl.nonce !== saved.nonce){
+        authErr('رمز قوقل لا يطابق طلب الدخول هذا — أعد المحاولة.');
+        return;
+      }
+    }
+    /* كود الشجرة الذي كُتب قبل فتح النافذة */
+    if($('#lgCode') && !loginCodeValue() && saved && saved.code) $('#lgCode').value = saved.code;
+    authErr('');
+    await onGoogleCredential({ credential: String(idToken), select_by: 'native' });
+  }catch(e){
+    authErr('تعذّر إكمال دخول قوقل داخل التطبيق — جرّب مرة أخرى.');
+  }
+};
+/* حقل كود الشجرة في شاشة الدخول: التنقل لا يفقد ما كتبه المستخدم */
 function loginCodeValue(){
   const el = $('#lgCode');
   return el ? String(el.value || '').trim() : '';
@@ -2396,7 +2504,12 @@ async function initGoogleLogin(){
   }
   if(note) note.textContent = '';
   if(inFamilyApp()){
-    if(note) note.textContent = 'دخول قوقل يفتح الموقع في المتصفح — اضغط الزر بالأسفل. داخل التطبيق سجّل باسم الحساب وكلمة المرور.';
+    /* داخل التطبيق: زر قوقل يفتح نافذة قوقل الآمنة (Custom Tab) ويعود بالجلسة إلى التطبيق */
+    if(note){
+      note.textContent = appNativeAuth()
+        ? 'دخول قوقل يفتح نافذة آمنة (Chrome) ويرجعك للتطبيق مسجّلاً.'
+        : 'دخول قوقل داخل التطبيق يحتاج تحديث التطبيق إلى v1.1 — أو سجّل باسم الحساب وكلمة المرور.';
+    }
     return;
   }
   const ok = await loadGsi();
@@ -9429,6 +9542,16 @@ $('#lgGoogle').onclick = async () => {
   authErr('');
   if(inFamilyApp()){
     if($('#lgGext')) $('#lgGext').style.display = 'none';
+    /* v1.1+: نافذة قوقل الآمنة ترجع الرمز للتطبيق مباشرة. الإصدارات الأقدم: فتح الموقع في المتصفح. */
+    if(appNativeAuth()){
+      if(!gClientId()){
+        authErr('الدخول بحساب قوقل غير مفعّل بعد — يضبطه مالك التطبيق من لوحة الأدمن ← «الحسابات».');
+        return;
+      }
+      if(!openGoogleAuthTab()) return;
+      const n = $('#lgGnote'); if(n) n.textContent = 'جارٍ فتح نافذة قوقل… بعد الموافقة ترجع للتطبيق مسجّلاً.';
+      return;
+    }
     toast('سيُفتح الموقع في متصفح الجهاز لتسجيل الدخول بحساب قوقل');
     const left = await openInDeviceBrowser();
     if(!left) showExtFallback();
