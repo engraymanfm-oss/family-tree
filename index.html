@@ -1985,6 +1985,7 @@ if(settings.creatorId === undefined || settings.creatorId === 'p_b1' && !people.
 function saveTree(){
   current = { people, events, log: log.slice(-400), settings };
   localStorage.setItem(TREE_PREFIX + curId, JSON.stringify(current));
+  _peopleLabels = null;   /* أي تغيير في البيانات يُعيد بناء تسميات الأفراد الموحّدة */
   touchSync();
 }
 const saveP = () => saveTree();
@@ -4131,7 +4132,8 @@ function motherOptionsHTML(personId, selectedId, excludeRoots){
   const wives = wivesOf(personId).filter(ok);
   const wifeIds = new Set(wives.map(w => w.id));
   const rest = people.filter(x => x.gender === 'f' && x.id !== personId && !wifeIds.has(x.id) && ok(x));
-  const row = x => `<option value="${esc(x.id)}"${selectedId === x.id ? ' selected' : ''}>${esc(peopleLabel(x))}</option>`;
+  const map = peopleLabelMap();
+  const row = x => `<option value="${esc(x.id)}"${selectedId === x.id ? ' selected' : ''}>${esc(peopleLabel(x, map))}</option>`;
   return (wives.length ? `<optgroup label="الزوجات">${wives.map(row).join('')}</optgroup>` : '') + rest.map(row).join('');
 }
 
@@ -5603,23 +5605,39 @@ function personNameLabel(p, counts){
    كل خانة تختار أو تعرض أفراد الشجرة (الصلاحيات · الحسابات · الإهداءات · المناسبات ·
    إضافة/تعديل فرد · صلة القرابة · أدمن الشجرة) تُبنى من هنا، من بيانات people الحالية:
    تسمية واحدة موحّدة (الاسم، ويُميّز المكرر باسم الأب) بلا تواريخ ميلاد وبلا نسخ قديمة. */
-function peopleNameCounts(){
-  const c = {};
-  people.forEach(p => { if(!p) return; const n = displayName(p); c[n] = (c[n] || 0) + 1; });
-  return c;
+var _peopleLabels = null;   /* خريطة التسميات — تُبنى مرة لكل تغيير في البيانات */
+/* خريطة الأسماء الموحّدة: تُحسب مرة واحدة، وتُبطل عند أي تغيير في بيانات الشجرة.
+   لو بقي تعارض (أبان بنفس الاسم) يُضاف الجيل ليتميّز كل فرد. */
+function peopleLabelMap(){
+  if(_peopleLabels) return _peopleLabels;
+  const counts = {};
+  people.forEach(p => { if(!p) return; const n = displayName(p); counts[n] = (counts[n] || 0) + 1; });
+  const m = new Map();
+  people.forEach(p => { if(p) m.set(p.id, personNameLabel(p, counts)); });
+  const freq = {};
+  m.forEach(l => { freq[l] = (freq[l] || 0) + 1; });
+  m.forEach((l, id) => {
+    if(freq[l] > 1){
+      const lvl = (pos[id] && pos[id].level != null) ? pos[id].level + 1 : 0;
+      m.set(id, l + (lvl ? ' · الجيل ' + lvl : ''));
+    }
+  });
+  _peopleLabels = m;
+  return m;
 }
-function peopleLabel(p, counts){
-  return personNameLabel(p, counts || peopleNameCounts());
+function peopleLabel(p, map){
+  if(!p) return '';
+  return (map || peopleLabelMap()).get(p.id) || displayName(p);
 }
-/* خيارات الأفراد بخيار موحّد: opts { keep, empty, filter, chain, counts } */
+/* خيارات الأفراد بخيار موحّد: opts { keep, empty, filter, chain } */
 function peopleOptionsHTML(opts){
   const o = opts || {};
-  const counts = o.counts || peopleNameCounts();
+  const map = peopleLabelMap();
   const keep = o.keep == null ? '' : String(o.keep);
   const list = people.filter(p => p && (!o.filter || o.filter(p)));
   const head = o.empty ? `<option value="">${esc(o.empty)}</option>` : '';
   return head + list.map(p => {
-    const lab = peopleLabel(p, counts) + (o.chain ? ' — ' + chainOf(p) : '');
+    const lab = peopleLabel(p, map) + (o.chain ? ' — ' + chainOf(p) : '');
     return `<option value="${esc(p.id)}"${keep === p.id ? ' selected' : ''}>${esc(lab)}</option>`;
   }).join('');
 }
@@ -5689,14 +5707,14 @@ function renderEvents(){
   const box = $('#evPeople');
   if(box){
     box.innerHTML = people.filter(p => !p.spouseOf).map(p =>
-      `<span class="chip" data-id="${esc(p.id)}">${esc(personNameLabel(p, counts))}</span>`).join('');
+      `<span class="chip" data-id="${esc(p.id)}">${esc(peopleLabel(p))}</span>`).join('');
     box.querySelectorAll('.chip').forEach(c => c.onclick = () => c.classList.toggle('on'));
   }
   const list = $('#evList');
   if(!list) return;
   if(!events.length){ list.innerHTML = '<div class="empty">ما فيه مناسبات بعد.</div>'; return; }
   list.innerHTML = events.slice().sort((a,b)=> (b.date||'').localeCompare(a.date||'')).map(ev => {
-    const att = (ev.attendees || []).map(id => byId(id)).filter(Boolean).map(p => personNameLabel(p, counts));
+    const att = (ev.attendees || []).map(id => byId(id)).filter(Boolean).map(p => peopleLabel(p));
     return `<div class="listItem">
       <div style="flex:1">
         <b>${esc(ev.title)}</b>
@@ -5753,7 +5771,7 @@ function senderChipsHTML(keepIds){
   const keep = new Set(keepIds || []);
   const counts = nameCounts();
   return people.map(p => {
-    const label = personNameLabel(p, counts);
+    const label = peopleLabel(p);
     return `<span class="chip${keep.has(p.id) ? ' on' : ''}" data-id="${esc(p.id)}">${esc(label)}</span>`;
   }).join('');
 }
@@ -5787,7 +5805,7 @@ function renderGifts(){
   box.innerHTML = people.filter(p => !p.spouseOf)
     .map(p => {
       const miss = [!p.email ? 'بريد' : '', !p.phone ? 'جوال' : ''].filter(Boolean);
-      return `<span class="chip" data-id="${esc(p.id)}" title="${miss.length ? 'لا يوجد لديه: ' + miss.join(' ولا ') : 'بريد وجوال مسجّلين'}">${esc(personNameLabel(p, counts))}</span>`;
+      return `<span class="chip" data-id="${esc(p.id)}" title="${miss.length ? 'لا يوجد لديه: ' + miss.join(' ولا ') : 'بريد وجوال مسجّلين'}">${esc(peopleLabel(p))}</span>`;
     }).join('');
   box.querySelectorAll('.chip').forEach(c => c.onclick = () => c.classList.toggle('on'));
   if(!box.children.length) box.innerHTML = '<div class="empty">ما فيه أفراد في هذه الشجرة بعد.</div>';
@@ -8174,6 +8192,7 @@ function adoptLocalState(){
     log = d.log || [];
     settings = Object.assign(blankSettings(), d.settings || {});
     ensureTreeCodes({ silent:true });
+    _peopleLabels = null;   /* بيانات جديدة (نسخة سحابية أو شجرة أخرى) ⇒ تسميات جديدة */
   }catch(e){ console.error('adoptLocalState', e); }
 }
 /* انتظار قرار بين نسختين (B2) — في الذاكرة لا في التخزين، فالسؤال يتكرر في الزيارة التالية بلا إلحاح */
@@ -9424,17 +9443,9 @@ function bindKin(){
 function fillKinSelects(){
   const list = people.filter(p => !p.spouseOf).slice().sort((a, b) =>
     String(a.name || '').localeCompare(String(b.name || ''), 'ar'));
-  /* الأسماء المكررة تُميّز باسم الأب ثم سنة الميلاد (عبدالله بن محمد مرتين) */
-  const counts = {};
-  list.forEach(p => { const n = displayName(p); counts[n] = (counts[n] || 0) + 1; });
-  const seen = {};
-  const labelOf = p => {
-    let l = peopleLabel(p, counts);
-    if(seen[l]) l = l + ' · الجيل ' + (((pos[p.id] || {}).level || 0) + 1);
-    seen[l] = true;
-    return l;
-  };
-  const html = list.map(p => `<option value="${esc(p.id)}">${esc(labelOf(p))}</option>`).join('');
+  /* نفس التسمية الموحّدة المستخدمة في كل القوائم */
+  const map = peopleLabelMap();
+  const html = list.map(p => `<option value="${esc(p.id)}">${esc(peopleLabel(p, map))}</option>`).join('');
   const A = $('#kinA'), B = $('#kinB');
   if(A) A.innerHTML = html;
   if(B) B.innerHTML = html;
