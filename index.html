@@ -1567,12 +1567,13 @@ try{
   if(sndBtn) sndBtn.addEventListener('click', function(ev){
     ev.stopPropagation(); ev.preventDefault();
     if(closed) return;
-    if(blocked){ /* أول نقرة على الزر تفكّ حظر التشغيل */
+    var playing = !!(au && !au.paused && au.currentTime > 0 && !au.ended);
+    /* زر واحد: يشغّل إن لم يكن يعمل (أو فكّ حظر المتصفح)، ويكتم إن كان يعمل */
+    if(blocked || !sndOn() || !playing){
       blocked = false; gestureUsed = true; disarmGesture(); sndSet(true); paint();
       try{ au.currentTime = 0; }catch(e){}
       play(); schedule(); return;
     }
-    if(!sndOn()){ sndSet(true); paint(); try{ au.currentTime = 0; }catch(e){} play(); schedule(); return; }
     /* كتم: يوقف المقطع، ويُغلق الإنترو بعد مهلة قصيرة كي لا يبقى صامتاً */
     sndSet(false); paint();
     try{ au.pause(); }catch(e){}
