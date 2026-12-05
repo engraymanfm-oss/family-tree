@@ -1475,7 +1475,7 @@ try{
   var au = document.getElementById('fiAudioEl');
   var sndBtn = document.getElementById('fiAudioBtn');
   var KEY = 'ft_intro_sound';
-  var FALLBACK = RM ? 900 : 3200;   /* بلا صوت أو صوت مكتوم: إيقاع الإنترو السابق كما هو */
+  var FALLBACK = RM ? 900 : (sndOn() ? 5200 : 3200);   /* صوت مكتوم/بلا صوت: إيقاع الإنترو السابق · صوت مطلوب: مهلة كافية للمسة تفكّ الحظر */
   var TAIL = 260;                    /* ذيل بعد نهاية المقطع */
   var HARD_CAP = 12000;              /* سقف أمان لا تبقي الشاشة أكثر منه */
   function sndOn(){ try{ return localStorage.getItem(KEY) !== '0'; }catch(e){ return true; } }
