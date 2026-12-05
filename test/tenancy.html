@@ -406,6 +406,76 @@ fr.addEventListener('load', () => { setTimeout(() => mockCloud(), 30); });
      norm(((store('ft:trees:v1') || []).find(x => x.id === 'tcur') || {}).code) === 'INFCURR' && store2['tree:infcurr'] && store2['tree:infcurr'].code === 'INFCURR',
      JSON.stringify({ cur: ((store('ft:trees:v1') || []).find(x => x.id === 'tcur') || {}).code, cloud: (store2['tree:infcurr'] || {}).code }));
 
+  /* ========== هـ) الأدمن العام متعدد الأشجار: أشجاره فقط، ويُنشئ شجرة جديدة بمساحة مستقلة ========== */
+  localStorage.clear(); sessionStorage.clear();
+  localStorage.setItem('ft:cloud:v1', JSON.stringify({ url:'https://tenancy-test.invalid', key:'k', workspace:'tenancy-global', enabled:false }));
+  const gSalt = rnd(12), gPass = await passHash('g1234567', gSalt);
+  const oSaltG = rnd(12);
+  localStorage.setItem('ft:auth:v1', JSON.stringify({ owner: { name:'The ∞ Engineer', salt: oSaltG, hash: await passHash('own1234', oSaltG), setAt: Date.now() } }));
+  localStorage.setItem('ft:trees:v1', JSON.stringify([
+    { id:'tmg', name:'شجرة الأدمن العام', made: Date.now()-9000, code:'INF-GGGG', ws:'tree:infgggg', by:null },
+    { id:'tmy', name:'شجرة أنشأها الأدمن', made: Date.now()-5000, code:'INF-MYYY', ws:'tree:infmyyy', by:null, byPid:'g1', byRole:'global' },
+    { id:'tfx', name:'شجرة غيره', made: Date.now()-4000, code:'INF-FXXX', ws:'tree:inffxxx', by:null }
+  ]));
+  localStorage.setItem('ft:current', 'tmg');
+  localStorage.setItem('ft:tree:tmg', JSON.stringify({ people:[{ id:'g1', name:'فرد أ', gender:'m', birth:1970, parentId:null }], events:[], log:[],
+    settings:{ members:{ g1:{ role:'global', treeId:'tmg', salt:gSalt, password:gPass, passwordSetAt:Date.now() } } } }));
+  localStorage.setItem('ft:tree:tmy', JSON.stringify({ people:[{ id:'y1', name:'فرد ي', gender:'m', birth:1999, parentId:null }], events:[], log:[], settings:{ members:{} } }));
+  localStorage.setItem('ft:tree:tfx', JSON.stringify({ people:[{ id:'f1', name:'فرد ف', gender:'m', birth:1988, parentId:null }], events:[], log:[], settings:{ members:{} } }));
+  localStorage.setItem('ft:session:v1', JSON.stringify({ role:'global', name:'فرد أ', pid:'g1', treeId:'tmg', at:Date.now() }));
+  p = nextLoad(); fr.src = '../index.html?t=' + Date.now();
+  await p; await sleep(800);
+  const selOpts = [...q('#treeSel').options].map(o => o.value);
+  ok('الأدمن العام يرى شجرته والشجرة التي أنشأها فقط', selOpts.length === 2 && selOpts.indexOf('tmg') > -1 && selOpts.indexOf('tmy') > -1 && selOpts.indexOf('tfx') === -1, selOpts.join(','));
+  ok('قائمة الأشجار لا تكشف شجرة غيره', !/شجرة غيره/.test((q('#treeSel') || {}).textContent || ''));
+  W().openAdmin('trees'); await sleep(320);
+  ok('تبويب الأشجار للأدمن العام: شجرتان وأكوادهما', D().querySelectorAll('#treeCodeList .codeRow').length === 2 && /INF-MYYY/.test((q('#treeCodeList') || {}).textContent || ''), D().querySelectorAll('#treeCodeList .codeRow').length);
+  ok('كود شجرة غيره لا يظهر', !/INF-FXXX/.test((q('#treeCodeList') || {}).textContent || ''));
+  ok('زر «＋ شجرة جديدة» ظاهر للأدمن العام', q('#treeCodeNew') && getComputedStyle(q('#treeCodeNew')).display !== 'none');
+  ok('الأدمن العام يستطيع إنشاء شجرة (canCreateTree)', W().canCreateTree && W().canCreateTree() === true);
+  const newT = W().createTree('شجرة جديدة للأدمن', { byPid:'g1', byRole:'global' });
+  await sleep(120);
+  const savedT = (store('ft:trees:v1') || []).find(t => t.id === newT.id) || {};
+  ok('الشجرة الجديدة تُسجَّل باسم منشئها (byPid/byRole)', savedT.byPid === 'g1' && savedT.byRole === 'global', JSON.stringify({ byPid: savedT.byPid, byRole: savedT.byRole }));
+  ok('الشجرة الجديدة تأخذ مساحة عمل وكوداً مستقلين', /^tree:inf[a-z0-9]+$/.test(savedT.ws || '') && /^INF-[A-Z0-9]{4}$/.test(W().codeDisplay(savedT.code)), (savedT.ws || '') + ' · ' + (savedT.code || ''));
+  ok('الصلاحية داخل الشجرة الجديدة: الأدمن العام مدير عليها', W().treeInScope(newT.id) === true);
+  ok('شجرة غيره خارج نطاقه', W().treeInScope('tfx') === false);
+  W().switchAdminTab('perm'); await sleep(220);
+  ok('قائمة اختيار نطاق الصلاحية للأدمن العام = الشجرة المفتوحة وحدها', [...q('#apTree').options].length === 1 && q('#apTree').options[0].value === 'tmg', [...q('#apTree').options].map(o => o.value).join(','));
+
+  /* أدمن عام على شجرة ليست له: لا لوحة أدمن */
+  localStorage.setItem('ft:session:v1', JSON.stringify({ role:'global', name:'أدمن آخر', pid:'g1', treeId:'tfx', at:Date.now() }));
+  localStorage.setItem('ft:current', 'tfx');
+  p = nextLoad(); fr.src = '../index.html?t=' + Date.now();
+  await p; await sleep(800);
+  ok('أدمن عام على شجرة غيره: لوحة الأدمن مخفية', q('#adminBtn') && getComputedStyle(q('#adminBtn')).display === 'none', q('#adminBtn') ? getComputedStyle(q('#adminBtn')).display : 'missing');
+  W().openAdmin('perm'); await sleep(220);
+  ok('أدمن عام على شجرة غيره: اللوحة مرفوضة في الكود', !D().querySelector('#adminModal').classList.contains('on'));
+
+  /* ========== و) أدمن الشجرة: واحدة فقط ========== */
+  localStorage.clear(); sessionStorage.clear();
+  localStorage.setItem('ft:cloud:v1', JSON.stringify({ url:'https://tenancy-test.invalid', key:'k', workspace:'tenancy-treeadmin', enabled:false }));
+  const tSalt = rnd(12), tPass = await passHash('t1234567', tSalt);
+  localStorage.setItem('ft:auth:v1', JSON.stringify({ owner: { name:'The ∞ Engineer', salt: rnd(12), hash: (await passHash('own1234', tSalt)), setAt: Date.now() } }));
+  localStorage.setItem('ft:trees:v1', JSON.stringify([
+    { id:'tta', name:'شجرته المعيّنة', made: Date.now()-9000, code:'INF-TTAA', ws:'tree:infttaa', by:null },
+    { id:'ttb', name:'شجرة أخرى', made: Date.now()-4000, code:'INF-TTBB', ws:'tree:infttbb', by:null }
+  ]));
+  localStorage.setItem('ft:current', 'tta');
+  localStorage.setItem('ft:tree:tta', JSON.stringify({ people:[{ id:'m1', name:'أدمن الشجرة', gender:'m', birth:1975, parentId:null }], events:[], log:[],
+    settings:{ members:{ m1:{ role:'tree_admin', treeId:'tta', salt:tSalt, password:tPass, passwordSetAt:Date.now() } } } }));
+  localStorage.setItem('ft:tree:ttb', JSON.stringify({ people:[{ id:'n1', name:'فرد آخر', gender:'m', birth:1990, parentId:null }], events:[], log:[], settings:{ members:{} } }));
+  localStorage.setItem('ft:session:v1', JSON.stringify({ role:'tree_admin', name:'أدمن الشجرة', pid:'m1', treeId:'tta', at:Date.now() }));
+  p = nextLoad(); fr.src = '../index.html?t=' + Date.now();
+  await p; await sleep(800);
+  ok('أدمن الشجرة يرى شجرته المعيّنة وحدها في المحوّل', [...q('#treeSel').options].length === 1 && q('#treeSel').options[0].value === 'tta', [...q('#treeSel').options].map(o => o.value).join(','));
+  W().openAdmin('trees'); await sleep(300);
+  ok('تبويب الأشجار: كود شجرته وحدها', D().querySelectorAll('#treeCodeList .codeRow').length === 1 && /INF-TTAA/.test((q('#treeCodeList') || {}).textContent || ''), D().querySelectorAll('#treeCodeList .codeRow').length);
+  ok('أدمن الشجرة لا ينشئ شجرة جديدة', q('#treeCodeNew') && getComputedStyle(q('#treeCodeNew')).display === 'none');
+  ok('شجرة غيره خارج نطاق أدمن الشجرة', W().treeInScope('ttb') === false && W().treeInScope('tta') === true);
+  W().switchAdminTab('perm'); await sleep(200);
+  ok('لوحة المنصة محجوبة عن أدمن الشجرة', (() => { W().switchAdminTab('platform'); return D().querySelector('#apPerm').classList.contains('on') && getComputedStyle(q('#tabPlatform')).display === 'none'; })());
+
   const fails = R.filter(x => !x.pass).length;
   paint();
   document.getElementById('sum').textContent = 'ناجح ' + (R.length - fails) + '/' + R.length + (fails ? ' — فيه فشل' : '');

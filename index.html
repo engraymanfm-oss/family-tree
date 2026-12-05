@@ -10,6 +10,14 @@
 <link rel="preload" href="assets/fonts/STCForward-Regular.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/STCForward-Bold.woff2" as="font" type="font/woff2" crossorigin>
 <meta name="theme-color" content="#00224B">
+<!-- لا وميض لشاشة الدخول لمن عنده جلسة سارية: تُخفى من أول إطار قبل تحميل التطبيق -->
+<script>
+try{
+  var ftSess = JSON.parse(localStorage.getItem('ft:session:v1') || 'null');
+  if(ftSess && ftSess.role && Date.now() - (Number(ftSess.at) || 0) <= 12*60*60*1000)
+    document.documentElement.setAttribute('data-authed', '1');
+}catch(e){}
+</script>
 <!-- سياسة أمان المحتوى: تُحدِّد مصادر الصفحة الحقيقية فقط — قوقل للدخول، Supabase للمزامنة، وwa.me لا يُحمَّل منه شيء.
      كل السكربت والأنماط مضمّنة في هذا الملف، فيلزم 'unsafe-inline' لها. أي إضافة مصدر جديد للصفحة يجب أن تُضاف هنا. -->
 <meta http-equiv="Content-Security-Policy" content="
@@ -60,7 +68,10 @@
   }
   /* ---------- ① شريط القيادة ---------- */
   .ico{width:18px; height:18px; flex:0 0 auto; fill:none; stroke:currentColor; stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round}
-  .mark{width:40px;height:40px;flex:0 0 auto;filter:drop-shadow(0 0 8px rgba(127,178,229,.55))}
+  .mark{width:44px;height:44px;flex:0 0 auto;filter:drop-shadow(0 0 9px rgba(127,178,229,.45)) drop-shadow(0 0 16px rgba(240,225,196,.22));
+    animation:markIn .85s cubic-bezier(.22,1,.36,1) both}
+  .mark img{display:block; width:100%; height:100%; object-fit:contain}
+  @keyframes markIn{from{opacity:0; transform:scale(.8) rotate(-5deg)} to{opacity:1; transform:none}}
   .brandTxt{display:flex; flex-direction:column; min-width:0; line-height:1.2}
   .brandEye{font-size:10px; color:var(--dim); letter-spacing:.5px}
   .treeTitle{position:relative; display:inline-flex; align-items:center; gap:4px; max-width:100%; cursor:pointer; color:var(--gold); border-radius:8px}
@@ -388,6 +399,14 @@
   }
   #canvas.light .node .focusBox{stroke:#B8892A; filter:drop-shadow(0 0 6px rgba(184,137,42,.5))}
   @media (prefers-reduced-motion: reduce){ .node .focusBox{animation:none} }
+  /* النتيجة الحالية في البحث المكرر: إطار ذهبي نابض حول الفرد المنتقل إليه */
+  .node .hitBox{fill:none; stroke:#F5BD02; stroke-width:2.6; stroke-dasharray:7 5; pointer-events:none;
+    filter:drop-shadow(0 0 7px rgba(245,189,2,.9)) drop-shadow(0 0 15px rgba(245,189,2,.35));
+    animation:hitPulse 1.8s ease-in-out infinite, hitDash 3.4s linear infinite}
+  @keyframes hitPulse{0%,100%{opacity:.95} 50%{opacity:.5}}
+  @keyframes hitDash{to{stroke-dashoffset:-48}}
+  #canvas.light .node .hitBox{stroke:#B8892A; filter:drop-shadow(0 0 6px rgba(184,137,42,.55))}
+  @media (prefers-reduced-motion: reduce){ .node .hitBox{animation:none} }
 
   /* شريط التركيز العائم داخل مساحة الشجرة */
   .focusBar{
@@ -412,6 +431,18 @@
   #canvas.light .fbTxt b{color:#8A6A1C}
   .fbTxt em{font-style:normal; color:var(--dim); font-size:11px}
   #canvas.light .fbTxt em{color:#6B6350}
+  /* أسهم التنقل بين نتائج البحث المكرّرة + الموضع الحالي */
+  .fbNav{display:none; align-items:center; gap:1px; flex:0 0 auto; padding:1px; border-radius:999px;
+    background:rgba(2,10,20,.45); border:1px solid rgba(240,225,196,.3)}
+  .fbNav.on{display:inline-flex}
+  .fbArrow{width:26px; height:26px; display:grid; place-items:center; border:0; border-radius:999px; background:transparent;
+    color:var(--gold); font-size:16px; line-height:1; cursor:pointer; padding:0 0 2px; font-family:inherit}
+  .fbArrow:hover{background:rgba(240,225,196,.14)}
+  .fbArrow:active{transform:scale(.94)}
+  .fbArrow:disabled{opacity:.3; cursor:default}
+  .fbPos{min-width:32px; text-align:center; font-size:11px; font-weight:700; letter-spacing:.4px; color:var(--gold); direction:ltr}
+  #canvas.light .fbNav{background:rgba(255,255,255,.7); border-color:rgba(184,137,42,.35)}
+  #canvas.light .fbArrow, #canvas.light .fbPos{color:#8A6A1C}
   @media (max-width:640px){ .fbFam{display:none} }
   .fbBtn{
     flex:0 0 auto; padding:6px 11px; border-radius:999px; font-size:11.5px; cursor:pointer;
@@ -423,6 +454,8 @@
     .focusBar{top:7px; inset-inline-start:7px; inset-inline-end:7px; padding:6px 8px; gap:6px; border-radius:12px; max-width:none}
     .fbBtn{padding:5px 9px; font-size:11px}
     .fbTxt{font-size:11.5px}
+    .fbArrow{width:24px; height:24px; font-size:15px}
+    .fbPos{min-width:28px; font-size:10.5px}
   }
 
   /* ---------- الشجرة الخاصة الرأسية للفرد (Mini Family View) ---------- */
@@ -543,7 +576,7 @@
     header.top{flex-wrap:nowrap}
     header.top .brandTxt{flex:1 1 auto}
     header .spacer{display:none}
-    .mark{width:34px; height:34px}
+    .mark{width:38px; height:38px}
     select.treePick{font-size:15px; max-width:100%}
     .brandEye{display:none}
     .treeStats{font-size:10.5px; max-width:100%}
@@ -714,7 +747,7 @@
   }
   @media (max-width:340px){
     header.top{gap:4px; padding-inline:8px}
-    .mark{width:28px; height:28px}
+    .mark{width:32px; height:32px}
     select.treePick{font-size:14px}
     .treeStats{font-size:9.5px}
     .cmdAdd, .cmdIco, #adminBtn{width:32px; height:32px}
@@ -835,10 +868,25 @@
       radial-gradient(620px 380px at 6% 4%, rgba(56,117,176,.22), transparent 70%),
       linear-gradient(180deg,#050a12,#02040a 72%)}
   .authScr.on{display:block}
+  /* جلسة سارية: شاشة الدخول مخفية من أول إطار فلا تومض أبداً */
+  html[data-authed="1"] #authScr{display:none!important}
   .authCard{max-width:396px; margin:6vh auto 0; border:1px solid rgba(240,225,196,.22); border-radius:22px; padding:22px 20px 16px;
     background:linear-gradient(180deg, rgba(7,24,46,.97), rgba(3,9,17,.98));
     box-shadow:0 30px 80px rgba(0,0,0,.66), 0 0 0 1px rgba(127,178,229,.08) inset; position:relative; animation:modalIn .3s ease}
   .authLogo{display:block; width:78px; height:47px; margin:0 auto 4px; filter:drop-shadow(0 0 16px rgba(127,178,229,.6))}
+  /* شعار Infinity Family في شاشة الدخول: الصورة الكبيرة داخل هالة تُرسَم تدريجياً */
+  .authMark{position:relative; width:122px; height:122px; margin:0 auto 2px; display:grid; place-items:center}
+  .authMark .authHalo{position:absolute; inset:0; width:100%; height:100%; overflow:visible}
+  .authMark .ringA, .authMark .ringB{fill:none; stroke-linecap:round; transform:rotate(-90deg); transform-origin:50% 50%}
+  .authMark .ringA{stroke:url(#authG); stroke-width:1.7; stroke-dasharray:327; stroke-dashoffset:327; opacity:.85;
+    animation:authRing 1.25s cubic-bezier(.4,0,.2,1) .12s forwards}
+  .authMark .ringB{stroke:rgba(240,225,196,.5); stroke-width:1; stroke-dasharray:264; stroke-dashoffset:264;
+    animation:authRing 1.35s cubic-bezier(.4,0,.2,1) .3s forwards}
+  @keyframes authRing{to{stroke-dashoffset:0}}
+  .authMark img{position:relative; z-index:1; width:96px; height:96px; object-fit:contain;
+    filter:drop-shadow(0 8px 18px rgba(0,0,0,.55)) drop-shadow(0 0 16px rgba(240,225,196,.28));
+    animation:authLogoIn .9s cubic-bezier(.22,1,.36,1) .1s both}
+  @keyframes authLogoIn{from{opacity:0; transform:scale(.88)} to{opacity:1; transform:none}}
   .authTitle{text-align:center; font-size:17px; color:var(--gold); margin:6px 0 3px; letter-spacing:.2px}
   .authSub{text-align:center; font-size:11.5px; color:var(--dim); margin:0 0 16px; line-height:1.65; min-height:1.6em}
   .authName{text-align:center; font-size:12px; color:var(--bright); letter-spacing:.4px; margin:0 0 14px; font-weight:600}
@@ -856,7 +904,7 @@
   .authFoot{display:flex; align-items:center; justify-content:center; gap:6px; margin-top:14px; font-size:10px; color:#5F7189}
   .authFoot b{color:#8FA6C2; font-weight:600; letter-spacing:.3px}
   .authClose{position:absolute; top:8px; inset-inline-start:8px; width:32px; height:32px; padding:0; justify-content:center; display:none}
-  @media (max-height:620px){ .authCard{margin-top:12px} .authLogo{width:62px; height:38px} }
+  @media (max-height:620px){ .authCard{margin-top:12px} .authLogo{width:62px; height:38px} .authMark{width:92px; height:92px} .authMark img{width:72px; height:72px} }
 
   /* ---------- تبويبا الدخول وإنشاء الحساب + كود التحقق ---------- */
   .authTabs{display:flex; gap:4px; margin:0 0 14px; padding:3px; border-radius:12px;
@@ -1052,6 +1100,138 @@
   .recKey{font-family:ui-monospace,Menlo,Consolas,monospace; direction:ltr; text-align:center; font-size:15px; letter-spacing:1.6px;
     color:#F7ECD2; padding:9px 6px; border-radius:10px; background:rgba(2,10,20,.6); border:1px dashed rgba(240,215,154,.45); user-select:all; word-break:break-all}
   @media (max-width:430px){ .adminTabs button{font-size:11px; padding:8px 3px} }
+  /* ================= بطاقة المؤسس: تُفتح بالضغط على شعار الهيدر ================= */
+  .brandBtn{background:none; border:0; padding:0; cursor:pointer; border-radius:12px; transition:transform .2s ease, filter .2s ease}
+  .brandBtn:hover{filter:drop-shadow(0 0 12px rgba(240,225,196,.55))}
+  .brandBtn:active{transform:scale(.96)}
+  .brandBtn:focus-visible{outline:2px solid rgba(240,225,196,.65); outline-offset:3px}
+  #ftAbout{position:fixed; inset:0; z-index:900; display:flex; align-items:center; justify-content:center;
+    padding:16px; padding-bottom:calc(16px + env(safe-area-inset-bottom))}
+  #ftAbout[hidden]{display:none}
+  .faBack{position:absolute; inset:0; background:radial-gradient(620px 420px at 50% 8%,rgba(11,60,122,.60),rgba(3,10,24,.94) 62%),rgba(3,10,24,.90); animation:faFade .22s ease}
+  @keyframes faFade{from{opacity:0} to{opacity:1}}
+  .faCard{position:relative; display:flex; flex-direction:column; width:min(560px,100%);
+    max-height:88vh; max-height:88dvh; overflow:hidden;
+    background:linear-gradient(170deg,#0A2F5C 0%,#04203F 48%,#030A18 100%);
+    border:1px solid rgba(240,225,196,.30); border-radius:22px;
+    box-shadow:0 26px 64px rgba(3,10,24,.80), 0 0 0 1px rgba(127,178,229,.10) inset;
+    animation:faPop .26s cubic-bezier(.2,.8,.2,1)}
+  @keyframes faPop{from{transform:translateY(16px) scale(.975); opacity:0} to{transform:none; opacity:1}}
+  .faScroll{overflow-y:auto; -webkit-overflow-scrolling:touch; overscroll-behavior:contain;
+    padding:26px 22px 20px; text-align:center}
+  .faX{position:absolute; z-index:3; top:10px; inset-inline-end:12px; width:34px; height:34px; border-radius:50%; padding:0;
+    background:rgba(3,10,24,.78); border:1px solid rgba(127,178,229,.42); color:#F0E1C4;
+    font-family:inherit; font-size:.92rem; line-height:1; cursor:pointer; transition:color .2s,border-color .2s,transform .25s}
+  .faX:hover{color:#fff; border-color:rgba(240,225,196,.75); transform:rotate(90deg)}
+  .faMark{width:clamp(76px,21vw,94px); margin:2px auto 10px; border-radius:22px; overflow:hidden;
+    border:1px solid rgba(127,178,229,.40); background:#04203F;
+    box-shadow:0 14px 34px -14px rgba(0,0,0,.9), 0 0 26px -6px rgba(127,178,229,.30)}
+  .faMark img{display:block; width:100%; height:auto}
+  .faTitle{margin:0; font-family:'STC Forward','Cairo',serif; font-weight:800; line-height:1.2; letter-spacing:.01em;
+    font-size:clamp(1.28rem,5.4vw,1.62rem);
+    background:linear-gradient(180deg,#FFF9EC 4%,#F0E1C4 52%,#C6A56E 100%); -webkit-background-clip:text; background-clip:text; color:transparent}
+  .faTitle span{white-space:nowrap}
+  .faSub{margin-top:7px; font-size:clamp(.72rem,3vw,.8rem); letter-spacing:.06em; color:rgba(222,214,194,.66)}
+  .faDiv{height:1px; width:70px; margin:15px auto 16px; background:linear-gradient(90deg,transparent,rgba(240,225,196,.62),transparent)}
+  .faBio{margin:0 0 12px; color:rgba(222,214,194,.88); font-size:clamp(.84rem,3.3vw,.92rem); line-height:2; text-align:center}
+  #ftAboutBio1{text-wrap:balance}
+  .faGold{color:#F0E1C4; font-weight:700; text-shadow:0 0 16px rgba(240,225,196,.55)}
+  .faName{white-space:nowrap}
+  .faFoot{position:relative; margin-top:18px; padding-top:15px; font-family:'STC Forward','Cairo',serif;
+    color:#F0E1C4; font-size:clamp(.92rem,3.8vw,1.04rem); letter-spacing:.2px; text-shadow:0 0 20px rgba(240,225,196,.34)}
+  .faFoot::before{content:""; position:absolute; top:0; left:50%; transform:translateX(-50%); width:84px; height:1px;
+    background:linear-gradient(90deg,transparent,rgba(240,225,196,.5),transparent)}
+  .faWorks{display:flex; flex-direction:column; align-items:center; margin-top:18px; padding-top:16px; border-top:1px solid rgba(127,178,229,.13)}
+  .faWorksT{color:rgba(222,214,194,.74); font-size:.81rem; letter-spacing:.01em; margin-bottom:10px}
+  .faWorksGrid{display:flex; flex-wrap:wrap; justify-content:center; gap:10px; width:100%; max-width:366px}
+  .faWork{position:relative; flex:1 1 132px; max-width:172px; display:flex; flex-direction:column; align-items:center; gap:7px;
+    padding:13px 10px 11px; text-decoration:none; border-radius:15px;
+    background:linear-gradient(135deg,rgba(11,60,122,.58),rgba(0,34,75,.55));
+    border:1px solid rgba(240,225,196,.24); transition:border-color .22s,transform .22s,box-shadow .22s}
+  .faWork:hover,.faWork:focus-visible{border-color:rgba(240,225,196,.62); transform:translateY(-2px);
+    box-shadow:0 12px 26px -16px rgba(240,225,196,.55); outline:none}
+  .faWork:hover .faWorkGo,.faWork:focus-visible .faWorkGo{opacity:.95}
+  .faWorkIc{display:grid; place-items:center; width:52px; height:52px; border-radius:12px; object-fit:cover;
+    background:#04203F; border:1px solid rgba(127,178,229,.42); padding:5px}
+  .faWorkIc img{display:block; width:100%; height:100%; object-fit:contain; border-radius:9px}
+  .faWorkIc svg{display:block; width:100%; height:auto; overflow:visible}
+  .faWorkIc path{fill:none; stroke:url(#faGrad); stroke-width:9; stroke-linecap:round; stroke-linejoin:round}
+  .faWorkIc svg.flaskIco *{stroke:#F0E1C4; stroke-width:1.5; fill:none; filter:drop-shadow(0 0 5px rgba(240,225,196,.35))}
+  .faWorkTxt{display:flex; flex-direction:column; gap:0; text-align:center; min-width:0; max-width:100%}
+  .faWorkTxt b{color:#FFF9EC; font-size:.79rem; font-weight:700; line-height:1.4}
+  .faWorkTxt small{color:rgba(222,214,194,.72); font-size:.69rem; line-height:1.45}
+  .faWorkGo{position:absolute; top:5px; inset-inline-end:8px; color:#F0E1C4; font-size:.72rem; line-height:1; opacity:.4; transition:opacity .2s}
+  body.faLock{overflow:hidden}
+  @media (max-width:380px){ .faScroll{padding:24px 16px 16px} .faWork{flex:1 1 100%; max-width:none} }
+  /* ================= إنترو Infinity Family: الشعار الكبير المرسوم =================
+     نفس أسلوب انترو المنصة: خلفية كحلية، جزيئات هادئة، رسم الشعار بالتدريج (stroke-dashoffset)
+     ثم يظهر الشعار الكبير بكشف متدرج ناعم مع توهج خفيف — ويُتخطى بضغطة. */
+  #ftIntro{position:fixed; inset:0; z-index:9999; display:grid; place-items:center; overflow:hidden;
+    background:
+      radial-gradient(120% 80% at 50% -10%, rgba(56,117,176,.42), transparent 62%),
+      radial-gradient(90% 70% at 82% 108%, rgba(240,225,196,.12), transparent 66%),
+      linear-gradient(165deg,#00224B 0%,#050506 52%,#083B71 100%);
+    opacity:1; transition:opacity .55s ease, transform .6s cubic-bezier(.4,0,.2,1)}
+  #ftIntro.gone{opacity:0; transform:scale(1.045); pointer-events:none}
+  #ftIntro .fiParts{position:absolute; inset:0; pointer-events:none}
+  #ftIntro .fiParts i{position:absolute; width:3px; height:3px; border-radius:50%; background:#F0E1C4; opacity:.5;
+    animation:fiFloat 3.6s ease-in-out infinite}
+  #ftIntro .fiParts i:nth-child(1){left:18%; top:28%; animation-delay:0s}
+  #ftIntro .fiParts i:nth-child(2){left:74%; top:22%; animation-delay:.4s; background:#7FB2E5}
+  #ftIntro .fiParts i:nth-child(3){left:62%; top:70%; animation-delay:.8s}
+  #ftIntro .fiParts i:nth-child(4){left:30%; top:76%; animation-delay:1.2s; background:#7FB2E5}
+  #ftIntro .fiParts i:nth-child(5){left:84%; top:52%; animation-delay:.6s}
+  #ftIntro .fiParts i:nth-child(6){left:12%; top:58%; animation-delay:1.5s}
+  #ftIntro .fiParts i:nth-child(7){left:48%; top:14%; animation-delay:.9s; background:#7FB2E5}
+  #ftIntro .fiParts i:nth-child(8){left:40%; top:88%; animation-delay:1.8s}
+  @keyframes fiFloat{0%,100%{transform:translateY(0); opacity:.25} 50%{transform:translateY(-14px); opacity:.85}}
+  #ftIntro .fiIn{position:relative; z-index:2; display:flex; flex-direction:column; align-items:center; gap:10px;
+    text-align:center; padding:0 18px}
+  #ftIntro .fiMark{position:relative; width:min(78vw, 340px); aspect-ratio:1; display:grid; place-items:center}
+  #ftIntro .fiMark picture{display:contents}
+  #ftIntro .fiInf{position:absolute; inset:0; width:100%; height:100%; overflow:visible; opacity:.7}
+  #ftIntro .fiInf circle{fill:none; stroke-linecap:round}
+  #ftIntro .fiHalo{stroke:rgba(127,178,229,.28); stroke-width:7; stroke-dasharray:1; stroke-dashoffset:1;
+    animation:fiDraw 1.5s cubic-bezier(.65,0,.35,1) .08s forwards}
+  #ftIntro .fiLine{stroke:url(#fiGrad); stroke-width:1.9; stroke-dasharray:1; stroke-dashoffset:1;
+    filter:drop-shadow(0 0 6px rgba(232,200,106,.8)) drop-shadow(0 0 14px rgba(143,185,255,.5));
+    animation:fiDraw 1.5s cubic-bezier(.65,0,.35,1) .08s forwards}
+  @keyframes fiDraw{to{stroke-dashoffset:0}}
+  #ftIntro .fiLogo{position:relative; z-index:1; width:100%; height:100%; object-fit:contain;
+    -webkit-mask-image:radial-gradient(circle at 50% 50%, #000 0%, #000 38%, transparent 72%);
+    mask-image:radial-gradient(circle at 50% 50%, #000 0%, #000 38%, transparent 72%);
+    -webkit-mask-repeat:no-repeat; mask-repeat:no-repeat; -webkit-mask-position:center; mask-position:center;
+    -webkit-mask-size:0% 0%; mask-size:0% 0%;
+    filter:drop-shadow(0 12px 26px rgba(0,0,0,.6)) drop-shadow(0 0 22px rgba(240,225,196,.25));
+    animation:fiBloom 1.5s cubic-bezier(.22,1,.36,1) .55s forwards}
+  @keyframes fiBloom{
+    0%{-webkit-mask-size:0% 0%; mask-size:0% 0%; opacity:0; transform:scale(.93)}
+    35%{opacity:1}
+    100%{-webkit-mask-size:300% 300%; mask-size:300% 300%; opacity:1; transform:scale(1)}
+  }
+  #ftIntro .fiName{color:#fff; font-family:'STC Forward','Amiri',serif; font-size:clamp(1.6rem,5.8vw,2.3rem);
+    letter-spacing:.4px; opacity:0; transform:translateY(14px); animation:fiWord .7s cubic-bezier(.22,1,.36,1) 1.2s forwards}
+  #ftIntro .fiName b{color:var(--gold,#F0E1C4); font-weight:500; text-shadow:0 0 18px rgba(240,225,196,.55)}
+  #ftIntro .fiTag{display:flex; flex-direction:column; align-items:center; gap:1px; color:#F0E1C4; font-family:'STC Forward','Amiri',serif;
+    font-size:clamp(.95rem,3.7vw,1.3rem); line-height:1.85; letter-spacing:.2px; text-shadow:0 0 22px rgba(240,225,196,.3);
+    opacity:0; transform:translateY(8px); animation:fiWord .8s cubic-bezier(.22,1,.36,1) 1.4s forwards}
+  #ftIntro .fiTag .fiEn{direction:ltr; unicode-bidi:isolate; font-size:.86em; letter-spacing:.04em; opacity:.92}
+  #ftIntro .fiTag::after{content:''; display:block; height:1px; margin:11px auto 0; width:0;
+    background:linear-gradient(90deg,transparent,#F0E1C4,transparent); animation:fiLineGrow 1s ease .2s forwards}
+  #ftIntro .fiBrand{color:rgba(240,225,196,.92); font-size:clamp(.7rem,2.9vw,.86rem); letter-spacing:0;
+    opacity:0; transform:translateY(8px); animation:fiWord .7s cubic-bezier(.22,1,.36,1) 1.62s forwards}
+  #ftIntro .fiBrand span[dir="ltr"]{letter-spacing:.08em}
+  @keyframes fiWord{to{opacity:1; transform:none}}
+  @keyframes fiLineGrow{to{width:min(64vw,240px)}}
+  #ftIntro .fiSkip{position:absolute; bottom:max(20px, env(safe-area-inset-bottom)); inset-inline-start:20px; z-index:3;
+    background:rgba(5,5,6,.45); border:1px solid rgba(127,178,229,.45); color:#F0E1C4; border-radius:99px;
+    padding:7px 16px; font-family:inherit; font-size:11.5px; cursor:pointer; opacity:0; animation:fiWord .5s ease 1.5s forwards}
+  #ftIntro .fiSkip:hover{border-color:#F0E1C4}
+  @media (prefers-reduced-motion: reduce){
+    #ftIntro .fiParts i, #ftIntro .fiInf circle, #ftIntro .fiLogo, #ftIntro .fiName, #ftIntro .fiBrand, #ftIntro .fiTag, #ftIntro .fiSkip{animation-duration:.01s!important; animation-delay:0s!important}
+    #ftIntro .fiName, #ftIntro .fiBrand, #ftIntro .fiTag, #ftIntro .fiSkip{opacity:1; transform:none}
+    #ftIntro .fiLogo{-webkit-mask-size:300% 300%; mask-size:300% 300%}
+  }
   /* شريط تمرير داكن يوافق الهوية بدل الشريط الأبيض الافتراضي */
   *{scrollbar-width:thin; scrollbar-color:rgba(127,178,229,.35) transparent}
   ::-webkit-scrollbar{width:8px; height:8px}
@@ -1062,16 +1242,158 @@
 </head>
 <body>
 
+<div id="ftIntro" role="presentation" aria-label="The ∞ Engineer — Infinity Family">
+  <div class="fiParts" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+  <div class="fiIn">
+    <div class="fiMark">
+      <svg class="fiInf" viewBox="0 0 200 200" aria-hidden="true">
+        <defs><linearGradient id="fiGrad" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#7FB2E5"/><stop offset=".5" stop-color="#F0E1C4"/><stop offset="1" stop-color="#3875B0"/>
+        </linearGradient></defs>
+        <circle class="fiHalo" cx="100" cy="100" r="95" pathLength="1"/>
+        <circle class="fiLine" cx="100" cy="100" r="84" pathLength="1"/>
+      </svg>
+      <picture><source srcset="assets/logo-mark-512.webp" type="image/webp"><img class="fiLogo" src="assets/logo-mark-512.png" alt="شعار Infinity Family" width="340" height="340" decoding="async"></picture>
+    </div>
+    <div class="fiName">Infinity <b>Family</b></div>
+    <div class="fiTag"><span class="fiEn" dir="ltr">Infinity Family…</span><span>جذورٌ راسخة وأجيالٌ لا تنتهي</span></div>
+    <div class="fiBrand"><span dir="ltr">The ∞ Engineer</span> — م. أيمن مجلد</div>
+  </div>
+  <button class="fiSkip" id="fiSkip" type="button" aria-label="تخطي المقدمة">تخطي ↤</button>
+</div>
+<script>
+/* انترو الشعار: يعمل مستقلًا عن السكربت الرئيسي، يُعرض مرة واحدة في الجلسة،
+   ويُعاد بـ ?intro=1. لا يحجب الواجهة أكثر من ثلاث ثوانٍ ويُتخطى بضغطة. */
+(function(){
+  var el = document.getElementById('ftIntro'); if(!el) return;
+  var force = false, seen = false;
+  try{ force = new URLSearchParams(location.search).get('intro') === '1'; }catch(e){}
+  try{ seen = sessionStorage.getItem('ft:intro') === '1'; }catch(e){}
+  if(seen && !force){
+    el.remove(); window.__ftIntroDone = true;
+    return;
+  }
+  var RM = false;
+  try{ RM = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches); }catch(e){}
+  var closed = false;
+  function close(){
+    if(closed) return; closed = true;
+    el.classList.add('gone');
+    setTimeout(function(){ try{ el.remove(); }catch(e){} }, 700);
+    window.__ftIntroDone = true;
+    window.__ftIntroClosed = true;
+    try{ sessionStorage.setItem('ft:intro', '1'); }catch(e){}
+  }
+  window.__ftIntroClose = close;
+  setTimeout(close, RM ? 900 : 2850);
+  var sk = document.getElementById('fiSkip'); if(sk) sk.addEventListener('click', close);
+  el.addEventListener('click', function(e){ if(e.target === el) close(); });
+})();
+</script>
+
+<div id="ftAbout" role="dialog" aria-modal="true" aria-labelledby="ftAboutTitle" aria-describedby="ftAboutBio1" hidden>
+  <div class="faBack" aria-hidden="true"></div>
+  <div class="faCard" role="document">
+    <button class="faX" type="button" aria-label="إغلاق بطاقة المؤسس" data-faclose>✕</button>
+    <div class="faScroll">
+      <div class="faMark">
+        <img src="assets/infinity-family-logo-256.png" alt="شعار Infinity Family" width="94" height="94" loading="lazy" decoding="async">
+      </div>
+      <h2 class="faTitle" id="ftAboutTitle">Infinity <span>Family</span></h2>
+      <div class="faSub">شجرة العائلة</div>
+      <div class="faDiv" aria-hidden="true"></div>
+      <p class="faBio" id="ftAboutBio1">أهلاً بك في <b class="faGold">Infinity Family</b> — منصةٌ صمّمها وبناها <span class="faName"><b class="faGold">The ∞ Engineer</b> — م. أيمن مجلد</span>.</p>
+      <p class="faBio">شجرةٌ حيّة تجمع الأجداد والأبناء والأحفاد في خريطة واحدة تفاعلية، تُوثّق الأنساب وتَحفظ صلة الرحم، وتُدير المناسبات والإهداءات، وتُبقي ذكرى العائلة حاضرةً عبر الأجيال.</p>
+      <p class="faBio">تأسست في <b class="faGold">15 ديسمبر 2026</b>، لتكون سجلّ عائلتك الحيّ عبر الأجيال.</p>
+      <div class="faFoot">Infinity Family… جذورٌ راسخة وأجيالٌ لا تنتهي</div>
+      <div class="faWorks">
+        <div class="faWorksT">شاهد أعمالنا المميزة:</div>
+        <div class="faWorksGrid">
+          <a class="faWork" href="https://engraymanfm-oss.github.io/infinity-platform/" target="_blank" rel="noopener noreferrer" aria-label="Infinity Platform — المنصة الشاملة (يفتح في تبويب جديد)">
+            <span class="faWorkIc" aria-hidden="true">
+              <svg viewBox="0 0 200 120">
+                <defs><linearGradient id="faGrad" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0" stop-color="#7FB2E5"/><stop offset=".5" stop-color="#F0E1C4"/><stop offset="1" stop-color="#3875B0"/>
+                </linearGradient></defs>
+                <path d="M100 60 C100 18 160 18 160 60 C160 102 100 102 100 60 C100 18 40 18 40 60 C40 102 100 102 100 60 Z"/>
+              </svg>
+            </span>
+            <span class="faWorkTxt"><b>Infinity Platform</b><small>المنصة الشاملة</small></span>
+            <span class="faWorkGo" aria-hidden="true">↗</span>
+          </a>
+          <a class="faWork" href="https://engraymanfm-oss.github.io/infinity-perfume-lab/" target="_blank" rel="noopener noreferrer" aria-label="Infinity Perfume Lab — مختبر العطور (يفتح في تبويب جديد)">
+            <span class="faWorkIc" aria-hidden="true">
+              <svg class="flaskIco" viewBox="0 0 24 24" fill="none" stroke="#F0E1C4" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="10.2" y="2.8" width="3.6" height="3.6" rx="1"/>
+                <path d="M10.4 6.4h3.2"/>
+                <rect x="7.6" y="8.4" width="8.8" height="11.8" rx="2.6"/>
+                <path d="M10 12.4h4"/>
+              </svg>
+            </span>
+            <span class="faWorkTxt"><b>Infinity Perfume Lab</b><small>مختبر العطور</small></span>
+            <span class="faWorkGo" aria-hidden="true">↗</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+/* بطاقة المؤسس: تُفتح من الشعار في الهيدر — إغلاق بالخلفية وEscape و×، حصر التركيز، وقفل التمرير */
+(function(){
+  'use strict';
+  function init(){
+  var btn = document.getElementById('brandBtn');
+  var modal = document.getElementById('ftAbout');
+  if(!btn || !modal) return;
+  var card = modal.querySelector('.faCard');
+  var xBtn = modal.querySelector('.faX');
+  var lastFocus = null, hideT = 0;
+  function open(e){
+    if(e && e.preventDefault) e.preventDefault();
+    if(!modal.hidden) return;
+    if(hideT){ clearTimeout(hideT); hideT = 0; }
+    lastFocus = document.activeElement;
+    modal.hidden = false;
+    document.body.classList.add('faLock');
+    try{ xBtn.focus({ preventScroll:true }); }catch(err){ try{ xBtn.focus(); }catch(e2){} }
+  }
+  function close(){
+    if(modal.hidden) return;
+    document.body.classList.remove('faLock');
+    hideT = setTimeout(function(){ modal.hidden = true; hideT = 0; }, 180);
+    try{ if(lastFocus && lastFocus.focus) lastFocus.focus({ preventScroll:true }); }catch(err){}
+  }
+  window.__ftAbout = { open:open, close:close };
+  btn.addEventListener('click', open);
+  btn.addEventListener('keydown', function(e){
+    if(e.key === 'Enter' || e.key === ' ' || e.key === 'Spacebar'){ e.preventDefault(); open(e); }
+  });
+  modal.addEventListener('click', function(e){
+    var t = e.target;
+    if(t && t.closest && (t.closest('[data-faclose]') || !t.closest('.faCard'))) close();
+  });
+  document.addEventListener('keydown', function(e){
+    if(modal.hidden) return;
+    if(e.key === 'Escape'){ e.preventDefault(); close(); return; }
+    if(e.key === 'Tab'){
+      var f = card.querySelectorAll('button:not([disabled]),a[href]');
+      if(!f.length) return;
+      var first = f[0], last = f[f.length - 1];
+      if(e.shiftKey && document.activeElement === first){ e.preventDefault(); last.focus(); }
+      else if(!e.shiftKey && document.activeElement === last){ e.preventDefault(); first.focus(); }
+    }
+  }, true);
+  }
+  if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init, { once:true });
+  else init();
+})();
+</script>
+
 <header class="top">
-  <svg class="mark" viewBox="0 0 200 120" aria-hidden="true">
-    <defs>
-      <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
-        <stop offset="0" stop-color="#7FB2E5"/><stop offset=".5" stop-color="#3875B0"/><stop offset="1" stop-color="#F0E1C4"/>
-      </linearGradient>
-    </defs>
-    <path class="markPath" pathLength="1" d="M100 60 C100 18 160 18 160 60 C160 102 100 102 100 60 C100 18 40 18 40 60 C40 102 100 102 100 60 Z"
-          fill="none" stroke="url(#g)" stroke-width="9" stroke-linecap="round"/>
-  </svg>
+  <button class="mark brandBtn" id="brandBtn" type="button" aria-haspopup="dialog" aria-controls="ftAbout" title="بطاقة المؤسس — The ∞ Engineer" aria-label="بطاقة المؤسس — Infinity Family">
+    <img src="assets/logo-mark-128.png" alt="" width="44" height="44" decoding="async">
+  </button>
   <div class="brandTxt">
     <span class="brandEye">The ∞ Engineer</span>
     <label class="treeTitle" title="الشجرة الحالية — اضغط للتبديل">
@@ -1222,6 +1544,11 @@
       <div id="focusBar" class="focusBar" role="status" aria-live="polite">
         <span class="fbDot" aria-hidden="true"></span>
         <span class="fbTxt" id="fbTxt"></span>
+        <span class="fbNav" id="fbNav" role="group" aria-label="التنقل بين نتائج البحث">
+          <button class="fbArrow" id="fbPrev" type="button" title="النتيجة السابقة" aria-label="النتيجة السابقة">›</button>
+          <span class="fbPos" id="fbPos" aria-live="polite">1/1</span>
+          <button class="fbArrow" id="fbNext" type="button" title="النتيجة التالية" aria-label="النتيجة التالية">‹</button>
+        </span>
         <button class="fbBtn ghost" id="fbLine" type="button" title="إبراز خط النسب المباشر من الجذر إلى الشخص">النسب</button>
         <button class="fbBtn" id="fbCard" type="button">البطاقة</button>
         <button class="fbBtn ghost" id="fbClear" type="button">إظهار الكل</button>
@@ -1502,7 +1829,7 @@
             </select>
           </div>
         </div>
-        <div class="field" id="apTreeRow" style="margin-top:8px"><label for="apTree">نطاق أدمن العائلة: الشجرة</label><select id="apTree"></select></div>
+        <div class="field" id="apTreeRow" style="margin-top:8px"><label for="apTree">نطاق الصلاحية: الشجرة</label><select id="apTree"></select></div>
         <div class="field" id="apPassRow" style="margin-top:8px"><label for="apPass">كلمة المرور</label>
           <div class="passRow">
             <input id="apPass" type="password" autocomplete="new-password" placeholder="اكتب كلمة المرور هنا…">
@@ -1698,15 +2025,18 @@
 </div>
 <div class="authScr on" id="authScr" role="dialog" aria-modal="true" aria-labelledby="authTitle" aria-hidden="false">
   <div class="authCard">
-    <svg class="authLogo" viewBox="0 0 200 120" aria-hidden="true">
-      <defs>
-        <linearGradient id="authG" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stop-color="#9FCBFF"/><stop offset=".5" stop-color="#3875B0"/><stop offset="1" stop-color="#F0E1C4"/>
-        </linearGradient>
-      </defs>
-      <path d="M100 60 C100 18 160 18 160 60 C160 102 100 102 100 60 C100 18 40 18 40 60 C40 102 100 102 100 60 Z"
-            fill="none" stroke="url(#authG)" stroke-width="9" stroke-linecap="round"/>
-    </svg>
+    <div class="authMark" aria-hidden="true">
+      <svg class="authHalo" viewBox="0 0 120 120">
+        <defs>
+          <linearGradient id="authG" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#9FCBFF"/><stop offset=".5" stop-color="#3875B0"/><stop offset="1" stop-color="#F0E1C4"/>
+          </linearGradient>
+        </defs>
+        <circle class="ringA" cx="60" cy="60" r="52"/>
+        <circle class="ringB" cx="60" cy="60" r="42"/>
+      </svg>
+      <img src="assets/logo-mark-256.png" alt="شعار Infinity Family" width="96" height="96" decoding="async">
+    </div>
     <div class="authName">The ∞ Engineer</div>
     <h2 class="authTitle" id="authTitle">أهلاً بعودتك</h2>
     <p class="authSub" id="authSub">سجّل الدخول بحسابك للوصول إلى شجرة العائلة</p>
@@ -2106,6 +2436,8 @@ function createTree(name, opts){
   const code = genTreeCode();
   const t = { id, name: String(name || '').trim() || 'شجرة جديدة', made: Date.now(), code, ws: wsForCode(code) };
   if(opts && opts.email) t.by = normMail(opts.email);
+  if(opts && opts.byPid) t.byPid = String(opts.byPid);
+  if(opts && opts.byRole) t.byRole = String(opts.byRole);
   trees.push(t);
   localStorage.setItem(TREES_KEY, JSON.stringify(trees));
   localStorage.setItem(TREE_PREFIX + id, JSON.stringify({ people: [], events: [], log: [], settings: blankSettings() }));
@@ -2174,7 +2506,12 @@ const isOwner = () => !!SESS && SESS.role === 'owner';
 const isPlatformOwner = () => !!SESS && SESS.role === 'owner';
 const isGlobalAdmin = () => !!SESS && SESS.role === 'global';
 /* المالك والأدمن العام: لوحة الأدمن الكاملة */
-const isSuper = () => isPlatformOwner() || isGlobalAdmin();
+/* المالك على كل الأشجار، والأدمن العام على أشجاره وحدها (شجرته + التي أنشأها) */
+const isSuper = () => {
+  if(isPlatformOwner()) return true;
+  if(!isGlobalAdmin()) return false;
+  try{ return myTrees().some(t => t.id === curId); }catch(e){ return false; }
+};
 /* شجرة الأدمن العام: شجرته المسجّلة في جلسته، وإلا الشجرة التي دخل عليها (تُثبَّت أول مرة) */
 function globalHomeTree(){
   if(!isGlobalAdmin()) return '';
@@ -2190,21 +2527,30 @@ function pinGlobalHome(){
    وأكوادها، وغيرهما الشجرة المفتوحة وحدها. */
 function myTrees(){
   if(isPlatformOwner()) return trees;
-  if(isGlobalAdmin()){
-    const home = globalHomeTree();
-    const own = trees.filter(t => t.id === home);
-    return own.length ? own : trees.filter(t => t.id === curId);
-  }
+  if(isGlobalAdmin()) return trees.filter(isGlobalTree);
   return trees.filter(t => t.id === curId);
 }
-/* أدمن الشجرة: شجرة واحدة كاملة (بإذن المالك) — بلا لوحة المنصة ولا تشفير */
-const isTreeAdmin = () => !!SESS && SESS.role === 'tree_admin' && (!SESS.treeId || SESS.treeId === curId);
-/* الدور الفعلي: مالك/أدمن عام على كل الأشجار، وأدمن الشجرة على شجرته، وأدمن عائلته على فرعه، والمحرر في فرعه */
+/* هل هذه الشجرة من أشجار الأدمن العام؟ شجرته المسجّلة في جلسته، أو شجرة أنشأها هو */
+function isGlobalTree(t){
+  if(!t) return false;
+  const home = (SESS && SESS.treeId) || '';
+  if(home && t.id === home) return true;
+  const pid = SESS && SESS.pid;
+  if(pid && t.byPid && String(t.byPid) === String(pid)) return true;
+  const mail = (SESS && SESS.email) ? normMail(SESS.email) : '';
+  return !!(mail && t.by && normMail(t.by) === mail);
+}
+/* الأشجار التي يحقّ لهذا الحساب إنشاء شجرة أو إدارتها */
+function canCreateTree(){ return isPlatformOwner() || isGlobalAdmin(); }
+function treeInScope(id){ return isPlatformOwner() || (isGlobalAdmin() ? myTrees().some(t => t.id === id) : id === curId); }
+/* أدمن الشجرة: شجرة واحدة يحدّدها له المالك أو الأدمن العام — لا لوحة منصة ولا تشفير */
+const isTreeAdmin = () => !!SESS && SESS.role === 'tree_admin' && SESS.treeId === curId;
+/* الدور الفعلي: مالك/أدمن عام على أشجاره، وأدمن الشجرة على شجرته، وأدمن عائلته على فرعه، والمحرر في فرعه */
 function myRole(){
   if(!SESS) return 'viewer';
   if(SESS.role === 'owner') return 'super';
-  /* الأدمن العام: شجرته وحدها — شجرة أخرى تُعرض قراءة فقط (لا إدارة) */
-  if(SESS.role === 'global') return (SESS.treeId && SESS.treeId !== curId) ? 'viewer' : 'super';
+  /* الأدمن العام: أشجاره التي أنشأها يملكها + شجرته المسجّلة — وغيرها تُعرض قراءة فقط */
+  if(SESS.role === 'global') return myTrees().some(t => t.id === curId) ? 'super' : 'viewer';
   if(SESS.treeId && SESS.treeId !== curId) return 'viewer';
   if(SESS.role === 'tree_admin') return 'admin';
   if(SESS.role === 'family') return 'branch';
@@ -3264,8 +3610,8 @@ const canEditPerson = id => isAdmin() || ((myRole() === 'branch' || myRole() ===
 const canGift = () => isSuper() || isTreeAdmin();
 /* سجل المناسبات: إضافة وتعديل للمالك والأدمن العام وأدمن الشجرة، ومشاهدة فقط للبقية */
 const canEditEvents = () => isAdmin();
-/* استعادة كلمات مرور الحسابات: ليست للأدمن العام */
-const canResetPasswords = () => !!SESS && SESS.role !== 'global';
+/* استعادة كلمات مرور الحسابات وإعضاؤها: لأدمن الشجرة والأدمن العام داخل نطاق أشجاره والمالك */
+const canResetPasswords = () => isAdmin();
 /* دور الفرد كما يُعرض في بطاقته ونجمه: من صلاحيات الشجرة، أو دور الجالس، أو منشئ الشجرة */
 function roleOfPerson(p){
   if(!p) return '';
@@ -3944,7 +4290,7 @@ function animateCam(target, dur = 380){
 function focusBranch(id, dur){
   const p = byId(id);
   if(!p || !pos[id]) return;
-  FX.kin = null; FX.lineage = null; FX.hits = null; FX.gen = 0;
+  FX.kin = null; FX.lineage = null; FX.hits = null; FX.hitList = null; FX.hitIdx = 0; FX.gen = 0;
   focusId = id;
   applyFocus();
   syncFocusBar();
@@ -3986,7 +4332,7 @@ function clearFocus(opts){
   if(focusId === null && !hadPath) return;
   focusId = null;
   if(!o.paths){
-    FX.kin = null; FX.lineage = null; FX.hits = null; FX.gen = 0;
+    FX.kin = null; FX.lineage = null; FX.hits = null; FX.hitList = null; FX.hitIdx = 0; FX.gen = 0;
     const sEl = $('#search'); if(sEl && sEl.value) sEl.value = '';
   }
   lastTap = { id: null, t: 0, x: 0, y: 0 };
@@ -4034,7 +4380,7 @@ function applyFocus(){
     e.classList.toggle('kinEdge', !!(FX.kin && FX.kin.edges.has(c)));
     e.classList.toggle('linEdge', !!(FX.lineage && FX.lineage.edges.has(c)));
   });
-  svg.querySelectorAll('.focusBox, .kinRing, .linRing').forEach(b => b.remove());
+  svg.querySelectorAll('.focusBox, .kinRing, .linRing, .hitBox').forEach(b => b.remove());
   const NS = 'http://www.w3.org/2000/svg';
   if(rootNode){
     const r = document.createElementNS(NS, 'rect');
@@ -4057,6 +4403,19 @@ function applyFocus(){
   };
   if(FX.kin) FX.kin.ids.forEach(id => ring(id, 'kinRing'));
   if(FX.lineage) FX.lineage.ids.forEach(id => ring(id, 'linRing'));
+  /* النتيجة الحالية في البحث المكرر: إطار ذهبي نابض حول الفرد المنتقل إليه */
+  if(FX.hits && FX.hitList && FX.hitList.length > 1){
+    const curId = FX.hitList[Math.min(FX.hitIdx | 0, FX.hitList.length - 1)];
+    svg.querySelectorAll('.node').forEach(n => {
+      if(n.dataset.id !== curId) return;
+      const r = document.createElementNS(NS, 'rect');
+      r.setAttribute('class', 'hitBox');
+      r.setAttribute('x', -13); r.setAttribute('y', -13);
+      r.setAttribute('width', NW + 26); r.setAttribute('height', NH + 26);
+      r.setAttribute('rx', 24);
+      n.insertBefore(r, n.firstChild);
+    });
+  }
 }
 
 function syncFocusBar(){
@@ -4065,6 +4424,7 @@ function syncFocusBar(){
   if(!bar || !txt) return;
   const on = !!miniId || !!focusId || !!FX.kin || !!FX.lineage || !!FX.hits || FX.gen > 0;
   bar.classList.toggle('on', on);
+  if(typeof syncHitNav === 'function') syncHitNav();
   const lineBtn = $('#fbLine');
   if(lineBtn) lineBtn.style.display = (miniId || focusId) ? '' : 'none';
   if(ghost){
@@ -4098,7 +4458,10 @@ function syncFocusBar(){
     return;
   }
   if(FX.hits){
-    put('نتائج البحث: ', FX.hits.size && !FX.hits.has('__none') ? String(FX.hits.size) : '٠', FX.hits.size ? '' : 'لا اسم مطابق');
+    const list = hitIds();
+    const cur = (FX.hits && list.length > 1) ? byId(list[Math.min(FX.hitIdx | 0, list.length - 1)]) : null;
+    put('نتائج البحث: ', cur ? displayName(cur) : (FX.hits.size && !FX.hits.has('__none') ? String(FX.hits.size) : '٠'),
+      cur ? '(' + arCount(list.length) + ')' : (FX.hits.size ? '' : 'لا اسم مطابق'));
     return;
   }
   if(FX.gen > 0){ put('', 'الجيل ' + (['الأول','الثاني','الثالث','الرابع','الخامس','السادس','السابع'][FX.gen - 1] || FX.gen), ''); return; }
@@ -5941,8 +6304,8 @@ function renderTreeSel(){
     return;
   }
   sel.disabled = false;
-  /* المالك: كل الأشجار. الأدمن العام: شجرته. غيرهما: شجرته/الشجرة المفتوحة فقط */
-  let list = isSuper() ? myTrees() : trees.filter(t => t.id === ((SESS && SESS.treeId) ? SESS.treeId : curId));
+  /* المالك: كل الأشجار. الأدمن العام: أشجاره التي أنشأها + شجرته. غيرهما: شجرته المسجلة فقط */
+  let list = (isPlatformOwner() || isGlobalAdmin()) ? myTrees() : trees.filter(t => t.id === ((SESS && SESS.treeId) ? SESS.treeId : curId));
   if(!list.length) list = trees.filter(t => t.id === curId);
   sel.innerHTML = list.map(t => `<option value="${esc(t.id)}"${t.id === curId ? ' selected' : ''}>${esc(t.name)}</option>`).join('');
   sel.onchange = e => {
@@ -6296,11 +6659,12 @@ if($('#railClose')) $('#railClose').onclick = () => { setRail(false, { save:true
   if(window.ResizeObserver) new ResizeObserver(set).observe(hdr); else addEventListener('resize', set);
 })();
 
-$('#treeNew').onclick = () => { if(!isSuper()){ toast('الشجرة: للمالك أو الأدمن العام'); return; } openTreeModal('new'); };
-$('#treeRename').onclick = () => { if(!isSuper()){ toast('تعديل الشجرة: للمالك أو الأدمن العام'); return; } openTreeModal('rename'); };
+$('#treeNew').onclick = () => { if(!canCreateTree()){ toast('شجرة جديدة: لمالك التطبيق أو الأدمن العام'); return; } openTreeModal('new'); };
+$('#treeRename').onclick = () => { if(!isSuper() || !treeInScope(curId)){ toast('تعديل الشجرة: لمالكها أو الأدمن العام'); return; } openTreeModal('rename'); };
 document.addEventListener('keydown', e => { if(e.key === 'Escape') closeTreeModal(); });
 $('#treeDelete').onclick = (e) => {
   if(!sessionFresh()) return;
+  if(!treeInScope(curId) || !(isPlatformOwner() || isGlobalAdmin())){ toast('حذف الشجرة: لمالكها أو الأدمن العام'); return; }
   if(trees.length <= 1){ toast('لا يمكن حذف الشجرة الوحيدة'); return; }
   if(!armed){
     armed = true;
@@ -6321,12 +6685,14 @@ $('#treeSave').onclick = () => {
   const name = $('#treeName').value.trim();
   if(!name){ toast('اكتب اسم الشجرة'); return; }
   if(treeMode === 'rename'){
+    if(!isSuper() || !treeInScope(curId)){ toast('إعادة التسمية: لمالك الشجرة أو الأدمن العام'); return; }
     const t = trees.find(x => x.id === curId);
     if(t){ t.name = name; localStorage.setItem(TREES_KEY, JSON.stringify(trees)); touchSync(); saveTree(); }
     closeTreeModal(); renderTreeSel(); toast('تغيّر الاسم');
     return;
   }
-  const t = createTree(name);
+  if(!canCreateTree()){ toast('شجرة جديدة: لمالك التطبيق أو الأدمن العام'); return; }
+  const t = createTree(name, { email: (SESS && SESS.email) || '', byPid: (SESS && SESS.pid) || '', byRole: (SESS && SESS.role) || '' });
   ensureTreeCodes({ silent:true });
   localStorage.setItem(CUR_KEY, t.id);
   touchSync();
@@ -6353,7 +6719,7 @@ if($('#treeCodeInvite')) $('#treeCodeInvite').onclick = async () => {
   toast(ok ? ('نُسخ رابط دعوة ' + codeDisplay(c)) : ('رابط الدعوة: ' + url));
 };
 $('#treeCodeNew').onclick = () => {
-  if(!isPlatformOwner()){ toast('شجرة جديدة: لمالك التطبيق — الأدمن العام يدير شجرته فقط'); return; }
+  if(!canCreateTree()){ toast('شجرة جديدة: لمالك التطبيق أو الأدمن العام'); return; }
   closeAdmin(); openTreeModal('new');
 };
 $('#treeCodeFix').onclick = () => {
@@ -6465,7 +6831,7 @@ function treeSVGMarkupInner(pxW, fontCSS){
   const g = srcG.cloneNode(true);
   g.removeAttribute('transform');
   ['dim','lit','sel','focusRoot'].forEach(c => g.querySelectorAll('.' + c).forEach(el => el.classList.remove(c)));
-  g.querySelectorAll('.focusBox, .kinRing, .linRing, .collapseBadge').forEach(el => el.remove());
+  g.querySelectorAll('.focusBox, .kinRing, .linRing, .hitBox, .collapseBadge').forEach(el => el.remove());
   g.querySelectorAll('.heartGlyph,.ringGold').forEach(el => el.removeAttribute('style'));
   g.querySelectorAll('[pathLength]').forEach(el => el.removeAttribute('pathLength'));
   /* الصور: نكرّر href إلى xlink:href حتى تظهر في أي عارض SVG لا يقرأ href وحده */
@@ -6948,6 +7314,8 @@ async function hashPassword(pw, salt){
 function openAdmin(tab){
   /* قبل الدخول لا تُفتح اللوحة إلا لإعداد أول مالك (جهاز بلا مالك) */
   if(!gateOpen() && ownerReady()){ showAuth(); return; }
+  /* اللوحة حصرية لثلاثة أدوار: المالك، الأدمن العام، أدمن الشجرة */
+  if(gateOpen() && ownerReady() && !isAdmin()){ toast('لوحة الأدمن لمالك التطبيق والأدمن العام وأدمن الشجرة فقط'); return; }
   const box = $('#adminModal'); if(!box) return;
   box.classList.add('on'); box.setAttribute('aria-hidden', 'false');
   document.body.style.overflow = 'hidden';
@@ -6965,6 +7333,9 @@ function closeAdmin(){
   document.body.style.overflow = '';
 }
 function switchAdminTab(name){
+  /* لوحة المنصة للمالك وحده — لا أدمن عام ولا أدمن شجرة ولا غيرهما */
+  if(name === 'platform' && !isPlatformOwner()) name = 'perm';
+  if((name === 'trees' || name === 'cloud') && !(isSuper() || isTreeAdmin())) name = 'perm';
   document.querySelectorAll('.adminTabs button').forEach(b => {
     const on = b.dataset.atab === name;
     b.classList.toggle('on', on); b.setAttribute('aria-selected', on ? 'true' : 'false');
@@ -6993,8 +7364,9 @@ function renderAdminPanel(){
 function apFillTree(){
   const sel = $('#apTree'); if(!sel) return;
   const keep = sel.value || curId;
-  /* الأدمن العام لا يرى ولا يدير إلا شجرته (وشجرة أدمن العائلة تبقى داخل شجرته) */
-  const list = myTrees();
+  /* أفراد الشجرة المفتوحة هم من تُسنَد لهم الصلاحية، فالنطاق هو الشجرة المفتوحة.
+     مالك التطبيق يرى كل الأشجار في هذا الحقل (توافق لوحة المنصة)، وغيره الشجرة المفتوحة وحدها. */
+  const list = isPlatformOwner() ? trees : trees.filter(t => t.id === curId);
   const opts = (list.length ? list : trees.filter(t => t.id === curId));
   sel.innerHTML = opts.map(t => `<option value="${t.id}"${t.id === keep ? ' selected' : ''}>${esc(t.name)}${t.id === curId ? ' (الحالية)' : ''}</option>`).join('');
   if(!opts.some(t => t.id === sel.value) && opts.length) sel.value = opts[0].id;
@@ -7020,7 +7392,8 @@ function apSyncForm(){
   const m = pid ? membersOf()[pid] : null;
   const roleSel = $('#apRole');
   if(roleSel) roleSel.value = (m && ROLE_LABELS[m.role]) ? m.role : '';
-  if($('#apTreeRow')) $('#apTreeRow').style.display = (roleSel && roleSel.value === 'family') ? '' : 'none';
+  /* نطاق الصلاحية = الشجرة المفتوحة دائماً (الفرد عضو فيها)، فلا حقل اختيار شجرة هنا */
+  if($('#apTreeRow')) $('#apTreeRow').style.display = 'none';
   if(m && m.treeId && $('#apTree')) $('#apTree').value = m.treeId;
   const pass = $('#apPass');
   if(pass){ pass.value = ''; pass.type = 'password'; }
@@ -7034,26 +7407,20 @@ function apSyncForm(){
     ? 'كلمة المرور مضبوطة. اكتب كلمة جديدة لتغييرها، أو اتركها فارغة للإبقاء عليها.'
     : 'لا توجد كلمة مرور لهذا الشخص بعد. اكتبها الآن لتُحفظ مع بيانات الشجرة.';
 }
-/* ---------- معلومات الصلاحيات: ماذا يستطيع كل دور وماذا لا يستطيع ---------- */
+/* ---------- معلومات الصلاحيات: ماذا يستطيع كل دور — بلا سطر سلبي أحمر ---------- */
 const ROLE_INFO = [
   { r:'owner', t:'مالك التطبيق',
-    can:'صلاحيات كاملة على المنصة وكل الأشجار، لوحة مالك التطبيق (إدارة المنصة)، تشغيل التشفير وكود الاسترداد، واستعادة كلمات مرور الحسابات.',
-    no:'حصري لحساب المالك الوحيد، ولا تُمنح ولا تُنقل لأي شخص آخر من التطبيق.' },
+    can:'صلاحيات كاملة على المنصة وكل الأشجار: لوحة مالك التطبيق (إدارة المنصة)، التشفير وكود الاسترداد، أكواد الأشجار، والحسابات وكلمات المرور.' },
   { r:'global', t:'أدمن عام',
-    can:'كل صلاحيات الإدارة على شجرته وحدها: الأفراد والصلاحيات والإعدادات والإهداء والمناسبات، وأكواد شجرته (توليد كود جديد لشجرته).',
-    no:'لا يرى ولا يدير أشجار غيره ولا أكوادها، وبلا لوحة مالك التطبيق، وبلا تشفير، وبلا استعادة كلمات مرور الحسابات.' },
+    can:'ينشئ أكثر من شجرة ويدير أشجاره التي أنشأها ويملكها: الأفراد والصلاحيات والحسابات والإعدادات والمناسبات والإهداءات وأكواد أشجاره، ويعيّن لكل شجرة من أشجاره أدمن شجرة ومن يشاء من الأدوار الأدنى.' },
   { r:'tree_admin', t:'أدمن الشجرة',
-    can:'يدير شجرة كاملة بإذن المالك: الأفراد والصلاحيات والإهداء والمناسبات وإعدادات الشجرة.',
-    no:'بلا لوحة مالك التطبيق ولا تشفير ولا استعادة كلمات مرور خارج نطاق ما يسمح به المالك.' },
+    can:'يدير الشجرة التي يحدّدها له المالك أو الأدمن العام وحدها: الأفراد والصلاحيات والحسابات والإعدادات والمناسبات والإهداءات ورمز الشجرة.' },
   { r:'family', t:'أدمن الشجرة المحددة',
-    can:'صلاحيات كاملة على جذره وما تحته فقط: يعدّل بياناتهم ويضيف تحتهم.',
-    no:'لا يعدّل جذور الآخرين، ولا يملك الإهداء، وسجل المناسبات مشاهدة فقط.' },
+    can:'صلاحيات كاملة على جذره وما تحته فقط: يعدّل بياناتهم ويضيف تحتهم.' },
   { r:'editor', t:'محرر',
-    can:'يعدّل بيانات الأشخاص داخل فرعه فقط.',
-    no:'لا يملك الإهداء، وسجل المناسبات مشاهدة فقط.' },
+    can:'يعدّل بيانات الأشخاص داخل فرعه فقط.' },
   { r:'viewer', t:'مشاهد',
-    can:'يشاهد الشجرة وبطاقات الأفراد.',
-    no:'لا يحرر ولا يضيف، ولا يملك الإهداء، وسجل المناسبات مشاهدة فقط.' }
+    can:'يشاهد الشجرة وبطاقات الأفراد في كل الأقسام — قراءة فقط بلا أي إضافة أو تعديل أو حذف أو إهداء.' }
 ];
 function renderRoleInfo(){
   const box = $('#roleInfo'); if(!box) return;
@@ -7062,7 +7429,7 @@ function renderRoleInfo(){
       <span class="riDot" style="background:${ROLE_COLOR[x.r]};color:${ROLE_COLOR[x.r]}"></span>
       <div style="flex:1">
         <b>${esc(x.t)} <span class="roleBadge ${x.r}" style="margin-inline-start:6px">${esc(ROLE_BADGE_LABEL[x.r])}</span></b>
-        <p>${esc(x.can)}<br><span class="no">✗ ${esc(x.no)}</span></p>
+        <p>${esc(x.can)}</p>
       </div>
     </div>`).join('');
 }
@@ -7075,6 +7442,10 @@ async function apSave(){
   if(role === 'owner'){ toast('مالك التطبيق واحد فقط (The ∞ Engineer) ولا يُمنح لأحد'); return; }
   if(role && !ROLE_LABELS[role]){ toast('صلاحية غير معروفة'); return; }
   if(role === 'global' && !isPlatformOwner()){ toast('الأدمن العام يمنحه مالك التطبيق فقط'); return; }
+  /* النطاق: الأدمن العام وأدمن الشجرة لا يمنحان صلاحية خارج شجرتهما */
+  const pickTree = curId;
+  if(!isPlatformOwner() && !treeInScope(pickTree)){ toast('هذه الشجرة خارج نطاقك'); return; }
+  if(isTreeAdmin() && pickTree !== curId){ toast('أدمن الشجرة يمنح الصلاحية داخل شجرته فقط'); return; }
   const mem = membersOf();
   const prev = mem[pid] || null;
   if(!role){
@@ -7085,15 +7456,15 @@ async function apSave(){
     return;
   }
   let pw = $('#apPass').value;
-  /* استعادة كلمات مرور الحسابات ليست للأدمن العام */
-  if(pw && !canResetPasswords()){ toast('استعادة كلمات المرور لمالك التطبيق أو أدمن الشجرة — لا تُحفظ كلمة مرور جديدة من دورك'); pw = ''; }
+  /* تعيين كلمات المرور وأعضائها: في نطاق أشجار الأدمن */
+  if(pw && !canResetPasswords()){ toast('تعيين كلمات المرور لهذا الدور غير مسموح'); pw = ''; }
   if(pw && !sessionFresh()) return;   /* تعيين كلمة مرور عضو: جلسة سارية مطلوبة */
   if(!pw && !(prev && prev.password)){ toast('اكتب كلمة مرور للشخص'); $('#apPass').focus(); return; }
   if(pw && pw.length < PW_MIN){ toast('كلمة المرور ' + PW_MIN + ' أحرف على الأقل'); $('#apPass').focus(); return; }
   const entry = {
     role,
-    /* الأدمن العام يُنسب لشجرته (الشجرة التي يُمنح فيها) فلا يتعدّاها */
-    treeId: (role === 'global') ? (curId || null) : ($('#apTree').value || curId),
+    /* الأدمن العام يُنسب لشجرته (الشجرة التي يُمنح فيها)، والمختارة لبقية الأدوار */
+    treeId: pickTree || curId,
     updatedAt: Date.now(),
     by: settings.creatorId || null
   };
@@ -7159,7 +7530,7 @@ $('#adminModal').addEventListener('click', e => { if(e.target === e.currentTarge
 document.querySelectorAll('.adminTabs button').forEach(b => b.onclick = () => switchAdminTab(b.dataset.atab));
 $('#apFilter').oninput = applyPersonFilter;
 $('#apPerson').onchange = apSyncForm;
-$('#apRole').onchange = () => { if($('#apTreeRow')) $('#apTreeRow').style.display = $('#apRole').value === 'family' ? '' : 'none'; };
+$('#apRole').onchange = () => { if($('#apTreeRow')) $('#apTreeRow').style.display = 'none'; };
 $('#apEye').onclick = () => { const i = $('#apPass'); i.type = i.type === 'password' ? 'text' : 'password'; };
 $('#apSave').onclick = apSave;
 $('#dialSave').onclick = () => {
@@ -7257,6 +7628,7 @@ function withTimeout(p, ms, fallback){
 }
 function showAuth(preview){
   const wrap = $('#authScr'); if(!wrap) return;
+  try{ document.documentElement.removeAttribute('data-authed'); }catch(e){}
   wrap.dataset.preview = preview ? '1' : '';
   if($('#authTitle')) $('#authTitle').textContent = CFG.title || 'أهلاً بعودتك';
   const sub = $('#authSub');
@@ -7284,6 +7656,7 @@ function hideAuth(){
   wrap.classList.remove('on'); wrap.setAttribute('aria-hidden', 'true');
   wrap.dataset.preview = '';
   document.body.style.overflow = '';
+  try{ document.documentElement.setAttribute('data-authed', '1'); }catch(e){}
 }
 /* فتح بوابة العرض بعد الدخول أو اختيار المشاهد: رسم الشجرة كاملة وكل ما تبقّى */
 function openGate(){
@@ -7383,7 +7756,7 @@ function mailSessionFor(hit, codeTree){
       treeId: person.treeId, src:'email', email: mail, openTree: codeTree ? codeTree.id : null };
   }
   const made = trees.find(t => normMail(t.by) === mail);
-  if(made) return { role:'tree_admin', name: hit.name, treeId: made.id, src:'email', email: mail };
+  if(made) return { role: made.byRole === 'global' ? 'global' : 'tree_admin', name: hit.name, treeId: made.id, src:'email', email: mail };
   if(codeTree) return { role:'viewer', name: hit.name, treeId: codeTree.id, src:'email', email: mail };
   return { role:'viewer', name: hit.name, treeId: null, src:'email', email: mail };
 }
@@ -7425,15 +7798,17 @@ function createTreeFromLogin(){
   const nm = (($('#lgNewName') || {}).value || '').trim();
   if(!nm){ authErr('اكتب اسم الشجرة'); const f = $('#lgNewName'); if(f) f.focus(); return; }
   const who = (lastGoogle && lastGoogle.email) || (suMailVerified && suMailVerified.mail) || (SESS && SESS.email) || '';
-  const t = createTree(nm, { email: who });
+  const t = createTree(nm, { email: who, byPid: (SESS && SESS.pid) || '', byRole: (SESS && SESS.role) || '' });
   ensureTreeCodes({ silent:true });
   touchSync();
-  /* المالك والأدمن العام يبقيان على صلاحياتهما، وأي أحد آخر يصير أدمن الشجرة الجديدة (ملك شجرته فقط، لا مالك التطبيق) */
+  /* المالك يبقى مالكاً، والأدمن العام يبقى أدمن عاماً وأشجاره تتسع، وأي أحد آخر يصير أدمن الشجرة الجديدة */
   let role = 'tree_admin';
+  const prevHome = SESS && SESS.treeId;
   if(SESS && SESS.role === 'owner') role = 'owner';
-  else if(SESS && (SESS.role === 'global' || SESS.role === 'tree_admin' || SESS.role === 'family')) role = 'tree_admin';
+  else if(SESS && SESS.role === 'global') role = 'global';
+  else if(SESS && (SESS.role === 'tree_admin' || SESS.role === 'family')) role = 'tree_admin';
   const nmSess = (lastGoogle && lastGoogle.name) || (suMailVerified && suMailVerified.name) || (SESS && SESS.name) || 'مالك الشجرة';
-  SESS = { role, name: nmSess, pid: null, treeId: (role === 'owner') ? null : t.id, src:'creator', at: Date.now() };
+  SESS = { role, name: nmSess, pid: null, treeId: (role === 'owner') ? null : (role === 'global' ? (prevHome || t.id) : t.id), src:'creator', at: Date.now() };
   if(lastGoogle) SESS.email = lastGoogle.email;
   else if(suMailVerified && suMailVerified.mail) SESS.email = suMailVerified.mail;
   saveSess();
@@ -7447,8 +7822,9 @@ function createTreeFromLogin(){
 }
 function enterSession(a){
   SESS = { role:a.role, name:a.name, pid:a.pid || null, treeId:a.treeId || null, at:Date.now() };
-  /* الأدمن العام يُنسب لشجرته (المطلوبة أو المفتوحة) فلا يتعدّاها */
+  /* الأدمن العام يُنسب لشجرته (المطلوبة أو المفتوحة) فلا يتعدّاها، وأدمن الشجرة تُثبت له شجرته */
   if(SESS.role === 'global' && !SESS.treeId) SESS.treeId = a.openTree || curId || null;
+  if(SESS.role === 'tree_admin' && !SESS.treeId) SESS.treeId = a.openTree || curId || null;
   if(a.src) SESS.src = a.src;
   if(a.email) SESS.email = a.email;
   saveSess();
@@ -7488,7 +7864,7 @@ function applyAuthChrome(){
   if($('#tabPlatform')) $('#tabPlatform').style.display = plat ? '' : 'none';
   if($('#addTop')) $('#addTop').style.display = role === 'viewer' ? 'none' : '';
   if($('#emptyAdd')) $('#emptyAdd').style.display = role === 'viewer' ? 'none' : '';
-  showRow('#treeNew', isPlatformOwner()); showRow('#treeRename', isSuper()); showRow('#cmdExport', isSuper());
+  showRow('#treeNew', canCreateTree()); showRow('#treeRename', isSuper() && treeInScope(curId)); showRow('#cmdExport', isSuper() || isTreeAdmin());
   const chip = $('#acctBtn');
   if(chip){
     chip.classList.toggle('guest', !SESS);
@@ -7693,7 +8069,7 @@ async function saveOwnerAccount(){
 function renderAccList(){
   const box = $('#accList'); if(!box) return;
   if($('#accCount')) $('#accCount').textContent = '0';
-  const scope = isPlatformOwner() ? trees : trees.filter(t => t.id === curId);
+  const scope = myTrees();
   const rows = [];
   scope.forEach(t => {
     const data = load(TREE_PREFIX + t.id, null);
@@ -7780,24 +8156,27 @@ function renderMyAcc(){
 function renderTreeCodes(){
   const box = $('#treeCodeList');
   const tabBtn = document.querySelector('.adminTabs button[data-atab="trees"]');
-  const can = isSuper();
+  const can = isSuper() || isTreeAdmin();
   if(tabBtn) tabBtn.style.display = can ? '' : 'none';
   if(!box) return;
   if(!can){
     if($('#treeCodeCount')) $('#treeCodeCount').textContent = '0';
-    box.innerHTML = '<div class="note">قائمة كل الأشجار وأكوادها تظهر للمالك والأدمن العام.</div>';
+    box.innerHTML = '<div class="note">قائمة الأشجار وأكوادها تظهر لمالك التطبيق والأدمن العام وأدمن الشجرة.</div>';
     return;
   }
-  /* المالك: كل الأشجار وأكوادها + إنشاء شجرة جديدة.
-     الأدمن العام: شجرته الحالية فقط، بلا إنشاء أو فتح شجرة أخرى. */
+  /* المالك: كل الأشجار + إنشاء شجرة. الأدمن العام: أشجاره (التي أنشأها + شجرته) + إنشاء شجرة.
+     أدمن الشجرة: شجرته المعيّنة وحدها. */
   const all = isPlatformOwner();
-  if($('#treeCodeNew')) $('#treeCodeNew').style.display = all ? '' : 'none';
+  if($('#treeCodeNew')) $('#treeCodeNew').style.display = canCreateTree() ? '' : 'none';
   if($('#treeCodeFix')) $('#treeCodeFix').style.display = all ? '' : 'none';
   if($('#treeCodeNote')) $('#treeCodeNote').innerHTML = all
     ? 'كل شجرة لها كود فريد بصيغة <b>INF-XXXX</b>، يتولّد تلقائياً للجديد والقديم. يُكتب في حقل «كود الشجرة» بشاشة الدخول لفتح الشجرة مباشرة، ويُشارك مع أفراد العائلة. «توليد كود جديد» يُبطل الكود القديم ورابطه فوراً ويُعتمد كود جديد.'
-    : 'أنت <b>أدمن عام</b>: يظهر هنا كود شجرتك وحدها. «توليد كود جديد» يُبطل الكود القديم ورابط دعوته فوراً ويُعتمد كود جديد على السحابة، وبيانات الشجرة تبقى كما هي.';
+    : (isGlobalAdmin()
+      ? 'أنت <b>أدمن عام</b>: تظهر هنا أكواد أشجارك التي أنشأتها وشجرتك، ولك في كل شجرة منها أدمن شجرة ومن يشاء من الأدوار الأدنى. «توليد كود جديد» يُبطل الكود القديم ورابط دعوته فوراً ويُعتمد كود جديد على السحابة، وبيانات الشجرة تبقى كما هي.'
+      : 'أنت <b>أدمن الشجرة</b>: يظهر هنا كود شجرتك التي حدّدها لك المالك أو الأدمن العام. «توليد كود جديد» يُبطل الكود القديم ورابط دعوته فوراً ويُعتمد كود جديد على السحابة، وبيانات الشجرة تبقى كما هي.');
   let list;
   if(all){ ensureTreeCodes({ silent:true }); list = trees; }
+  else if(isGlobalAdmin()){ const mine = myTrees(); ensureTreeCodes({ silent:true, only: mine.map(t => t.id) }); list = mine; }
   else { ensureTreeCodes({ silent:true, only:[curId] }); list = trees.filter(t => t.id === curId); }
   if($('#treeCodeCount')) $('#treeCodeCount').textContent = list.length;
   if(!list.length){ box.innerHTML = '<div class="empty">ما فيه أشجار بعد.</div>'; return; }
@@ -7836,7 +8215,7 @@ function renderTreeCodes(){
     b.onclick = () => {
       if(!isSuper()){ toast('فتح الشجرة: للمالك أو الأدمن العام'); return; }
       /* الأدمن العام لا يفتح إلا شجرته */
-      if(isGlobalAdmin() && b.getAttribute('data-open') !== curId){ toast('الأدمن العام يفتح شجرته فقط'); return; }
+      if(!treeInScope(b.getAttribute('data-open'))){ toast('فتح الشجرة: لصاحبها أو مالك التطبيق'); return; }
       const id = b.getAttribute('data-open');
       if(!trees.some(t => t.id === id)) return;
       saveTree();
@@ -7900,8 +8279,9 @@ function wsOfTree(t){
 async function regenTreeCode(id){
   const t = trees.find(x => x.id === id);
   if(!t){ toast('الشجرة غير موجودة'); return false; }
-  if(!(isPlatformOwner() || isGlobalAdmin())){ toast('توليد كود جديد: للمالك أو الأدمن العام'); return false; }
-  if(isGlobalAdmin() && t.id !== curId){ toast('الأدمن العام يدير كود شجرته فقط'); return false; }
+  if(!(isPlatformOwner() || isGlobalAdmin() || isTreeAdmin())){ toast('توليد كود جديد: لمالك التطبيق أو الأدمن العام أو أدمن الشجرة'); return false; }
+  if(!treeInScope(t.id)){ toast('هذه الشجرة خارج نطاقك'); return false; }
+  if(isTreeAdmin() && t.id !== curId){ toast('أدمن الشجرة يدير كود شجرته فقط'); return false; }
   const oldCode = normCode(t.code) ? codeDisplay(t.code) : '';
   const fresh = genTreeCode();
   const msg = 'توليد كود جديد لشجرة «' + (t.name || '') + '»؟\n\n'
@@ -8109,7 +8489,7 @@ function buildPayload(wsOverride, headerTreeId){
        ويُتحقق منهما عند الدخول بكود شجرة — وهما ليسا من البيانات الخاصة */
     code: head && head.code ? normCode(head.code) : '',
     name: head ? head.name : '',
-    trees: list.map(t => ({ id:t.id, name:t.name, made:t.made || null, code:t.code || null, by:t.by || null, ws: treeWs(t) || null })),
+    trees: list.map(t => ({ id:t.id, name:t.name, made:t.made || null, code:t.code || null, by:t.by || null, byPid:t.byPid || null, byRole:t.byRole || null, ws: treeWs(t) || null })),
     data,
     current: cur ? cur.id : curId,
     auth: { owner: AUTH.owner || null },
@@ -8140,7 +8520,7 @@ function applyPayload(p){
   try{
     /* نسخة أمان تلقائية قبل أي استبدال — دائمًا، حتى للجهاز الذي يبدو افتراضيًا */
     backupLocal('قبل تطبيق نسخة سحابية');
-    const nextTrees = p.trees.filter(t => t && t.id).map(t => ({ id:t.id, name:t.name || 'شجرة', made:t.made || Date.now(), code: t.code || null, by: t.by || null, ws: t.ws || null }));
+    const nextTrees = p.trees.filter(t => t && t.id).map(t => ({ id:t.id, name:t.name || 'شجرة', made:t.made || Date.now(), code: t.code || null, by: t.by || null, byPid: t.byPid || null, byRole: t.byRole || null, ws: t.ws || null }));
     if(!nextTrees.length) return false;
     nextTrees.forEach(t => {
       const d = p.data[t.id] || { people:[], events:[], log:[], settings:{} };
@@ -9064,7 +9444,14 @@ const FX = {
   lineage: null,                                     // {id,ids,edges}
   tour: null
 };
-function buzz(ms){ try{ if(navigator.vibrate) navigator.vibrate(ms || 12); }catch(e){} }
+/* اهتزاز خفيف للمسات المهمة (تكبير/تصغير، ملاءمة، تنقل البحث).
+   داخل تطبيق أندرويد يحتاج تصريح VIBRATE في AndroidManifest وإلا يفشل navigator.vibrate بصمت. */
+function buzz(ms){
+  const v = Number(ms) || 12;
+  try{ if(navigator.vibrate){ navigator.vibrate(v); return true; } }catch(e){}
+  try{ if(window.AndroidDownload && typeof window.AndroidDownload.vibrate === 'function'){ window.AndroidDownload.vibrate(v); return true; } }catch(e){}
+  return false;
+}
 
 /* ---------- ① طيّ الفروع وإعادة التخطيط بنعومة ---------- */
 let layoutAnim = null;
@@ -9080,7 +9467,7 @@ function toggleCollapse(id){
   const from = snapshotPos();
   const before = from[id] ? { px: from[id].px, py: from[id].py } : null;
   /* الطيّ يلغي أي مسار مميّز (قد يختفي أحد أطرافه) */
-  FX.kin = null; FX.lineage = null; FX.hits = null; FX.gen = 0;
+  FX.kin = null; FX.lineage = null; FX.hits = null; FX.hitList = null; FX.hitIdx = 0; FX.gen = 0;
   if(FX.collapsed.has(id)) FX.collapsed.delete(id); else FX.collapsed.add(id);
   buzz(12);
   selected = null;
@@ -9481,7 +9868,7 @@ function computeKin(){
   if(!A || !B) return;
   const r = kinshipOf(a, b);
   FX.kin = { a, b, label: r.label, ids: new Set(r.ids), edges: new Set(r.edges || []) };
-  FX.lineage = null; FX.hits = null; FX.gen = 0; focusId = null;
+  FX.lineage = null; FX.hits = null; FX.hitList = null; FX.hitIdx = 0; FX.gen = 0; focusId = null;
   const box = $('#kinResult');
   if(box){
     box.innerHTML = '';
@@ -9514,7 +9901,7 @@ function traceLineage(id){
     edges.add(cur.id);
     cur = byId(next);
   }
-  FX.kin = null; FX.hits = null; FX.gen = 0; focusId = null; selected = null;
+  FX.kin = null; FX.hits = null; FX.hitList = null; FX.hitIdx = 0; FX.gen = 0; focusId = null; selected = null;
   if(ids.size < 2){
     FX.lineage = null;
     applyFocus(); syncFocusBar();
@@ -9554,7 +9941,7 @@ function goTour(i){
   T.i = i;
   const p = T.list[i];
   T.id = p.id;
-  FX.kin = null; FX.lineage = null; FX.hits = null; FX.gen = 0;
+  FX.kin = null; FX.lineage = null; FX.hits = null; FX.hitList = null; FX.hitIdx = 0; FX.gen = 0;
   focusId = null; selected = null;
   applyFocus(); syncFocusBar(); syncViewUI();
   const box = $('#canvas').getBoundingClientRect();
@@ -9975,29 +10362,70 @@ $('#search').oninput = e => {
   const q = e.target.value.trim();
   searchTimer = setTimeout(() => runSearch(q), 150);
 };
+/* الأسهم داخل حقل البحث: أعلى/يمين = السابق، أسفل/يسار = التالي (بين النتائج المكررة) */
+$('#search').addEventListener('keydown', e => {
+  if(!FX.hits || hitIds().length < 2) return;
+  if(e.key === 'ArrowDown' || e.key === 'ArrowLeft'){ e.preventDefault(); goHit(1); }
+  else if(e.key === 'ArrowUp' || e.key === 'ArrowRight'){ e.preventDefault(); goHit(-1); }
+  else if(e.key === 'Enter'){ e.preventDefault(); const id = selected; if(id && byId(id)) openPerson(id); }
+});
+if($('#fbPrev')) $('#fbPrev').onclick = e => { e.stopPropagation(); goHit(-1); };
+if($('#fbNext')) $('#fbNext').onclick = e => { e.stopPropagation(); goHit(1); };
 function runSearch(q){
   if(!gateOpen()) return;
-  if(!q){ FX.hits = null; selected = null; render(); return; }
+  if(!q){ FX.hits = null; FX.hitList = null; FX.hitIdx = 0; selected = null; render(); syncHitNav(); return; }
   /* كل المطابقين يُبرزون ويُخفّت غيرهم — لا تمرير إلى الأول فقط */
   const hits = people.filter(p => !p.spouseOf && (String(p.name || '').includes(q) || String(displayName(p)).includes(q)));
   focusId = null;
   FX.kin = null; FX.lineage = null; FX.gen = 0;
   if(!hits.length){
-    FX.hits = null; selected = null; render();
+    FX.hits = null; FX.hitList = null; FX.hitIdx = 0; selected = null; render(); syncHitNav();
     toast('ما فيه اسم فيه «' + q + '»');
     return;
   }
-  FX.hits = new Set(hits.map(p => p.id));
+  FX.hitList = hits.map(p => p.id);
+  FX.hitIdx = 0;
+  FX.hits = new Set(FX.hitList);
   selected = hits[0].id;
   /* البحث يكشف الفروع المطويّة كي لا يبقى اسم مطابق مخفيًا */
   if(FX.collapsed.size) FX.collapsed.clear();
   render();
-  const hit = hits[0];
-  if(pos[hit.id]){
-    const box = canvas.getBoundingClientRect();
-    const s = Math.max(view.s, .85);
-    animateCam({ s, tx: box.width/2 - (pos[hit.id].px + NW/2) * s, ty: box.height/2 - (pos[hit.id].py + NH/2) * s }, 380);
-  } else openPerson(hit.id);
+  syncHitNav();
+  centerHit(hits[0].id);
+};
+/* توسيط الفرد المختار من نتائج البحث بزووم مريح */
+function centerHit(id){
+  if(!id || !pos[id]){ if(id) openPerson(id); return; }
+  const box = canvas.getBoundingClientRect();
+  const s = Math.max(view.s, .85);
+  animateCam({ s, tx: box.width/2 - (pos[id].px + NW/2) * s, ty: box.height/2 - (pos[id].py + NH/2) * s }, 360);
+}
+/* التنقل بين نتائج البحث المكررة: ‹ السابق / › التالي مع الموضع الحالي n/m */
+function hitIds(){ return (FX.hitList || []).filter(id => byId(id)); }
+function syncHitNav(){
+  const nav = $('#fbNav'), posEl = $('#fbPos');
+  if(!nav) return;
+  const list = hitIds();
+  const show = !!(FX.hits && list.length > 1);
+  nav.classList.toggle('on', show);
+  if(posEl) posEl.textContent = list.length ? (Math.min((FX.hitIdx | 0) + 1, list.length) + '/' + list.length) : '0/0';
+  const pv = $('#fbPrev'), nx = $('#fbNext');
+  if(pv) pv.disabled = !show; if(nx) nx.disabled = !show;
+}
+function goHit(dir){
+  const list = hitIds();
+  if(!FX.hits || list.length < 2) return;
+  const cur = list.indexOf(selected);
+  let idx = (cur < 0 ? (FX.hitIdx | 0) : cur) + dir;
+  idx = (idx % list.length + list.length) % list.length;
+  FX.hitIdx = idx;
+  selected = list[idx];
+  render();
+  syncHitNav();
+  centerHit(selected);
+  buzz(8);
+  const p = byId(selected);
+  if(p && $('#fbTxt')) toast(displayName(p).split(' ')[0] + ' · ' + (idx + 1) + '/' + list.length);
 };
 
 function centerOn(id){
