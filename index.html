@@ -1207,7 +1207,7 @@ try{
     0%{filter:drop-shadow(0 0 18px rgba(127,178,229,.18))}
     32%{filter:drop-shadow(0 0 34px rgba(240,225,196,.55)) drop-shadow(0 0 20px rgba(127,178,229,.55))}
     100%{filter:drop-shadow(0 0 24px rgba(127,178,229,.34))}}
-  #ftIntro .fiTree path{fill:none; stroke-linecap:round; stroke-linejoin:round;
+  #ftIntro .fiTree path, #ftIntro .fiTree circle{fill:none; stroke-linecap:round; stroke-linejoin:round;
     stroke-dasharray:1; stroke-dashoffset:1}
   #ftIntro .fiRing{stroke:rgba(127,178,229,.3); stroke-width:1.1;
     animation:fiDraw 1.2s cubic-bezier(.65,0,.35,1) .05s forwards}
@@ -1228,7 +1228,7 @@ try{
   #ftIntro .fiBrand{color:#F0E1C4; font-size:clamp(.62rem,2.4vw,.8rem); letter-spacing:.42em; direction:ltr;
     opacity:0; transform:translateY(10px); animation:fiWord .7s cubic-bezier(.22,1,.36,1) 1.85s forwards}
   #ftIntro .fiTag{color:#F0E1C4; font-family:'STC Forward','Amiri',serif; font-size:clamp(.95rem,3.7vw,1.34rem);
-    line-height:1.95; max-width:30ch; letter-spacing:.2px; text-shadow:0 0 22px rgba(240,225,196,.3);
+    line-height:1.95; max-width:min(92vw,38ch); letter-spacing:.2px; text-shadow:0 0 22px rgba(240,225,196,.3);
     opacity:0; transform:translateY(8px); animation:fiWord .85s cubic-bezier(.22,1,.36,1) 2.05s forwards}
   #ftIntro .fiTag .fiEn{direction:ltr; unicode-bidi:isolate; letter-spacing:.02em}
   #ftIntro .fiTag::after{content:''; display:block; height:1px; margin:11px auto 0; width:0;
