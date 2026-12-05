@@ -2643,6 +2643,8 @@ let cloudLocked = false;
 let pendingAuth = null;
 let SESS = load(SESSK, null);
 if(SESS && !SESS.role) SESS = null;
+/* اسم مالك التطبيق يُعرض دائمًا «The ∞ Engineer» ولا يُؤخذ من اسم قوقل ولا من اسم قديم محفوظ */
+if(SESS && SESS.role === 'owner') SESS.name = OWNER_NAME;
 /* انتهاء صلاحية الجلسة: ١٢ ساعة من آخر دخول. ملاحظة: الكود كله على العميل،
    فانتهاء الصلاحية هنا حماية من نسيان الجهاز المفتوح، وليست أمانًا حقيقيًا. */
 const SESS_TTL = 12 * 60 * 60 * 1000;
@@ -2756,7 +2758,7 @@ function findAccounts(){
   if(ownerReady()){
     /* حساب أُنشئ على جهاز مالك شجرة يبقى أدمن شجرة ولا يصير مالك التطبيق */
     const isTree = AUTH.owner.role === 'tree_admin';
-    out.push({ role: isTree ? 'tree_admin' : 'owner', name: AUTH.owner.name || OWNER_NAME, pid:null, treeId: isTree ? curId : null, salt:AUTH.owner.salt || '', hash:AUTH.owner.hash });
+    out.push({ role: isTree ? 'tree_admin' : 'owner', name: AUTH.owner.name || OWNER_NAME, owner: !isTree, pid:null, treeId: isTree ? curId : null, salt:AUTH.owner.salt || '', hash:AUTH.owner.hash });
   }
   trees.forEach(t => {
     const data = load(TREE_PREFIX + t.id, null);
@@ -3231,8 +3233,7 @@ function googleEnter(g, codeTree, opts){
   const mail = normMail(g.email);
   /* 1) بريد المالك ← المالك · أدمن عام على كل الأشجار */
   if(ownerEmails().includes(mail)){
-    const nm = (AUTH.owner && AUTH.owner.name) || OWNER_NAME;
-    enterSession({ role:'owner', name:nm, pid:null, treeId:null, src:'google', email:mail, openTree: codeTree ? codeTree.id : null });
+    enterSession({ role:'owner', name:OWNER_NAME, pid:null, treeId:null, src:'google', email:mail, openTree: codeTree ? codeTree.id : null });
     return;
   }
   /* 2) بريد فرد في شجرة ← صلاحيته المسجلة في تبويب الصلاحيات */
@@ -7845,6 +7846,7 @@ function ensurePendingSession(){
   else if(pendingAuth.hit){ name = pendingAuth.hit.name || ''; mail = pendingAuth.hit.email || ''; }
   else if(pendingAuth.acc){ name = pendingAuth.acc.name || ''; mail = pendingAuth.acc.email || ''; }
   SESS = { role: roleForEmail(mail), name: name, pid: null, treeId: null, src: 'login', at: Date.now() };
+  if(SESS.role === 'owner'){ SESS.name = OWNER_NAME; }
   if(mail) SESS.email = normMail(mail);
   saveSess();
 }
@@ -7853,8 +7855,8 @@ function fillAccountList(){
   if(!dl || !inp) return;
   const seen = new Set(), names = [];
   /* قبل الدخول لا تُقترح أسماء أعضاء العائلة في شاشة الدخول — فقط اسم حساب المالك الظاهر في هوية الموقع */
-  const src = gateOpen() ? findAccounts() : (AUTH.owner && AUTH.owner.hash ? [{ name: AUTH.owner.name || OWNER_NAME }] : []);
-  src.forEach(a => { const k = normName(a.name); if(!k || seen.has(k)) return; seen.add(k); names.push(a.name); });
+  const src = gateOpen() ? findAccounts() : (AUTH.owner && AUTH.owner.hash ? [{ name: OWNER_NAME, owner: true }] : []);
+  src.forEach(a => { const label = a.owner ? OWNER_NAME : a.name; const k = normName(label); if(!k || seen.has(k)) return; seen.add(k); names.push(label); });
   dl.innerHTML = names.map(n => `<option value="${esc(n)}"></option>`).join('');
   if(CFG.showList !== false) inp.setAttribute('list', 'lgList'); else inp.removeAttribute('list');
 }
@@ -7966,7 +7968,7 @@ async function doLogin(){
   const code = readLoginCode();
   if(code.err){ authErr(code.err); return; }
   /* اسم الحساب أو بريده: حساب البريد يُدخل ببريده أو باسمه */
-  const matches = () => findAccounts().filter(a => normName(a.name) === normName(name) || (a.email && normMail(a.email) === normMail(name)));
+  const matches = () => findAccounts().filter(a => normName(a.name) === normName(name) || (a.email && normMail(a.email) === normMail(name)) || (a.owner && normName(name) === normName(OWNER_NAME)));
   let cands = matches();
   /* حساب من السجل الموحّد (أُنشئ في منصة أخرى) يدخل بلا كود شجرة: الكود يبقى لفتح شجرة فقط */
   const ssoTry = async () => {
@@ -8176,7 +8178,7 @@ function createTreeFromLogin(){
   else if(SESS && SESS.role === 'global') role = 'global';
   else if(SESS && (SESS.role === 'tree_admin' || SESS.role === 'family')) role = 'tree_admin';
   const nmSess = (lastGoogle && lastGoogle.name) || (suMailVerified && suMailVerified.name) || (SESS && SESS.name) || 'مالك الشجرة';
-  SESS = { role, name: nmSess, pid: (SESS && SESS.pid) || null, treeId: (role === 'owner') ? null : (role === 'global' ? (prevHome || t.id) : t.id), src:'creator', at: Date.now() };
+  SESS = { role, name: (role === 'owner' ? OWNER_NAME : nmSess), pid: (SESS && SESS.pid) || null, treeId: (role === 'owner') ? null : (role === 'global' ? (prevHome || t.id) : t.id), src:'creator', at: Date.now() };
   if(lastGoogle) SESS.email = lastGoogle.email;
   else if(suMailVerified && suMailVerified.mail) SESS.email = suMailVerified.mail;
   saveSess();
@@ -8189,7 +8191,7 @@ function createTreeFromLogin(){
   location.reload();
 }
 function enterSession(a){
-  SESS = { role:a.role, name:a.name, pid:a.pid || null, treeId:a.treeId || null, at:Date.now() };
+  SESS = { role:a.role, name: a.role === 'owner' ? OWNER_NAME : a.name, pid:a.pid || null, treeId:a.treeId || null, at:Date.now() };
   /* الأدمن العام يُنسب لشجرته (المطلوبة أو المفتوحة) فلا يتعدّاها، وأدمن الشجرة تُثبت له شجرته */
   if(SESS.role === 'global' && !SESS.treeId) SESS.treeId = a.openTree || curId || null;
   if(SESS.role === 'tree_admin' && !SESS.treeId) SESS.treeId = a.openTree || curId || null;
@@ -8413,7 +8415,7 @@ async function saveOwnerAccount(){
     saveSess();
   }else{
     saveAuth();
-    if(SESS.role === 'owner'){ SESS.name = nm; saveSess(); }
+    if(SESS.role === 'owner'){ SESS.name = OWNER_NAME; saveSess(); }
   }
   /* شجرة بلا مساحة عمل خاصة: تُعطى مساحة مشتقة من كودها، فلا تُرفع فوق مساحة مالك التطبيق الأصلية */
   if(first && !isPlatformOwner()){
@@ -11079,6 +11081,8 @@ window.InfinitySSO = (function(){
   var KEY = 'sb_publishable_8s14niKbonh-czes1Ey4tQ_Cbyg4x5d';
   var WS = 'infinity-sso-accounts';
   var OWNER = 'engr.ayman.f.m@gmail.com';
+  /* اسم المالك المعروض في كل المنصات — لا يُؤخذ من اسم حساب قوقل ولا من أي اسم آخر */
+  var OWNER_NAME = 'The ∞ Engineer';
   var SKEY = 'inf-sso-session';
   var GKEY = 'inf-sso-guest';
   var GCID = '247122116492-v49j2bg8f6mfqdmk1l5dgps7gs4v7m6a.apps.googleusercontent.com';
@@ -11131,6 +11135,11 @@ window.InfinitySSO = (function(){
     p = (p && typeof p === 'object') ? p : {};
     if (!Array.isArray(p.accounts)) p.accounts = [];
     p.v = p.v || 1;
+    /* حساب المالك يبقى اسمه «The ∞ Engineer» مهما كان الاسم المحفوظ أو الوارد من قوقل */
+    for (var i = 0; i < p.accounts.length; i++) {
+      var a = p.accounts[i];
+      if (a && normMail(a.email) === OWNER) { a.isOwner = true; a.name = OWNER_NAME; }
+    }
     return p;
   }
   async function pull(){
@@ -11219,7 +11228,7 @@ window.InfinitySSO = (function(){
     var mail = normMail(o.email);
     if (findIn(p, mail)) return { ok: false, msg: 'هذا البريد مسجّل مسبقًا — سجّل الدخول به.' };
     var acc = {
-      id: mkId(), name: String(o.name || '').trim() || mail.split('@')[0], email: mail,
+      id: mkId(), name: mail === OWNER ? OWNER_NAME : (String(o.name || '').trim() || mail.split('@')[0]), email: mail,
       passHash: await hashPw(o.password, mkSalt()), alg: 'sso', provider: o.provider || 'local',
       isOwner: mail === OWNER, createdAt: nowIso(), updatedAt: nowIso()
     };
@@ -11233,7 +11242,7 @@ window.InfinitySSO = (function(){
     var mail = normMail(o.email);
     if (findIn(p, mail)) return { ok: false, msg: 'هذا البريد مسجّل مسبقًا.' };
     var acc = {
-      id: mkId(), name: String(o.name || '').trim() || mail.split('@')[0], email: mail,
+      id: mkId(), name: mail === OWNER ? OWNER_NAME : (String(o.name || '').trim() || mail.split('@')[0]), email: mail,
       passHash: o.password ? await hashPw(o.password, mkSalt()) : '', alg: 'sso',
       provider: o.provider || 'local', isOwner: mail === OWNER, createdAt: nowIso(), updatedAt: nowIso()
     };
@@ -11303,8 +11312,9 @@ window.InfinitySSO = (function(){
     var p;
     try { p = await load(true); } catch(e){ return { ok: false, msg: 'تعذّر الوصول لسجل الحسابات.' }; }
     var acc = findIn(p, v.email);
+    if (acc && normMail(acc.email) === OWNER) acc.name = OWNER_NAME;
     if (!acc) {
-      acc = { id: mkId(), name: v.name, email: v.email, passHash: '', alg: 'sso', provider: 'google', isOwner: v.email === OWNER, createdAt: nowIso(), updatedAt: nowIso() };
+      acc = { id: mkId(), name: v.email === OWNER ? OWNER_NAME : v.name, email: v.email, passHash: '', alg: 'sso', provider: 'google', isOwner: v.email === OWNER, createdAt: nowIso(), updatedAt: nowIso() };
       p.accounts.push(acc);
       try { await push(p); } catch(e){}
     }
@@ -11318,11 +11328,13 @@ window.InfinitySSO = (function(){
       var s = JSON.parse(localStorage.getItem(SKEY) || 'null');
       if (!s || !s.email) return null;
       s.isOwner = normMail(s.email) === OWNER;
+      if (s.isOwner) s.name = OWNER_NAME;
       return s;
     } catch(e){ return null; }
   }
   function setSession(acc){
-    var s = { id: acc.id, name: acc.name, email: normMail(acc.email), provider: acc.provider || 'local', isOwner: normMail(acc.email) === OWNER, at: Date.now() };
+    var own = normMail(acc.email) === OWNER;
+    var s = { id: acc.id, name: own ? OWNER_NAME : acc.name, email: normMail(acc.email), provider: acc.provider || 'local', isOwner: own, at: Date.now() };
     try { localStorage.setItem(SKEY, JSON.stringify(s)); } catch(e){}
     try { sessionStorage.removeItem(GKEY); } catch(e){}
     return s;
@@ -11332,7 +11344,7 @@ window.InfinitySSO = (function(){
   function setGuest(v){ try { v ? sessionStorage.setItem(GKEY, '1') : sessionStorage.removeItem(GKEY); } catch(e){} }
 
   return {
-    OWNER: OWNER, GCID: GCID, WS: WS, SB: SB,
+    OWNER: OWNER, OWNER_NAME: OWNER_NAME, GCID: GCID, WS: WS, SB: SB,
     normMail: normMail, nowIso: nowIso, hashPw: hashPw, verify: verify,
     load: load, pull: pull, push: push, all: function(){ return cache ? cache.accounts : []; },
     find: function(q){ return cache ? findIn(cache, q) : null; },
@@ -11343,7 +11355,6 @@ window.InfinitySSO = (function(){
     lastError: function(){ return lastErr; }
   };
 })();
-
 </script>
 <script id="ifSsoFamily">
 /* ربط شجرة العائلة بالسجل الموحّد: ترحيل حسابات البريد القديمة، وتسجيل كل حساب جديد.
