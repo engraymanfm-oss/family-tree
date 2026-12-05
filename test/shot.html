@@ -84,7 +84,8 @@ function loadFrame(){
       W().openMini('p_a1');
       await sleep(900);
       /* للقطة فقط: يُعاد إظهار الشريط كل ٦٠٠ مللي — في التطبيق يختفي وحده بعد ١٤٠٠ مللي */
-      setInterval(() => { try{ W().showMiniHint(W().byId('p_a1')); }catch(e){} }, 600);
+      const shotPerson = { name: 'محمد بن عبدالله', gender: 'm' };
+      setInterval(() => { try{ W().showMiniHint(shotPerson); }catch(e){} }, 600);
       await sleep(220);
     }
     if (state === 'cloud') W().eval("openAdmin('cloud')");
