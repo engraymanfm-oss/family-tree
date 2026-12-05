@@ -940,10 +940,12 @@
   }
   #acctBtn{position:relative}
   #acctBadge{flex:0 0 auto; margin-inline-start:2px}
+  /* سطر الدور الصغير تحت الاسم يختفي حين تظهر شارة الدور — الشارة نفسها تقول الدور بلا تكرار */
+  .acctChip.hasBadge .acctTxt i{display:none}
   /* الجوال: الشارة أسفل الدائرة داخل ارتفاع الهيدر — لا تبرز فوق الحافة العلوية ولا تخرب الشريط */
   @media (max-width:560px){
-    .acctChip{padding:1px 3px 2px; width:auto; height:auto; min-height:38px; flex-direction:column; gap:1px; justify-content:center; border-radius:12px}
-    #acctBadge{position:static; margin:0; padding:0 5px; font-size:9px; line-height:1.55; border-radius:6px; max-width:74px}
+    .acctChip{padding:1px 4px 2px; width:auto; height:auto; min-height:42px; flex-direction:column; gap:1px; justify-content:center; border-radius:13px}
+    #acctBadge{position:static; margin:0; padding:0 6px; font-size:10px; line-height:1.5; border-radius:7px; max-width:82px}
   }
   /* بطاقة معلومات الصلاحيات في تبويب الصلاحيات */
   .roleInfo{display:grid; gap:8px; margin-top:8px}
@@ -7317,6 +7319,7 @@ function applyAuthChrome(){
     const rb = $('#acctBadge');
     if(rb){
       const r = SESS && ROLE_LABELS[SESS.role] ? SESS.role : '';
+      chip.classList.toggle('hasBadge', !!r);
       if(r){
         rb.style.display = '';
         rb.className = 'roleBadge ' + r;
