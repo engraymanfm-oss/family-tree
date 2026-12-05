@@ -462,6 +462,11 @@ public class MainActivity extends Activity implements DownloadBridge.Host {
         if ("intent".equals(scheme)) {
             return openIntentUri(uri);
         }
+        /* رابط التطبيق نفسه (لو وصل داخل WebView) يُعالَج في مكانه بلا إعادة فتح التطبيق */
+        if (AUTH_SCHEME.equals(scheme)) {
+            captureAuthIntent(new Intent(Intent.ACTION_VIEW, uri));
+            return true;
+        }
         /* رابط العودة من قوقل: لا يُحبس داخل WebView */
         if (("http".equals(scheme) || "https".equals(scheme))
                 && uri.toString().startsWith(AUTH_CALLBACK)) {
