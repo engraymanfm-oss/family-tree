@@ -122,9 +122,8 @@ fr.addEventListener('load', () => { setTimeout(() => mockCloud(), 30); });
   fr.src = '../index.html?t=' + Date.now();
   await p; await sleep(700);
 
-  ok('لوحة مالك التطبيق ظاهرة للمالك في الشريط', q('#platBtn') && getComputedStyle(q('#platBtn')).display !== 'none',
-     q('#platBtn') ? getComputedStyle(q('#platBtn')).display : 'missing');
-  ok('تبويب إدارة المنصة موجود في لوحة الأدمن', q('#tabPlatform') && getComputedStyle(q('#tabPlatform')).display !== 'none');
+  ok('زر لوحة مالك التطبيق أُزيل من الهيدر نهائياً (لا ازدحام مع زر الدرع)', !q('#platBtn'), q('#platBtn') ? 'موجود' : 'غير موجود');
+  ok('إدارة المنصة تبقى داخل لوحة الأدمن (تبويب موجود للمالك)', !!q('#tabPlatform') && getComputedStyle(q('#tabPlatform')).display !== 'none');
 
   const rows = [
     { id: 901, created_at: new Date(Date.now() - 86400000).toISOString(), workspace_key: 'tree:infopen',
@@ -246,9 +245,166 @@ fr.addEventListener('load', () => { setTimeout(() => mockCloud(), 30); });
   fr.src = '../index.html?t=' + Date.now();
   await p; await sleep(800);
   mockCloud(() => ({ row: null }));
-  ok('زر لوحة مالك التطبيق مخفي عن أدمن العائلة', q('#platBtn') && getComputedStyle(q('#platBtn')).display === 'none',
-     q('#platBtn') ? getComputedStyle(q('#platBtn')).display : 'missing');
+  ok('أدمن العائلة لا يرى زر إدارة المنصة في الهيدر (أُزيل نهائياً)', !q('#platBtn'), q('#platBtn') ? 'موجود' : 'غير موجود');
   ok('تبويب إدارة المنصة مخفي عن أدمن العائلة', q('#tabPlatform') && getComputedStyle(q('#tabPlatform')).display === 'none');
+
+  /* ========== هـ) توليد كود جديد: إبطال القديم، عمل الجديد، وبقاء البيانات والمساحة ========== */
+  async function ownerSeed(treesList, treeId, data){
+    localStorage.clear(); sessionStorage.clear();
+    setCloud('the-infinity-engineer');
+    const s = rnd(12);
+    localStorage.setItem('ft:auth:v1', JSON.stringify({ owner: { name:'The ∞ Engineer', salt:s, hash: await passHash('own1234', s), setAt: Date.now() } }));
+    localStorage.setItem('ft:session:v1', JSON.stringify({ role:'owner', name:'The ∞ Engineer', pid:null, treeId:null, at: Date.now() }));
+    localStorage.setItem('ft:trees:v1', JSON.stringify(treesList));
+    localStorage.setItem('ft:current', treeId);
+    localStorage.setItem('ft:sync:v1', JSON.stringify({ at: Date.now(), uploadAt: 0, pullAt: 0, dirty: false, ok: null, msg: '' }));
+    localStorage.setItem('ft:tree:' + treeId, JSON.stringify(data));
+  }
+  /* مخزن صفوف وهمي يحاكي Supabase: GET بالمساحة، GET بالكود في رأس الحمولة، PATCH/POST للرفع */
+  const store2 = {};   /* workspace_key → payload */
+  let seq2 = 100;
+  function mockStore(){
+    try{
+      W().sbGetRow = async (ws) => store2[ws] ? { row:{ id: ++seq2, payload: store2[ws] } } : { row: null };
+      W().sbFetch = async (url, opts) => {
+        const u = String(url), meth = (opts && opts.method) || 'GET';
+        if(meth === 'PATCH'){
+          const k = decodeURIComponent((/workspace_key=eq\.([^&]+)/.exec(u) || [])[1] || '');
+          try{ store2[k] = JSON.parse(opts.body).payload; }catch(e){}
+          return { ok:true, status:204, json: async () => [], text: async () => '' };
+        }
+        if(meth === 'POST'){
+          try{ const b = JSON.parse(opts.body); store2[b.workspace_key] = b.payload; }catch(e){}
+          return { ok:true, status:201, json: async () => [], text: async () => '' };
+        }
+        if(u.indexOf('payload->>code=eq.') !== -1){
+          const c = decodeURIComponent((/payload->>code=eq\.([^&]+)/.exec(u) || [])[1] || '');
+          const hit = Object.keys(store2).find(k => String((store2[k] || {}).code || '').toUpperCase() === c);
+          return { ok:true, status:200, json: async () => hit ? [{ id: ++seq2, workspace_key: hit, payload: store2[hit], created_at: new Date().toISOString() }] : [], text: async () => '' };
+        }
+        return { ok:true, status:200, json: async () => [], text: async () => '' };
+      };
+    }catch(e){}
+  }
+  const norm = c => String(c || '').replace(/[^A-Z0-9]/g, '').toUpperCase();
+
+  /* هـ-1) شجرة المالك الأصلية (the-infinity-engineer): كود جديد بلا فقدان بيانات */
+  await ownerSeed([{ id:'tmain', name:'شجرة الكود', made: Date.now(), code:'INF-OLD1', ws:null, by:null }], 'tmain', {
+    people: [
+      { id:'a1', name:'سعد الجد', gender:'m', birth:1945, parentId:null },
+      { id:'a2', name:'ماجد', gender:'m', birth:1975, parentId:'a1' },
+      { id:'a3', name:'هند', gender:'f', birth:1980, parentId:'a1' }
+    ],
+    events: [], log: [],
+    settings: { members: { a2: { role:'editor', treeId:'tmain', salt:'s1', password:'sha256:x' } } }
+  });
+  p = nextLoad(); fr.src = '../index.html?t=' + Date.now();
+  await p; await sleep(700);
+  mockStore();
+  W().openAdmin('trees');
+  await sleep(250);
+  const renewBtn = q('#treeCodeList [data-renew]');
+  ok('زر «توليد كود جديد» يظهر لكل شجرة في تبويب الأشجار والأكواد', !!renewBtn, renewBtn ? renewBtn.textContent.trim() : 'missing');
+  let confirmMsg = '';
+  W().confirm = (m) => { confirmMsg = String(m || ''); return true; };
+  if(renewBtn) renewBtn.click();
+  await poll(() => { const t = (store('ft:trees:v1') || [])[0] || {}; return t.code && norm(t.code) !== 'INFOLD1'; }, 12000);
+  const trNew = (store('ft:trees:v1') || [])[0] || {};
+  const newCode = trNew.code || '';
+  ok('توليد كود جديد يستبدل الكود القديم بكود INF-XXXX', norm(newCode) !== 'INFOLD1' && /^INF-[A-Z0-9]{4}$/.test(newCode), newCode);
+  ok('رسالة تأكيد تشرح إبطال الكود القديم ورابط دعوته وتحديث السحابة',
+     /الكود القديم/.test(confirmMsg) && /رابط دعوته/.test(confirmMsg) && /السحابة/.test(confirmMsg) && /cloudPush/.test(confirmMsg), confirmMsg.slice(0, 120));
+  ok('الشجرة تبقى على مساحة عملها (the-infinity-engineer) فلا تُفقد بياناتها', !trNew.ws, String(trNew.ws));
+  const pushedRow = await poll(() => !!(store2['the-infinity-engineer'] && String(store2['the-infinity-engineer'].code) === norm(newCode)), 12000);
+  const head = store2['the-infinity-engineer'] || {};
+  ok('الكود الجديد يُدفع للسحابة في رأس الحمولة (cloudPush)', pushedRow && head.code === norm(newCode), String(head.code || ''));
+  const pushedPeople = ((head.data || {}).tmain || {}).people || [];
+  ok('بيانات الشجرة لا تُفقد عند تغيير الكود (الأفراد كما هم)', pushedPeople.length === 3 && /سعد الجد/.test(JSON.stringify(pushedPeople)), 'count=' + pushedPeople.length);
+  ok('الصلاحيات وكلمات المرور تبقى في الحمولة بعد تغيير الكود',
+     !!(((head.data || {}).tmain || {}).settings || {}).members && !!head.data.tmain.settings.members.a2, '');
+  ok('كود الشجرة في الحمولة المرفوعة هو الجديد لا القديم', norm(head.code) !== 'INFOLD1', String(head.code || ''));
+  const invVal = (q('#inviteUrlVal') || {}).textContent || '';
+  ok('رابط الدعوة في التبويب يُحدَّث للكود الجديد', invVal.indexOf(norm(newCode).slice(3)) !== -1 || invVal.indexOf(newCode) !== -1, invVal.slice(0, 70));
+
+  /* هـ-2) جهاز مدعو جديد: الكود القديم مرفوض والجديد يفتح الشجرة من السحابة */
+  localStorage.clear(); sessionStorage.clear();
+  setCloud('the-infinity-engineer');
+  p = nextLoad(); fr.src = '../index.html?t=' + Date.now();
+  await p; await sleep(500);
+  mockStore();
+  await sleep(150);
+  let jOld = null, jNew = null;
+  try{ jOld = await W().resolveJoin('INF-OLD1'); }catch(e){}
+  try{ jNew = await W().resolveJoin(newCode); }catch(e){}
+  ok('الكود القديم مبطَل تماماً على السحابة (لا workspace_key قديم يُقبله)', !!jOld && jOld.missing === true, JSON.stringify(jOld));
+  ok('الكود الجديد يفتح الشجرة من السحابة بمساحتها نفسها', !!jNew && !jNew.missing && !jNew.error && jNew.ws === 'the-infinity-engineer', JSON.stringify(jNew && { ws:jNew.ws, name:jNew.name }));
+  ok('اسم الشجرة يظهر للمدعو بالكود الجديد', !!jNew && /شجرة الكود/.test(String(jNew.name || '')), String(jNew && jNew.name));
+
+  /* هـ-3) شجرة مستقلة (tree:inf…): تبقى مساحتها المثبتة، الكود القديم يُرفض، والجديد يعمل */
+  await ownerSeed([{ id:'tsolo', name:'شجرة مستقلة', made: Date.now(), code:'INF-OLD2', ws:'tree:infold2', by:null }], 'tsolo', {
+    people: [{ id:'b1', name:'فرد مستقل', gender:'m', parentId:null }], events: [], log: [], settings: { members: {} }
+  });
+  store2['tree:infold2'] = {
+    v:2, updatedAt: Date.now() - 5000, workspace:'tree:infold2', code:'INFOLD2', name:'شجرة مستقلة',
+    trees: [{ id:'tsolo', name:'شجرة مستقلة', made: Date.now() - 9000, code:'INF-OLD2', ws:'tree:infold2' }],
+    data: { tsolo: { people: [{ id:'b1', name:'فرد مستقل', gender:'m', parentId:null }], events: [], log: [], settings: { members: {} } } },
+    current: 'tsolo'
+  };
+  p = nextLoad(); fr.src = '../index.html?t=' + Date.now();
+  await p; await sleep(700);
+  mockStore();
+  W().openAdmin('trees');
+  await sleep(250);
+  W().confirm = () => true;
+  const renew2 = q('#treeCodeList [data-renew]');
+  if(renew2) renew2.click();
+  await poll(() => { const t = (store('ft:trees:v1') || [])[0] || {}; return t.code && norm(t.code) !== 'INFOLD2'; }, 12000);
+  const tsolo = (store('ft:trees:v1') || [])[0] || {};
+  const newCode2 = tsolo.code || '';
+  ok('الشجرة المستقلة تحتفظ بمساحة عملها المثبتة tree:inf<old>', tsolo.ws === 'tree:infold2', String(tsolo.ws));
+  const row2 = await poll(() => !!(store2['tree:infold2'] && String(store2['tree:infold2'].code) === norm(newCode2)), 12000);
+  ok('صف الشجرة المستقلة نفسه يُحدَّث بالكود الجديد (لا صف جديد)', row2 && store2['tree:infold2'].code === norm(newCode2), String((store2['tree:infold2'] || {}).code || ''));
+  ok('بيانات الشجرة المستقلة تبقى في صفها', (((store2['tree:infold2'] || {}).data || {}).tsolo || {}).people ? ((store2['tree:infold2'].data.tsolo.people) || []).length === 1 : false, '');
+  localStorage.clear(); sessionStorage.clear(); setCloud('the-infinity-engineer');
+  p = nextLoad(); fr.src = '../index.html?t=' + Date.now();
+  await p; await sleep(500);
+  mockStore();
+  await sleep(150);
+  let jOld2 = null, jNew2 = null;
+  try{ jOld2 = await W().resolveJoin('INF-OLD2'); }catch(e){}
+  try{ jNew2 = await W().resolveJoin(newCode2); }catch(e){}
+  ok('الكود القديم لشجرة مستقلة مرفوض من سحابتها القديمة', !!jOld2 && jOld2.missing === true, JSON.stringify(jOld2));
+  ok('الكود الجديد للشجرة المستقلة يعمل من السحابة ويحفظ مساحتها', !!jNew2 && !jNew2.missing && !jNew2.error && jNew2.ws === 'tree:infold2', JSON.stringify(jNew2 && { ws:jNew2.ws, name:jNew2.name }));
+
+  /* هـ-4) المالك يولّد كوداً لشجرة غير مفتوحة: يُحدَّث صفها هي دون المساس بالشجرة المفتوحة */
+  await ownerSeed([
+    { id:'tcur', name:'الشجرة المفتوحة', made: Date.now(), code:'INF-CURR', ws:'tree:infcurr', by:null },
+    { id:'toth', name:'شجرة أخرى', made: Date.now(), code:'INF-OTHR', ws:'tree:infothr', by:null }
+  ], 'tcur', { people: [{ id:'c1', name:'فرد المفتوحة', gender:'m', parentId:null }], events: [], log: [], settings: { members: {} } });
+  localStorage.setItem('ft:tree:toth', JSON.stringify({ people: [{ id:'o1', name:'فرد الأخرى', gender:'m', parentId:null }], events: [], log: [], settings: { members: {} } }));
+  store2['tree:infcurr'] = { v:2, updatedAt: Date.now() - 5000, workspace:'tree:infcurr', code:'INFCURR', name:'الشجرة المفتوحة', trees:[{ id:'tcur', name:'الشجرة المفتوحة', code:'INF-CURR', ws:'tree:infcurr' }], data:{ tcur:{ people:[{ id:'c1', name:'فرد المفتوحة' }], events:[], log:[], settings:{ members:{} } } }, current:'tcur' };
+  store2['tree:infothr'] = { v:2, updatedAt: Date.now() - 5000, workspace:'tree:infothr', code:'INFOTHR', name:'شجرة أخرى', trees:[{ id:'toth', name:'شجرة أخرى', code:'INF-OTHR', ws:'tree:infothr' }], data:{ toth:{ people:[{ id:'o1', name:'فرد الأخرى' }], events:[], log:[], settings:{ members:{} } } }, current:'toth' };
+  p = nextLoad(); fr.src = '../index.html?t=' + Date.now();
+  await p; await sleep(700);
+  mockStore();
+  W().openAdmin('trees');
+  await sleep(300);
+  W().confirm = () => true;
+  ok('تبويب الأشجار يعرض للمالك زر توليد كود لكل شجرة ظاهرة', D().querySelectorAll('#treeCodeList [data-renew]').length === 2, D().querySelectorAll('#treeCodeList [data-renew]').length);
+  const rowsBtns = [...D().querySelectorAll('#treeCodeList .codeRow')];
+  const otherRow = rowsBtns.find(r => /شجرة أخرى/.test(r.textContent));
+  const otherRenew = otherRow ? otherRow.querySelector('[data-renew]') : null;
+  if(otherRenew) otherRenew.click();
+  await poll(() => { const t = (store('ft:trees:v1') || []).find(x => x.id === 'toth') || {}; return t.code && norm(t.code) !== 'INFOTHR'; }, 12000);
+  const toth = (store('ft:trees:v1') || []).find(x => x.id === 'toth') || {};
+  const newCode3 = toth.code || '';
+  ok('الشجرة غير المفتوحة يتغيّر كودها محلياً', norm(newCode3) !== 'INFOTHR' && /^INF-[A-Z0-9]{4}$/.test(newCode3), newCode3);
+  const otherPushed = await poll(() => !!(store2['tree:infothr'] && String(store2['tree:infothr'].code) === norm(newCode3)), 12000);
+  ok('يُرفع الكود الجديد إلى صف الشجرة نفسها على السحابة', otherPushed, String((store2['tree:infothr'] || {}).code || ''));
+  ok('حمولة الشجرة غير المفتوحة تحمل بياناتها هي', (((store2['tree:infothr'] || {}).data || {}).toth || {}).people ? (store2['tree:infothr'].data.toth.people || []).length === 1 : false, '');
+  ok('الشجرة المفتوحة تبقى على كودها ومساحتها (لا تتأثر)',
+     norm(((store('ft:trees:v1') || []).find(x => x.id === 'tcur') || {}).code) === 'INFCURR' && store2['tree:infcurr'] && store2['tree:infcurr'].code === 'INFCURR',
+     JSON.stringify({ cur: ((store('ft:trees:v1') || []).find(x => x.id === 'tcur') || {}).code, cloud: (store2['tree:infcurr'] || {}).code }));
 
   const fails = R.filter(x => !x.pass).length;
   paint();

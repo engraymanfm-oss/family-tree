@@ -1008,16 +1008,14 @@
     background:rgba(240,225,196,.10); border:1px solid rgba(240,225,196,.34); border-radius:8px; padding:2px 7px; direction:ltr}
   .codeMeta{display:flex; gap:9px; align-items:center; font-size:10.5px; color:var(--dim); flex:1 1 130px; flex-wrap:wrap}
   .codeMeta .curTag{color:var(--bright)}
-  .codeActs{display:flex; gap:6px; flex:0 0 auto}
+  .codeActs{display:flex; gap:6px; flex:0 0 auto; flex-wrap:wrap}
   .codeActs .btn{padding:6px 9px; font-size:11.5px}
+  .codeActs .btn.renew{color:#F0C879; border-color:rgba(240,200,121,.42)}
+  .codeActs .btn.renew:hover{background:rgba(240,200,121,.12)}
   .treeCodeLine{display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin:0 0 10px; font-size:11.5px; color:var(--dim)}
-  /* ---------- لوحة مالك التطبيق (إدارة المنصة) ---------- */
-  .platBtn{width:38px;height:38px;padding:0;justify-content:center;color:#8FE3D0;
-    border-color:rgba(143,227,208,.45);
-    background:linear-gradient(180deg, rgba(143,227,208,.16), rgba(11,60,122,.42));
-    box-shadow:0 0 0 1px rgba(143,227,208,.10) inset, 0 0 16px rgba(143,227,208,.14)}
-  .platBtn:hover{background:linear-gradient(180deg, rgba(143,227,208,.28), rgba(11,60,122,.5))}
-  .platBtn:focus-visible{outline:2px solid #8FE3D0; outline-offset:2px}
+  /* ---------- لوحة مالك التطبيق (إدارة المنصة) ----------
+     زر اختصار المبنى أُزيل من الهيدر (لا ازدحام ولا تكرار مع زر الدرع):
+     تُفتح إدارة المنصة من تبويبها داخل لوحة الأدمن، ومالك التطبيق وحده يراها. */
   .platGrid{display:grid; grid-template-columns:repeat(auto-fit,minmax(104px,1fr)); gap:8px; margin:2px 0 4px}
   .platKpi{padding:9px 10px; border-radius:11px; border:1px solid var(--line); background:rgba(2,10,20,.55)}
   .platKpi b{display:block; font-size:17px; color:var(--txt); line-height:1.35}
@@ -1042,7 +1040,6 @@
   .recBox{margin-top:10px; padding:12px; border-radius:13px; border:1px solid rgba(240,215,154,.5); background:rgba(240,215,154,.08)}
   .recKey{font-family:ui-monospace,Menlo,Consolas,monospace; direction:ltr; text-align:center; font-size:15px; letter-spacing:1.6px;
     color:#F7ECD2; padding:9px 6px; border-radius:10px; background:rgba(2,10,20,.6); border:1px dashed rgba(240,215,154,.45); user-select:all; word-break:break-all}
-  @media (max-width:640px){ #platBtn{width:36px;height:36px} }
   @media (max-width:430px){ .adminTabs button{font-size:11px; padding:8px 3px} }
   /* شريط تمرير داكن يوافق الهوية بدل الشريط الأبيض الافتراضي */
   *{scrollbar-width:thin; scrollbar-color:rgba(127,178,229,.35) transparent}
@@ -1100,11 +1097,6 @@
       </button>
     </div>
   </div>
-  <button class="btn platBtn" id="platBtn" title="لوحة مالك التطبيق — كل الأشجار والمنصة" aria-label="لوحة مالك التطبيق" aria-haspopup="dialog" style="display:none">
-    <svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round">
-      <path d="M3 21h18"/><path d="M4 21V9.5l8-5.5 8 5.5V21"/><path d="M9.5 21v-5.5h5V21"/><path d="M8 11.5h.01M16 11.5h.01"/>
-    </svg>
-  </button>
   <button class="btn adminBtn" id="adminBtn" title="لوحة الأدمن: الصلاحيات وكلمات المرور والسجلات" aria-label="لوحة الأدمن" aria-haspopup="dialog">
     <svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round">
       <path d="M12 2.8 4.8 5.6v6.1c0 4.4 3 8.1 7.2 9.5 4.2-1.4 7.2-5.1 7.2-9.5V5.6Z"/>
@@ -1197,9 +1189,9 @@
           <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8.2h3l1.6-2.2h6.8L17 8.2h3v11H4z"/><circle cx="12" cy="13.4" r="3.2"/></svg>
           <span>صورة PNG</span>
         </button>
-        <button class="vmBtn" id="vmExpand" type="button">
-          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4H4v5M15 4h5v5M9 20H4v-5M15 20h5v-5"/></svg>
-          <span>توسيع الفروع</span>
+        <button class="vmBtn" id="vmExpand" type="button" aria-pressed="false" title="طيّ الفروع التي لها أبناء">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g class="icoOut"><path d="M9 4H4v5M15 4h5v5M9 20H4v-5M15 20h5v-5"/></g><g class="icoIn" style="display:none"><path d="M4 9h5V4M20 9h-5V4M4 15h5v5M20 15h-5v5"/></g></svg>
+          <span id="vmExpandT">طيّ الفروع</span>
         </button>
       </div>
       <div class="vmRow">
@@ -1600,7 +1592,7 @@
     <div class="adminPane" id="apTrees" role="tabpanel">
       <div class="adminSec">
         <h4>الأشجار والأكواد <span class="cnt" id="treeCodeCount">0</span></h4>
-        <div class="note">كل شجرة لها كود فريد بصيغة <b>INF-XXXX</b>، يتولّد تلقائياً للجديد والقديم. يُكتب في حقل «كود الشجرة» بشاشة الدخول لفتح الشجرة مباشرة، ويُشارك مع أفراد العائلة.</div>
+        <div class="note" id="treeCodeNote">كل شجرة لها كود فريد بصيغة <b>INF-XXXX</b>، يتولّد تلقائياً للجديد والقديم. يُكتب في حقل «كود الشجرة» بشاشة الدخول لفتح الشجرة مباشرة، ويُشارك مع أفراد العائلة.</div>
         <div id="treeCodeList"></div>
         <div class="acts" style="margin-top:10px">
           <button class="btn ghost" id="treeCodeNew">＋ شجرة جديدة وكود جديد</button>
@@ -1619,7 +1611,7 @@
       </div>
       <div class="adminSec">
         <h4>طريقة فتح شجرة بكودها</h4>
-        <div class="note">شاشة الدخول ← «كود الشجرة» ← اكتب <b>INF-XXXX</b> ← «الدخول بحساب قوقل» أو اسم الحساب وكلمة المرور. المالك والأدمن العام يفتحان أي كود، والعضو يفتح شجرته فقط، والزائر يدخلها للقراءة إن كان مسموحاً.</div>
+        <div class="note">شاشة الدخول ← «كود الشجرة» ← اكتب <b>INF-XXXX</b> ← «الدخول بحساب قوقل» أو اسم الحساب وكلمة المرور. المالك يفتح أي كود، والأدمن العام والعضو يفتحان شجرتهما فقط، والزائر يدخلها للقراءة إن كان مسموحاً.</div>
       </div>
     </div>
 
@@ -2073,10 +2065,15 @@ function treeByWs(ws){
   if(!w) return null;
   return trees.find(t => treeWs(t) === w) || null;
 }
-/* يضمن وجود كود لكل شجرة (بما فيها القديمة) ويحفظ التغيير */
+/* يضمن وجود كود لكل شجرة (بما فيها القديمة) ويحفظ التغيير
+   opts.only = معرّفات أشجار محددة (نطاق الأدمن العام) — فلا يُمسّ كود شجرة خارج نطاقه */
 function ensureTreeCodes(opts){
   let changed = false, added = 0;
-  trees.forEach(t => { if(!t || !normCode(t.code)){ t.code = genTreeCode(); changed = true; added++; } });
+  const only = (opts && Array.isArray(opts.only)) ? opts.only : null;
+  trees.forEach(t => {
+    if(!t || (only && only.indexOf(t.id) === -1)) return;
+    if(!normCode(t.code)){ t.code = genTreeCode(); changed = true; added++; }
+  });
   if(changed) localStorage.setItem(TREES_KEY, JSON.stringify(trees));
   if(changed && !(opts && opts.silent)){ try{ touchSync(); }catch(e){} }
   return added;
@@ -2165,14 +2162,38 @@ const isOwner = () => !!SESS && SESS.role === 'owner';
 /* مالك التطبيق: واحد فقط (The ∞ Engineer أو بريده) — لا يُرقّى إليه أحد من الواجهة */
 const isPlatformOwner = () => !!SESS && SESS.role === 'owner';
 const isGlobalAdmin = () => !!SESS && SESS.role === 'global';
-/* المالك والأدمن العام: كل الأشجار */
+/* المالك والأدمن العام: لوحة الأدمن الكاملة */
 const isSuper = () => isPlatformOwner() || isGlobalAdmin();
+/* شجرة الأدمن العام: شجرته المسجّلة في جلسته، وإلا الشجرة التي دخل عليها (تُثبَّت أول مرة) */
+function globalHomeTree(){
+  if(!isGlobalAdmin()) return '';
+  const home = (SESS && SESS.treeId) || curId;
+  return trees.some(t => t.id === home) ? home : curId;
+}
+/* تثبيت شجرة الأدمن العام في جلسته فلا تُفتح له أشجار غيره */
+function pinGlobalHome(){
+  if(!isGlobalAdmin() || !SESS) return;
+  if(!SESS.treeId && curId){ SESS.treeId = curId; try{ saveSess(); }catch(e){} }
+}
+/* نطاق الأشجار لهذا الحساب: مالك التطبيق كل الأشجار، والأدمن العام شجرته ولوحات حساباتها
+   وأكوادها، وغيرهما الشجرة المفتوحة وحدها. */
+function myTrees(){
+  if(isPlatformOwner()) return trees;
+  if(isGlobalAdmin()){
+    const home = globalHomeTree();
+    const own = trees.filter(t => t.id === home);
+    return own.length ? own : trees.filter(t => t.id === curId);
+  }
+  return trees.filter(t => t.id === curId);
+}
 /* أدمن الشجرة: شجرة واحدة كاملة (بإذن المالك) — بلا لوحة المنصة ولا تشفير */
 const isTreeAdmin = () => !!SESS && SESS.role === 'tree_admin' && (!SESS.treeId || SESS.treeId === curId);
 /* الدور الفعلي: مالك/أدمن عام على كل الأشجار، وأدمن الشجرة على شجرته، وأدمن عائلته على فرعه، والمحرر في فرعه */
 function myRole(){
   if(!SESS) return 'viewer';
-  if(SESS.role === 'owner' || SESS.role === 'global') return 'super';
+  if(SESS.role === 'owner') return 'super';
+  /* الأدمن العام: شجرته وحدها — شجرة أخرى تُعرض قراءة فقط (لا إدارة) */
+  if(SESS.role === 'global') return (SESS.treeId && SESS.treeId !== curId) ? 'viewer' : 'super';
   if(SESS.treeId && SESS.treeId !== curId) return 'viewer';
   if(SESS.role === 'tree_admin') return 'admin';
   if(SESS.role === 'family') return 'branch';
@@ -2346,9 +2367,38 @@ function rowLabel(p){
   if(Array.isArray(p.trees) && p.trees[0]) return String(p.trees[0].name || '');
   return '';
 }
+/* مطابقة الصف لكود: رأس الحمولة يحمل كود الشجرة المفتوحة، وقائمة trees أكواد أشجار المساحة.
+   بعد «توليد كود جديد» للشجرة يصير الكود القديم غير مطابق لأي منهما، فيُرفض تماماً
+   حتى لو كانت مساحة العمل ما زالت مشتقة منه (tree:inf<oldCode>). */
+function rowCodeMatch(p, code){
+  if(!p || typeof p !== 'object') return false;
+  const c = normCode(code);
+  if(!c) return false;
+  if(p.code && normCode(p.code) === c) return true;
+  return Array.isArray(p.trees) && p.trees.some(x => x && normCode(x.code) === c);
+}
+/* البحث عن شجرة بكودها في كل صفوف family_workspaces (رأس الحمولة payload.code)
+   — يجعل الكود الجديد يعمل فوراً عند أي مدعو حتى لو بقيت الشجرة على مساحتها القديمة. */
+async function sbFindRowByCode(code){
+  if(!cloudOn()) return { error: 'المزامنة متوقفة' };
+  const c = normCode(code);
+  if(!CODE_N.test(c)) return { row:null };
+  const url = cloudBase() + '/rest/v1/' + SYNC_TABLE
+    + '?payload->>code=eq.' + encodeURIComponent(c)
+    + '&select=id,payload,created_at,workspace_key&order=created_at.desc&limit=1';
+  try{
+    const r = await sbFetch(url, { headers: sbHeaders() });
+    if(!r.ok){ const t = await r.text(); console.error('supabase GET by code', r.status, t); return { error: sbErrText(r.status) }; }
+    const rows = await r.json();
+    return { row: (Array.isArray(rows) && rows.length) ? rows[0] : null };
+  }catch(e){
+    console.error('supabase GET by code', e);
+    return { error: sbNetErr(e) };
+  }
+}
 /* تحديد مساحة عمل الشجرة المطلوبة بكودها:
-   محليًا → ثم مساحة مشتقة من الكود (tree:inf-xxxx) → ثم مساحة المالك الأصلية (توافق مع الصف الحالي)
-   الكود واسم الشجرة يُقرآن من رأس الحمولة حتى لو كانت مشفّرة. */
+   محليًا → ثم مساحة مشتقة من الكود (tree:inf-xxxx) → ثم صف يحمل الكود في رأسه (شجرة غيّرت كودها)
+   → ثم مساحة المالك الأصلية (توافق مع الصف الحالي). الكود واسم الشجرة يُقرآن من رأس الحمولة حتى لو كانت مشفّرة. */
 async function resolveJoin(code){
   const c = normCode(code);
   if(!CODE_N.test(c)) return null;
@@ -2360,7 +2410,18 @@ async function resolveJoin(code){
   if(got && got.error) return { code:c, ws:primary, name:'', error:true };
   if(got && got.row){
     const p = got.row.payload || {};
-    return { code:c, ws: primary, row: got.row, name: rowLabel(p), enc: p.enc === '1' };
+    /* الصف يوجد على مساحة مشتقة من الكود، لكن لا بد أن يحمل الحمولة الكود نفسه:
+       كود قديم أُبطل يبقى صفه على المساحة القديمة ولا يُقبل */
+    if(rowCodeMatch(p, c)) return { code:c, ws: primary, row: got.row, name: rowLabel(p), enc: p.enc === '1' };
+  }
+  /* كود جديد لشجرة بقيت على مساحتها المثبتة: يُبحث بالكود في رؤوس حمولات الصفوف */
+  const byCode = await sbFindRowByCode(c);
+  if(byCode && byCode.error) return { code:c, ws:primary, name:'', error:true };
+  if(byCode && byCode.row){
+    const p = byCode.row.payload || {};
+    if(rowCodeMatch(p, c)){
+      return { code:c, ws: String(byCode.row.workspace_key || primary), row: byCode.row, name: rowLabel(p), enc: p.enc === '1', byCode:true };
+    }
   }
   /* توافق: كود شجرة المالك الأصلي موجود في صف the-infinity-engineer */
   const leg = await sbGetRow(DEFAULT_WS);
@@ -3466,6 +3527,8 @@ function render(){
   const railEl = $('#ctxRail'); if(railEl) railEl.style.display = '';
   const railBtnEl = $('#railBtn'); if(railBtnEl) railBtnEl.style.visibility = '';
   layout();
+  /* نص زر «توسيع/طيّ الفروع» يتبع حالة الفروع بعد كل رسم */
+  try{ syncExpandBtn(); }catch(e){}
   const cv = $('#canvas');
   if(cv) cv.classList.toggle('light', settings.canvasBg === 'light');
   paintBgBtn();
@@ -5767,13 +5830,9 @@ function renderTreeSel(){
     return;
   }
   sel.disabled = false;
-  /* المالك والأدمن العام: كل الأشجار. غيرهما: شجرته/الشجرة المفتوحة فقط */
-  let list = trees;
-  if(!isSuper()){
-    const only = (SESS && SESS.treeId) ? SESS.treeId : curId;
-    list = trees.filter(t => t.id === only);
-    if(!list.length) list = trees.filter(t => t.id === curId);
-  }
+  /* المالك: كل الأشجار. الأدمن العام: شجرته. غيرهما: شجرته/الشجرة المفتوحة فقط */
+  let list = isSuper() ? myTrees() : trees.filter(t => t.id === ((SESS && SESS.treeId) ? SESS.treeId : curId));
+  if(!list.length) list = trees.filter(t => t.id === curId);
   sel.innerHTML = list.map(t => `<option value="${esc(t.id)}"${t.id === curId ? ' selected' : ''}>${esc(t.name)}</option>`).join('');
   sel.onchange = e => {
     if(e.target.value === curId) return;
@@ -6181,10 +6240,11 @@ if($('#treeCodeInvite')) $('#treeCodeInvite').onclick = async () => {
   toast(ok ? ('نُسخ رابط دعوة ' + codeDisplay(c)) : ('رابط الدعوة: ' + url));
 };
 $('#treeCodeNew').onclick = () => {
-  if(!isSuper()){ toast('الشجرة: للمالك أو الأدمن العام'); return; }
+  if(!isPlatformOwner()){ toast('شجرة جديدة: لمالك التطبيق — الأدمن العام يدير شجرته فقط'); return; }
   closeAdmin(); openTreeModal('new');
 };
 $('#treeCodeFix').onclick = () => {
+  if(!isPlatformOwner()){ toast('توليد أكواد الأشجار: لمالك التطبيق'); return; }
   const n = ensureTreeCodes();
   renderTreeCodes();
   toast(n ? ('وُلّدت أكواد ' + n + ' شجرة') : 'كل الأشجار لها أكواد');
@@ -6821,7 +6881,11 @@ function renderAdminPanel(){
 function apFillTree(){
   const sel = $('#apTree'); if(!sel) return;
   const keep = sel.value || curId;
-  sel.innerHTML = trees.map(t => `<option value="${t.id}"${t.id === keep ? ' selected' : ''}>${esc(t.name)}${t.id === curId ? ' (الحالية)' : ''}</option>`).join('');
+  /* الأدمن العام لا يرى ولا يدير إلا شجرته (وشجرة أدمن العائلة تبقى داخل شجرته) */
+  const list = myTrees();
+  const opts = (list.length ? list : trees.filter(t => t.id === curId));
+  sel.innerHTML = opts.map(t => `<option value="${t.id}"${t.id === keep ? ' selected' : ''}>${esc(t.name)}${t.id === curId ? ' (الحالية)' : ''}</option>`).join('');
+  if(!opts.some(t => t.id === sel.value) && opts.length) sel.value = opts[0].id;
 }
 function fillAdminPeople(){
   const sel = $('#apPerson'); if(!sel) return;
@@ -6864,8 +6928,8 @@ const ROLE_INFO = [
     can:'صلاحيات كاملة على المنصة وكل الأشجار، لوحة مالك التطبيق (إدارة المنصة)، تشغيل التشفير وكود الاسترداد، واستعادة كلمات مرور الحسابات.',
     no:'حصري لحساب المالك الوحيد، ولا تُمنح ولا تُنقل لأي شخص آخر من التطبيق.' },
   { r:'global', t:'أدمن عام',
-    can:'كل صلاحيات الإدارة على الأشجار: الأفراد والصلاحيات والإعدادات والإهداء والمناسبات.',
-    no:'بلا لوحة مالك التطبيق، وبلا تشفير، وبلا استعادة كلمات مرور الحسابات.' },
+    can:'كل صلاحيات الإدارة على شجرته وحدها: الأفراد والصلاحيات والإعدادات والإهداء والمناسبات، وأكواد شجرته (توليد كود جديد لشجرته).',
+    no:'لا يرى ولا يدير أشجار غيره ولا أكوادها، وبلا لوحة مالك التطبيق، وبلا تشفير، وبلا استعادة كلمات مرور الحسابات.' },
   { r:'tree_admin', t:'أدمن الشجرة',
     can:'يدير شجرة كاملة بإذن المالك: الأفراد والصلاحيات والإهداء والمناسبات وإعدادات الشجرة.',
     no:'بلا لوحة مالك التطبيق ولا تشفير ولا استعادة كلمات مرور خارج نطاق ما يسمح به المالك.' },
@@ -6916,7 +6980,8 @@ async function apSave(){
   if(pw && pw.length < PW_MIN){ toast('كلمة المرور ' + PW_MIN + ' أحرف على الأقل'); $('#apPass').focus(); return; }
   const entry = {
     role,
-    treeId: (role === 'global') ? null : ($('#apTree').value || curId),
+    /* الأدمن العام يُنسب لشجرته (الشجرة التي يُمنح فيها) فلا يتعدّاها */
+    treeId: (role === 'global') ? (curId || null) : ($('#apTree').value || curId),
     updatedAt: Date.now(),
     by: settings.creatorId || null
   };
@@ -6943,7 +7008,7 @@ function renderMembers(){
     const p = byId(id), m = mem[id];
     const nm = p ? displayName(p) : 'فرد لم يعد في الشجرة';
     const sub = p ? (p.birth ? 'الميلاد ' + p.birth : chainOf(p)) : 'احذف صلاحيته أو أعد إضافته للشجرة';
-    const scope = m.role === 'global' ? ' · كل الأشجار' : ((m.role === 'family' || m.role === 'tree_admin') ? ' · ' + treeNameOf(m.treeId || curId) : '');
+    const scope = (m.role === 'global') ? ' · شجرته: ' + treeNameOf(m.treeId || curId) : ((m.role === 'family' || m.role === 'tree_admin') ? ' · ' + treeNameOf(m.treeId || curId) : '');
     const pw = m.password ? '<span class="pwTag set">🔑 مضبوطة</span>' : '<span class="pwTag">بلا كلمة مرور</span>';
     return `<div class="memberRow" data-id="${esc(id)}">
       <div class="mMain"><b>${esc(nm)}</b><div class="meta">${esc(sub)}${esc(scope)}</div></div>
@@ -7177,8 +7242,8 @@ async function doLogin(){
   }
   /* الشجرة المطلوبة: كود محلي أو كود نزل من السحابة */
   const target = code.tree || (typed ? treeByCode(typed) : null) || null;
-  /* كود الشجرة: المالك والأدمن العام يفتحان أي شجرة، والعضو شجرته فقط */
-  if(target && !(hit.role === 'owner' || hit.role === 'global')){
+  /* كود الشجرة: المالك يفتح أي شجرة، والأدمن العام والعضو يفتحان شجرتهما فقط */
+  if(target && hit.role !== 'owner'){
     if(hit.treeId && target.id !== hit.treeId){
       authErr('كود ' + (target.code || '') + ' يفتح شجرة «' + target.name + '»، وحسابك مرتبط بشجرة «' + treeNameOf(hit.treeId) + '». اترك كود الشجرة فاضي أو اكتب كود شجرتك.');
       return;
@@ -7253,10 +7318,10 @@ function createTreeFromLogin(){
   touchSync();
   /* المالك والأدمن العام يبقيان على صلاحياتهما، وأي أحد آخر يصير أدمن الشجرة الجديدة (ملك شجرته فقط، لا مالك التطبيق) */
   let role = 'tree_admin';
-  if(SESS && (SESS.role === 'owner' || SESS.role === 'global')) role = SESS.role;
-  else if(SESS && (SESS.role === 'tree_admin' || SESS.role === 'family')) role = 'tree_admin';
+  if(SESS && SESS.role === 'owner') role = 'owner';
+  else if(SESS && (SESS.role === 'global' || SESS.role === 'tree_admin' || SESS.role === 'family')) role = 'tree_admin';
   const nmSess = (lastGoogle && lastGoogle.name) || (suMailVerified && suMailVerified.name) || (SESS && SESS.name) || 'مالك الشجرة';
-  SESS = { role, name: nmSess, pid: null, treeId: (role === 'owner' || role === 'global') ? null : t.id, src:'creator', at: Date.now() };
+  SESS = { role, name: nmSess, pid: null, treeId: (role === 'owner') ? null : t.id, src:'creator', at: Date.now() };
   if(lastGoogle) SESS.email = lastGoogle.email;
   else if(suMailVerified && suMailVerified.mail) SESS.email = suMailVerified.mail;
   saveSess();
@@ -7270,6 +7335,8 @@ function createTreeFromLogin(){
 }
 function enterSession(a){
   SESS = { role:a.role, name:a.name, pid:a.pid || null, treeId:a.treeId || null, at:Date.now() };
+  /* الأدمن العام يُنسب لشجرته (المطلوبة أو المفتوحة) فلا يتعدّاها */
+  if(SESS.role === 'global' && !SESS.treeId) SESS.treeId = a.openTree || curId || null;
   if(a.src) SESS.src = a.src;
   if(a.email) SESS.email = a.email;
   saveSess();
@@ -7306,11 +7373,10 @@ function applyAuthChrome(){
   if($('#adminBtn')) $('#adminBtn').style.display = admin ? '' : 'none';
   /* لوحة مالك التطبيق (إدارة المنصة): للمالك الحقيقي وحده — لا أدمن عائلة ولا محرر ولا مشاهد */
   const plat = gateOpen() && isPlatformOwner();
-  if($('#platBtn')) $('#platBtn').style.display = plat ? '' : 'none';
   if($('#tabPlatform')) $('#tabPlatform').style.display = plat ? '' : 'none';
   if($('#addTop')) $('#addTop').style.display = role === 'viewer' ? 'none' : '';
   if($('#emptyAdd')) $('#emptyAdd').style.display = role === 'viewer' ? 'none' : '';
-  showRow('#treeNew', isSuper()); showRow('#treeRename', isSuper()); showRow('#cmdExport', isSuper());
+  showRow('#treeNew', isPlatformOwner()); showRow('#treeRename', isSuper()); showRow('#cmdExport', isSuper());
   const chip = $('#acctBtn');
   if(chip){
     chip.classList.toggle('guest', !SESS);
@@ -7515,7 +7581,7 @@ async function saveOwnerAccount(){
 function renderAccList(){
   const box = $('#accList'); if(!box) return;
   if($('#accCount')) $('#accCount').textContent = '0';
-  const scope = isSuper() ? trees : trees.filter(t => t.id === curId);
+  const scope = isPlatformOwner() ? trees : trees.filter(t => t.id === curId);
   const rows = [];
   scope.forEach(t => {
     const data = load(TREE_PREFIX + t.id, null);
@@ -7536,7 +7602,7 @@ function renderAccList(){
     return;
   }
   box.innerHTML = rows.map(r => {
-    const treeTag = (isSuper() && trees.length > 1) ? ' · ' + esc(treeNameOf(r.tid)) : '';
+    const treeTag = (scope.length > 1) ? ' · ' + esc(treeNameOf(r.tid)) : '';
     const pwTag = r.m.password ? '<span class="pwTag set">🔑 مضبوطة</span>' : '<span class="pwTag">بلا كلمة مرور</span>';
     return `<div class="accRow" data-tid="${esc(r.tid)}" data-pid="${esc(r.pid)}">
       <div class="aMain"><b>${esc(r.name)}</b><div class="meta">${r.birth ? 'الميلاد ' + esc(r.birth) : 'فرد في الشجرة'}${r.mail ? ' · ' + esc(r.mail) : ''}${treeTag}</div></div>
@@ -7610,10 +7676,20 @@ function renderTreeCodes(){
     box.innerHTML = '<div class="note">قائمة كل الأشجار وأكوادها تظهر للمالك والأدمن العام.</div>';
     return;
   }
-  ensureTreeCodes({ silent:true });
-  if($('#treeCodeCount')) $('#treeCodeCount').textContent = trees.length;
-  if(!trees.length){ box.innerHTML = '<div class="empty">ما فيه أشجار بعد.</div>'; return; }
-  box.innerHTML = trees.map(t => {
+  /* المالك: كل الأشجار وأكوادها + إنشاء شجرة جديدة.
+     الأدمن العام: شجرته الحالية فقط، بلا إنشاء أو فتح شجرة أخرى. */
+  const all = isPlatformOwner();
+  if($('#treeCodeNew')) $('#treeCodeNew').style.display = all ? '' : 'none';
+  if($('#treeCodeFix')) $('#treeCodeFix').style.display = all ? '' : 'none';
+  if($('#treeCodeNote')) $('#treeCodeNote').innerHTML = all
+    ? 'كل شجرة لها كود فريد بصيغة <b>INF-XXXX</b>، يتولّد تلقائياً للجديد والقديم. يُكتب في حقل «كود الشجرة» بشاشة الدخول لفتح الشجرة مباشرة، ويُشارك مع أفراد العائلة. «توليد كود جديد» يُبطل الكود القديم ورابطه فوراً ويُعتمد كود جديد.'
+    : 'أنت <b>أدمن عام</b>: يظهر هنا كود شجرتك وحدها. «توليد كود جديد» يُبطل الكود القديم ورابط دعوته فوراً ويُعتمد كود جديد على السحابة، وبيانات الشجرة تبقى كما هي.';
+  let list;
+  if(all){ ensureTreeCodes({ silent:true }); list = trees; }
+  else { ensureTreeCodes({ silent:true, only:[curId] }); list = trees.filter(t => t.id === curId); }
+  if($('#treeCodeCount')) $('#treeCodeCount').textContent = list.length;
+  if(!list.length){ box.innerHTML = '<div class="empty">ما فيه أشجار بعد.</div>'; return; }
+  box.innerHTML = list.map(t => {
     const code = t.code || '—';
     return `<div class="codeRow${t.id === curId ? ' cur' : ''}">
       <div class="codeMain"><b>${esc(t.name)}</b><span class="codeChip" dir="ltr">${esc(code)}</span></div>
@@ -7622,6 +7698,7 @@ function renderTreeCodes(){
         <button class="btn ghost" type="button" data-copy="${esc(code)}">نسخ الكود</button>
         <button class="btn ghost" type="button" data-invite="${esc(code)}">نسخ رابط الدعوة</button>
         ${t.id === curId ? '' : `<button class="btn ghost" type="button" data-open="${esc(t.id)}">فتح</button>`}
+        <button class="btn ghost renew" type="button" data-renew="${esc(t.id)}">توليد كود جديد</button>
       </div>
     </div>`;
   }).join('');
@@ -7646,6 +7723,8 @@ function renderTreeCodes(){
   box.querySelectorAll('[data-open]').forEach(b => {
     b.onclick = () => {
       if(!isSuper()){ toast('فتح الشجرة: للمالك أو الأدمن العام'); return; }
+      /* الأدمن العام لا يفتح إلا شجرته */
+      if(isGlobalAdmin() && b.getAttribute('data-open') !== curId){ toast('الأدمن العام يفتح شجرته فقط'); return; }
       const id = b.getAttribute('data-open');
       if(!trees.some(t => t.id === id)) return;
       saveTree();
@@ -7653,11 +7732,20 @@ function renderTreeCodes(){
       location.reload();
     };
   });
+  box.querySelectorAll('[data-renew]').forEach(b => {
+    b.onclick = async () => {
+      const id = b.getAttribute('data-renew') || '';
+      b.disabled = true;
+      try{ await regenTreeCode(id); }
+      finally{ try{ renderTreeCodes(); }catch(e){} }
+    };
+  });
   renderInvite();
 }
 /* رابط دعوة الشجرة الحالية: ?code=INF-XXXX */
 function currentInvite(){
-  ensureTreeCodes({ silent:true });
+  /* الأدمن العام: أكواد شجرته فقط لا تُمسّ أكواد غيره */
+  ensureTreeCodes(isGlobalAdmin() ? { silent:true, only:[curId] } : { silent:true });
   const t = trees.find(x => x.id === curId);
   const code = t && t.code ? codeDisplay(t.code) : '';
   return { t, code, url: code ? inviteUrl(code) : '' };
@@ -7686,6 +7774,65 @@ if($('#inviteWa')) $('#inviteWa').onclick = () => {
   try{ window.open('https://wa.me/?text=' + encodeURIComponent(txt), '_blank', 'noopener'); }
   catch(e){ toast('رابط الدعوة: ' + inv.url); }
 };
+
+/* ---------- توليد كود جديد لشجرة: يُبطل الكود القديم ورابطه ويُبقي بيانات السحابة ----------
+   1) رسالة تأكيد واضحة قبل التنفيذ.
+   2) تثبيت مساحة العمل الحالية (t.ws) قبل تغيير الكود: الشجرة تبقى على صفّها في Supabase فلا تُفقد
+      بياناتها — شجرة المالك الأصلية تبقى the-infinity-engineer، والشجرة المستقلة تبقى tree:inf<old>.
+   3) يُحدّث t.code ثم يُدفع التحديث للسحابة (cloudPush {force:true}) ورأس الحمولة يحمل الكود الجديد.
+   4) JOIN والجهاز الحالي يتبعان الكود الجديد، وتُعاد قائمة الأكواد ورابط الدعوة. */
+function wsOfTree(t){
+  if(treeWs(t)) return treeWs(t);
+  return (t && t.id === curId) ? cloudWs() : DEFAULT_WS;
+}
+async function regenTreeCode(id){
+  const t = trees.find(x => x.id === id);
+  if(!t){ toast('الشجرة غير موجودة'); return false; }
+  if(!(isPlatformOwner() || isGlobalAdmin())){ toast('توليد كود جديد: للمالك أو الأدمن العام'); return false; }
+  if(isGlobalAdmin() && t.id !== curId){ toast('الأدمن العام يدير كود شجرته فقط'); return false; }
+  const oldCode = normCode(t.code) ? codeDisplay(t.code) : '';
+  const fresh = genTreeCode();
+  const msg = 'توليد كود جديد لشجرة «' + (t.name || '') + '»؟\n\n'
+    + '• الكود القديم ' + (oldCode || '—') + ' ورابط دعوته سيتوقفان فوراً، ولن يدخل بهما أحد بعد الآن.\n'
+    + '• يُعتمد الكود الجديد ' + codeDisplay(fresh) + ' ويصير عليه رابط الدعوة.\n'
+    + '• بيانات الشجرة على السحابة (الأفراد والمناسبات والصلاحيات) تبقى كما هي ولا تُفقد.\n'
+    + '• يُحدَّث صفّ الشجرة على السحابة (cloudPush) بالكود الجديد.\n\n'
+    + 'متابعة؟';
+  let ok = false;
+  try{ ok = confirm(msg); }catch(e){ ok = false; }
+  if(!ok){ toast('أُلغي توليد الكود'); return false; }
+  /* مساحة العمل تُثبَّت قبل تغيير الكود — لا نقل صف ولا فقدان بيانات */
+  const targetWs = wsOfTree(t) || DEFAULT_WS;
+  t.code = fresh;
+  try{ localStorage.setItem(TREES_KEY, JSON.stringify(trees)); }catch(e){}
+  if(t.id === curId){
+    try{ saveTree(); }catch(e){}
+    /* JOIN على هذا الجهاز يتبع الكود الجديد إذا كانت شجرته نفسها */
+    if(JOIN && normCode(JOIN.code) === normCode(oldCode)){
+      JOIN = Object.assign({}, JOIN, { code: normCode(fresh), ws: JOIN.ws || targetWs });
+    }
+    try{ addLog('شجرة', 'كود جديد لشجرة ' + t.name + (oldCode ? ' — أُلغي ' + oldCode : '')); }catch(e){}
+  }
+  try{ touchSync(); }catch(e){}
+  try{ renderTreeCodes(); }catch(e){}
+  try{ renderInvite(); }catch(e){}
+  if(!cloudOn()){
+    toast('كود جديد: ' + codeDisplay(t.code) + (oldCode ? ' — توقف الكود ' + oldCode : ''));
+    return true;
+  }
+  toast('جارٍ اعتماد الكود الجديد ورفعه للسحابة…');
+  /* الشجرة المفتوحة تُدفع بمساحتها المعتادة؛ شجرة أخرى في مساحة مستقلة تُدفع بمساحتها المثبتة */
+  const sameRow = targetWs === cloudWs();
+  const res = sameRow
+    ? await cloudPush({ force:true })
+    : await cloudPush({ force:true, ws: targetWs, treeId: t.id });
+  if(res && res.ok){
+    toast('كود جديد: ' + codeDisplay(t.code) + (oldCode ? ' — توقف الكود ' + oldCode : ''));
+  }else{
+    toast('حُفظ الكود الجديد على هذا الجهاز، لكن تعذّر تحديث السحابة: ' + ((res && res.error) || 'تحقق من الإنترنت'));
+  }
+  return !!(res && res.ok);
+}
 
 /* ---------- إعدادات شاشة الدخول ---------- */
 function setSw(sel, on){
@@ -7814,14 +7961,20 @@ async function sbGetRow(wsKey){
   }
 }
 /* حزمة واحدة كاملة: الأشجار وأفرادها ومناسباتها وسجلّها وصلاحياتها وكلمات مرورها + حساب المالك + إعدادات الشاشة */
-function buildPayload(){
+function buildPayload(wsOverride, headerTreeId){
   ensureTreeCodes({ silent:true });
-  const ws = cloudWs();
+  /* مساحة عمل محددة (شجرة غير المفتوحة تُولّد كودها): تُبنى حمولتها وحدها، ورأس الحمولة يحمل
+     الكود الجديد لتلك الشجرة — تُترك الشجرة المفتوحة وبياناتها كما هي. */
+  const forced = !!wsOverride;
+  const ws = String(wsOverride || cloudWs());
   /* مساحة شجرة واحدة (tree:…) تحمل شجرتها وحدها — فلا تختلط أشجار المالكين؛
      ومساحة المالك الأصلية تحمل كل أشجاره كما كانت (توافق تام). */
   const scoped = ws !== DEFAULT_WS;
   let list = trees;
-  if(scoped){
+  if(forced){
+    const own = trees.filter(t => (treeWs(t) || DEFAULT_WS) === ws);
+    list = own.length ? own : trees.filter(t => t.id === (headerTreeId || curId));
+  }else if(scoped){
     const own = trees.filter(t => treeWs(t) === ws);
     list = own.length ? own : trees.filter(t => t.id === curId);
   }
@@ -7833,6 +7986,8 @@ function buildPayload(){
     if(raw) data[t.id] = { people: raw.people || [], events: raw.events || [], log: raw.log || [], settings: raw.settings || {} };
   });
   const cur = list.find(t => t.id === curId) || list[0] || null;
+  /* الشجرة التي يحمل رأس الحمولة كودها: المطلوبة صراحةً، وإلا الشجرة المفتوحة */
+  const head = (headerTreeId ? list.find(t => t.id === headerTreeId) : null) || cur;
   return {
     v: 2,
     updatedAt: Date.now(),
@@ -7840,8 +7995,8 @@ function buildPayload(){
     workspace: ws,
     /* كود واسم الشجرة في رأس الحمولة: يبقيان مقروءين حتى مع التشفير، فتُعرض في لوحة مالك التطبيق
        ويُتحقق منهما عند الدخول بكود شجرة — وهما ليسا من البيانات الخاصة */
-    code: cur && cur.code ? normCode(cur.code) : '',
-    name: cur ? cur.name : '',
+    code: head && head.code ? normCode(head.code) : '',
+    name: head ? head.name : '',
     trees: list.map(t => ({ id:t.id, name:t.name, made:t.made || null, code:t.code || null, by:t.by || null, ws: treeWs(t) || null })),
     data,
     current: cur ? cur.id : curId,
@@ -8090,13 +8245,14 @@ async function encUnwrapBits(recKey, rec){
   if(!o || !o.k) throw new Error('bad-rec');
   return o.k;
 }
-async function encPack(payload){
+async function encPack(payload, wsKey){
   if(!ENC_KEY) throw new Error('مفتاح التشفير غير مفتوح');
   const iv = encRand(12);
   const ct = await crypto.subtle.encrypt({ name:'AES-GCM', iv }, ENC_KEY,
     new TextEncoder().encode(JSON.stringify(payload)));
-  const c = encCfg(cloudWs());
-  return { enc:'1', v:3, ws: cloudWs(),
+  const ws = String(wsKey || cloudWs());
+  const c = encCfg(ws);
+  return { enc:'1', v:3, ws,
     /* كود واسم الشجرة وكود الاسترداد تبقى خارج النص المشفّر: الأولان للعرض في لوحة مالك التطبيق
        والدخول بكود الشجرة، والثالث يفتح المفتاح عندما تُنسى كلمة المرور. */
     code: payload.code || '', name: payload.name || '', rec: c.rec || null,
@@ -8210,8 +8366,8 @@ async function cloudPush(opts){
   if(!gateOpen() && !ownerReady()) return { ok:true, skipped:true };
   if(!SYNC.dirty && !(opts && opts.force)) return { ok:true, skipped:true };
   pushing = true;
-  const ws = cloudWs();
-  const p = buildPayload();
+  const ws = String((opts && opts.ws) || cloudWs());
+  const p = buildPayload((opts && opts.ws) || null, (opts && opts.treeId) || null);
   let body = p;
   if(encOn(ws)){
     /* المفتاح المحفوظ على الجهاز يُستعاد تلقائيًا — لا تُطلب كلمة المرور في كل مرة */
@@ -8220,7 +8376,7 @@ async function cloudPush(opts){
       pushing = false; encAsk(null, ws);
       return { ok:false, locked:true, error:'التشفير مفعّل — اكتب كلمة المرور أو كود الاسترداد' };
     }
-    try{ body = await encPack(p); }
+    try{ body = await encPack(p, ws); }
     catch(e){ pushing = false; SYNC.ok = false; SYNC.msg = 'تعذّر تشفير البيانات'; saveSync(); paintCloud(); return { ok:false, error:SYNC.msg }; }
   }
   const target = cloudBase() + '/rest/v1/' + SYNC_TABLE;
@@ -8775,7 +8931,7 @@ async function platDeleteRow(meta){
 }
 if($('#platRefresh')) $('#platRefresh').onclick = () => platLoad();
 if($('#platToCloud')) $('#platToCloud').onclick = () => switchAdminTab('cloud');
-if($('#platBtn')) $('#platBtn').onclick = () => openAdmin('platform');
+/* زر الدرع يفتح لوحة الأدمن دائمًا على تبويب «الصلاحيات» أولاً (openAdmin افتراضه 'perm') */
 
 /* ================= ٨ ميزات تفاعلية للشجرة =================
    ① طيّ/فتح الفروع + اهتزاز لمسي هادئ     ② حاسبة صلة القرابة ومسار سماوي #38BDF8
@@ -8967,6 +9123,32 @@ function syncViewUI(){
   if(mm) mm.setAttribute('aria-pressed', FX.mmap ? 'true' : 'false');
   syncGenPick();
   syncMmap();
+  syncExpandBtn();
+}
+/* زر توسيع/طيّ الفروع: يتبدّل نصه واتجاهه مع حالة الفروع
+   — فيه مطويّ ← «توسيع الفروع»، وكلها مفتوحة ← «طيّ الفروع» */
+function syncExpandBtn(){
+  const b = $('#vmExpand'); if(!b) return;
+  const anyCollapsed = FX.collapsed.size > 0;
+  const t = $('#vmExpandT') || b.querySelector('span');
+  if(t) t.textContent = anyCollapsed ? 'توسيع الفروع' : 'طيّ الفروع';
+  b.setAttribute('aria-pressed', anyCollapsed ? 'true' : 'false');
+  b.title = anyCollapsed ? 'توسيع كل الفروع المطوية (' + FX.collapsed.size + ')' : 'طيّ كل الفروع التي لها أبناء';
+  b.classList.toggle('on', anyCollapsed);
+  const out = b.querySelector('.icoOut'), inn = b.querySelector('.icoIn');
+  if(out) out.style.display = anyCollapsed ? '' : 'none';
+  if(inn) inn.style.display = anyCollapsed ? 'none' : '';
+}
+/* طيّ كل فرع له أبناء (بلا إخفاء الجذر) — عكس التوسيع */
+function collapseAllBranches(){
+  const roots = new Set(people.filter(isRootPerson).map(p => p.id));
+  let n = 0;
+  people.forEach(p => {
+    if(!p || p.spouseOf || roots.has(p.id)) return;
+    if(!kidsOf(p.id).length) return;
+    FX.collapsed.add(p.id); n++;
+  });
+  return n;
 }
 function syncGenPick(){
   const sel = $('#genPick'); if(!sel) return;
@@ -8983,6 +9165,8 @@ function openViewMenu(force){
   const m = $('#viewMenu'), b = $('#viewToolsBtn');
   if(!m || !b) return;
   const on = force === undefined ? !m.classList.contains('on') : !!force;
+  /* حالة زر توسيع/طيّ الفروع تُحدَّث عند كل فتح للقائمة */
+  try{ syncExpandBtn(); }catch(e){}
   m.classList.toggle('on', on);
   m.setAttribute('aria-hidden', on ? 'false' : 'true');
   b.setAttribute('aria-expanded', on ? 'true' : 'false');
@@ -9417,11 +9601,21 @@ if($('#vmTour')) $('#vmTour').onclick = () => { closeViewMenu(); startTour(); };
 if($('#vmShot')) $('#vmShot').onclick = () => { closeViewMenu(); exportCleanPNG(); };
 if($('#vmExpand')) $('#vmExpand').onclick = () => {
   closeViewMenu();
-  if(!FX.collapsed.size){ toast('كل الفروع مفتوحة'); return; }
   const from = snapshotPos();
-  FX.collapsed.clear();
+  /* فيه فروع مطوية: الضغط يوسّع الكل */
+  if(FX.collapsed.size){
+    FX.collapsed.clear();
+    render(); animateLayout(from, 260); buzz(12);
+    syncExpandBtn();
+    toast('انفتحت كل الفروع');
+    return;
+  }
+  /* كل الفروع مفتوحة: الضغط يطوي كل فرع له أبناء (الجذر نفسه لا يُخفى) */
+  const n = collapseAllBranches();
+  if(!n){ syncExpandBtn(); toast('ما فيه فروع لها أبناء تُطوى'); return; }
   render(); animateLayout(from, 260); buzz(12);
-  toast('انفتحت كل الفروع');
+  syncExpandBtn();
+  toast('انطوت ' + n + ' فروع — اضغط «توسيع الفروع» لفتحها');
 };
 if($('#genPick')) $('#genPick').onchange = e => {
   FX.gen = Number(e.target.value) || 0;
@@ -9849,6 +10043,8 @@ function bootAuthUI(){
     }
   }
   saveSess();
+  /* الأدمن العام: تُثبَّت شجرته في جلسته أول مرة فلا تُفتح له أشجار غيره */
+  pinGlobalHome();
   applyAuthChrome(); syncLoginCfg(); paintCloud(); fillAccountList(); renderAccountBody();
   if(!SESS && !sessionStorage.getItem('ft:guest')) showAuth();
   else hideAuth();

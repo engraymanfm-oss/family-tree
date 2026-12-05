@@ -84,6 +84,36 @@ async function seed(sess){
   }));
   if(sess) localStorage.setItem('ft:session:v1', JSON.stringify(Object.assign({ at: Date.now() }, sess)));
 }
+/* بذرتان: ثلاث أشجار لاختبار نطاق الأدمن العام مقابل المالك */
+async function seedTwo(sess){
+  localStorage.clear(); sessionStorage.clear();
+  localStorage.setItem('ft:cloud:v1', JSON.stringify({ url:'https://roles-test.invalid', key:'k', workspace:'roles-only', enabled:false }));
+  const salt = rnd(12), hash = await passHash('own1234', salt);
+  localStorage.setItem('ft:auth:v1', JSON.stringify({ owner: { name:'The ∞ Engineer', salt, hash, setAt: Date.now() } }));
+  const pass = await passHash('aaa111', salt);
+  const treesL = [
+    { id:'trA', name:'شجرة أيمن', made: Date.now(), code:'INF-AAAA', ws:'tree:infaaaa', by:null },
+    { id:'trB', name:'شجرة الأقارب', made: Date.now(), code:'INF-BBBB', ws:'tree:infbbbb', by:null },
+    { id:'trC', name:'شجرة ثالثة', made: Date.now(), code:'INF-CCCC', ws:'tree:infcccc', by:null }
+  ];
+  localStorage.setItem('ft:trees:v1', JSON.stringify(treesL));
+  localStorage.setItem('ft:current', 'trA');
+  localStorage.setItem('ft:tree:trA', JSON.stringify({
+    people: [{ id:'a1', name:'فرد أ', gender:'m', birth:1960, parentId:null }, { id:'a2', name:'فرد أ٢', gender:'m', birth:1990, parentId:'a1' }],
+    events: [], log: [],
+    settings: { members: { a1: { role:'global', treeId:'trA', salt, password: pass, passwordSetAt: Date.now() }, a2: { role:'editor', treeId:'trA', salt, password: pass, passwordSetAt: Date.now() } } }
+  }));
+  localStorage.setItem('ft:tree:trB', JSON.stringify({
+    people: [{ id:'b1', name:'فرد ب', gender:'m', birth:1970, parentId:null }],
+    events: [], log: [],
+    settings: { members: { b1: { role:'editor', treeId:'trB', salt, password: pass, passwordSetAt: Date.now() } } }
+  }));
+  localStorage.setItem('ft:tree:trC', JSON.stringify({
+    people: [{ id:'c1', name:'فرد ج', gender:'m', birth:1980, parentId:null }],
+    events: [], log: [], settings: { members: {} }
+  }));
+  if(sess) localStorage.setItem('ft:session:v1', JSON.stringify(Object.assign({ at: Date.now() }, sess)));
+}
 
 (async () => {
   /* 1) مالك التطبيق: الشارة، معلومات الصلاحيات، منع منح المالك، إطار المالك */
@@ -130,7 +160,7 @@ async function seed(sess){
   await seed({ role:'global', name:'مساعد الأدمن', pid:null, treeId:null });
   p = nextLoad(); fr.src = '../index.html?t=' + Date.now();
   await p; await sleep(800);
-  ok('الأدمن العام بلا زر لوحة مالك التطبيق', q('#platBtn') && getComputedStyle(q('#platBtn')).display === 'none');
+  ok('الأدمن العام بلا زر إدارة المنصة في الهيدر (أُزيل الزر نهائياً)', !q('#platBtn'), q('#platBtn') ? 'موجود' : 'غير موجود');
   ok('الأدمن العام بلا تبويب إدارة المنصة', q('#tabPlatform') && getComputedStyle(q('#tabPlatform')).display === 'none');
   W().openAdmin('cloud'); await sleep(250);
   ok('الأدمن العام بلا مفتاح تشفير', q('#sbEncRow') && getComputedStyle(q('#sbEncRow')).display === 'none' && /مالك التطبيق/.test((q('#encOwnerNote') || {}).textContent || ''));
@@ -151,7 +181,7 @@ async function seed(sess){
   ok('أدمن العائلة لا يحرر جذور الآخرين (بلا زر تعديل)', !q('#editP'));
   W().closePerson && W().closePerson(); W().openPerson('r0'); await sleep(250);
   ok('أدمن العائلة لا يحرر الجذر خارج فرعه', !q('#editP'));
-  ok('أدمن العائلة بلا لوحة مالك التطبيق', q('#platBtn') && getComputedStyle(q('#platBtn')).display === 'none');
+  ok('أدمن العائلة بلا إدارة المنصة (الزر أُزيل والتبويب مخفي)', !q('#platBtn') && q('#tabPlatform') && getComputedStyle(q('#tabPlatform')).display === 'none');
 
   /* 4) المحرر: بلا إهداء، مناسبات مشاهدة، تحرير فرعه فقط */
   await seed({ role:'editor', name:'نورا الحفيدة', pid:'r3', treeId:'tr' });
@@ -176,6 +206,45 @@ async function seed(sess){
   ok('المشاهد بلا تحرير', !q('#editP'));
   ok('شارة المشاهد خضراء', q('#acctBadge') && /rgb\(63,\s*191,\s*127\)/.test(getComputedStyle(q('#acctBadge')).backgroundImage),
      q('#acctBadge') ? getComputedStyle(q('#acctBadge')).backgroundImage.slice(0, 80) : 'x');
+
+  /* 6) الأدمن العام محصور في شجرته: لا يرى أشجار غيره ولا أكوادها ولا حساباتها */
+  await seedTwo({ role:'global', name:'فرد أ', pid:'a1', treeId:null });
+  p = nextLoad(); fr.src = '../index.html?t=' + Date.now();
+  await p; await sleep(800);
+  const sessG = store('ft:session:v1') || {};
+  ok('جلسة الأدمن العام تُثبَّت على شجرته (trA)', sessG.treeId === 'trA', JSON.stringify(sessG.treeId));
+  W().openAdmin('trees'); await sleep(300);
+  const codeRowsG = [...D().querySelectorAll('#treeCodeList .codeRow')];
+  ok('الأدمن العام يرى شجرته فقط في تبويب الأشجار والأكواد', codeRowsG.length === 1 && /شجرة أيمن/.test(codeRowsG[0].textContent), codeRowsG.map(r => r.textContent.trim().slice(0, 24)).join(' | '));
+  ok('أكواد أشجار غيره لا تظهر له', !/INF-BBBB|INF-CCCC/.test((q('#treeCodeList') || {}).textContent || ''), ((q('#treeCodeList') || {}).textContent || '').slice(0, 70));
+  ok('زر «＋ شجرة جديدة وكود جديد» مخفي عن الأدمن العام', q('#treeCodeNew') && getComputedStyle(q('#treeCodeNew')).display === 'none', q('#treeCodeNew') ? getComputedStyle(q('#treeCodeNew')).display : 'missing');
+  ok('زر «توليد كود جديد» يظهر للأدمن العام على شجرته', !!q('#treeCodeList [data-renew]'));
+  ok('عدّاد الأشجار يعرض ١ للأدمن العام', (q('#treeCodeCount') || {}).textContent === '1', (q('#treeCodeCount') || {}).textContent);
+  W().switchAdminTab('perm'); await sleep(220);
+  const apOptsG = [...q('#apTree').options].map(o => o.value);
+  ok('قائمة اختيار الشجرة في لوحة الأدمن محصورة بشجرته', apOptsG.length === 1 && apOptsG[0] === 'trA', apOptsG.join(','));
+  W().switchAdminTab('accounts'); await sleep(260);
+  const accG = (q('#accList') || {}).textContent || '';
+  ok('الحسابات: يرى يوزرات شجرته فقط', /فرد أ/.test(accG) && !/فرد ب|فرد ج/.test(accG), accG.slice(0, 90));
+  const treeSelG = [...q('#treeSel').options].map(o => o.value);
+  ok('قائمة الأشجار في الشريط محصورة بشجرته', treeSelG.length === 1 && treeSelG[0] === 'trA', treeSelG.join(','));
+  ok('زر الدرع يفتح لوحة الأدمن على تبويب الصلاحيات أولاً', (() => { W().closeAdmin(); q('#adminBtn').click(); return D().querySelector('#apPerm').classList.contains('on'); })(), '');
+
+  /* 7) المالك يرى كل الأشجار وأكوادها وحساباتها */
+  await seedTwo({ role:'owner', name:'The ∞ Engineer', pid:null, treeId:null });
+  p = nextLoad(); fr.src = '../index.html?t=' + Date.now();
+  await p; await sleep(800);
+  W().openAdmin('trees'); await sleep(300);
+  ok('المالك يرى كل الأشجار وأكوادها', D().querySelectorAll('#treeCodeList .codeRow').length === 3 && /INF-BBBB/.test((q('#treeCodeList') || {}).textContent || ''), D().querySelectorAll('#treeCodeList .codeRow').length);
+  ok('زر «＋ شجرة جديدة وكود جديد» ظاهر للمالك', q('#treeCodeNew') && getComputedStyle(q('#treeCodeNew')).display !== 'none');
+  ok('المالك يرى زر توليد كود لكل شجرة ظاهرة', D().querySelectorAll('#treeCodeList [data-renew]').length === 3, D().querySelectorAll('#treeCodeList [data-renew]').length);
+  ok('إدارة المنصة (تبويبها داخل اللوحة) حصرية للمالك', q('#tabPlatform') && getComputedStyle(q('#tabPlatform')).display !== 'none');
+  W().switchAdminTab('perm'); await sleep(220);
+  ok('المالك يرى كل الأشجار في قائمة لوحة الأدمن', [...q('#apTree').options].length === 3, [...q('#apTree').options].length);
+  W().switchAdminTab('accounts'); await sleep(260);
+  const accO = (q('#accList') || {}).textContent || '';
+  ok('المالك يرى حسابات كل الأشجار', /فرد أ/.test(accO) && /فرد ب/.test(accO), accO.slice(0, 90));
+
 
   const fails = R.filter(x => !x.pass).length;
   paint();
