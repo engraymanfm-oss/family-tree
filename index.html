@@ -2089,12 +2089,14 @@ async function resolveJoin(code){
   if(!cloudOn()) return { code:c, ws: wsForCode(c), name:'', missing:true };
   const primary = wsForCode(c);
   const got = await sbGetRow(primary);
+  if(got && got.error) return { code:c, ws:primary, name:'', error:true };
   if(got && got.row){
     const p = got.row.payload || {};
     return { code:c, ws: primary, row: got.row, name: rowLabel(p), enc: p.enc === '1' };
   }
   /* توافق: كود شجرة المالك الأصلي موجود في صف the-infinity-engineer */
   const leg = await sbGetRow(DEFAULT_WS);
+  if(leg && leg.error) return { code:c, ws:primary, name:'', error:true };
   if(leg && leg.row){
     const p = leg.row.payload || {};
     const inTrees = Array.isArray(p.trees) && p.trees.some(x => normCode(x && x.code) === c);
@@ -2113,8 +2115,9 @@ function readLoginCode(){
   const t = treeByCode(v);
   if(t) return { tree:t };
   const c = normCode(v);
-  if(JOIN && JOIN.code === c && !JOIN.missing) return { tree:null, join:JOIN };
+  if(JOIN && JOIN.code === c && !JOIN.missing && !JOIN.error) return { tree:null, join:JOIN };
   if(JOIN && JOIN.code === c && JOIN.missing) return { tree:null, err:'كود الشجرة غير موجود على السحابة — تأكد منه أو اطلب رابط دعوة جديد' };
+  if(JOIN && JOIN.code === c && JOIN.error) return { tree:null, err:'تعذّر التحقق من كود الشجرة — تحقق من الإنترنت وأعد المحاولة' };
   return { tree:null, err:'كود الشجرة غير معروف — تأكد منه أو اترك الحقل فاضي' };
 }
 function syncLoginCodeHint(){
@@ -2129,6 +2132,7 @@ function syncLoginCodeHint(){
   if(!CODE_N.test(c)){ h.textContent = 'كود غير صالح — الصيغة INF-XXXX'; h.className = 'lgHintLine bad'; return; }
   if(JOIN && JOIN.code === c){
     if(JOIN.missing){ h.textContent = 'كود غير موجود على السحابة — تأكد منه'; h.className = 'lgHintLine bad'; }
+    else if(JOIN.error){ h.textContent = 'تعذّر التحقق من الكود — تحقق من الإنترنت'; h.className = 'lgHintLine bad'; }
     else { h.textContent = '✓ ' + (JOIN.name || c) + (JOIN.enc ? ' · 🔒 مشفّرة' : ''); h.className = 'lgHintLine ok'; }
     return;
   }
@@ -2340,7 +2344,7 @@ async function onGoogleCredential(resp){
   lastGoogle = { email: v.email, name: v.name };
   /* كود الشجرة: قد يكون في السحابة فقط (جهاز جديد) — يُبحث عنه قبل تحديد الدور */
   const typed = normCode(loginCodeValue());
-  if(typed && CODE_N.test(typed) && !treeByCode(typed) && !(JOIN && JOIN.code === typed)){
+  if(typed && CODE_N.test(typed) && !treeByCode(typed) && (!JOIN || JOIN.code !== typed || JOIN.missing || JOIN.error)){
     try{ JOIN = await resolveJoin(typed); }catch(e){ JOIN = null; }
     syncLoginCodeHint();
   }
@@ -6386,7 +6390,7 @@ async function doLogin(){
   const busy = (on, txt) => { go.disabled = !!on; go.textContent = on ? txt : label; };
   /* كود شجرة غير موجود على هذا الجهاز: يُبحث عنه في السحابة قبل الحكم عليه */
   const typed = normCode(loginCodeValue());
-  if(typed && CODE_N.test(typed) && !treeByCode(typed) && !(JOIN && JOIN.code === typed)){
+  if(typed && CODE_N.test(typed) && !treeByCode(typed) && (!JOIN || JOIN.code !== typed || JOIN.missing || JOIN.error)){
     busy(true, 'جارٍ التحقق من كود الشجرة…');
     try{ JOIN = await resolveJoin(typed); }catch(e){ JOIN = null; }
     busy(false);

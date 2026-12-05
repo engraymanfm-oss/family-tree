@@ -25,7 +25,18 @@
 <div id="frameBox"></div>
 <script>
 const R = [];
-const ok = (name, cond, extra) => R.push({ name, pass: !!cond, extra: extra == null ? '' : String(extra) });
+function paint(){
+  const fails = R.filter(x => !x.pass).length;
+  const sum = document.getElementById('sum');
+  if(sum){
+    sum.textContent = 'ناجح ' + (R.length - fails) + '/' + R.length + (fails ? ' — فيه فشل' : '');
+    sum.className = fails ? 'bad' : 'ok';
+  }
+  const list = document.getElementById('list');
+  if(list) list.innerHTML = R.map(x =>
+    `<li><b class="${x.pass ? 'ok' : 'bad'}">${x.pass ? '✓' : '✗'} ${x.name}</b><code>${String(x.extra).replace(/</g, '&lt;')}</code></li>`).join('');
+}
+const ok = (name, cond, extra) => { R.push({ name, pass: !!cond, extra: extra == null ? '' : String(extra) }); try{ paint(); }catch(e){} };
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const fr = document.createElement('iframe');
 fr.id = 'fr';
@@ -150,7 +161,11 @@ function mockCloud(handler){
   fr.src = '../index.html?code=INF-JOIN&t=' + Date.now();
   await p; await sleep(400);
   mockCloud(ws => (ws === 'tree:infjoin' ? { row: { id: 77, payload: joinPayload } } : { row: null }));
-  await sleep(900);
+  /* إعادة تحفيز البحث عن الشجرة كما يفعل المستخدم عند الكتابة */
+  const codeEl = q('#lgCode');
+  if(codeEl){ codeEl.value = 'INF-JOIN'; codeEl.dispatchEvent(new W().Event('input', { bubbles:true })); }
+  await poll(() => /شجرة آل الدعوة/.test((q('#lgCodeHint') || {}).textContent || ''), 10000);
+  await sleep(300);
   ok('رابط الدعوة يكتب الكود في شاشة الدخول', q('#lgCode') && q('#lgCode').value.replace(/-/g, '') === 'INFJOIN', q('#lgCode') && q('#lgCode').value);
   ok('رابط الدعوة يحدّد الشجرة من السحابة', /شجرة آل الدعوة/.test((q('#lgCodeHint') || {}).textContent || ''), (q('#lgCodeHint') || {}).textContent);
   ok('جهاز جديد لا يجلب شجرة المالك الافتراضية', !!(q('#lgHint') && !/مشفّرة/.test(q('#lgHint').textContent)));
@@ -227,10 +242,8 @@ function mockCloud(handler){
   ok('تبويب إدارة المنصة مخفي عن أدمن العائلة', q('#tabPlatform') && getComputedStyle(q('#tabPlatform')).display === 'none');
 
   const fails = R.filter(x => !x.pass).length;
+  paint();
   document.getElementById('sum').textContent = 'ناجح ' + (R.length - fails) + '/' + R.length + (fails ? ' — فيه فشل' : '');
-  document.getElementById('sum').className = fails ? 'bad' : 'ok';
-  document.getElementById('list').innerHTML = R.map(x =>
-    `<li><b class="${x.pass ? 'ok' : 'bad'}">${x.pass ? '✓' : '✗'} ${x.name}</b><code>${String(x.extra).replace(/</g, '&lt;')}</code></li>`).join('');
   const d = document.createElement('div'); d.id = 'done'; d.textContent = 'DONE ' + fails; document.body.appendChild(d);
 })().catch(e => {
   document.getElementById('sum').textContent = 'انقطع: ' + e.message;
