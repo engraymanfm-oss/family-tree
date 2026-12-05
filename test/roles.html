@@ -145,8 +145,12 @@ async function seed(sess){
   ok('إهداء أدمن العائلة مخفي', q('#gFormCard') && getComputedStyle(q('#gFormCard')).display === 'none', q('#gFormCard') ? getComputedStyle(q('#gFormCard')).display : 'x');
   q('#tab-events').click(); await sleep(250);
   ok('مناسبات أدمن العائلة مشاهدة فقط', q('#evFormCard') && getComputedStyle(q('#evFormCard')).display === 'none' && getComputedStyle(q('#evReadNote')).display !== 'none');
-  ok('أدمن العائلة يحرر داخل فرعه', W().canEditPerson('r2') === true);
-  ok('أدمن العائلة لا يحرر جذور الآخرين', W().canEditPerson('r4') === false && W().canEditPerson('r0') === false);
+  W().openPerson('r2'); await sleep(250);
+  ok('أدمن العائلة يحرر داخل فرعه (زر تعديل في بطاقة نفسه)', !!q('#editP'));
+  W().closePerson && W().closePerson(); W().openPerson('r4'); await sleep(250);
+  ok('أدمن العائلة لا يحرر جذور الآخرين (بلا زر تعديل)', !q('#editP'));
+  W().closePerson && W().closePerson(); W().openPerson('r0'); await sleep(250);
+  ok('أدمن العائلة لا يحرر الجذر خارج فرعه', !q('#editP'));
   ok('أدمن العائلة بلا لوحة مالك التطبيق', q('#platBtn') && getComputedStyle(q('#platBtn')).display === 'none');
 
   /* 4) المحرر: بلا إهداء، مناسبات مشاهدة، تحرير فرعه فقط */
@@ -157,7 +161,10 @@ async function seed(sess){
   ok('إهداء المحرر مخفي', q('#gFormCard') && getComputedStyle(q('#gFormCard')).display === 'none');
   q('#tab-events').click(); await sleep(250);
   ok('مناسبات المحرر مشاهدة فقط', q('#evFormCard') && getComputedStyle(q('#evFormCard')).display === 'none');
-  ok('المحرر لا يحرر خارج فرعه', W().canEditPerson('r1') === false);
+  W().openPerson('r3'); await sleep(250);
+  ok('المحرر يحرر بطاقة نفسه', !!q('#editP'));
+  W().closePerson && W().closePerson(); W().openPerson('r1'); await sleep(250);
+  ok('المحرر لا يحرر خارج فرعه', !q('#editP'));
   ok('شارة المحرر صفراء', q('#acctBadge') && /rgb\(245,\s*197,\s*24\)/.test(getComputedStyle(q('#acctBadge')).backgroundImage),
      q('#acctBadge') ? getComputedStyle(q('#acctBadge')).backgroundImage.slice(0, 80) : 'x');
 
@@ -165,7 +172,8 @@ async function seed(sess){
   await seed({ role:'viewer', name:'فهد ابن العم', pid:'r4', treeId:'tr' });
   p = nextLoad(); fr.src = '../index.html?t=' + Date.now();
   await p; await sleep(800);
-  ok('المشاهد بلا تحرير', W().canEditPerson('r4') === false);
+  W().openPerson('r4'); await sleep(250);
+  ok('المشاهد بلا تحرير', !q('#editP'));
   ok('شارة المشاهد خضراء', q('#acctBadge') && /rgb\(63,\s*191,\s*127\)/.test(getComputedStyle(q('#acctBadge')).backgroundImage),
      q('#acctBadge') ? getComputedStyle(q('#acctBadge')).backgroundImage.slice(0, 80) : 'x');
 
