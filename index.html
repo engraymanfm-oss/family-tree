@@ -1524,6 +1524,11 @@
       <input id="lgCode" dir="ltr" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="INF-XXXX" maxlength="12">
       <div class="lgHintLine" id="lgCodeHint"></div>
     </div>
+    <div class="field" id="lgEncBox" style="display:none; margin-bottom:12px">
+      <label for="lgEnc">كلمة مرور التشفير السحابي</label>
+      <input id="lgEnc" type="password" dir="ltr" autocomplete="off" spellcheck="false" placeholder="لفتح نسخة العائلة المشفّرة وجلب حسابك">
+      <div class="lgHintLine" id="lgEncHint"></div>
+    </div>
     <button class="btn gold authBtn" id="lgGo">تسجيل الدخول</button>
     <div class="gWrap">
       <div class="gDivider"><span>أو</span></div>
@@ -1538,6 +1543,9 @@
         <span>الدخول بحساب قوقل</span>
       </button>
       <div class="gNote" id="lgGnote"></div>
+      <div class="gNote" id="lgGext" style="display:none; text-align:start">
+        <a id="lgGextLink" href="#" rel="noopener">افتح الموقع في متصفح الجهاز</a>، ثم سجّل الدخول بحساب قوقل هناك.
+      </div>
     </div>
     <div class="lgNewBox" id="lgNewBox" style="display:none">
       <div class="field" style="margin-bottom:0">
@@ -1831,6 +1839,8 @@ if(!CLOUD.workspace) CLOUD.workspace = CLOUD_DEFAULTS.workspace;
 if(typeof CLOUD.enabled !== 'boolean') CLOUD.enabled = true;
 let SYNC = Object.assign({ at:0, uploadAt:0, pullAt:0, dirty:false, ok:null, msg:'' }, load(SYNCK, {}) || {});
 let applyingRemote = false;
+/* النسخة السحابية مقفلة بكلمة مرور التشفير: لا تُعرف الحسابات قبل فتحها، فتُطلب كلمة المرور في شاشة الدخول */
+let cloudLocked = false;
 let SESS = load(SESSK, null);
 if(SESS && !SESS.role) SESS = null;
 /* انتهاء صلاحية الجلسة: ١٢ ساعة من آخر دخول. ملاحظة: الكود كله على العميل،
@@ -2001,7 +2011,7 @@ async function initGoogleLogin(){
   }
   if(note) note.textContent = '';
   if(inFamilyApp()){
-    if(note) note.textContent = 'دخول قوقل يفتح من المتصفح (Chrome/Safari). داخل التطبيق سجّل باسم الحساب وكلمة المرور.';
+    if(note) note.textContent = 'دخول قوقل يفتح الموقع في المتصفح — اضغط الزر بالأسفل. داخل التطبيق سجّل باسم الحساب وكلمة المرور.';
     return;
   }
   const ok = await loadGsi();
@@ -2163,6 +2173,7 @@ function resetGoogleGate(){
   const box = $('#lgGBox');
   if(box) box.style.display = 'none';
   if($('#lgGWho')) $('#lgGWho').textContent = '';
+  if($('#lgGext')) $('#lgGext').style.display = 'none';
 }
 /* ربط بريد المالك من لوحة الأدمن: يتحقق من بريد قوقل ويضيفه للقائمة */
 async function onGoogleLinkCredential(resp){
@@ -6040,25 +6051,58 @@ function fillAccountList(){
   dl.innerHTML = names.map(n => `<option value="${esc(n)}"></option>`).join('');
   if(CFG.showList !== false) inp.setAttribute('list', 'lgList'); else inp.removeAttribute('list');
 }
+/* ------- حالة شاشة الدخول -------
+   نصوص الشاشة وقائمة الأسماء وحقل التشفير تُحدَّث بعد كل تغيير في البيانات، وخصوصاً بعد جلب
+   النسخة السحابية: قد ينزل حساب المالك وشجرته بينما الشاشة مفتوحة، فتختفي "ما فيه حساب مالك بعد". */
+function refreshAuthHints(){
+  const wrap = $('#authScr'); if(!wrap) return;
+  const preview = wrap.dataset.preview === '1';
+  const has = ownerReady();
+  if($('#lgBoot')) $('#lgBoot').style.display = (!has && !preview) ? '' : 'none';
+  showLoginEncBox(!preview && cloudLocked && !ENC_KEY);
+  if($('#lgHint')){
+    $('#lgHint').textContent = preview
+      ? 'هذه معاينة فقط، ولا يُسجّل الدخول منها.'
+      : (has ? ''
+        : (cloudLocked
+          ? 'نسخة العائلة على السحابة مشفّرة. اكتب كلمة مرور التشفير في حقلها فوق زر الدخول، ثم اضغط «تسجيل الدخول» لجلب حسابك إلى هذا الجهاز.'
+          : 'ما فيه حساب مالك بعد. اضغط «إعداد حساب المالك» أسفل الشاشة لإنشائه على هذا الجهاز، أو سجّل بحساب قوقل.'));
+  }
+  fillAccountList();
+  applyAuthChrome();
+}
+/* حقل كلمة مرور التشفير في شاشة الدخول: يظهر فقط حين تكون النسخة السحابية مشفّرة وتحتاج فتحًا */
+function showLoginEncBox(on){
+  const box = $('#lgEncBox'); if(!box) return;
+  box.style.display = on ? '' : 'none';
+  if(!on){ const f = $('#lgEnc'); if(f) f.value = ''; }
+  const h = $('#lgEncHint');
+  if(h) h.textContent = on ? 'تُكتب مرة واحدة لجلب نسخة العائلة المشفّرة إلى هذا الجهاز.' : '';
+}
+function loginEncValue(){ const f = $('#lgEnc'); return f ? String(f.value || '') : ''; }
+/* مهلة آمنة لأي وعد: لا تتجمد شاشة الدخول على شبكة بطيئة */
+function withTimeout(p, ms, fallback){
+  return new Promise(res => {
+    let done = false;
+    const fin = v => { if(done) return; done = true; res(v); };
+    Promise.resolve(p).then(fin, () => fin(fallback));
+    setTimeout(() => fin(fallback), ms || 20000);
+  });
+}
 function showAuth(preview){
   const wrap = $('#authScr'); if(!wrap) return;
   wrap.dataset.preview = preview ? '1' : '';
   if($('#authTitle')) $('#authTitle').textContent = CFG.title || 'أهلاً بعودتك';
   const sub = $('#authSub');
   if(sub){ sub.textContent = CFG.sub || ''; sub.style.display = CFG.sub ? '' : 'none'; }
-  const has = ownerReady();
   const g = $('#lgGuest');
   if(g){ g.textContent = preview ? 'إغلاق المعاينة' : 'متابعة كمشاهد'; g.style.display = (preview || CFG.allowGuest !== false) ? '' : 'none'; }
-  if($('#lgBoot')) $('#lgBoot').style.display = (!has && !preview) ? '' : 'none';
-  if($('#lgHint')) $('#lgHint').textContent = preview
-    ? 'هذه معاينة فقط، ولا يُسجّل الدخول منها.'
-    : (has ? '' : 'ما فيه حساب مالك بعد. اضغط «إعداد حساب المالك» أسفل الشاشة لإنشائه على هذا الجهاز، أو سجّل بحساب قوقل.');
   const go = $('#lgGo');
   if(go){ go.textContent = preview ? 'معاينة الشاشة' : 'تسجيل الدخول'; go.disabled = !!preview; }
   if($('#lgNewBox')) $('#lgNewBox').style.display = 'none';
   resetGoogleGate();
   syncLoginCodeHint();
-  fillAccountList();
+  refreshAuthHints();
   authErr('');
   wrap.classList.add('on'); wrap.setAttribute('aria-hidden', 'false');
   document.body.style.overflow = 'hidden';
@@ -6088,13 +6132,39 @@ async function doLogin(){
   if(!pw){ authErr('اكتب كلمة المرور'); const f = $('#lgPass'); if(f) f.focus(); return; }
   const code = readLoginCode();
   if(code.err){ authErr(code.err); return; }
-  const cands = findAccounts().filter(a => normName(a.name) === normName(name));
+  const go = $('#lgGo'), label = go.textContent || 'تسجيل الدخول';
+  const busy = (on, txt) => { go.disabled = !!on; go.textContent = on ? txt : label; };
+  const matches = () => findAccounts().filter(a => normName(a.name) === normName(name));
+  let cands = matches();
+  /* جهاز جديد (لا شيء في هذا التطبيق) أو حساب لم يصل بعد: تُجلب نسخة العائلة من السحابة قبل الحكم بغيابه */
+  if(!cands.length && cloudOn()){
+    busy(true, 'جارٍ المزامنة من السحابة…');
+    const res = await loginCloudPull();
+    busy(false);
+    cands = matches();
+    if(!cands.length && (res === 'locked' || res === 'badkey')) return;
+    if(!cands.length && res === 'error'){
+      authErr('تعذّر جلب نسخة العائلة من السحابة (' + (SYNC.msg || 'تحقق من الاتصال') + '). تحقق من الإنترنت وأعد المحاولة.');
+      return;
+    }
+    if(!cands.length && res === 'timeout'){
+      authErr('انتهت مهلة الجلب من السحابة. تحقق من الإنترنت وأعد المحاولة.');
+      return;
+    }
+  }
   if(!cands.length){ authErr('ما فيه حساب بهذا الاسم. اكتب الاسم كما هو في الشجرة، أو اسم حساب المالك، أو ادخل بحساب قوقل.'); return; }
-  const go = $('#lgGo'), label = go.textContent;
-  go.disabled = true; go.textContent = 'جارٍ التحقق…';
+  busy(true, 'جارٍ التحقق…');
   let hit = null;
   for(const a of cands){ if(await verifyPassword(pw, a.salt, a.hash)){ hit = a; break; } }
-  go.disabled = false; go.textContent = label;
+  /* كلمة المرور لم تطابق هذا الجهاز: قد تكون تغيّرت على جهاز آخر، فتُجرَّب نسخة السحابة مرة واحدة */
+  if(!hit && cloudOn()){
+    busy(true, 'جارٍ المزامنة من السحابة…');
+    const res = await loginCloudPull();
+    if(res === 'applied' || res === 'same'){
+      for(const a of matches()){ if(await verifyPassword(pw, a.salt, a.hash)){ hit = a; break; } }
+    }
+  }
+  busy(false);
   if(!hit){ authErr('اسم الحساب أو كلمة المرور غير صحيحة'); const f = $('#lgPass'); if(f){ f.value = ''; f.focus(); } return; }
   /* كود الشجرة: المالك والأدمن العام يفتحان أي شجرة، والعضو شجرته فقط */
   if(code.tree && !(hit.role === 'owner' || hit.role === 'global')){
@@ -6104,6 +6174,28 @@ async function doLogin(){
     }
   }
   enterSession(Object.assign({}, hit, { openTree: code.tree ? code.tree.id : null }));
+}
+/* جلب من السحابة لشاشة الدخول
+   يمرّر كلمة مرور التشفير من حقل الشاشة إن كُتبت، وإلا يسألها لاحقاً بلا نافذة (quiet) حتى لا تظهر
+   نافذة فوق شاشة الدخول، ويُطبّق النسخة في الذاكرة بلا إعادة تحميل الصفحة. */
+async function loginCloudPull(){
+  const pass = loginEncValue();
+  let res = 'timeout';
+  try{ res = await withTimeout(cloudPull({ quiet: !pass, pass: pass }), 25000, 'timeout'); }
+  catch(e){ res = 'error'; }
+  if(res === 'applied'){ adoptLocalState(); refreshAuthHints(); }
+  if(res === 'locked'){
+    cloudLocked = true;
+    refreshAuthHints();
+    authErr('نسخة العائلة على السحابة مشفّرة. اكتب كلمة مرور التشفير في حقلها فوق زر الدخول، ثم اضغط «تسجيل الدخول» مرة ثانية.');
+    const f = $('#lgEnc'); if(f) setTimeout(() => { try{ f.focus(); }catch(e){} }, 40);
+  }else if(res === 'badkey'){
+    cloudLocked = true;
+    refreshAuthHints();
+    authErr('كلمة مرور التشفير لا تطابق النسخة السحابية. جرّب مرة ثانية.');
+    const f = $('#lgEnc'); if(f){ f.value = ''; setTimeout(() => { try{ f.focus(); }catch(e){} }, 40); }
+  }
+  return res;
 }
 /* إنشاء شجرة جديدة مباشرة من شاشة الدخول: تسمية + كود + جلسة تُفتح عليها + مزامنة */
 function createTreeFromLogin(){
@@ -6655,6 +6747,27 @@ function applyPayload(p){
   }
 }
 let pushing = false;
+/* بعد تطبيق نسخة سحابية بلا إعادة تحميل الصفحة (جلب شاشة الدخول): تُقرأ الحالة الجديدة إلى الذاكرة
+   بدل متغيرات الشجرة القديمة، وإلا حفظت الجلسة الجديدة فوق البيانات النازلة. */
+function adoptLocalState(){
+  try{
+    const t = load(TREES_KEY, null);
+    if(Array.isArray(t) && t.length) trees = t;
+    const want = localStorage.getItem(CUR_KEY) || '';
+    if(want && trees.some(x => x.id === want)) curId = want;
+    else if(!trees.some(x => x.id === curId)) curId = trees[0].id;
+    const a = load(AUTHK, null);
+    if(a && typeof a === 'object' && ('owner' in a)) AUTH = a;
+    CFG = Object.assign(cfgDefaults(), load(CFGK, {}) || {});
+    const d = readTree(curId);
+    current = d;
+    people = d.people || [];
+    events = d.events || [];
+    log = d.log || [];
+    settings = Object.assign(blankSettings(), d.settings || {});
+    ensureTreeCodes({ silent:true });
+  }catch(e){ console.error('adoptLocalState', e); }
+}
 /* انتظار قرار بين نسختين (B2) — في الذاكرة لا في التخزين، فالسؤال يتكرر في الزيارة التالية بلا إلحاح */
 let syncHold = true;   /* مرفوع حتى ينتهي الجلب الأول، فلا يُرفع شيء قبل معرفة نسخة السحابة */
 let syncAsk = null;
@@ -6726,6 +6839,9 @@ const ENC_IT = 250000;
 const encStoreKey = () => 'ft:enc:v1:' + cloudWs();
 let ENC_KEY = null;
 let encResolver = null;
+/* النسخة السحابية المشفّرة المطلوب فتحها: تحمل ملحها وعدد تكراراتها، وهما المرجع على جهاز جديد
+   لا يملك ملحًا محليًا بعد */
+let ENC_PENDING = null;
 function encCfg(){
   try{ return JSON.parse(localStorage.getItem(encStoreKey()) || 'null') || { on:false, salt:'' }; }
   catch(e){ return { on:false, salt:'' }; }
@@ -6763,15 +6879,35 @@ async function encPack(payload){
 }
 async function encUnpack(obj){
   if(!ENC_KEY) throw new Error('locked');
-  const buf = await crypto.subtle.decrypt({ name:'AES-GCM', iv: encUnb64(obj.iv) }, ENC_KEY, encUnb64(obj.ct));
+  return encUnpackWith(ENC_KEY, obj);
+}
+async function encUnpackWith(key, obj){
+  const buf = await crypto.subtle.decrypt({ name:'AES-GCM', iv: encUnb64(obj.iv) }, key, encUnb64(obj.ct));
   return JSON.parse(new TextDecoder().decode(buf));
 }
+/* فتح النسخة السحابية بكلمة مرورها
+   الملح والتكرارات تُؤخذ من النسخة نفسها (p.kdf) لا من الجهاز: جهاز جديد لا يملك ملحًا محليًا،
+   وحينها كان encDerive يولّد ملحًا عشوائيًا فيفشل الفك حتى مع كلمة المرور الصحيحة.
+   ولا يُحفظ المفتاح ولا يُشغّل التشفير المحلي إلا بعد نجاح الفك، فلا تُشفّر نسخة قادمة بمفتاح خاطئ. */
+async function encUnlockWith(pass, row){
+  if(!row || row.enc !== '1' || !row.ct) throw new Error('no-payload');
+  const c = encCfg();
+  const kdf = (row && row.kdf) || null;
+  const salt = (kdf && kdf.salt) || c.salt || '';
+  const it = (kdf && kdf.it) || c.it || ENC_IT;
+  const d = await encDerive(pass, salt, it);
+  const plain = await encUnpackWith(d.key, row);
+  ENC_KEY = d.key;
+  encCfgSave({ on:true, salt: d.salt || salt, it, setAt: Date.now() });
+  return plain;
+}
 /* نافذة كلمة المرور: تُعيد المفتاح أو null */
-function encAsk(){
+function encAsk(row){
   if(ENC_KEY) return Promise.resolve(ENC_KEY);
   if(encResolver) return encResolver.promise;
   const box = $('#encModal');
   if(!box) return Promise.resolve(null);
+  if(row && typeof row === 'object' && row.enc === '1') ENC_PENDING = row;
   let resolveFn;
   const promise = new Promise(r => { resolveFn = r; });
   encResolver = { promise, resolve: resolveFn };
@@ -6792,11 +6928,22 @@ async function encTryUnlock(){
   const pass = ($('#encPass') && $('#encPass').value) || '';
   const note = $('#encHint');
   if(pass.length < 4){ if(note) note.textContent = 'اكتب كلمة المرور كاملة.'; return; }
-  const c = encCfg();
+  const row = ENC_PENDING;
   try{
-    const d = await encDerive(pass, c.salt, c.it || ENC_IT);
-    ENC_KEY = d.key;
-    if(!c.salt){ c.salt = d.salt; encCfgSave(c); }
+    if(row && row.enc === '1'){
+      const btn = $('#encUnlock'), lbl = btn ? btn.textContent : '';
+      if(btn){ btn.disabled = true; btn.textContent = 'جارٍ الفتح…'; }
+      if(note) note.textContent = 'جارٍ فك التشفير…';
+      try{ await encUnlockWith(pass, row); }
+      finally{ if(btn){ btn.disabled = false; btn.textContent = lbl || 'فتح'; } }
+    }else{
+      const c = encCfg();
+      const d = await encDerive(pass, c.salt || '', c.it || ENC_IT);
+      ENC_KEY = d.key;
+      encCfgSave({ on:true, salt: d.salt, it: c.it || ENC_IT, setAt: Date.now() });
+    }
+    ENC_PENDING = null; cloudLocked = false;
+    if(note) note.textContent = 'تُستخدم في هذا المتصفح فقط، ولا تُرسل إلى أي مكان.';
     encFinish(ENC_KEY);
     toast('فُتحت النسخة المشفّرة');
     cloudPull().then(r => { if(r === 'applied') location.reload(); });
@@ -6867,7 +7014,8 @@ async function cloudPush(opts){
     pushing = false;
   }
 }
-async function cloudPull(){
+async function cloudPull(opts){
+  const o = opts || {};
   if(!cloudOn()) return 'off';
   const got = await sbGetRow();
   if(got.error){
@@ -6881,12 +7029,39 @@ async function cloudPull(){
   }
   let p = got.row.payload;
   if(p && typeof p === 'object' && p.enc === '1'){
+    let plain = null;
     if(!ENC_KEY){
-      const k = await encAsk();
-      if(!k){ SYNC.ok = false; SYNC.msg = 'النسخة السحابية مشفّرة — اكتب كلمة مرور التشفير'; saveSync(); paintCloud(); return 'locked'; }
+      /* كلمة مرور التشفير قد تصل من شاشة الدخول مباشرة (pass)، وإلا فالسؤال المؤجل (quiet) لتفادي
+         نافذة فوق شاشة الدخول، وإلا فالنافذة المعتادة. */
+      if(o.pass){
+        try{ plain = await encUnlockWith(o.pass, p); }
+        catch(e){
+          SYNC.ok = false; SYNC.msg = 'كلمة مرور التشفير لا تطابق النسخة السحابية';
+          saveSync(); paintCloud();
+          return 'badkey';
+        }
+      }else if(o.quiet){
+        cloudLocked = true;
+        SYNC.ok = false; SYNC.msg = 'النسخة السحابية مشفّرة — تحتاج كلمة مرور التشفير'; SYNC.pullAt = Date.now();
+        saveSync(); paintCloud();
+        return 'locked';
+      }else{
+        const k = await encAsk(p);
+        if(!k){
+          cloudLocked = true;
+          SYNC.ok = false; SYNC.msg = 'النسخة السحابية مشفّرة — اكتب كلمة مرور التشفير'; saveSync(); paintCloud(); return 'locked';
+        }
+      }
     }
-    try{ p = await encUnpack(p); }
-    catch(e){ SYNC.ok = false; SYNC.msg = 'تعذّر فك التشفير — كلمة المرور لا تطابق النسخة'; saveSync(); paintCloud(); return 'badkey'; }
+    if(!plain){
+      try{ plain = await encUnpack(p); }
+      catch(e){
+        SYNC.ok = false; SYNC.msg = 'تعذّر فك التشفير — كلمة المرور لا تطابق النسخة';
+        saveSync(); paintCloud(); return 'badkey';
+      }
+    }
+    p = plain;
+    cloudLocked = false; ENC_PENDING = null;
   }else if(encOn()){
     SYNC.ok = false; SYNC.msg = 'النسخة السحابية غير مشفّرة — تم تجاهلها';
     saveSync(); paintCloud(); return 'plain';
@@ -6941,15 +7116,16 @@ function touchSync(){
 }
 let bootRunning = false;
 async function bootCloudPull(){
-  if(bootRunning || !cloudOn()){ syncHold = false; return; }
+  if(bootRunning || !cloudOn()){ syncHold = false; return 'off'; }
   bootRunning = true;
-  const res = await cloudPull();
+  /* قبل الدخول لا تُفتح نافذة كلمة مرور التشفير فوق شاشة الدخول؛ تُطلب في مكانها داخل الشاشة */
+  const res = await cloudPull({ quiet: !SESS });
   const reloads = Number(sessionStorage.getItem('ft:sync_reloads') || 0);
   if(res === 'applied'){
     if(reloads < 2){
       sessionStorage.setItem('ft:sync_reloads', String(reloads + 1));
       location.reload();
-      return;
+      return 'applied';
     }
   }else if(res !== 'error'){
     sessionStorage.removeItem('ft:sync_reloads');
@@ -6957,6 +7133,9 @@ async function bootCloudPull(){
   /* بعد انتهاء الجلب الأول يُفتح الرفغ إلا إذا كان القرار مؤجلًا */
   if(res !== 'deferred') syncHold = false;
   if(SYNC.dirty && !syncHold) cloudPush({ force:true });
+  /* شاشة الدخول قد تكون مفتوحة قبل انتهاء الجلب: تُحدَّث بحالة النسخة المشفّرة */
+  if(res === 'locked'){ try{ refreshAuthHints(); }catch(e){} }
+  return res;
 }
 
 function paintCloud(){
@@ -7741,12 +7920,43 @@ if($('#lgCode')){
   $('#lgCode').addEventListener('input', syncLoginCodeHint);
   $('#lgCode').addEventListener('keydown', e => { if(e.key === 'Enter'){ e.preventDefault(); doLogin(); } });
 }
-/* زر قوقل الاحتياطي: يظهر إذا لم يُرسم زر قوقل الرسمي ويشرح الحالة بوضوح */
+if($('#lgEnc')){
+  $('#lgEnc').addEventListener('keydown', e => { if(e.key === 'Enter'){ e.preventDefault(); doLogin(); } });
+}
+/* زر قوقل الاحتياطي: يظهر إذا لم يُرسم زر قوقل الرسمي ويشرح الحالة بوضوح
+   ---------- فتح الموقع في متصفح الجهاز ----------
+   داخل تطبيق أندرويد (WebView) يعمل دخول قوقل في نافذة منبثقة لا يسمح بها التطبيق، فيبقى زر قوقل بلا أثر.
+   رابط intent:// يُسلَّم إلى نظام أندرويد (تطبيق Infinity Family يعترضه في MainActivity) فيفتح الموقع في
+   المتصفح، ويبقى رابط بديل ظاهر في الشاشة إن لم يفتح. */
+function extIntentUrl(){
+  const path = (location.pathname || '/').replace(/^\/+/, '');
+  const tail = path + (location.search || '');
+  return 'intent://' + location.host + '/' + tail + '#Intent;scheme=https;action=android.intent.action.VIEW;end';
+}
+async function openInDeviceBrowser(){
+  let gone = false;
+  const onVis = () => { if(document.hidden) gone = true; };
+  document.addEventListener('visibilitychange', onVis);
+  try{ location.href = extIntentUrl(); }catch(e){}
+  await new Promise(r => setTimeout(r, 1300));
+  document.removeEventListener('visibilitychange', onVis);
+  return gone || document.hidden;
+}
+function showExtFallback(){
+  const box = $('#lgGext'); if(!box) return;
+  const a = $('#lgGextLink'); if(a) a.setAttribute('href', extIntentUrl());
+  box.style.display = '';
+  if($('#lgGnote')) $('#lgGnote').textContent = 'دخول قوقل يحتاج نافذة منبثقة لا يسمح بها التطبيق، فيُفتح الموقع في المتصفح.';
+  authErr('لم يُفتح المتصفح تلقائيًا — اضغط «افتح الموقع في متصفح الجهاز» أسفل زر قوقل.');
+}
 $('#lgGoogle').onclick = async () => {
   if($('#authScr').dataset.preview === '1') return;
   authErr('');
   if(inFamilyApp()){
-    authErr('دخول قوقل يفتح من المتصفح (Chrome/Safari). داخل التطبيق سجّل باسم الحساب وكلمة المرور، أو افتح الموقع في المتصفح للدخول بحساب قوقل.');
+    if($('#lgGext')) $('#lgGext').style.display = 'none';
+    toast('سيُفتح الموقع في متصفح الجهاز لتسجيل الدخول بحساب قوقل');
+    const left = await openInDeviceBrowser();
+    if(!left) showExtFallback();
     return;
   }
   if(!gClientId()){
