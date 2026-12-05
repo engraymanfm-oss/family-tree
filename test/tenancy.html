@@ -163,7 +163,11 @@ function mockCloud(handler){
   mockCloud(ws => (ws === 'tree:infjoin' ? { row: { id: 77, payload: joinPayload } } : { row: null }));
   /* إعادة تحفيز البحث عن الشجرة كما يفعل المستخدم عند الكتابة */
   const codeEl = q('#lgCode');
-  if(codeEl){ codeEl.value = 'INF-JOIN'; codeEl.dispatchEvent(new W().Event('input', { bubbles:true })); }
+  if(codeEl){
+    codeEl.value = 'INF-JOIN';
+    try{ codeEl.dispatchEvent(new (W().Event)('input', { bubbles:true })); }
+    catch(e){ const ev = D().createEvent('Event'); ev.initEvent('input', true, false); codeEl.dispatchEvent(ev); }
+  }
   await poll(() => /شجرة آل الدعوة/.test((q('#lgCodeHint') || {}).textContent || ''), 10000);
   await sleep(300);
   ok('رابط الدعوة يكتب الكود في شاشة الدخول', q('#lgCode') && q('#lgCode').value.replace(/-/g, '') === 'INFJOIN', q('#lgCode') && q('#lgCode').value);
