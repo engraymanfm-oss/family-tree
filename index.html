@@ -7941,7 +7941,16 @@ async function openInDeviceBrowser(){
   let gone = false;
   const onVis = () => { if(document.hidden) gone = true; };
   document.addEventListener('visibilitychange', onVis);
-  try{ location.href = extIntentUrl(); }catch(e){}
+  const url = extIntentUrl();
+  try{
+    /* نقرة رابط حقيقية (مثل روابط mailto/واتساب في الصفحة) يمرّ بها التطبيق إلى النظام،
+       فيفتح المتصفح بلا أن يبقى الإطار على صفحة خطأ */
+    const a = document.createElement('a');
+    a.href = url; a.rel = 'noopener'; a.style.display = 'none';
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(() => { try{ a.remove(); }catch(e){} }, 1500);
+  }catch(e){ try{ location.href = url; }catch(e2){} }
   await new Promise(r => setTimeout(r, 1300));
   document.removeEventListener('visibilitychange', onVis);
   return gone || document.hidden;
