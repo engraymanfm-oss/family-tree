@@ -2294,8 +2294,7 @@ function googleOAuthUrl(){
     'scope=' + encodeURIComponent('openid email profile'),
     'nonce=' + encodeURIComponent(nonce),
     'state=' + encodeURIComponent(state),
-    'prompt=select_account',
-    'include_granted_scopes=true'
+    'prompt=select_account'
   ].join('&');
   return 'https://accounts.google.com/o/oauth2/v2/auth?' + q;
 }
