@@ -7869,12 +7869,27 @@ async function doLogin(){
   /* اسم الحساب أو بريده: حساب البريد يُدخل ببريده أو باسمه */
   const matches = () => findAccounts().filter(a => normName(a.name) === normName(name) || (a.email && normMail(a.email) === normMail(name)));
   let cands = matches();
+  /* حساب من السجل الموحّد (أُنشئ في منصة أخرى) يدخل بلا كود شجرة: الكود يبقى لفتح شجرة فقط */
+  const ssoTry = async () => {
+    if(!window.InfinitySSO) return false;
+    let r = null;
+    try { r = await window.InfinitySSO.login(name, pw); } catch(e){ r = null; }
+    if(!r || !r.ok) return false;
+    const own = normMail(r.acc.email) === normMail(OWNER_GMAIL);
+    enterSession({ role: own ? 'owner' : 'viewer', name: r.acc.name || r.acc.email,
+                   pid: null, treeId: null, src: 'sso', email: normMail(r.acc.email) });
+    toast('تم الدخول — اكتب كود الشجرة لفتح شجرة، أو أنشئ شجرة جديدة');
+    return true;
+  };
   /* جهاز جديد (لا شيء في هذا التطبيق) أو حساب لم يصل بعد: تُجلب نسخة العائلة من السحابة قبل الحكم بغيابه */
   if(!cands.length && cloudOn()){
     busy(true, 'جارٍ المزامنة من السحابة…');
     const res = await loginCloudPull();
     busy(false);
     cands = matches();
+    if(!cands.length && (res === 'needcode' || res === 'locked' || res === 'badkey' || res === 'error' || res === 'timeout')){
+      if(await ssoTry()) return;
+    }
     if(!cands.length && res === 'needcode'){
       authErr('هذا جهاز جديد. اكتب «كود الشجرة» فوق لتنزل شجرتك من السحابة، أو أنشئ شجرة جديدة من الزر أسفل الشاشة.');
       return;
@@ -7890,19 +7905,10 @@ async function doLogin(){
     }
   }
   if(!cands.length){
-    /* ليس حسابًا محليًا: قد يكون حسابًا أُنشئ في منصة أخرى (السجل الموحّد) */
     busy(true, 'جارٍ التحقق من السجل الموحّد…');
-    var ssoRes = null;
-    try { ssoRes = await window.InfinitySSO.login(name, pw); } catch(e){ ssoRes = null; }
+    var okSso = await ssoTry();
     busy(false);
-    if(ssoRes && ssoRes.ok){
-      var own = normMail(ssoRes.acc.email) === normMail(OWNER_GMAIL);
-      enterSession({ role: own ? 'owner' : 'viewer', name: ssoRes.acc.name || ssoRes.acc.email,
-                     pid: null, treeId: null, src: 'sso', email: normMail(ssoRes.acc.email) });
-      toast('تم الدخول — اكتب كود الشجرة لفتح شجرة، أو أنشئ شجرة جديدة');
-      return;
-    }
-    if(ssoRes && ssoRes.msg && !ssoRes.net) { authErr(ssoRes.msg); return; }
+    if(okSso) return;
     authErr('ما فيه حساب بهذا الاسم. اكتب الاسم كما هو في الشجرة، أو اسم حساب المالك، أو ادخل بحساب قوقل.'); return;
   }
   busy(true, 'جارٍ التحقق…');
