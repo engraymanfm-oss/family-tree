@@ -448,7 +448,7 @@
   #mini .node, #mini .node:focus, #mini .node:focus-visible{ outline:none !important }
   #mini .mfocus > rect{ stroke:none !important; fill:transparent !important }
   /* علامة إرشادية صغيرة أسفل الشاشة عند فتح شجرة شخص بضغطة واحدة (تختفي وحدها وتتكرر كل مرة) */
-  .miniHint{ position:absolute; inset-inline:10px; bottom:8px; margin:0 auto; width:max-content; max-width:calc(100% - 20px);
+  .miniHint{ position:absolute; inset-inline:10px; bottom:74px; margin:0 auto; width:max-content; max-width:calc(100% - 20px);
     padding:6px 12px; border-radius:11px; z-index:9; pointer-events:none;
     background:rgba(4,12,22,.72); border:1px solid rgba(240,225,196,.22); color:#E8DFC8;
     font-size:11.5px; line-height:1.55; text-align:center; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
@@ -3239,8 +3239,10 @@ const isRootPerson = x => !!x && !x.parentId && !x.spouseOf;
 const motherChoices = (excludeRoots, keepId, excludeId) => people.filter(x => x.gender === 'f'
   && x.id !== excludeId
   && (!excludeRoots || !isRootPerson(x) || x.id === keepId));
-const motherPickHTML = (excludeRoots, keepId, excludeId) => motherChoices(excludeRoots, keepId, excludeId)
-  .map(x => `<option value="${esc(x.id)}"${keepId === x.id ? ' selected' : ''}>${esc(displayName(x))}</option>`).join('');
+const motherPickHTML = (excludeRoots, keepId, excludeId) => peopleOptionsHTML({
+  keep: keepId,
+  filter: x => x.gender === 'f' && x.id !== excludeId && (!excludeRoots || !isRootPerson(x) || x.id === keepId)
+});
 const showRow = (sel, on) => { const el = typeof sel === 'string' ? $(sel) : sel; if(el) el.style.display = on ? '' : 'none'; };
 const ageOf = p => p.birth ? (new Date().getFullYear() - p.birth) : null;
 const isAdmin = () => isSuper() || isTreeAdmin();
@@ -3800,6 +3802,8 @@ function render(){
   if(typeof renderTreeStats === 'function') renderTreeStats();
   if(typeof renderKpis === 'function') renderKpis();
   if(typeof renderRail === 'function') renderRail();
+  /* كل قوائم الأفراد تتبع البيانات الحالية فوراً بعد أي إضافة/تعديل/حذف */
+  try{ refreshPeopleLists(); }catch(e){}
 }
 
 /* حالة مقفلة: تُفرَّغ الشجرة ولوحة السياق والمؤشرات من أي بيانات، ويظهر مكانها قفل ودعوة للدخول */
@@ -3835,9 +3839,7 @@ function syncAdminPick(){
   if(!ap) return;
   if(!gateOpen()){ ap.innerHTML = ''; return; }
   const cur = settings.creatorId || '';
-  ap.innerHTML = '<option value="">— بلا أدمن —</option>' + people
-    .filter(x => !x.spouseOf)
-    .map(x => `<option value="${esc(x.id)}"${x.id === cur ? ' selected' : ''}>${esc(displayName(x))}</option>`).join('');
+  ap.innerHTML = peopleOptionsHTML({ keep: cur, empty: '— بلا أدمن —', filter: x => !x.spouseOf });
   ap.onchange = e => {
     settings.creatorId = e.target.value || null;
     const who = byId(settings.creatorId);
@@ -4129,7 +4131,7 @@ function motherOptionsHTML(personId, selectedId, excludeRoots){
   const wives = wivesOf(personId).filter(ok);
   const wifeIds = new Set(wives.map(w => w.id));
   const rest = people.filter(x => x.gender === 'f' && x.id !== personId && !wifeIds.has(x.id) && ok(x));
-  const row = x => `<option value="${esc(x.id)}"${selectedId === x.id ? ' selected' : ''}>${esc(displayName(x))}</option>`;
+  const row = x => `<option value="${esc(x.id)}"${selectedId === x.id ? ' selected' : ''}>${esc(peopleLabel(x))}</option>`;
   return (wives.length ? `<optgroup label="الزوجات">${wives.map(row).join('')}</optgroup>` : '') + rest.map(row).join('');
 }
 
@@ -4178,9 +4180,11 @@ function parentChoicesHTML(p, keepId){
   const keep = keepId === undefined ? (p.parentId || '') : (keepId || '');
   const keepObj = keep ? byId(keep) : null;
   const motherChosen = !!keepObj && keepObj.gender === 'f';
-  return people.filter(x => x.id !== p.id && !descendantsOf(p.id).includes(x.id) && !x.spouseOf
-      && !(motherChosen && x.gender !== 'f' && isRootPerson(x)))
-    .map(x => `<option value="${esc(x.id)}"${keep === x.id ? ' selected' : ''}>${esc(displayName(x))}</option>`).join('');
+  return peopleOptionsHTML({
+    keep,
+    filter: x => x.id !== p.id && !descendantsOf(p.id).includes(x.id) && !x.spouseOf
+      && !(motherChosen && x.gender !== 'f' && isRootPerson(x))
+  });
 }
 
 /* حقول التعديل تتغيّر حسب الجذر: إن كان الأب هو الجذر ⇒ يختفي «اسم الأب من خارج الشجرة»
@@ -5229,7 +5233,7 @@ function openPerson(id){
       <div class="field" id="epExtFatherField" style="margin-top:8px"><label>اسم الأب من خارج الشجرة (اختياري)</label><input id="epExtFather" value="${esc(p.externalFatherName || '')}" placeholder="يُعرض في البطاقة فقط — لا يدخل الشجرة"></div>
       <div class="acts" id="epNewFatherRow"><button class="btn ghost" id="epNewFather">＋ أب جديد فوقه</button></div>
       <div class="field" style="margin-top:8px"><label>الزوج/الزوجة داخل الشجرة — يظهر بينهما وصل ♥ (إلا أن كانت الحالة «طليقة/طليق»)</label>
-        <select id="epPartner"><option value="">— لا —</option>${people.filter(x => x.id !== p.id && !descendantsOf(p.id).includes(x.id)).map(x => `<option value="${esc(x.id)}"${p.partnerId === x.id ? ' selected' : ''}>${esc(displayName(x))}</option>`).join('')}</select>
+        <select id="epPartner"><option value="">— لا —</option>${peopleOptionsHTML({ keep: p.partnerId || '', filter: x => x.id !== p.id && !descendantsOf(p.id).includes(x.id) })}</select>
       </div>
       <div class="field" id="epMotherField" style="margin-top:8px"><label>الأم (اختياري)</label><select id="epMother"><option value="">—</option>${motherPickHTML(!!par && par.gender !== 'f', p.motherId || '', p.id)}</select></div>
       <div class="field" id="epMotherNameField" style="margin-top:8px"><label>أو اكتب اسم الأم (اختياري)</label><input id="epMotherName" value="${esc(p.externalMotherName || '')}" placeholder="اسم الأم إن لم تكن في القائمة — يُعرض في البطاقة فقط"></div>
@@ -5576,11 +5580,67 @@ function fatherLabelOf(p){
   return (p.gender === 'f' ? 'ابنة ' : 'ابن ') + name.split(' ')[0];
 }
 /* «محمد (ابن جميل)» للاسم المكرر، والاسم كما هو إذا لم يتكرر */
+/* تسمية موحّدة لكل القوائم: الاسم الصافي إن كان فريداً، وإن تكرر يُضاف اسم الأب
+   بصيغة «الاسم بن الأب» (و«بنت» للأنثى) من parentId أو الأب الخارجي، وإن لم يوجد
+   أب فأي تمييز متاح (الأم) ثم الجيل. */
 function personNameLabel(p, counts){
   const n = displayName(p);
   if(!p || !counts || (counts[n] || 0) < 2) return n;
-  const f = fatherLabelOf(p);
-  return f ? n + ' (' + f + ')' : n;
+  const son = p.gender === 'f' ? 'بنت' : 'بن';
+  const dadId = dadIdOf(p);
+  const dad = dadId ? byId(dadId) : null;
+  const dadName = String((dad ? dad.name : (p.externalFatherName || '').trim()) || '').trim();
+  if(dadName) return n + ' ' + son + ' ' + dadName.split(' ')[0];
+  const moId = momIdOf(p);
+  const mo = moId ? byId(moId) : null;
+  const momName = String((mo ? mo.name : (p.externalMotherName || '').trim()) || '').trim();
+  if(momName) return n + ' · من أم ' + momName.split(' ')[0];
+  const lvl = (pos[p.id] && pos[p.id].level != null) ? pos[p.id].level + 1 : 0;
+  return lvl ? n + ' · الجيل ' + lvl : n;
+}
+
+/* ---------- مصدر واحد حيّ لأسماء الأفراد في كل القوائم والخانات ----------
+   كل خانة تختار أو تعرض أفراد الشجرة (الصلاحيات · الحسابات · الإهداءات · المناسبات ·
+   إضافة/تعديل فرد · صلة القرابة · أدمن الشجرة) تُبنى من هنا، من بيانات people الحالية:
+   تسمية واحدة موحّدة (الاسم، ويُميّز المكرر باسم الأب) بلا تواريخ ميلاد وبلا نسخ قديمة. */
+function peopleNameCounts(){
+  const c = {};
+  people.forEach(p => { if(!p) return; const n = displayName(p); c[n] = (c[n] || 0) + 1; });
+  return c;
+}
+function peopleLabel(p, counts){
+  return personNameLabel(p, counts || peopleNameCounts());
+}
+/* خيارات الأفراد بخيار موحّد: opts { keep, empty, filter, chain, counts } */
+function peopleOptionsHTML(opts){
+  const o = opts || {};
+  const counts = o.counts || peopleNameCounts();
+  const keep = o.keep == null ? '' : String(o.keep);
+  const list = people.filter(p => p && (!o.filter || o.filter(p)));
+  const head = o.empty ? `<option value="">${esc(o.empty)}</option>` : '';
+  return head + list.map(p => {
+    const lab = peopleLabel(p, counts) + (o.chain ? ' — ' + chainOf(p) : '');
+    return `<option value="${esc(p.id)}"${keep === p.id ? ' selected' : ''}>${esc(lab)}</option>`;
+  }).join('');
+}
+/* تحديث كل قوائم الأفراد الحيّة بعد أي إضافة/تعديل/حذف/تبديل شجرة
+   (تُحدَّث فقط القوائم الظاهرة فعلاً، فلا تكلفة على أداء الشجرة) */
+function refreshPeopleLists(){
+  const shown = el => !!el && !!(el.offsetWidth || el.offsetHeight || el.getClientRects().length);
+  const adminOpen = $('#adminModal') && $('#adminModal').classList.contains('on');
+  if(adminOpen){
+    try{ fillAdminPeople(); }catch(e){}
+    try{ syncAdminPick(); }catch(e){}
+  }
+  try{
+    const a = $('#kinA'), b = $('#kinB');
+    if(a && b && shown(a) && document.activeElement !== a && document.activeElement !== b){
+      const av = a.value, bv = b.value;
+      fillKinSelects();
+      if(av && [...a.options].some(o => o.value === av)) a.value = av;
+      if(bv && [...b.options].some(o => o.value === bv)) b.value = bv;
+    }
+  }catch(e){}
 }
 
 let editingEvent = null;
@@ -6658,19 +6718,18 @@ renderTreeSel();
 function renderAdd(){
   const par = $('#fParent'), gr = $('#fGrand');
   const fillParents = (grandId) => {
-    const pool = people.filter(x => !x.spouseOf && (!grandId || x.parentId === grandId));
     par.innerHTML = '<option value="">— جذر الشجرة (بلا أب/أم داخل الشجرة) —</option>' +
-      pool.map(x => `<option value="${esc(x.id)}">${esc(displayName(x))} — ${esc(chainOf(x))}</option>`).join('');
+      peopleOptionsHTML({ chain: true, filter: x => !x.spouseOf && (!grandId || x.parentId === grandId) });
   };
   if(gr){
     gr.innerHTML = '<option value="">— بلا تصفية —</option>' +
-      people.filter(x => !x.spouseOf && kidsOf(x.id).length).map(x => `<option value="${esc(x.id)}">${esc(displayName(x))}</option>`).join('');
+      peopleOptionsHTML({ filter: x => !x.spouseOf && kidsOf(x.id).length });
     gr.onchange = e => { fillParents(e.target.value); syncAddFields(); };
   }
   fillParents('');
   if(par) par.onchange = syncAddFields;
   const sp = $('#fSpouse');
-  if(sp) sp.innerHTML = '<option value="">— لا شيء —</option>' + people.map(x => `<option value="${x.id}">${esc(displayName(x))} — ${esc(chainOf(x))}</option>`).join('');
+  if(sp) sp.innerHTML = '<option value="">— لا شيء —</option>' + peopleOptionsHTML({ chain: true });
   $('#fBirth').innerHTML = '<option value="">—</option>' + opt(YEARS);
   $('#fNat').innerHTML = opt(NATIONS, 'سعودي');
   $('#fCity').innerHTML = '<option value="">—</option>' + opt(CITIES);
@@ -6925,7 +6984,7 @@ function apFillTree(){
 function fillAdminPeople(){
   const sel = $('#apPerson'); if(!sel) return;
   const keep = sel.value;
-  sel.innerHTML = '<option value="">— اختر شخصًا —</option>' + people.map(p => `<option value="${p.id}">${esc(displayName(p))}${p.birth ? ' · ' + p.birth : ''}</option>`).join('');
+  sel.innerHTML = peopleOptionsHTML({ keep, empty: '— اختر شخصًا —' });
   if(keep && byId(keep)) sel.value = keep;
   applyPersonFilter();
 }
@@ -9370,8 +9429,8 @@ function fillKinSelects(){
   list.forEach(p => { const n = displayName(p); counts[n] = (counts[n] || 0) + 1; });
   const seen = {};
   const labelOf = p => {
-    let l = personNameLabel(p, counts);
-    if(seen[l]) l = l + ' · ' + (p.birth ? String(p.birth) : 'الجيل ' + (((pos[p.id] || {}).level || 0) + 1));
+    let l = peopleLabel(p, counts);
+    if(seen[l]) l = l + ' · الجيل ' + (((pos[p.id] || {}).level || 0) + 1);
     seen[l] = true;
     return l;
   };

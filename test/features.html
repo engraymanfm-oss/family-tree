@@ -132,6 +132,17 @@ const ok = (name, cond, extra) => R.push({ name, pass: !!cond, extra: extra == n
       await wait(80);
       ok('يعود النص بعد فتح الفرع يدوياً', expLabel() === 'طيّ الفروع', expLabel());
 
+      /* ⑦ مصدر موحّد لأسماء الأفراد في كل القوائم */
+      w.openAdmin('perm');
+      await wait(260);
+      const optsP = [...d.querySelectorAll('#apPerson option')].map(o => o.textContent.trim()).filter(Boolean);
+      ok('قوائم الأفراد من مصدر واحد بلا تواريخ ميلاد', optsP.length > 5 && optsP.every(l => !/(19|20)\d\d/.test(l)), optsP.slice(0, 6).join(' | '));
+      ok('الاسم المكرر يُميّز باسم الأب فلا تتكرر التسمية',
+         new Set(optsP).size === optsP.length && optsP.length > 5,
+         optsP.filter((l, i) => optsP.indexOf(l) !== i).slice(0, 3).join(' | ') || 'كل التسميات مميزة');
+      w.closeAdmin();
+      await wait(120);
+
       /* ② حاسبة القرابة */
       const kl = (a, b) => w.kinshipOf(a, b).label;
       ok('قرابة: أب', kl('p_b1', 'p_c1') === 'أب', kl('p_b1', 'p_c1'));
