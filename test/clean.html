@@ -13,13 +13,14 @@
    تُصفّر التخزين، تُعطّل المزامنة، ويمكنها تهيئة شجرة وبريد مالك للاختبار:
    ?seed=1   شجرة فيها فردان (أحدهم جواله 0551234567)
    ?owner=1  مع الشجرة: حساب مالك وجلسة سارية (كلمة المرور own1234)
-   ?empty=1  جهاز بلا مالك وبلا جلسة (الحالة الافتراضية أصلًا) */
+   ?empty=1  جهاز بلا مالك وبلا جلسة (الحالة الافتراضية أصلًا)
+   ?live=1   جهاز جديد على مساحة العمل الحقيقية (قراءة فقط): لاختبار مسار الجلب/التشفير في شاشة الدخول */
 (async () => {
   const P = new URLSearchParams(location.search);
   const msg = document.getElementById('msg');
   try { localStorage.clear(); sessionStorage.clear(); } catch (e) {}
-  /* مزامنة معطّلة تمامًا: لا قراءة ولا كتابة على أي مشروع حقيقي */
-  localStorage.setItem('ft:cloud:v1', JSON.stringify({
+  /* مزامنة معطّلة تمامًا: لا قراءة ولا كتابة على أي مشروع حقيقي — إلا في وضع live حيث تُترك الإعدادات الافتراضية */
+  if (P.get('live') !== '1') localStorage.setItem('ft:cloud:v1', JSON.stringify({
     url: 'https://gyufbddujnllmmahysdz.supabase.co',
     key: 'sb_publishable_8s14niKbonh-czes1Ey4tQ_Cbyg4x5d',
     workspace: 'shot-only', enabled: false
