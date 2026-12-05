@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>اختبار عزل الأشجار · لوحة مالك التطبيق · رابط الدعوة · كود الاسترداد</title>
+<style>
+  body{background:#050a12;color:#DED6C2;font:14px/1.7 system-ui,sans-serif;margin:0;padding:18px}
+  h1{font-size:16px;margin:0 0 4px;color:#F0E1C4}
+  .sub{font-size:12px;color:#93A9C4;margin-bottom:12px}
+  #sum{font-weight:700;margin:10px 0;font-size:15px}
+  ul{list-style:none;padding:0;margin:0}
+  li{padding:6px 0;border-bottom:1px solid rgba(127,178,229,.14);font-size:12.5px}
+  li b{color:#EAF1FA}
+  li code{color:#93A9C4;font-size:11.5px;margin-inline-start:6px}
+  .ok{color:#6FE0C4}.bad{color:#FF7A7A}
+  #frameBox{position:fixed;left:-9999px;top:0;width:1280px;height:900px}
+</style>
+</head>
+<body>
+<h1>اختبار عزل الأشجار · لوحة مالك التطبيق · رابط الدعوة · كود الاسترداد</h1>
+<div class="sub">يعمل على تخزين مُصفَّر وشبكة وهمية (sbGetRow / sbFetch تُستبدل) — لا يمسّ Supabase الحقيقي.</div>
+<div id="sum">جارٍ الاختبار…</div>
+<ul id="list"></ul>
+<div id="frameBox"></div>
+<script>
+const R = [];
+const ok = (name, cond, extra) => R.push({ name, pass: !!cond, extra: extra == null ? '' : String(extra) });
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const fr = document.createElement('iframe');
+fr.id = 'fr';
+fr.style.cssText = 'width:1280px;height:900px;border:0';
+document.getElementById('frameBox').appendChild(fr);
+const W = () => fr.contentWindow;
+const D = () => fr.contentDocument;
+const q = s => { try { return D().querySelector(s); } catch (e) { return null; } };
+const store = k => { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } };
+async function poll(fn, ms = 15000){
+  const t0 = Date.now();
+  while(Date.now() - t0 < ms){
+    let v = false; try { v = fn(); } catch (e) { v = false; }
+    if(v) return true;
+    await sleep(150);
+  }
+  return false;
+}
+function nextLoad(){ return new Promise(res => { fr.addEventListener('load', function h(){ fr.removeEventListener('load', h); setTimeout(res, 60); }); }); }
+const b64 = buf => btoa(String.fromCharCode(...new Uint8Array(buf)));
+const hex = buf => Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+async function passHash(pw, salt){
+  const enc = new TextEncoder();
+  const base = await crypto.subtle.importKey('raw', enc.encode(pw), 'PBKDF2', false, ['deriveBits']);
+  const bits = await crypto.subtle.deriveBits({ name:'PBKDF2', salt: enc.encode('ft-pass:' + salt), iterations:150000, hash:'SHA-256' }, base, 256);
+  return 'pbkdf2:150000:' + hex(bits);
+}
+const rnd = n => Array.from(crypto.getRandomValues(new Uint8Array(n || 12))).map(b => b.toString(16).padStart(2, '0')).join('');
+function setCloud(ws){ localStorage.setItem('ft:cloud:v1', JSON.stringify({ url:'https://tenancy-test.invalid', key:'test-key', workspace: ws, enabled:true })); }
+
+/* حمولة شجرة مشتركة (كما ترفعها أجهزة العائلة): عضو بكلمة مرور + مالك الشجرة */
+async function memberTreePayload(ws, code, opts){
+  const o = opts || {};
+  const salt = rnd(12);
+  const hash = await passHash(o.pass || 'mem12345', salt);
+  const ownerSalt = rnd(12);
+  const ownerHash = await passHash('own1234', ownerSalt);
+  return {
+    v:2, updatedAt: Date.now() - 3000, app:'infinity-family', workspace: ws,
+    code, name: 'شجرة آل الدعوة',
+    trees: [{ id:'tjoin', name:'شجرة آل الدعوة', made: Date.now() - 9000, code, by: null, ws }],
+    data: {
+      tjoin: {
+        people: [
+          { id:'p1', name:'عبدالله بن محمد', gender:'m', birth:1950, parentId:null },
+          { id:'p2', name:'سالم بن عبدالله', gender:'m', birth:1990, parentId:'p1', email:'salem@example.com' },
+          { id:'p3', name:'نورا بنت سالم', gender:'f', birth:1993, parentId:'p1' }
+        ],
+        events: [],
+        log: [{ act:'دخول', detail:'سالم — محرر', at: Date.now() - 60000 }],
+        settings: { hideFemale:false, hideFemalePhotos:false, role:'family', creatorId:'p1', canvasBg:'dark', dialCode:'966',
+          members: { p2: { role: o.role || 'editor', password: hash, salt, setAt: Date.now() } } }
+      }
+    },
+    current: 'tjoin',
+    auth: { owner: { name:'The ∞ Engineer', salt: ownerSalt, hash: ownerHash, setAt: Date.now() } },
+    cfg: { title:'أهلاً بعودتك', sub:'سجّل الدخول بحسابك للوصول إلى شجرة العائلة', allowGuest:true, showList:true }
+  };
+}
+/* تثبيت الشبكة الوهمية داخل التطبيق بعد كل تحميل للإطار */
+function mockCloud(handler){
+  W().sbGetRow = async (ws) => handler(ws);
+  W().sbFetch = async () => ({ ok:true, status:200, json: async () => [], text: async () => '' });
+}
+
+(async () => {
+  /* ========== أ) لوحة مالك التطبيق ========== */
+  localStorage.clear(); sessionStorage.clear();
+  setCloud('panel-test');
+  const salt = rnd(12);
+  localStorage.setItem('ft:auth:v1', JSON.stringify({ owner: { name:'The ∞ Engineer', salt, hash: await passHash('own1234', salt), setAt: Date.now() } }));
+  localStorage.setItem('ft:session:v1', JSON.stringify({ role:'owner', name:'The ∞ Engineer', pid:null, treeId:null, at: Date.now() }));
+  localStorage.setItem('ft:trees:v1', JSON.stringify([{ id:'tp', name:'شجرة اللوحة', made: Date.now(), code:'INF-PANL', ws:null, by:null }]));
+  localStorage.setItem('ft:current', 'tp');
+  localStorage.setItem('ft:tree:tp', JSON.stringify({ people:[{ id:'x1', name:'فرد', gender:'m', parentId:null }], events:[], log:[], settings:{ members:{} } }));
+
+  let p = nextLoad();
+  fr.src = '../index.html?t=' + Date.now();
+  await p; await sleep(700);
+
+  ok('لوحة مالك التطبيق ظاهرة للمالك في الشريط', q('#platBtn') && getComputedStyle(q('#platBtn')).display !== 'none',
+     q('#platBtn') ? getComputedStyle(q('#platBtn')).display : 'missing');
+  ok('تبويب إدارة المنصة موجود في لوحة الأدمن', q('#tabPlatform') && getComputedStyle(q('#tabPlatform')).display !== 'none');
+
+  const rows = [
+    { id: 901, created_at: new Date(Date.now() - 86400000).toISOString(), workspace_key: 'tree:infopen',
+      payload: await memberTreePayload('tree:infopen', 'INF-OPEN') },
+    { id: 902, created_at: new Date(Date.now() - 3600000).toISOString(), workspace_key: 'tree:infsecr',
+      payload: { enc:'1', v:3, ws:'tree:infsecr', code:'INF-SECR', name:'شجرة محمية', kdf:{ it:250000, salt:'AAAA' }, iv:'AAAA', ct:'AAAA', updatedAt: Date.now() - 5000 } }
+  ];
+  W().sbFetch = async (url, opts) => {
+    if(String(url).indexOf('/rest/v1/family_workspaces?select=') !== -1){
+      return { ok:true, status:200, json: async () => rows, text: async () => '' };
+    }
+    return { ok:true, status:200, json: async () => [], text: async () => '' };
+  };
+  W().sbGetRow = async () => ({ row: null });
+  W().openAdmin('platform');
+  await poll(() => (q('#platCount') || {}).textContent === '2', 12000);
+  const kpi = q('#platKpis') ? q('#platKpis').textContent.replace(/\s+/g, ' ').trim() : '';
+  ok('عدّاد المساحات يعرض المُحمَّل', q('#platCount') && q('#platCount').textContent === '2', q('#platCount') && q('#platCount').textContent);
+  ok('ملخص اللوحة يعرض العدد وحالة التشفير', /مساحة عمل/.test(kpi) && /مشفّرة/.test(kpi), kpi.slice(0, 90));
+  const listText = q('#platList') ? q('#platList').textContent : '';
+  ok('الشجرة المفتوحة تظهر باسمها وكودها', /شجرة آل الدعوة/.test(listText) && /INF-OPEN/.test(listText), listText.slice(0, 120));
+  ok('الشجرة المشفّرة تُوسم مقفلة ومحمية', /🔒 مشفّرة/.test(listText) && /شجرة محمية/.test(listText));
+  const openRow = [...D().querySelectorAll('.platRow')].find(r => r.dataset.ws === 'tree:infopen');
+  ok('لوحة المنصة لا تعرض بيانات الشجرة المشفّرة', !!openRow && !/سالم بن عبدالله/.test(openRow.textContent));
+  if(openRow){
+    const btn = openRow.querySelector('[data-act="detail"]');
+    if(btn) btn.click();
+    await sleep(120);
+    const det = openRow.querySelector('.platDetail').textContent;
+    ok('تفاصيل الشجرة المفتوحة: الأعضاء والصلاحيات', /سالم بن عبدالله/.test(det) && /محرر/.test(det), det.slice(0, 100));
+    ok('تفاصيل الشجرة المفتوحة: سجل النشاطات', /آخر النشاطات/.test(det) && /دخول/.test(det));
+  } else { ok('تفاصيل الشجرة المفتوحة: الأعضاء والصلاحيات', false); ok('تفاصيل الشجرة المفتوحة: سجل النشاطات', false); }
+
+  /* ========== ب) رابط الدعوة: جهاز جديد يفتح ?code=INF-JOIN ========== */
+  localStorage.clear(); sessionStorage.clear();
+  setCloud('the-infinity-engineer');
+  const joinPayload = await memberTreePayload('tree:infjoin', 'INF-JOIN', { role:'editor' });
+  p = nextLoad();
+  fr.src = '../index.html?code=INF-JOIN&t=' + Date.now();
+  await p; await sleep(400);
+  mockCloud(ws => (ws === 'tree:infjoin' ? { row: { id: 77, payload: joinPayload } } : { row: null }));
+  await sleep(900);
+  ok('رابط الدعوة يكتب الكود في شاشة الدخول', q('#lgCode') && q('#lgCode').value.replace(/-/g, '') === 'INFJOIN', q('#lgCode') && q('#lgCode').value);
+  ok('رابط الدعوة يحدّد الشجرة من السحابة', /شجرة آل الدعوة/.test((q('#lgCodeHint') || {}).textContent || ''), (q('#lgCodeHint') || {}).textContent);
+  ok('جهاز جديد لا يجلب شجرة المالك الافتراضية', !!(q('#lgHint') && !/مشفّرة/.test(q('#lgHint').textContent)));
+
+  q('#lgName').value = 'سالم بن عبدالله';
+  q('#lgPass').value = 'mem12345';
+  const lp = nextLoad();
+  q('#lgGo').click();
+  await lp; await sleep(500);
+  mockCloud(ws => (ws === 'tree:infjoin' ? { row: { id: 77, payload: joinPayload } } : { row: null }));
+  await sleep(900);
+  const sess = store('ft:session:v1');
+  ok('الدخول بكود شجرة من رابط الدعوة ينجح', !!sess && sess.name === 'سالم بن عبدالله', JSON.stringify(sess));
+  ok('العضو يدخل بشجرته وبدوره المسجّل', !!sess && sess.treeId === 'tjoin' && sess.role === 'editor', JSON.stringify(sess));
+  const tr = (store('ft:trees:v1') || [])[0] || {};
+  ok('الشجرة نزلت بمساحتها الخاصة (عزل)', tr.id === 'tjoin' && tr.ws === 'tree:infjoin', JSON.stringify(tr));
+  const built = (() => { try { return W().buildPayload(); } catch (e) { return null; } })();
+  ok('الحمولة المرفوعة تخصّ هذه الشجرة وحدها', !!built && built.workspace === 'tree:infjoin' && (built.trees || []).length === 1 && (built.trees[0] || {}).id === 'tjoin',
+     built ? JSON.stringify({ ws: built.workspace, trees: (built.trees || []).map(t => t.id) }) : 'buildPayload missing');
+  ok('بعد إعادة الفتح لا يُطلب كود الشجرة', q('#authScr') && !q('#authScr').classList.contains('on'));
+
+  /* ========== ج) كود الاسترداد مع تشفير المزامنة ========== */
+  localStorage.clear(); sessionStorage.clear();
+  setCloud('tree:infrec');
+  const s2 = rnd(12);
+  localStorage.setItem('ft:auth:v1', JSON.stringify({ owner: { name:'The ∞ Engineer', salt: s2, hash: await passHash('own1234', s2), setAt: Date.now() } }));
+  localStorage.setItem('ft:session:v1', JSON.stringify({ role:'owner', name:'The ∞ Engineer', pid:null, treeId:null, at: Date.now() }));
+  localStorage.setItem('ft:trees:v1', JSON.stringify([{ id:'trec', name:'شجرة الاسترداد', made: Date.now(), code:'INF-RECV', ws:'tree:infrec', by:null }]));
+  localStorage.setItem('ft:current', 'trec');
+  localStorage.setItem('ft:tree:trec', JSON.stringify({ people:[{ id:'r1', name:'فرد', gender:'m', parentId:null }], events:[], log:[], settings:{ members:{} } }));
+  p = nextLoad();
+  fr.src = '../index.html?t=' + Date.now();
+  await p; await sleep(700);
+  mockCloud(() => ({ row: null }));
+
+  W().switchAdminTab('cloud');
+  await sleep(120);
+  if(q('#sbEnc') && !q('#sbEnc').classList.contains('on')) q('#sbEnc').click();
+  await sleep(120);
+  q('#sbEncPass').value = 'family-2026';
+  q('#sbEncPass2').value = 'family-2026';
+  q('#sbEncSave').click();
+  const shown = await poll(() => q('#recModal') && q('#recModal').classList.contains('on') && /\w/.test((q('#recKey') || {}).textContent || ''), 20000);
+  const recKey = (q('#recKey') || {}).textContent || '';
+  ok('تفعيل التشفير يعرض كود استرداد', shown && /^REC(-[A-Z0-9]{4}){4}$/.test(recKey.trim()), recKey.slice(0, 30));
+  const cfg = store('ft:enc:v1:tree:infrec');
+  ok('كود الاسترداد يُحفظ مغلّفًا مع إعداد التشفير', !!(cfg && cfg.rec && cfg.rec.ct && cfg.rec.salt));
+  ok('مفتاح التشفير محفوظ على الجهاز (لا يُطلب كل فتح)', !!(cfg && cfg.k), cfg ? String(!!cfg.k) : 'no-cfg');
+  if(cfg && cfg.rec && cfg.k){
+    let same = false, wrong = false;
+    try {
+      const k1 = await W().encUnwrapBits(recKey.trim(), cfg.rec);
+      same = k1 === cfg.k;
+      const bad = recKey.trim().replace(/.$/, m => (m === 'A' ? 'B' : 'A'));
+      try { await W().encUnwrapBits(bad, cfg.rec); wrong = true; } catch (e) { wrong = false; }
+    } catch (e) {}
+    ok('كود الاسترداد يفكّ مفتاح البيانات نفسه', same);
+    ok('كود استرداد خاطئ لا يفتح شيئًا', wrong === false);
+  } else { ok('كود الاسترداد يفكّ مفتاح البيانات نفسه', false); ok('كود استرداد خاطئ لا يفتح شيئًا', false); }
+
+  /* ========== د) لوحة المنصة لا تظهر لغير المالك ========== */
+  localStorage.clear(); sessionStorage.clear();
+  setCloud('the-infinity-engineer');
+  localStorage.setItem('ft:trees:v1', JSON.stringify([{ id:'tf', name:'شجرة عضو', made: Date.now(), code:'INF-FMLY', ws:'tree:inf-fmly', by:null }]));
+  localStorage.setItem('ft:current', 'tf');
+  localStorage.setItem('ft:tree:tf', JSON.stringify({ people:[{ id:'f1', name:'عضو', gender:'m', parentId:null }], events:[], log:[], settings:{ members:{} } }));
+  localStorage.setItem('ft:session:v1', JSON.stringify({ role:'family', name:'عضو', pid:null, treeId:'tf', at: Date.now() }));
+  p = nextLoad();
+  fr.src = '../index.html?t=' + Date.now();
+  await p; await sleep(800);
+  mockCloud(() => ({ row: null }));
+  ok('زر لوحة مالك التطبيق مخفي عن أدمن العائلة', q('#platBtn') && getComputedStyle(q('#platBtn')).display === 'none',
+     q('#platBtn') ? getComputedStyle(q('#platBtn')).display : 'missing');
+  ok('تبويب إدارة المنصة مخفي عن أدمن العائلة', q('#tabPlatform') && getComputedStyle(q('#tabPlatform')).display === 'none');
+
+  const fails = R.filter(x => !x.pass).length;
+  document.getElementById('sum').textContent = 'ناجح ' + (R.length - fails) + '/' + R.length + (fails ? ' — فيه فشل' : '');
+  document.getElementById('sum').className = fails ? 'bad' : 'ok';
+  document.getElementById('list').innerHTML = R.map(x =>
+    `<li><b class="${x.pass ? 'ok' : 'bad'}">${x.pass ? '✓' : '✗'} ${x.name}</b><code>${String(x.extra).replace(/</g, '&lt;')}</code></li>`).join('');
+  const d = document.createElement('div'); d.id = 'done'; d.textContent = 'DONE ' + fails; document.body.appendChild(d);
+})().catch(e => {
+  document.getElementById('sum').textContent = 'انقطع: ' + e.message;
+  document.getElementById('sum').className = 'bad';
+  const d = document.createElement('div'); d.id = 'done'; d.textContent = 'DONE FAIL'; document.body.appendChild(d);
+});
+</script>
+</body>
+</html>

@@ -6475,7 +6475,7 @@ async function loginCloudPull(){
   }else if(res === 'badkey'){
     cloudLocked = true;
     refreshAuthHints();
-    authErr('كلمة مرور التشفير أو كود الاسترداد لا يفتح هذه النسخة السحابية. جرّب مرة ثانية.');
+    authErr('كلمة مرور التشفير أو كود الاسترداد لا تطابق هذه النسخة السحابية. جرّب مرة ثانية.');
     const f = $('#lgEnc'); if(f){ f.value = ''; setTimeout(() => { try{ f.focus(); }catch(e){} }, 40); }
   }
   return res;
