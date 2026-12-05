@@ -7941,7 +7941,7 @@ $('#sbOn').onclick = () => {
    للمالك الحقيقي للتطبيق فقط (role === 'owner': The ∞ Engineer أو بريد في gOwnerEmails)،
    لا لأدمن العائلة ولا للمحرر ولا للمشاهد. تقرأ صفوف public.family_workspaces وتبقى صامتة
    عن بيانات الأشجار المشفّرة: حالتها ووقت تحديثها فقط، بلا أعضاء ولا سجل. */
-const isPlatformOwner = () => !!SESS && SESS.role === 'owner';
+/* مالك التطبيق محدد في أعلى الملف (isPlatformOwner) — واحد فقط ولا يُمنح */
 const PLAT = { at:0, rows:null, busy:false, err:'' };
 
 function platFmt(ts){
