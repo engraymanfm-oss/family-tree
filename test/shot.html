@@ -29,10 +29,33 @@ function loadFrame(){
   sessionStorage.clear();
   /* لقطات فقط: لا تلمس المزامنة السحابية الحقيقية */
   localStorage.setItem('ft:cloud:v1', JSON.stringify({ url:'https://gyufbddujnllmmahysdz.supabase.co', key:'sb_publishable_8s14niKbonh-czes1Ey4tQ_Cbyg4x5d', workspace:'shot-only', enabled:false }));
+  /* بذرة جاهزة في التخزين قبل تحميل الإطار (?seed=tree): تعمل على GitHub Pages
+     لأن نسختها المحمية بـCSP تمنع eval، فيُكتب التخزين من هنا مباشرةً. */
+  const seeded = P.get('seed') === 'tree';
+  if(seeded){
+    const people = [
+      { id:'p_a1', name:'محمد بن عبدالله', gender:'m', birth:1964, parentId:'p_root' },
+      { id:'p_a1w', name:'نورة بنت فهد', gender:'f', birth:1968, spouseOf:'p_a1' },
+      { id:'p_root', name:'عبدالله بن محمد', gender:'m', birth:1938, parentId:null, dead:true },
+      { id:'p_rootw', name:'منيرة بنت سالم', gender:'f', birth:1945, spouseOf:'p_root' },
+      { id:'p_a2', name:'سالم بن عبدالله', gender:'m', birth:1968, parentId:'p_root' },
+      { id:'p_a3', name:'خديجة بنت عبدالله', gender:'f', birth:1971, parentId:'p_root' },
+      { id:'p_b1', name:'عبدالله بن محمد', gender:'m', birth:1990, parentId:'p_a1', motherId:'p_a1w' },
+      { id:'p_b2', name:'سارة بنت محمد', gender:'f', birth:1993, parentId:'p_a1', motherId:'p_a1w' },
+      { id:'p_b4', name:'عمر بن سالم', gender:'m', birth:1995, parentId:'p_a2' },
+      { id:'p_c1', name:'محمد بن عبدالله', gender:'m', birth:2016, parentId:'p_b1' }
+    ];
+    localStorage.setItem('ft:trees:v1', JSON.stringify([{ id:'ts', name:'شجرة العائلة', made: Date.now(), code:'INF-SHOT', by:null }]));
+    localStorage.setItem('ft:current', 'ts');
+    localStorage.setItem('ft:tree:ts', JSON.stringify({ people, events: [], log: [], settings: { hideFemale:false, hideFemalePhotos:false, role:'super', creatorId:'p_root', canvasBg:'dark', dialCode:'966', members:{} } }));
+    localStorage.setItem('ft:auth:v1', JSON.stringify({ owner: { name:'The ∞ Engineer', salt:'shot-salt-1234', hash:'pbkdf2:150000:00', setAt: Date.now() } }));
+    localStorage.setItem('ft:session:v1', JSON.stringify({ role:'owner', name:'The ∞ Engineer', pid:null, treeId:null, at: Date.now() }));
+    localStorage.setItem('ft:sync:v1', JSON.stringify({ at: Date.now(), uploadAt: 0, pullAt: 0, dirty: false, ok: null, msg: '' }));
+  }
   await loadFrame();
   await sleep(400);
 
-  if (state !== 'login' && state !== 'setup' && state !== 'login-owner') {
+  if (!seeded && state !== 'login' && state !== 'setup' && state !== 'login-owner') {
     try {
       await W().eval(`(async () => {
         const salt = randomSalt();
