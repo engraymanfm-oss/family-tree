@@ -1253,6 +1253,106 @@ try{
   ::-webkit-scrollbar-thumb{background:rgba(127,178,229,.34); border-radius:8px}
   ::-webkit-scrollbar-thumb:hover{background:rgba(127,178,229,.55)}
 </style>
+<style id="ifAuthCss">
+/* ===== Infinity SSO · القالب الموحّد لواجهة الدخول — نفس الشكل في المنصات الأربع =====
+   الجذر: .ifAuth — وكل ما داخله بأسماء ifa* حتى لا يتعارض مع أنماط أي منصة. */
+.ifAuth{position:fixed;inset:0;z-index:9996;display:none;place-items:center;padding:16px;overflow:auto;
+  background:radial-gradient(120% 90% at 50% -12%,rgba(56,117,176,.46),transparent 62%),
+             radial-gradient(90% 70% at 82% 110%,rgba(240,225,196,.10),transparent 66%),
+             linear-gradient(165deg,#00224B 0%,#050506 54%,#083B71 100%)}
+.ifAuth.on{display:grid}
+.ifAuth .ifaCard{position:relative;width:min(420px,100%);margin:auto;padding:22px 20px 14px;border-radius:26px;
+  background:linear-gradient(180deg,rgba(8,26,50,.95),rgba(3,8,18,.98));
+  border:1px solid rgba(127,178,229,.24);
+  box-shadow:0 34px 90px rgba(0,0,0,.62),inset 0 1px 0 rgba(240,225,196,.10);
+  color:#EAF3FC;text-align:center;
+  font-family:'STC Forward','IBM Plex Sans Arabic',system-ui,-apple-system,'Segoe UI',Tahoma,sans-serif}
+.ifAuth .ifaMark{width:86px;height:86px;margin:0 auto 6px;position:relative;display:grid;place-items:center}
+.ifAuth .ifaMark .ifaRing{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.ifAuth .ifaMark .rA{fill:none;stroke:rgba(159,203,255,.30);stroke-width:1.2;stroke-dasharray:2 6;animation:ifaSpin 26s linear infinite;transform-origin:50% 50%}
+.ifAuth .ifaMark .rB{fill:none;stroke:rgba(240,225,196,.34);stroke-width:.9;stroke-dasharray:1 4;animation:ifaSpin 18s linear infinite reverse;transform-origin:50% 50%}
+@keyframes ifaSpin{to{transform:rotate(360deg)}}
+.ifAuth .ifaMark .ifaLogo{width:60px;height:60px;display:grid;place-items:center;filter:drop-shadow(0 0 13px rgba(127,178,229,.55))}
+.ifAuth .ifaMark .ifaLogo svg,.ifAuth .ifaMark .ifaLogo img{max-width:100%;max-height:100%;display:block}
+.ifAuth .ifaName{font-size:11.5px;letter-spacing:.14em;color:#F0E1C4;opacity:.92;margin-bottom:7px}
+.ifAuth .ifaTitle{margin:0 0 5px;font-size:19px;font-weight:600;color:#fff;font-family:inherit}
+.ifAuth .ifaSub{margin:0 0 12px;font-size:11.8px;line-height:1.85;color:#9FB6D2}
+.ifAuth .ifaErr{display:none;margin:0 0 10px;padding:9px 11px;border-radius:12px;text-align:start;
+  background:rgba(224,74,74,.12);border:1px solid rgba(224,74,74,.38);color:#FFC9C9;font-size:11.5px;line-height:1.7}
+.ifAuth .ifaErr.on{display:block}
+.ifAuth .ifaTabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;margin:0 0 12px;border-radius:999px;
+  background:rgba(4,14,28,.7);border:1px solid rgba(127,178,229,.18)}
+.ifAuth .ifaTabs button{border:0;background:transparent;color:#9FB6D2;font:inherit;font-size:12px;padding:8px 6px;border-radius:999px;cursor:pointer}
+.ifAuth .ifaTabs button.on{background:linear-gradient(180deg,rgba(240,225,196,.96),rgba(217,196,154,.96));color:#20180A;font-weight:700}
+.ifAuth .ifaField{display:block;text-align:start;margin:0 0 9px}
+.ifAuth .ifaField>span{display:block;font-size:11px;color:#9FB6D2;margin:0 3px 5px}
+.ifAuth input{width:100%;box-sizing:border-box;padding:12px 13px;border-radius:14px;border:1px solid rgba(127,178,229,.26);
+  background:rgba(4,14,28,.72);color:#EAF3FC;font:inherit;font-size:14px;outline:none;transition:border-color .15s,box-shadow .15s}
+.ifAuth input::placeholder{color:#5E7591}
+.ifAuth input:focus{border-color:rgba(240,225,196,.65);box-shadow:0 0 0 3px rgba(240,225,196,.10)}
+.ifAuth .ifaBtn{width:100%;margin-top:2px;padding:13px;border:0;border-radius:999px;cursor:pointer;font:inherit;font-weight:700;font-size:14px;
+  background:linear-gradient(180deg,#F3E6CC,#D9C49A);color:#20180A;box-shadow:0 10px 26px rgba(0,0,0,.4)}
+.ifAuth .ifaBtn:disabled{opacity:.62;cursor:default}
+.ifAuth .ifaRow{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:-2px 2px 9px;font-size:10.5px;color:#9FB6D2}
+.ifAuth .ifaRow label{display:inline-flex;align-items:center;gap:6px;cursor:pointer}
+.ifAuth .ifaRow input[type=checkbox]{width:13px;height:13px;accent-color:#D9C49A}
+.ifAuth .ifaPass{position:relative}
+.ifAuth .ifaPass input{padding-inline-end:42px}
+.ifAuth .ifaEye{position:absolute;inset-inline-end:6px;top:50%;transform:translateY(-50%);width:30px;height:30px;display:grid;place-items:center;
+  border:0;background:transparent;color:#9FB6D2;cursor:pointer;border-radius:10px}
+.ifAuth .ifaEye svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round}
+.ifAuth .ifaHint{margin:4px 3px 0;font-size:10px;line-height:1.7;color:#7F96B2}
+.ifAuth .ifaOr{display:flex;align-items:center;gap:10px;margin:13px 0 10px;color:#6F86A3;font-size:10.5px}
+.ifAuth .ifaOr::before,.ifAuth .ifaOr::after{content:'';flex:1;height:1px;background:linear-gradient(90deg,transparent,rgba(127,178,229,.3),transparent)}
+.ifAuth .ifaGHost{display:none;justify-content:center}
+.ifAuth .ifaGBtn{width:100%;display:inline-flex;align-items:center;justify-content:center;gap:9px;padding:11px;border-radius:999px;cursor:pointer;
+  background:rgba(255,255,255,.96);color:#1F2937;border:1px solid rgba(127,178,229,.3);font:inherit;font-size:13px;font-weight:600}
+.ifAuth .ifaGBtn svg{width:17px;height:17px;flex:none}
+.ifAuth .ifaNote{margin:8px 0 0;font-size:10.5px;line-height:1.8;color:#8FA6C2}
+.ifAuth .ifaGuest{width:100%;margin-top:12px;padding:10px;border:0;border-top:1px solid rgba(127,178,229,.14);
+  background:transparent;color:#9FB6D2;font:inherit;font-size:11.5px;cursor:pointer}
+.ifAuth .ifaGuest:hover{color:#F0E1C4}
+.ifAuth .ifaAlt{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px 14px;margin-top:6px}
+.ifAuth .ifaAlt button{border:0;background:transparent;color:#8FA6C2;font:inherit;font-size:10.8px;cursor:pointer;padding:4px 2px}
+.ifAuth .ifaAlt button:hover{color:#F0E1C4}
+.ifAuth .ifaFoot{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:10px;padding-top:9px;
+  border-top:1px solid rgba(127,178,229,.12);font-size:9.5px;color:#5E7591;letter-spacing:.05em}
+.ifAuth .ifaFoot b{color:#8FA6C2;font-weight:600;letter-spacing:.06em}
+.ifAuth .ifaSync{display:flex;align-items:center;gap:6px;justify-content:center;font-size:9.5px;color:#6F86A3;margin-top:6px}
+.ifAuth .ifaSync i{width:6px;height:6px;border-radius:50%;background:#3FBF7F;box-shadow:0 0 8px rgba(63,191,127,.7)}
+.ifAuth .ifaSync.bad i{background:#E04A4A;box-shadow:0 0 8px rgba(224,74,74,.7)}
+.ifAuth .ifaSync.run i{background:#F0E1C4;box-shadow:0 0 8px rgba(240,225,196,.7)}
+/* أكواد التحقق (6 خانات) — تبقى بنفس القالب */
+.ifAuth .ifaCells{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin:10px 0}
+.ifAuth .ifaCells input{text-align:center;padding:10px 0;font-size:16px;letter-spacing:0;border-radius:12px}
+.ifAuth .ifaBox{margin-top:10px;padding:12px;border-radius:16px;text-align:start;
+  background:rgba(4,14,28,.6);border:1px solid rgba(127,178,229,.18)}
+.ifAuth .ifaWho{font-size:11px;line-height:1.8;color:#B9CBE2}
+.ifAuth .ifaOk{margin:6px 0 10px;padding:9px 11px;border-radius:12px;text-align:start;font-size:11px;
+  background:rgba(63,191,127,.10);border:1px solid rgba(63,191,127,.35);color:#BFEBD2}
+@media (max-width:600px){
+  .ifAuth .ifaCard{padding:18px 15px 12px;border-radius:22px}
+  .ifAuth .ifaMark{width:74px;height:74px}
+  .ifAuth .ifaMark .ifaLogo{width:52px;height:52px}
+}
+/* زر الحساب في الهيدر */
+.ifAcct{position:relative}
+.ifAcct .ifaAcctT{font-size:11px}
+.ifAcct.on{box-shadow:0 0 0 1px rgba(240,225,196,.5) inset}
+#ifAcctMenu{position:fixed;z-index:9999;display:none;min-width:212px;padding:12px;border-radius:18px;
+  background:linear-gradient(180deg,rgba(9,28,54,.99),rgba(3,8,18,.99));
+  border:1px solid rgba(127,178,229,.3);box-shadow:0 24px 60px rgba(0,0,0,.6);color:#EAF3FC;
+  font-family:'STC Forward','IBM Plex Sans Arabic',system-ui,sans-serif;text-align:start}
+#ifAcctMenu.on{display:block}
+#ifAcctMenu .ifaWho{display:grid;gap:3px;padding:2px 4px 10px;border-bottom:1px solid rgba(127,178,229,.16)}
+#ifAcctMenu .ifaWho b{font-size:13px;font-weight:600}
+#ifAcctMenu .ifaWho span{font-size:10.5px;color:#8FA6C2;word-break:break-all}
+#ifAcctMenu .ifaWho i{font-style:normal;font-size:9.5px;color:#F0E1C4;letter-spacing:.04em}
+#ifAcctMenu button{width:100%;margin-top:9px;padding:9px;border-radius:12px;border:1px solid rgba(224,74,74,.35);
+  background:rgba(224,74,74,.10);color:#FFC9C9;font:inherit;font-size:11.5px;cursor:pointer}
+@media (max-width:600px){ .ifAcct .ifaAcctT{display:none} }
+
+</style>
 </head>
 <body>
 
@@ -2087,98 +2187,61 @@ try{
     </div>
   </div>
 </div>
-<div class="authScr on" id="authScr" role="dialog" aria-modal="true" aria-labelledby="authTitle" aria-hidden="false">
-  <div class="authCard">
-    <div class="authMark" aria-hidden="true">
-      <svg class="authHalo" viewBox="0 0 120 120">
-        <defs>
-          <linearGradient id="authG" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0" stop-color="#9FCBFF"/><stop offset=".5" stop-color="#3875B0"/><stop offset="1" stop-color="#F0E1C4"/>
-          </linearGradient>
-        </defs>
-        <circle class="ringA" cx="60" cy="60" r="52"/>
-        <circle class="ringB" cx="60" cy="60" r="42"/>
-      </svg>
-      <img src="assets/logo-mark-256.png" alt="شعار Infinity Family" width="96" height="96" decoding="async">
+<div class="ifAuth on" id="authScr" role="dialog" aria-modal="true" aria-labelledby="authTitle" aria-hidden="false">
+  <div class="ifaCard">
+    <div class="ifaMark" aria-hidden="true">
+      <svg class="ifaRing" viewBox="0 0 120 120"><circle class="rA" cx="60" cy="60" r="52"/><circle class="rB" cx="60" cy="60" r="41"/></svg>
+      <span class="ifaLogo"><img src="assets/logo-mark-256.png" alt="شعار Infinity Family" width="60" height="60" decoding="async"></span>
     </div>
-    <div class="authName">The ∞ Engineer</div>
-    <h2 class="authTitle" id="authTitle">أهلاً بعودتك</h2>
-    <p class="authSub" id="authSub">سجّل الدخول بحسابك للوصول إلى شجرة العائلة</p>
-    <div class="authErr" id="lgErr"></div>
-    <div class="authTabs" role="tablist" aria-label="تسجيل الدخول أو إنشاء حساب">
-      <button role="tab" id="lgTabIn" aria-controls="lgPaneIn" aria-selected="true" class="on">تسجيل الدخول</button>
-      <button role="tab" id="lgTabUp" aria-controls="lgPaneUp" aria-selected="false">حساب جديد</button>
+    <div class="ifaName">The ∞ Engineer</div>
+    <h2 class="ifaTitle" id="authTitle">أهلاً بعودتك</h2>
+    <p class="ifaSub" id="authSub">سجّل الدخول بحسابك للوصول إلى شجرة العائلة</p>
+    <div class="ifaErr" id="lgErr"></div>
+    <div class="ifaTabs" role="tablist" aria-label="تسجيل الدخول أو إنشاء حساب">
+      <button type="button" role="tab" id="lgTabIn" aria-controls="lgPaneIn" aria-selected="true" class="on">تسجيل الدخول</button>
+      <button type="button" role="tab" id="lgTabUp" aria-controls="lgPaneUp" aria-selected="false">حساب جديد</button>
     </div>
     <div id="lgPaneIn" role="tabpanel" aria-labelledby="lgTabIn">
-    <div class="field">
-      <label for="lgName">اسم الحساب أو البريد</label>
-      <input id="lgName" list="lgList" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="The ∞ Engineer أو اسمك في الشجرة">
-      <datalist id="lgList"></datalist>
-    </div>
-    <div class="field">
-      <label for="lgPass">كلمة المرور</label>
-      <div class="passRow">
-        <input id="lgPass" type="password" autocomplete="current-password" placeholder="••••••••">
-        <button class="btn ghost" id="lgEye" type="button" aria-label="إظهار كلمة المرور">
-          <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M2.6 12s3.5-6 9.4-6 9.4 6 9.4 6-3.5 6-9.4 6S2.6 12 2.6 12Z"/><circle cx="12" cy="12" r="2.5"/></svg>
-        </button>
+      <div class="ifaField"><span>اسم الحساب أو البريد</span>
+        <input id="lgName" list="lgList" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="اسمك أو بريدك">
+        <datalist id="lgList"></datalist>
       </div>
-    </div>
-    <div class="field" style="margin-bottom:12px">
-      <label for="lgCode">كود الشجرة</label>
-      <input id="lgCode" dir="ltr" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="INF-XXXX" maxlength="12">
-      <div class="lgHintLine" id="lgCodeHint"></div>
-    </div>
-    <div class="field" id="lgEncBox" style="display:none; margin-bottom:12px">
-      <label for="lgEnc">كلمة مرور التشفير السحابي</label>
-      <input id="lgEnc" type="password" dir="ltr" autocomplete="off" spellcheck="false" placeholder="لفتح نسخة العائلة المشفّرة وجلب حسابك">
-      <div class="lgHintLine" id="lgEncHint"></div>
-    </div>
-    <button class="btn gold authBtn" id="lgGo">تسجيل الدخول</button>
-    <div class="gWrap">
-      <div class="gDivider"><span>أو</span></div>
-      <div id="lgGbtn" style="display:none"></div>
-      <button class="gBtn" id="lgGoogle" type="button">
-        <svg viewBox="0 0 48 48" width="18" height="18" aria-hidden="true">
-          <path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9 3.5l6.7-6.7C35.6 2.6 30.2.5 24 .5 14.6.5 6.5 5.9 2.6 13.7l7.8 6.1C12.3 13.6 17.6 9.5 24 9.5Z"/>
-          <path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-2.8-.4-4.1H24v8.3h12.7c-.3 2.1-1.6 5.2-4.5 7.3l7.6 5.9c4.5-4.1 6.7-10.2 6.7-17.4Z"/>
-          <path fill="#34A853" d="M10.4 28.2A14.6 14.6 0 0 1 9.6 24c0-1.5.3-2.9.7-4.2l-7.8-6.1A23.9 23.9 0 0 0 0 24c0 3.9.9 7.5 2.6 10.7l7.8-6.5Z"/>
-          <path fill="#FBBC05" d="M24 47.5c6.2 0 11.5-2 15.3-5.6l-7.6-5.9c-2 1.4-4.7 2.4-7.7 2.4-6.4 0-11.7-4.1-13.6-9.9l-7.8 6.5C6.5 42.1 14.6 47.5 24 47.5Z"/>
-        </svg>
-        <span>الدخول بحساب قوقل</span>
-      </button>
-      <div class="gNote" id="lgGnote"></div>
-      <div class="gNote" id="lgGext" style="display:none; text-align:start">
-        <a id="lgGextLink" href="#" rel="noopener">افتح الموقع في متصفح الجهاز</a>، ثم سجّل الدخول بحساب قوقل هناك.
+      <div class="ifaField"><span>كلمة المرور</span>
+        <span class="ifaPass"><input id="lgPass" type="password" autocomplete="current-password" placeholder="••••••••">
+          <button class="ifaEye" id="lgEye" type="button" aria-label="إظهار كلمة المرور"><svg viewBox="0 0 24 24"><path d="M2.6 12s3.5-6 9.4-6 9.4 6 9.4 6-3.5 6-9.4 6S2.6 12 2.6 12Z"/><circle cx="12" cy="12" r="2.5"/></svg></button>
+        </span>
       </div>
+      <div class="ifaField"><span>كود الشجرة</span>
+        <input id="lgCode" dir="ltr" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="INF-XXXX" maxlength="12">
+        <div class="ifaHint" id="lgCodeHint"></div>
+      </div>
+      <div class="ifaField" id="lgEncBox" style="display:none">
+        <span>كلمة مرور التشفير السحابي</span>
+        <input id="lgEnc" type="password" dir="ltr" autocomplete="off" spellcheck="false" placeholder="لفتح نسخة العائلة المشفّرة وجلب حسابك">
+        <div class="ifaHint" id="lgEncHint"></div>
+      </div>
+      <button class="ifaBtn" id="lgGo" type="button">تسجيل الدخول</button>
     </div>
-    </div><!-- /lgPaneIn -->
     <div id="lgPaneUp" role="tabpanel" aria-labelledby="lgTabUp" style="display:none">
       <div id="suForm">
-      <div class="field">
-        <label for="suName">اسمك</label>
-        <input id="suName" autocomplete="name" maxlength="40" placeholder="اسمك في الشجرة">
-      </div>
-      <div class="field">
-        <label for="suMail">البريد الإلكتروني</label>
-        <input id="suMail" type="email" dir="ltr" autocomplete="email" inputmode="email" autocapitalize="none" spellcheck="false" placeholder="name@example.com">
-      </div>
-      <div class="field">
-        <label for="suPass">كلمة المرور</label>
-        <div class="passRow">
-          <input id="suPass" type="password" autocomplete="new-password" placeholder="••••••••">
-          <button class="btn ghost" id="suEye" type="button" aria-label="إظهار كلمة المرور">
-            <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M2.6 12s3.5-6 9.4-6 9.4 6 9.4 6-3.5 6-9.4 6S2.6 12 2.6 12Z"/><circle cx="12" cy="12" r="2.5"/></svg>
-          </button>
+        <div class="ifaField"><span>اسمك</span>
+          <input id="suName" autocomplete="name" maxlength="40" placeholder="اسمك في الشجرة">
         </div>
-        <div class="lgHintLine" id="suPassHint">٨ أحرف على الأقل.</div>
+        <div class="ifaField"><span>البريد الإلكتروني</span>
+          <input id="suMail" type="email" dir="ltr" autocomplete="email" inputmode="email" autocapitalize="none" spellcheck="false" placeholder="name@example.com">
+        </div>
+        <div class="ifaField"><span>كلمة المرور</span>
+          <span class="ifaPass"><input id="suPass" type="password" autocomplete="new-password" placeholder="••••••••">
+            <button class="ifaEye" id="suEye" type="button" aria-label="إظهار كلمة المرور"><svg viewBox="0 0 24 24"><path d="M2.6 12s3.5-6 9.4-6 9.4 6 9.4 6-3.5 6-9.4 6S2.6 12 2.6 12Z"/><circle cx="12" cy="12" r="2.5"/></svg></button>
+          </span>
+          <div class="ifaHint" id="suPassHint">٨ أحرف على الأقل.</div>
+        </div>
+        <button class="ifaBtn" id="suSend" type="button">أرسل كود التحقق</button>
       </div>
-      <button class="btn gold authBtn" id="suSend">أرسل كود التحقق</button>
-      </div><!-- /suForm -->
-      <div class="gNote" id="suNote"></div>
-      <div class="suStep" id="suCodeBox" style="display:none">
-        <div class="gWho" id="suMailMsg"></div>
-        <div class="codeCells" id="suCells">
+      <div class="ifaNote" id="suNote"></div>
+      <div id="suCodeBox" style="display:none">
+        <div class="ifaWho" id="suMailMsg"></div>
+        <div class="ifaCells" id="suCells">
           <input id="suD1" class="suD" inputmode="numeric" maxlength="1" autocomplete="one-time-code" aria-label="الرقم ١ من ٦">
           <input id="suD2" class="suD" inputmode="numeric" maxlength="1" aria-label="الرقم ٢ من ٦">
           <input id="suD3" class="suD" inputmode="numeric" maxlength="1" aria-label="الرقم ٣ من ٦">
@@ -2186,54 +2249,68 @@ try{
           <input id="suD5" class="suD" inputmode="numeric" maxlength="1" aria-label="الرقم ٥ من ٦">
           <input id="suD6" class="suD" inputmode="numeric" maxlength="1" aria-label="الرقم ٦ من ٦">
         </div>
-        <button class="btn gold authBtn" id="suVerify">تأكيد الكود</button>
-        <div class="acts" style="margin-top:8px; gap:6px">
-          <button class="btn ghost" id="suResend" disabled>إعادة إرسال الكود</button>
-          <button class="btn ghost" id="suEdit">تغيير البريد</button>
+        <button class="ifaBtn" id="suVerify" type="button">تأكيد الكود</button>
+        <div class="ifaAlt" style="margin-top:6px">
+          <button class="btn ghost" id="suResend" disabled type="button">إعادة إرسال الكود</button>
+          <button class="btn ghost" id="suEdit" type="button">تغيير البريد</button>
         </div>
       </div>
-      <div class="suStep" id="suDone" style="display:none">
-        <div class="suOk">✓ تم التحقق من بريدك <span class="suMail" dir="ltr" id="suDoneMail"></span></div>
-        <div class="field" style="margin-bottom:0">
-          <label for="suTreeCode">كود الشجرة</label>
+      <div id="suDone" style="display:none">
+        <div class="ifaOk">✓ تم التحقق من بريدك <span class="suMail" dir="ltr" id="suDoneMail"></span></div>
+        <div class="ifaField"><span>كود الشجرة</span>
           <input id="suTreeCode" dir="ltr" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="INF-XXXX" maxlength="12">
-          <div class="lgHintLine" id="suTreeHint"></div>
+          <div class="ifaHint" id="suTreeHint"></div>
         </div>
-        <button class="btn gold authBtn" id="suOpenTree">افتح الشجرة</button>
-        <div class="acts" style="margin-top:8px"><button class="btn ghost" id="suNewTree">إنشاء شجرة عائلة جديدة</button></div>
-        <button class="authLink" id="suSkip" style="display:block; margin:8px auto 0">تصفّح كمشاهد الآن</button>
-        <div class="gNote">لو أضاف أدمن الشجرة بريدك في «الصلاحيات»، يدخلك بصلاحيتك مباشرة.</div>
+        <button class="ifaBtn" id="suOpenTree" type="button">افتح الشجرة</button>
+        <div class="ifaAlt"><button class="btn ghost" id="suNewTree" type="button">إنشاء شجرة عائلة جديدة</button></div>
+        <button class="ifaGuest" id="suSkip" type="button" style="margin-top:6px">تصفّح كمشاهد الآن</button>
+        <div class="ifaHint">لو أضاف أدمن الشجرة بريدك في «الصلاحيات»، يدخلك بصلاحيتك مباشرة.</div>
       </div>
-    </div><!-- /lgPaneUp -->
-    <div class="lgNewBox" id="lgNewBox" style="display:none">
-      <div class="field" style="margin-bottom:0">
-        <label for="lgNewName">اسم الشجرة الجديدة</label>
+    </div>
+    <div class="ifaBox" id="lgNewBox" style="display:none">
+      <div class="ifaField" style="margin:0"><span>اسم الشجرة الجديدة</span>
         <input id="lgNewName" maxlength="48" placeholder="مثال: شجرة آل فلان">
       </div>
-      <div class="acts">
-        <button class="btn gold" id="lgNewGo">إنشاء الشجرة</button>
-        <button class="btn ghost" id="lgNewCancel">إلغاء</button>
+      <div class="ifaAlt" style="margin-top:8px">
+        <button class="btn gold" id="lgNewGo" type="button">إنشاء الشجرة</button>
+        <button class="btn ghost" id="lgNewCancel" type="button">إلغاء</button>
       </div>
-      <div class="gNote" style="text-align:start">تُنشأ الشجرة بكود جديد، وتُحفظ وتُزامن مع Supabase، وتظهر فوراً في لوحة الأدمن ← «الأشجار والأكواد».</div>
+      <div class="ifaHint" style="text-align:start">تُنشأ الشجرة بكود جديد، وتُحفظ وتُزامن مع Supabase، وتظهر فوراً في لوحة الأدمن ← «الأشجار والأكواد».</div>
     </div>
-    <div class="gBox" id="lgGBox" style="display:none">
-      <div class="gWho" id="lgGWho"></div>
-      <div class="gNote" id="lgGMsg" style="text-align:start; margin-top:0"></div>
-      <div class="acts" style="margin-top:10px">
-        <button class="btn gold" id="lgGGo">افتح الشجرة بالكود</button>
-        <button class="btn ghost" id="lgGNew">إنشاء شجرة جديدة</button>
-        <button class="btn ghost" id="lgGView">متابعة كمشاهد</button>
+    <div class="ifaBox" id="lgGBox" style="display:none">
+      <div class="ifaWho" id="lgGWho"></div>
+      <div class="ifaHint" id="lgGMsg" style="text-align:start"></div>
+      <div class="ifaAlt" style="margin-top:8px">
+        <button class="btn gold" id="lgGGo" type="button">افتح الشجرة بالكود</button>
+        <button class="btn ghost" id="lgGNew" type="button">إنشاء شجرة جديدة</button>
+        <button class="btn ghost" id="lgGView" type="button">متابعة كمشاهد</button>
       </div>
-      <div class="gNote" style="text-align:start">اكتب «كود الشجرة» فوق ثم اضغط «افتح الشجرة بالكود» — التحقق محفوظ، ولا تحتاج تدخل بقوقل مرة ثانية.</div>
+      <div class="ifaHint" style="text-align:start">اكتب «كود الشجرة» فوق ثم اضغط «افتح الشجرة بالكود» — التحقق محفوظ، ولا تحتاج تدخل بقوقل مرة ثانية.</div>
     </div>
-    <button class="btn ghost closeBtn authClose" id="lgClose" type="button" aria-label="إغلاق شاشة الدخول">✕</button>
-    <div class="authAlt">
-      <button class="authLink" id="lgNew">＋ إنشاء شجرة جديدة</button>
-      <button class="authLink" id="lgGuest">متابعة كمشاهد</button>
-      <button class="authLink" id="lgBoot" style="display:none">إعداد حساب المالك</button>
+    <div class="ifaOr"><span>أو</span></div>
+    <div class="ifaGHost" id="lgGbtn" style="display:none"></div>
+    <button class="ifaGBtn" id="lgGoogle" type="button">
+      <svg viewBox="0 0 48 48" aria-hidden="true">
+        <path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9 3.5l6.7-6.7C35.6 2.6 30.2.5 24 .5 14.6.5 6.5 5.9 2.6 13.7l7.8 6.1C12.3 13.6 17.6 9.5 24 9.5Z"/>
+        <path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-2.8-.4-4.1H24v8.3h12.7c-.3 2.1-1.6 5.2-4.5 7.3l7.6 5.9c4.5-4.1 6.7-10.2 6.7-17.4Z"/>
+        <path fill="#34A853" d="M10.4 28.2A14.6 14.6 0 0 1 9.6 24c0-1.5.3-2.9.7-4.2l-7.8-6.1A23.9 23.9 0 0 0 0 24c0 3.9.9 7.5 2.6 10.7l7.8-6.5Z"/>
+        <path fill="#FBBC05" d="M24 47.5c6.2 0 11.5-2 15.3-5.6l-7.6-5.9c-2 1.4-4.7 2.4-7.7 2.4-6.4 0-11.7-4.1-13.6-9.9l-7.8 6.5C6.5 42.1 14.6 47.5 24 47.5Z"/>
+      </svg>
+      <span>الدخول بحساب قوقل</span>
+    </button>
+    <div class="ifaNote" id="lgGnote"></div>
+    <div class="ifaNote" id="lgGext" style="display:none; text-align:start">
+      <a id="lgGextLink" href="#" rel="noopener">افتح الموقع في متصفح الجهاز</a>، ثم سجّل الدخول بحساب قوقل هناك.
     </div>
-    <div class="authHint" id="lgHint"></div>
-    <div class="authFoot"><span>شجرة العائلة</span><b>The ∞ Engineer</b></div>
+    <button class="ifaGuest" id="lgGuest" type="button">متابعة كمشاهد</button>
+    <div class="ifaAlt">
+      <button id="lgNew" type="button">＋ إنشاء شجرة جديدة</button>
+      <button id="lgBoot" type="button" style="display:none">إعداد حساب المالك</button>
+    </div>
+    <div class="ifaHint" id="lgHint"></div>
+    <div class="ifaFoot"><span>Infinity Family</span><b>The ∞ Engineer</b></div>
+    <button class="btn ghost closeBtn" id="lgClose" type="button" aria-label="إغلاق شاشة الدخول"
+      style="position:absolute;top:10px;inset-inline-end:10px;width:30px;height:30px;border-radius:50%;padding:0">✕</button>
   </div>
 </div>
 
@@ -3303,6 +3380,12 @@ async function createMailAccount(name, mail, pw){
     salt: salt, hash: hash, setAt: Date.now(), at: Date.now()
   };
   saveAuth();
+  /* نفس الحساب في السجل الموحّد: يدخل به في المنصات الأربع فورًا */
+  try{
+    if (window.InfinitySSO && pw) {
+      window.InfinitySSO.register({ name: name, email: k, password: pw }).catch(function(){});
+    }
+  }catch(e){}
   return true;
 }
 function switchAuthTab(which, opts){
@@ -7806,7 +7889,22 @@ async function doLogin(){
       return;
     }
   }
-  if(!cands.length){ authErr('ما فيه حساب بهذا الاسم. اكتب الاسم كما هو في الشجرة، أو اسم حساب المالك، أو ادخل بحساب قوقل.'); return; }
+  if(!cands.length){
+    /* ليس حسابًا محليًا: قد يكون حسابًا أُنشئ في منصة أخرى (السجل الموحّد) */
+    busy(true, 'جارٍ التحقق من السجل الموحّد…');
+    var ssoRes = null;
+    try { ssoRes = await window.InfinitySSO.login(name, pw); } catch(e){ ssoRes = null; }
+    busy(false);
+    if(ssoRes && ssoRes.ok){
+      var own = normMail(ssoRes.acc.email) === normMail(OWNER_GMAIL);
+      enterSession({ role: own ? 'owner' : 'viewer', name: ssoRes.acc.name || ssoRes.acc.email,
+                     pid: null, treeId: null, src: 'sso', email: normMail(ssoRes.acc.email) });
+      toast('تم الدخول — اكتب كود الشجرة لفتح شجرة، أو أنشئ شجرة جديدة');
+      return;
+    }
+    if(ssoRes && ssoRes.msg && !ssoRes.net) { authErr(ssoRes.msg); return; }
+    authErr('ما فيه حساب بهذا الاسم. اكتب الاسم كما هو في الشجرة، أو اسم حساب المالك، أو ادخل بحساب قوقل.'); return;
+  }
   busy(true, 'جارٍ التحقق…');
   let hit = null;
   for(const a of cands){ if(await verifyPassword(pw, a.salt, a.hash)){ hit = a; break; } }
@@ -10779,6 +10877,307 @@ if(/[?&]token_hash=/.test(location.search || '')){
 }else if((location.hash || '').indexOf('access_token=') > 0){
   setTimeout(() => { try{ suHandleHashLink(); }catch(e){} }, 0);
 }
+</script>
+<script id="ifSsoCore">
+/* ================= Infinity SSO v1 — سجل حسابات موحّد على Supabase =================
+   جدول family_workspaces · صف واحد بمعرّف workspace_key = 'infinity-sso-accounts'
+   صيغة الحساب: { id, name, email, passHash:'sha256:<salt>:<hex>', alg, provider, isOwner, createdAt, updatedAt }
+   - أي حساب يُنشأ في أي منصة يُحفظ هنا ويدخل به في المنصات الأربع.
+   - الحسابات القديمة تُرحَّل كما هي (alg: idb | ft-pbkdf2 | ft-sha256 | ft-fnv) فلا تُفقد كلمات مرورها.
+   - بلا مكتبات خارجية، ويعمل داخل WebView. */
+window.InfinitySSO = (function(){
+  var SB = 'https://gyufbddujnllmmahysdz.supabase.co';
+  var KEY = 'sb_publishable_8s14niKbonh-czes1Ey4tQ_Cbyg4x5d';
+  var WS = 'infinity-sso-accounts';
+  var OWNER = 'engr.ayman.f.m@gmail.com';
+  var SKEY = 'inf-sso-session';
+  var GKEY = 'inf-sso-guest';
+  var GCID = '247122116492-v49j2bg8f6mfqdmk1l5dgps7gs4v7m6a.apps.googleusercontent.com';
+  var cache = null, rowId = null, inflight = null, lastErr = '';
+
+  function normMail(s){ return String(s == null ? '' : s).trim().toLowerCase(); }
+  function nowIso(){ return new Date().toISOString(); }
+  function mkId(){ return 'u' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
+  function hexOf(u8){ var s = ''; for (var i = 0; i < u8.length; i++) s += ('0' + u8[i].toString(16)).slice(-2); return s; }
+  function mkSalt(){
+    var b = new Uint8Array(16);
+    try { crypto.getRandomValues(b); } catch(e){ for (var i = 0; i < 16; i++) b[i] = Math.floor(Math.random() * 256); }
+    return hexOf(b);
+  }
+  function canSubtle(){ return !!(window.crypto && crypto.subtle && crypto.subtle.digest); }
+  async function sha256Hex(t){
+    if (canSubtle()) {
+      try { var d = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t)); return hexOf(new Uint8Array(d)); } catch(e){}
+    }
+    var a = 0x811c9dc5, b = 0x1000193;
+    for (var i = 0; i < t.length; i++) {
+      a = Math.imul(a ^ t.charCodeAt(i), 16777619) >>> 0;
+      b = Math.imul(b ^ t.charCodeAt(i), 2246822519) >>> 0;
+    }
+    return a.toString(16).padStart(8, '0') + b.toString(16).padStart(8, '0');
+  }
+  async function hashPw(pw, salt){ return (canSubtle() ? 'sha256' : 'alt') + ':' + salt + ':' + await sha256Hex('sso-pass:' + salt + ':' + String(pw || '')); }
+  function same(a, b){
+    a = String(a || ''); b = String(b || '');
+    if (a.length !== b.length) return false;
+    var d = 0;
+    for (var i = 0; i < a.length; i++) d |= a.charCodeAt(i) ^ b.charCodeAt(i);
+    return d === 0;
+  }
+  function headers(extra){
+    var h = { apikey: KEY, Authorization: 'Bearer ' + KEY, Accept: 'application/json', 'Content-Type': 'application/json' };
+    if (extra) for (var k in extra) h[k] = extra[k];
+    return h;
+  }
+  async function req(url, opt, ms){
+    var ctl = window.AbortController ? new AbortController() : null;
+    var t = setTimeout(function(){ try { if (ctl) ctl.abort(); } catch(e){} }, ms || 12000);
+    try {
+      var o = Object.assign({ cache: 'no-store' }, opt || {});
+      if (ctl) o.signal = ctl.signal;
+      return await fetch(url, o);
+    } finally { clearTimeout(t); }
+  }
+  function norm(p){
+    p = (p && typeof p === 'object') ? p : {};
+    if (!Array.isArray(p.accounts)) p.accounts = [];
+    p.v = p.v || 1;
+    return p;
+  }
+  async function pull(){
+    var r = await req(SB + '/rest/v1/family_workspaces?workspace_key=eq.' + encodeURIComponent(WS) + '&select=id,payload,updated_at&limit=1', { headers: headers() });
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    var arr = await r.json();
+    if (arr && arr.length) { rowId = arr[0].id; cache = norm(arr[0].payload); return cache; }
+    rowId = null; cache = norm({ accounts: [] }); return cache;
+  }
+  async function load(force){
+    if (cache && !force) return cache;
+    if (inflight) return inflight;
+    inflight = pull().then(function(p){ inflight = null; return p; }, function(e){ inflight = null; lastErr = String((e && e.message) || e); throw e; });
+    return inflight;
+  }
+  async function push(p){
+    p = norm(p); p.updatedAt = nowIso();
+    if (!rowId) { try { await pull(); } catch(e){} }
+    var body = JSON.stringify({ payload: p });
+    if (rowId) {
+      var r = await req(SB + '/rest/v1/family_workspaces?id=eq.' + rowId, { method: 'PATCH', headers: headers({ Prefer: 'return=minimal' }), body: body });
+      if (r.ok) { cache = p; return p; }
+    }
+    var c = await req(SB + '/rest/v1/family_workspaces', { method: 'POST', headers: headers({ Prefer: 'return=representation' }), body: JSON.stringify({ workspace_key: WS, payload: p }) });
+    if (c.ok) {
+      try { var rows = await c.json(); if (rows && rows.length) rowId = rows[0].id; } catch(e){}
+      cache = p; return p;
+    }
+    if (c.status === 409 || c.status === 400) {
+      await pull();
+      if (rowId) {
+        var r2 = await req(SB + '/rest/v1/family_workspaces?id=eq.' + rowId, { method: 'PATCH', headers: headers({ Prefer: 'return=minimal' }), body: body });
+        if (r2.ok) { cache = p; return p; }
+      }
+    }
+    throw new Error('تعذّر الحفظ في Supabase (HTTP ' + c.status + ')');
+  }
+  function byId(p, id){ for (var i = 0; i < p.accounts.length; i++) if (p.accounts[i].id === id) return p.accounts[i]; return null; }
+  function findIn(p, q){
+    q = normMail(q);
+    if (!q) return null;
+    var i, a;
+    for (i = 0; i < p.accounts.length; i++) { a = p.accounts[i]; if (normMail(a.email) === q) return a; }
+    for (i = 0; i < p.accounts.length; i++) { a = p.accounts[i]; if (String(a.name || '').trim().toLowerCase() === String(q).trim().toLowerCase()) return a; }
+    return null;
+  }
+  async function verify(acc, pw){
+    if (!acc || !pw || !acc.passHash) return false;
+    var ph = String(acc.passHash), pa = ph.split(':'), alg = String(acc.alg || 'sso');
+    try {
+      if (ph.indexOf('alt:') === 0) {
+        var sa = acc.legacySalt || pa[1] || '';
+        return same('alt:' + sa + ':' + await sha256Hex('sso-pass:' + sa + ':' + String(pw)), ph);
+      }
+      if (alg === 'ft-pbkdf2' || ph.indexOf('pbkdf2:') === 0) {
+        var it = parseInt(pa[1], 10) || 150000, want = pa.slice(2).join(':');
+        if (!(window.crypto && crypto.subtle && crypto.subtle.deriveBits)) return false;
+        var base = await crypto.subtle.importKey('raw', new TextEncoder().encode(String(pw)), 'PBKDF2', false, ['deriveBits']);
+        var bits = await crypto.subtle.deriveBits({ name: 'PBKDF2', salt: new TextEncoder().encode('ft-pass:' + (acc.legacySalt || '')), iterations: it, hash: 'SHA-256' }, base, 256);
+        return same(hexOf(new Uint8Array(bits)), want);
+      }
+      if (alg === 'ft-fnv' || ph.indexOf('fnv:') === 0) {
+        var data = new TextEncoder().encode('ft-pass:' + (acc.legacySalt || '') + ':' + String(pw)), hv = 0x811c9dc5;
+        for (var i = 0; i < data.length; i++) { hv ^= data[i]; hv = Math.imul(hv, 0x01000193) >>> 0; }
+        return same('fnv:' + hv.toString(16).padStart(8, '0'), ph);
+      }
+      var salt = acc.legacySalt || pa[1] || '';
+      var pre = alg === 'idb' ? 'idb-pass:' : (alg === 'ft-sha256' ? 'ft-pass:' : 'sso-pass:');
+      return same('sha256:' + salt + ':' + await sha256Hex(pre + salt + ':' + String(pw)), ph);
+    } catch(e) { return false; }
+  }
+  async function login(id, pw){
+    var p;
+    try { p = await load(); } catch(e){ return { ok: false, net: true, msg: 'تعذّر الوصول لسجل الحسابات — تحقق من الإنترنت وأعد المحاولة.' }; }
+    var acc = findIn(p, id);
+    if (!acc) return { ok: false, msg: 'ما فيه حساب بهذا البريد أو الاسم — أنشئ حسابًا جديدًا.' };
+    if (acc.disabled) return { ok: false, msg: 'هذا الحساب موقوف — راجع مالك الحساب.' };
+    if (!await verify(acc, pw)) return { ok: false, msg: 'كلمة المرور غير صحيحة.' };
+    acc.lastLogin = nowIso(); acc.updatedAt = acc.lastLogin;
+    try { await push(p); } catch(e){}
+    return { ok: true, acc: acc };
+  }
+  async function register(o){
+    var p;
+    try { p = await load(true); } catch(e){ return { ok: false, msg: 'تعذّر الوصول لسجل الحسابات — تحقق من الإنترنت وأعد المحاولة.' }; }
+    var mail = normMail(o.email);
+    if (findIn(p, mail)) return { ok: false, msg: 'هذا البريد مسجّل مسبقًا — سجّل الدخول به.' };
+    var acc = {
+      id: mkId(), name: String(o.name || '').trim() || mail.split('@')[0], email: mail,
+      passHash: await hashPw(o.password, mkSalt()), alg: 'sso', provider: o.provider || 'local',
+      isOwner: mail === OWNER, createdAt: nowIso(), updatedAt: nowIso()
+    };
+    p.accounts.push(acc);
+    try { await push(p); } catch(e){ return { ok: false, msg: 'تعذّر حفظ الحساب في السحابة — أعد المحاولة.' }; }
+    return { ok: true, acc: acc };
+  }
+  async function add(o){
+    var p;
+    try { p = await load(true); } catch(e){ return { ok: false, msg: 'تعذّر الوصول لسجل الحسابات.' }; }
+    var mail = normMail(o.email);
+    if (findIn(p, mail)) return { ok: false, msg: 'هذا البريد مسجّل مسبقًا.' };
+    var acc = {
+      id: mkId(), name: String(o.name || '').trim() || mail.split('@')[0], email: mail,
+      passHash: o.password ? await hashPw(o.password, mkSalt()) : '', alg: 'sso',
+      provider: o.provider || 'local', isOwner: mail === OWNER, createdAt: nowIso(), updatedAt: nowIso()
+    };
+    p.accounts.push(acc);
+    await push(p);
+    return { ok: true, acc: acc };
+  }
+  async function setPassword(id, pw){
+    var p = await load(true);
+    var acc = byId(p, id);
+    if (!acc) return { ok: false };
+    acc.passHash = await hashPw(pw, mkSalt()); acc.alg = 'sso'; acc.updatedAt = nowIso();
+    await push(p);
+    return { ok: true, acc: acc };
+  }
+  async function remove(id){
+    var p = await load(true);
+    var n = p.accounts.length;
+    p.accounts = p.accounts.filter(function(a){ return a.id !== id; });
+    if (p.accounts.length === n) return { ok: false };
+    await push(p);
+    return { ok: true };
+  }
+  async function migrate(list){
+    var p;
+    try { p = await load(true); } catch(e){ return 0; }
+    var added = 0;
+    (list || []).forEach(function(r){
+      if (!r || !r.email || !r.passHash) return;
+      var mail = normMail(r.email);
+      if (findIn(p, mail)) return;
+      p.accounts.push({
+        id: mkId(), name: String(r.name || mail), email: mail, passHash: String(r.passHash),
+        alg: r.alg || 'idb', legacySalt: r.salt || '', provider: r.provider || 'local',
+        isOwner: mail === OWNER, createdAt: r.createdAt || nowIso(), updatedAt: nowIso(), migratedFrom: r.from || ''
+      });
+      added++;
+    });
+    if (added) { try { await push(p); } catch(e){ return 0; } }
+    return added;
+  }
+  /* ---------- قوقل ---------- */
+  function b64urlDecode(str){
+    var s = String(str || '').replace(/-/g, '+').replace(/_/g, '/');
+    while (s.length % 4) s += '=';
+    var bin = atob(s), bytes = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    try { return new TextDecoder('utf-8').decode(bytes); } catch(e){ return bin; }
+  }
+  async function verifyGoogle(idToken){
+    if (!idToken) return { ok: false, msg: 'لم يصل رمز من قوقل — أعد المحاولة.' };
+    var p = null;
+    try { p = JSON.parse(b64urlDecode(String(idToken).split('.')[1])); } catch(e){}
+    try {
+      var r = await req('https://oauth2.googleapis.com/tokeninfo?id_token=' + encodeURIComponent(idToken), {}, 8000);
+      if (r.ok) { var j = await r.json(); if (j && j.email) p = j; }
+    } catch(e){}
+    if (!p || !p.email) return { ok: false, msg: 'تعذّر التحقق من حساب قوقل — تحقق من الاتصال.' };
+    if (p.aud && p.aud !== GCID) return { ok: false, msg: 'رمز قوقل لا يخص هذه المنصة.' };
+    if (String(p.email_verified) === 'false') return { ok: false, msg: 'بريد قوقل غير موثّق.' };
+    if (p.exp && (+p.exp) * 1000 < Date.now()) return { ok: false, msg: 'انتهت صلاحية رمز قوقل — أعد المحاولة.' };
+    return { ok: true, email: normMail(p.email), name: p.name || p.email };
+  }
+  async function googleLogin(cred){
+    var v = await verifyGoogle(cred);
+    if (!v.ok) return v;
+    var p;
+    try { p = await load(true); } catch(e){ return { ok: false, msg: 'تعذّر الوصول لسجل الحسابات.' }; }
+    var acc = findIn(p, v.email);
+    if (!acc) {
+      acc = { id: mkId(), name: v.name, email: v.email, passHash: '', alg: 'sso', provider: 'google', isOwner: v.email === OWNER, createdAt: nowIso(), updatedAt: nowIso() };
+      p.accounts.push(acc);
+      try { await push(p); } catch(e){}
+    }
+    acc.lastLogin = nowIso(); acc.updatedAt = acc.lastLogin;
+    try { await push(p); } catch(e){}
+    return { ok: true, acc: acc };
+  }
+  /* ---------- الجلسة ---------- */
+  function session(){
+    try {
+      var s = JSON.parse(localStorage.getItem(SKEY) || 'null');
+      if (!s || !s.email) return null;
+      s.isOwner = normMail(s.email) === OWNER;
+      return s;
+    } catch(e){ return null; }
+  }
+  function setSession(acc){
+    var s = { id: acc.id, name: acc.name, email: normMail(acc.email), provider: acc.provider || 'local', isOwner: normMail(acc.email) === OWNER, at: Date.now() };
+    try { localStorage.setItem(SKEY, JSON.stringify(s)); } catch(e){}
+    try { sessionStorage.removeItem(GKEY); } catch(e){}
+    return s;
+  }
+  function clearSession(){ try { localStorage.removeItem(SKEY); } catch(e){} }
+  function isGuest(){ try { return sessionStorage.getItem(GKEY) === '1'; } catch(e){ return false; } }
+  function setGuest(v){ try { v ? sessionStorage.setItem(GKEY, '1') : sessionStorage.removeItem(GKEY); } catch(e){} }
+
+  return {
+    OWNER: OWNER, GCID: GCID, WS: WS, SB: SB,
+    normMail: normMail, nowIso: nowIso, hashPw: hashPw, verify: verify,
+    load: load, pull: pull, push: push, all: function(){ return cache ? cache.accounts : []; },
+    find: function(q){ return cache ? findIn(cache, q) : null; },
+    login: login, register: register, add: add, setPassword: setPassword, remove: remove, migrate: migrate,
+    googleLogin: googleLogin, verifyGoogle: verifyGoogle, b64urlDecode: b64urlDecode,
+    session: session, setSession: setSession, clearSession: clearSession,
+    isGuest: isGuest, setGuest: setGuest,
+    lastError: function(){ return lastErr; }
+  };
+})();
+
+</script>
+<script id="ifSsoFamily">
+/* ربط شجرة العائلة بالسجل الموحّد: ترحيل حسابات البريد القديمة، وتسجيل كل حساب جديد.
+   دخول الحساب يفتح المنصة فقط — وفتح أي شجرة يبقى بكود الشجرة INF-XXXX. */
+(function(){
+  var SSO = window.InfinitySSO; if (!SSO) return;
+  function migrate(){
+    try{
+      if (typeof AUTH === 'undefined' || !AUTH || !AUTH.mails) return;
+      var list = Object.keys(AUTH.mails).map(function(k){
+        var m = AUTH.mails[k] || {};
+        if (!m.hash) return null;
+        var alg = String(m.hash).indexOf('pbkdf2:') === 0 ? 'ft-pbkdf2'
+                : String(m.hash).indexOf('sha256:') === 0 ? 'ft-sha256'
+                : String(m.hash).indexOf('fnv:') === 0 ? 'ft-fnv' : 'ft-sha256';
+        return { name: m.name || k, email: k, passHash: m.hash, salt: m.salt || '', alg: alg, from: 'family-tree' };
+      }).filter(Boolean);
+      if (list.length) SSO.migrate(list);
+    }catch(e){}
+  }
+  setTimeout(migrate, 2200);
+  window.__familySso = SSO;
+})();
 </script>
 </body>
 </html>
