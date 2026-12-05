@@ -88,6 +88,19 @@ def dup_ids(html: str) -> list[str]:
     return sorted(dups)
 
 
+DIGITS_AR = re.compile("[\u0660-\u0669\u06F0-\u06F9]")
+
+
+def check_western_digits(path: Path, html: str) -> None:
+    """قاعدة الأرقام في المنصة: كل رقم يُكتب 0-9 (إنجليزي) ولا تُستخدم الأرقام العربية
+    الهندية (٠-٩) ولا الفارسية (۰-۹) في أي نص أو نطق أو تاريخ."""
+    hits = [i for i, line in enumerate(html.splitlines(), 1) if DIGITS_AR.search(line)]
+    if hits:
+        fails.append(f"{path.relative_to(ROOT)}: أرقام هندية/فارسية في الأسطر {hits[:10]} — الأرقام إنجليزية دائمًا")
+    else:
+        ok.append(f"{path.relative_to(ROOT)}: كل الأرقام إنجليزية 0-9")
+
+
 def main() -> int:
     if not INDEX.exists():
         print("!! index.html غير موجود", file=sys.stderr)
@@ -101,6 +114,7 @@ def main() -> int:
     if html.count("<script") != html.count("</script>"):
         fails.append("index.html: عدد <script> لا يساوي </script>")
     check_refs(INDEX, html)
+    check_western_digits(INDEX, html)
     check_js(inline_scripts(html), "index.html")
     dups = dup_ids(html)
     if dups:

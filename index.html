@@ -753,7 +753,7 @@ try{
     .cmdAdd, .cmdIco, #adminBtn{width:32px; height:32px}
   }
 
-  /* ---------- ٨ ميزات تفاعلية: طيّ · قرابة · خريطة · جولة · تخطيط · صورة · نسب ---------- */
+  /* ---------- 8 ميزات تفاعلية: طيّ · قرابة · خريطة · جولة · تخطيط · صورة · نسب ---------- */
   /* ① شارة الطيّ على عقدة لها أبناء: − مفتوحة · +N مطويّة */
   .node .collapseBadge{cursor:pointer}
   .node .collapseBadge .cbg{fill:rgba(3,12,24,.92); stroke:rgba(240,225,196,.42); stroke-width:1.2; transition:stroke .16s}
@@ -2049,7 +2049,7 @@ try{
       </div>
       <div style="margin-top:10px"><label id="gSenderLbl" style="font-size:11.5px;color:var(--dim)">مرسل الدعوة — اختر شخصًا أو أكثر</label>
         <div role="group" aria-labelledby="gSenderLbl" class="chipSelect" id="gSender"></div>
-        <div class="note" style="margin-top:6px">يُضاف تلقائيًا أسفل الرسالة بعد سطرين فارغين: «مرسل الدعوة: الاسم» لشخص واحد، و«مرسلو الدعوة: الاسم ١، الاسم ٢» لأكثر من شخص.</div>
+        <div class="note" style="margin-top:6px">يُضاف تلقائيًا أسفل الرسالة بعد سطرين فارغين: «مرسل الدعوة: الاسم» لشخص واحد، و«مرسلو الدعوة: الاسم 1، الاسم 2» لأكثر من شخص.</div>
       </div>
       <div style="margin-top:10px"><label id="gPeopleLbl" style="font-size:11.5px;color:var(--dim)">المستلمون</label>
         <div role="group" aria-labelledby="gPeopleLbl" class="chipSelect" id="gPeople"></div>
@@ -2166,7 +2166,7 @@ try{
             </button>
           </div>
         </div>
-        <div class="note" id="apPassNote">تُحفظ كلمة المرور بصمة PBKDF2-SHA256 (‏١٥٠ ألف تكرار) مع ملح عشوائي داخل بيانات الشجرة، وهي مفتاح دخول الفرد باسمه في الشجرة.</div>
+        <div class="note" id="apPassNote">تُحفظ كلمة المرور بصمة PBKDF2-SHA256 (150 ألف تكرار) مع ملح عشوائي داخل بيانات الشجرة، وهي مفتاح دخول الفرد باسمه في الشجرة.</div>
         <div class="apCurrent" id="apCurrent"></div>
         <div class="acts">
           <button class="btn gold" id="apSave">حفظ الصلاحية</button>
@@ -2300,7 +2300,7 @@ try{
         <div class="note" id="encOwnerNote" style="display:none">🔒 التشفير وكود الاسترداد يديرهما <b>مالك التطبيق</b> وحده — ليست للأدمن العام.</div>
         <div id="sbEncBox" style="display:none;margin-top:6px">
           <div class="field" style="margin-bottom:8px"><label for="sbEncPass">كلمة مرور التشفير</label>
-            <input id="sbEncPass" type="password" dir="ltr" autocomplete="new-password" spellcheck="false" placeholder="٨ أحرف على الأقل — احفظها في مكان آمن"></div>
+            <input id="sbEncPass" type="password" dir="ltr" autocomplete="new-password" spellcheck="false" placeholder="8 أحرف على الأقل — احفظها في مكان آمن"></div>
           <div class="field" style="margin-bottom:8px"><label for="sbEncPass2">تأكيد كلمة المرور</label>
             <input id="sbEncPass2" type="password" dir="ltr" autocomplete="new-password" spellcheck="false"></div>
           <div class="acts" style="margin-top:4px">
@@ -2392,7 +2392,7 @@ try{
           <span class="ifaPass"><input id="suPass" type="password" autocomplete="new-password" placeholder="••••••••">
             <button class="ifaEye" id="suEye" type="button" aria-label="إظهار كلمة المرور"><svg viewBox="0 0 24 24"><path d="M2.6 12s3.5-6 9.4-6 9.4 6 9.4 6-3.5 6-9.4 6S2.6 12 2.6 12Z"/><circle cx="12" cy="12" r="2.5"/></svg></button>
           </span>
-          <div class="ifaHint" id="suPassHint">٨ أحرف على الأقل.</div>
+          <div class="ifaHint" id="suPassHint">8 أحرف على الأقل.</div>
         </div>
         <button class="ifaBtn" id="suSend" type="button">أرسل كود التحقق</button>
       </div>
@@ -2400,12 +2400,12 @@ try{
       <div id="suCodeBox" style="display:none">
         <div class="ifaWho" id="suMailMsg"></div>
         <div class="ifaCells" id="suCells">
-          <input id="suD1" class="suD" inputmode="numeric" maxlength="1" autocomplete="one-time-code" aria-label="الرقم ١ من ٦">
-          <input id="suD2" class="suD" inputmode="numeric" maxlength="1" aria-label="الرقم ٢ من ٦">
-          <input id="suD3" class="suD" inputmode="numeric" maxlength="1" aria-label="الرقم ٣ من ٦">
-          <input id="suD4" class="suD" inputmode="numeric" maxlength="1" aria-label="الرقم ٤ من ٦">
-          <input id="suD5" class="suD" inputmode="numeric" maxlength="1" aria-label="الرقم ٥ من ٦">
-          <input id="suD6" class="suD" inputmode="numeric" maxlength="1" aria-label="الرقم ٦ من ٦">
+          <input id="suD1" class="suD" inputmode="numeric" maxlength="1" autocomplete="one-time-code" aria-label="الرقم 1 من 6">
+          <input id="suD2" class="suD" inputmode="numeric" maxlength="1" aria-label="الرقم 2 من 6">
+          <input id="suD3" class="suD" inputmode="numeric" maxlength="1" aria-label="الرقم 3 من 6">
+          <input id="suD4" class="suD" inputmode="numeric" maxlength="1" aria-label="الرقم 4 من 6">
+          <input id="suD5" class="suD" inputmode="numeric" maxlength="1" aria-label="الرقم 5 من 6">
+          <input id="suD6" class="suD" inputmode="numeric" maxlength="1" aria-label="الرقم 6 من 6">
         </div>
         <button class="ifaBtn" id="suVerify" type="button">تأكيد الكود</button>
         <div class="ifaAlt" style="margin-top:6px">
@@ -2564,6 +2564,16 @@ try{
 const K = { people:'ft:people:v1', events:'ft:events:v1', settings:'ft:settings:v1' };
 const uid = () => 'p' + Math.random().toString(36).slice(2,9);
 
+/* ---------- قاعدة الأرقام في المنصة ----------
+   كل رقم يظهر في المنصة أو يُنطق (وأي مساعد/TTS مستقبلي) يُكتب بالأرقام الإنجليزية 0-9،
+   ولا تُستخدم الأرقام العربية الهندية ولا الفارسية في أي نص أو نطق.
+   أي مخرج رقمي جديد يمرّ على toWesternDigits قبل العرض أو الإرسال. */
+const toWesternDigits = v => String(v == null ? '' : v)
+  .replace(/[\u0660-\u0669]/g, d => String(d.charCodeAt(0) - 0x0660))
+  .replace(/[\u06F0-\u06F9]/g, d => String(d.charCodeAt(0) - 0x06F0));
+/* تواريخ وأوقات عربية (أم القرى) بأرقام إنجليزية دائمًا */
+const NU_LATN = 'ar-SA-u-nu-latn';
+
 const SEED = [
   {id:'p_root', name:'عبدالله بن محمد', gender:'m', birth:1938, city:'المدينة المنورة', work:'مزارع', parentId:null, dead:true},
   {id:'p_s1', name:'منيرة بنت سالم', gender:'f', birth:1945, spouseOf:'p_root', city:'المدينة المنورة'},
@@ -2692,9 +2702,7 @@ const CODE_ALPHA = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 const CODE_RE = /^INF-[A-Z0-9]{4}$/;
 const CODE_N = /^INF[A-Z0-9]{4}$/;   /* الصيغة بعد normCode (بلا شرطة) */
 function normCode(s){
-  const ar = '٠١٢٣٤٥٦٧٨٩';
-  return String(s == null ? '' : s)
-    .replace(/[\u0660-\u0669]/g, d => String(ar.indexOf(d)))
+  return toWesternDigits(s)
     .toUpperCase()
     .replace(/[^A-Z0-9]/g, '');
 }
@@ -2803,7 +2811,7 @@ let SESS = load(SESSK, null);
 if(SESS && !SESS.role) SESS = null;
 /* اسم مالك التطبيق يُعرض دائمًا «The ∞ Engineer» ولا يُؤخذ من اسم قوقل ولا من اسم قديم محفوظ */
 if(SESS && SESS.role === 'owner') SESS.name = OWNER_NAME;
-/* انتهاء صلاحية الجلسة: ١٢ ساعة من آخر دخول. ملاحظة: الكود كله على العميل،
+/* انتهاء صلاحية الجلسة: 12 ساعة من آخر دخول. ملاحظة: الكود كله على العميل،
    فانتهاء الصلاحية هنا حماية من نسيان الجهاز المفتوح، وليست أمانًا حقيقيًا. */
 const SESS_TTL = 12 * 60 * 60 * 1000;
 if(SESS && Date.now() - (Number(SESS.at) || 0) > SESS_TTL){
@@ -2817,7 +2825,7 @@ function sessionFresh(){
   if(Date.now() - (Number(SESS.at) || 0) <= SESS_TTL) return true;
   SESS = null; try{ localStorage.removeItem(SESSK); }catch(e){}
   try{ showAuth(); }catch(e){}
-  toast('انتهت الجلسة (١٢ ساعة) — سجّل الدخول من جديد');
+  toast('انتهت الجلسة (12 ساعة) — سجّل الدخول من جديد');
   return false;
 }
 
@@ -3475,7 +3483,7 @@ async function onGoogleLinkCredential(resp){
   toast('أُضيف ' + v.email + ' لبريد المالك');
 }
 
-/* ================= إنشاء حساب بالبريد + كود تحقق ٦ أرقام (Supabase Auth) =================
+/* ================= إنشاء حساب بالبريد + كود تحقق 6 أرقام (Supabase Auth) =================
    يُستخدم مشروع Supabase المحفوظ في CLOUD للتحقق من البريد فقط: /auth/v1/otp لإرسال الكود،
    ثم /auth/v1/verify لتأكيده. لا يُقرأ ولا يُكتب أي صف من جدول family_workspaces هنا،
    ولا يرتفع أي بيانات مع التحقق. الحساب نفسه يُنشأ في نموذج الحسابات المحلي (AUTH)
@@ -3586,13 +3594,13 @@ function suCells(){
   return out;
 }
 function suCodeValue(){
-  return suCells().map(el => String(el.value || '').replace(/[^0-9٠-٩]/g, '')).join('').replace(/[٠-٩]/g, d => String('٠١٢٣٤٥٦٧٨٩'.indexOf(d)));
+  return toWesternDigits(suCells().map(el => String(el.value || '')).join('')).replace(/[^0-9]/g, '');
 }
 function suCellsClear(){
   suCells().forEach((el, i) => { el.value = ''; if(i === 0) setTimeout(() => { try{ el.focus(); }catch(e){} }, 30); });
 }
 function suShowCodeStep(mail){
-  if($('#suMailMsg')) $('#suMailMsg').innerHTML = 'أرسلنا كودًا من ٦ أرقام إلى <b class="suMail" dir="ltr">' + esc(mail) + '</b>. اكتبه تحت.';
+  if($('#suMailMsg')) $('#suMailMsg').innerHTML = 'أرسلنا كودًا من 6 أرقام إلى <b class="suMail" dir="ltr">' + esc(mail) + '</b>. اكتبه تحت.';
   if($('#suCodeBox')) $('#suCodeBox').style.display = '';
   if($('#suSend')) $('#suSend').style.display = 'none';
   if($('#suNote')) $('#suNote').textContent = '';
@@ -3668,7 +3676,7 @@ async function suVerifyCode(){
   if(suBusy) return;
   authErr('');
   const token = suCodeValue();
-  if(!/^[0-9]{6}$/.test(token)){ authErr('اكتب الكود كاملًا — ٦ أرقام'); return; }
+  if(!/^[0-9]{6}$/.test(token)){ authErr('اكتب الكود كاملًا — 6 أرقام'); return; }
   if(!suPending || !suPending.mail){ authErr('أعد إرسال الكود من جديد.'); return; }
   const mail = suPending.mail;
   const btn = $('#suVerify'), label = btn ? btn.textContent : '';
@@ -3835,7 +3843,7 @@ async function suHandleHashLink(){
 
 /* ---------- helpers ---------- */
 const $ = s => document.querySelector(s);
-const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const esc = s => toWesternDigits(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const GEN_DARK = ['#F0E1C4','#7FB2E5','#5B93D6','#3875B0','#2A5E93','#1E4A78','#173B60'];
 const GEN_LIGHT = ['#8A6F1F','#3E7FBF','#3C77B4','#2F6497','#274F7C','#1E3F63','#17324E'];
 const GEN_COLORS = GEN_DARK;
@@ -4790,7 +4798,7 @@ function syncFocusBar(){
   if(FX.hits){
     const list = hitIds();
     const cur = (FX.hits && list.length > 1) ? byId(list[Math.min(FX.hitIdx | 0, list.length - 1)]) : null;
-    put('نتائج البحث: ', cur ? displayName(cur) : (FX.hits.size && !FX.hits.has('__none') ? String(FX.hits.size) : '٠'),
+    put('نتائج البحث: ', cur ? displayName(cur) : (FX.hits.size && !FX.hits.has('__none') ? String(FX.hits.size) : '0'),
       cur ? '(' + arCount(list.length) + ')' : (FX.hits.size ? '' : 'لا اسم مطابق'));
     return;
   }
@@ -5580,7 +5588,7 @@ function mAnimate(target, dur = 400){
 
 /* فتح الشجرة الخاصة لشخص — وضغطة أخرى داخل الشجرة الخاصة تنقل لشجرة الشخص الآخر */
 /* علامة إرشادية أسفل الشاشة: تُظهر عند كل ضغطة واحدة على أي شخص أنه صار في شجرته الخاصة،
-   وأن الضغطتين تفتحان البطاقة. تختفي وحدها بعد ~١.٤ ثانية وتتكرر في كل ضغطة. */
+   وأن الضغطتين تفتحان البطاقة. تختفي وحدها بعد ~1.4 ثانية وتتكرر في كل ضغطة. */
 let miniHintTimer = null;
 function showMiniHint(p){
   const box = $('#miniHint'), txt = $('#miniHintT');
@@ -5753,10 +5761,8 @@ miniEl.addEventListener('wheel', e => {
 /* ---------- أرقام الجوال وروابط واتساب (C8) ----------
    ٫05xxxxxxxx تُحوّل إلى رمز الدولة (966 افتراضيًا)، + و00 تُنظّف، وأي رقم بلا رمز دولة يُترك
    كما هو مع تنبيه في الواجهة بدل إرساله خاطئًا. */
-const AR_DIGITS = '٠١٢٣٤٥٦٧٨٩';
 function normDigits(raw){
-  return String(raw == null ? '' : raw).replace(/[٠-٩]/g, d => String(AR_DIGITS.indexOf(d)))
-    .replace(/[۰-۹]/g, d => String('۰۱۲۳۴۵۶۷۸۹'.indexOf(d)));
+  return toWesternDigits(raw);
 }
 function dialCodeOf(){
   const c = String((settings && settings.dialCode) || '966').replace(/[^0-9]/g, '');
@@ -6745,7 +6751,7 @@ if($('#cmdSettings')) $('#cmdSettings').onclick = () => {
   if(!gateOpen() && ownerReady()){ showAuth(); return; }
   if(isAdmin() || !ownerReady()) openAdmin('perm'); else openAccount();
 };
-const enNum = n => Number(n || 0).toLocaleString('en-US');
+const enNum = n => { const v = Number(toWesternDigits(n)); return (Number.isFinite(v) ? v : 0).toLocaleString('en-US'); };
 function relDay(ts){
   if(!ts) return '';
   const d0 = new Date(); d0.setHours(0,0,0,0);
@@ -7585,7 +7591,7 @@ function renderLog(){
   const roleName = { super:'أدمن عام', admin:'أدمن', editor:'محرر', viewer:'مشاهدة' };
   box.innerHTML = log.slice().reverse().map(e => {
     const d = new Date(e.t);
-    const when = d.toLocaleDateString('ar-SA') + ' · ' + d.toLocaleTimeString('ar-SA', {hour:'2-digit', minute:'2-digit'});
+    const when = d.toLocaleDateString(NU_LATN) + ' · ' + d.toLocaleTimeString(NU_LATN, {hour:'2-digit', minute:'2-digit'});
     return `<div class="listItem"><div style="flex:1"><b>${esc(e.act)}</b>
       <div class="meta">${esc(e.detail)}</div>
       <div class="meta">${when} · ${roleName[e.role] || esc(e.role)}</div></div></div>`;
@@ -8518,7 +8524,7 @@ function renderOwnerSec(){
   sec.style.display = can ? '' : 'none';
   if(!can){ box.innerHTML = ''; return; }
   const own = AUTH.owner && AUTH.owner.hash ? AUTH.owner : null;
-  const when = own && own.setAt ? new Date(own.setAt).toLocaleDateString('ar-SA') : '';
+  const when = own && own.setAt ? new Date(own.setAt).toLocaleDateString(NU_LATN) : '';
   box.innerHTML = `
     <div class="field" style="margin-bottom:8px"><label>اسم حساب المالك</label>
       <input id="owName" value="${esc(own ? own.name : OWNER_NAME)}" maxlength="40" spellcheck="false" autocapitalize="none"></div>
@@ -8947,7 +8953,7 @@ function sbFetch(url, opts, ms){
 }
 function syncTime(ts){
   if(!ts) return '';
-  try{ return new Date(ts).toLocaleTimeString('ar-SA', { hour:'2-digit', minute:'2-digit' }); }catch(e){ return ''; }
+  try{ return new Date(ts).toLocaleTimeString(NU_LATN, { hour:'2-digit', minute:'2-digit' }); }catch(e){ return ''; }
 }
 /* قراءة صف مساحة العمل (أو null) */
 /* رسالة خطأ مفهومة للمستخدم بدل نص HTTP الخام — النص الأصلي يُسجّل في الكونسول للتشخيص */
@@ -9111,7 +9117,7 @@ const fmtSyncStamp = ts => {
   if(!ts) return 'غير معروف';
   const d = new Date(Number(ts));
   if(isNaN(d.getTime())) return 'غير معروف';
-  return d.toLocaleDateString('ar-SA') + ' · ' + d.toLocaleTimeString('ar-SA', { hour:'2-digit', minute:'2-digit' });
+  return d.toLocaleDateString(NU_LATN) + ' · ' + d.toLocaleTimeString(NU_LATN, { hour:'2-digit', minute:'2-digit' });
 };
 const payloadCount = p => {
   if(!p || !p.data) return 0;
@@ -9668,7 +9674,7 @@ $('#sbEncCancel').onclick = () => { const box = $('#sbEncBox'); if(box) box.styl
 $('#sbEncSave').onclick = async () => {
   if(!isPlatformOwner()){ toast('التشفير لمالك التطبيق وحده'); return; }
   const p1 = ($('#sbEncPass').value || ''), p2 = ($('#sbEncPass2').value || '');
-  if(p1.length < 8){ toast('كلمة المرور قصيرة — ٨ أحرف على الأقل'); return; }
+  if(p1.length < 8){ toast('كلمة المرور قصيرة — 8 أحرف على الأقل'); return; }
   if(p1 !== p2){ toast('التأكيد لا يطابق كلمة المرور'); return; }
   const btn = $('#sbEncSave'), lbl = btn.textContent;
   btn.disabled = true; btn.textContent = 'يشتق المفتاح…';
@@ -9771,7 +9777,7 @@ function platFmt(ts){
   if(!n) return '—';
   const d = new Date(n);
   if(isNaN(d.getTime())) return '—';
-  try{ return d.toLocaleDateString('ar-SA') + ' · ' + d.toLocaleTimeString('ar-SA', { hour:'2-digit', minute:'2-digit' }); }
+  try{ return d.toLocaleDateString(NU_LATN) + ' · ' + d.toLocaleTimeString(NU_LATN, { hour:'2-digit', minute:'2-digit' }); }
   catch(e){ return d.toISOString().slice(0, 16).replace('T', ' '); }
 }
 function platPeople(p){
@@ -9956,7 +9962,7 @@ if($('#platRefresh')) $('#platRefresh').onclick = () => platLoad();
 if($('#platToCloud')) $('#platToCloud').onclick = () => switchAdminTab('cloud');
 /* زر الدرع يفتح لوحة الأدمن دائمًا على تبويب «الصلاحيات» أولاً (openAdmin افتراضه 'perm') */
 
-/* ================= ٨ ميزات تفاعلية للشجرة =================
+/* ================= 8 ميزات تفاعلية للشجرة =================
    ① طيّ/فتح الفروع + اهتزاز لمسي هادئ     ② حاسبة صلة القرابة ومسار سماوي #38BDF8
    ③ خريطة مصغّرة للتنقّل                    ④ تمييز نتائج البحث وتصفية الجيل
    ⑤ تخطيط رأسي/أفقي RTL                    ⑦ جولة تلقائية على الأجيال
@@ -10711,7 +10717,7 @@ $('#suTreeCode').addEventListener('keydown', e => { if(e.key === 'Enter'){ e.pre
   const cells = suCells();
   cells.forEach((el, i) => {
     el.addEventListener('input', () => {
-      el.value = String(el.value || '').replace(/[^0-9٠-٩]/g, '').slice(-1);
+      el.value = toWesternDigits(el.value).replace(/[^0-9]/g, '').slice(-1);
       if(el.value && i < cells.length - 1) cells[i + 1].focus();
       if(suCodeValue().length === 6) setTimeout(() => { try{ suVerifyCode(); }catch(e){} }, 60);
     });
@@ -10722,10 +10728,10 @@ $('#suTreeCode').addEventListener('keydown', e => { if(e.key === 'Enter'){ e.pre
       if(e.key === 'Enter'){ e.preventDefault(); suVerifyCode(); }
     });
     el.addEventListener('paste', e => {
-      const txt = String(((e.clipboardData || {}).getData ? e.clipboardData.getData('text') : '') || '').replace(/[^0-9٠-٩]/g, '');
+      const txt = toWesternDigits((e.clipboardData || {}).getData ? e.clipboardData.getData('text') : '').replace(/[^0-9]/g, '');
       if(!txt) return;
       e.preventDefault();
-      const digits = txt.replace(/[٠-٩]/g, d => String('٠١٢٣٤٥٦٧٨٩'.indexOf(d))).slice(0, 6).split('');
+      const digits = txt.slice(0, 6).split('');
       cells.forEach((c, k) => { c.value = digits[k] || ''; });
       const last = cells[Math.min(digits.length, 6) - 1]; if(last) last.focus();
       if(digits.length === 6) setTimeout(() => { try{ suVerifyCode(); }catch(e){} }, 60);

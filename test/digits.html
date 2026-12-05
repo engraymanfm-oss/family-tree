@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>اختبار أرقام المنصة الإنجليزية</title>
+<style>
+  body{background:#050a12;color:#DED6C2;font:14px/1.7 system-ui,sans-serif;margin:0;padding:18px}
+  h1{font-size:16px;margin:0 0 4px;color:#F0E1C4}
+  .sub{font-size:12px;color:#93A9C4;margin-bottom:12px}
+  #sum{font-weight:700;margin:10px 0;font-size:15px}
+  .ok{color:#6FE0C4}.bad{color:#FF7A7A}
+  ul{list-style:none;padding:0;margin:0}
+  li{padding:6px 0;border-bottom:1px solid rgba(127,178,229,.14);font-size:12.5px}
+  li b{color:#EAF1FA}
+  li code{color:#93A9C4;font-size:11.5px;margin-inline-start:6px}
+  #frameBox{position:fixed;left:-9999px;top:0;width:1280px;height:900px}
+</style>
+</head>
+<body>
+<h1>اختبار أرقام المنصة الإنجليزية</h1>
+<div class="sub">قاعدة المنصة: كل رقم يُكتب 0-9 — لا أرقام عربية هندية ولا فارسية في أي نص أو نطق أو تاريخ. يفحص الدالة والمخرجات المرئية والتواريخ وخانات الكود.</div>
+<div id="sum">جارٍ الاختبار…</div>
+<ul id="list"></ul>
+<div id="frameBox"></div>
+<script>
+const R = [];
+const ok = (name, cond, extra) => R.push({ name, pass: !!cond, extra: extra == null ? '' : String(extra) });
+/* نطاق الأرقام الهندية (٠-٩) والفارسية (۰-۹) */
+const AR = /[\u0660-\u0669\u06F0-\u06F9]/;
+
+(async () => {
+  try { localStorage.clear(); sessionStorage.clear(); } catch (e) {}
+  /* مزامنة معطّلة تمامًا: لا كتابة على أي مشروع حقيقي */
+  localStorage.setItem('ft:cloud:v1', JSON.stringify({
+    url: 'https://gyufbddujnllmmahysdz.supabase.co',
+    key: 'sb_publishable_8s14niKbonh-czes1Ey4tQ_Cbyg4x5d',
+    workspace: 'digits-only', enabled: false
+  }));
+
+  const people = [
+    { id:'p_root', name:'عبدالله بن محمد', gender:'m', birth:1938, parentId:null, dead:true },
+    { id:'p_s1', name:'منيرة بنت سالم', gender:'f', birth:1945, spouseOf:'p_root' },
+    { id:'p_a1', name:'محمد بن عبدالله', gender:'m', birth:1964, parentId:'p_root', phone:'٠٥٥١٢٣٤٥٦٧' },
+    { id:'p_b1', name:'عبدالله بن محمد', gender:'m', birth:1990, parentId:'p_a1' },
+    { id:'p_c1', name:'محمد بن عبدالله', gender:'m', birth:2016, parentId:'p_b1' }
+  ];
+  localStorage.setItem('ft:trees:v1', JSON.stringify([{ id:'t1', name:'شجرة الاختبار', made:Date.now(), code:'INF-DGT', by:null }]));
+  localStorage.setItem('ft:current', 't1');
+  localStorage.setItem('ft:tree:t1', JSON.stringify({
+    people, events: [], log: [], settings: { hideFemale:false, hideFemalePhotos:false, role:'super', creatorId:'p_root', canvasBg:'dark', dialCode:'966', members:{} }
+  }));
+
+  /* حساب مالك + جلسة سارية (كلمة المرور own1234) */
+  const salt = Array.from(crypto.getRandomValues(new Uint8Array(12))).map(b => b.toString(16).padStart(2, '0')).join('');
+  const enc = new TextEncoder();
+  const base = await crypto.subtle.importKey('raw', enc.encode('own1234'), 'PBKDF2', false, ['deriveBits']);
+  const bits = await crypto.subtle.deriveBits({ name:'PBKDF2', salt: enc.encode('ft-pass:' + salt), iterations: 150000, hash:'SHA-256' }, base, 256);
+  const hex = Array.from(new Uint8Array(bits)).map(b => b.toString(16).padStart(2, '0')).join('');
+  localStorage.setItem('ft:auth:v1', JSON.stringify({ owner: { name:'The ∞ Engineer', salt, hash:'pbkdf2:150000:' + hex, setAt: Date.now() } }));
+  localStorage.setItem('ft:session:v1', JSON.stringify({ role:'owner', name:'The ∞ Engineer', pid:null, treeId:null, at: Date.now() }));
+
+  const fr = document.createElement('iframe');
+  fr.id = 'fr';
+  fr.src = '../index.html?t=' + Date.now();
+  fr.style.cssText = 'width:1280px;height:900px;border:0';
+  document.getElementById('frameBox').appendChild(fr);
+  fr.addEventListener('load', () => setTimeout(() => run(fr), 900));
+  setTimeout(() => { if (!document.getElementById('sum').dataset.done) run(fr); }, 5000);
+
+  async function run(fr){
+    if (document.getElementById('sum').dataset.done) return;
+    document.getElementById('sum').dataset.done = '1';
+    let w, d;
+    try { w = fr.contentWindow; d = w.document; }
+    catch (e) { ok('الوصول إلى إطار الشجرة', false, e.message); return paint(); }
+    const $ = s => d.querySelector(s);
+    const ev = expr => { try { return w.eval(expr); } catch (e) { return 'ERR: ' + e.message; } };
+    const wait = ms => new Promise(r => setTimeout(r, ms));
+
+    try {
+      /* ① دالة التوحيد: الأرقام العربية الهندية والفارسية إلى 0-9 */
+      ok('toWesternDigits: ٠-٩ ← 0-9', ev("toWesternDigits('٠١٢٣٤٥٦٧٨٩')") === '0123456789' || ev("toWesternDigits('١٢٣٤٥٦٧٨٩')") === '123456789', ev("toWesternDigits('١٢٣٤٥٦٧٨٩')"));
+      ok('toWesternDigits: ۰-۹ ← 0-9', ev("toWesternDigits('۰۱۲۳۴۵۶۷۸۹')") === '0123456789', ev("toWesternDigits('۰۱۲۳۴۵۶۷۸۹')"));
+      ok('toWesternDigits داخل نص عربي', ev("toWesternDigits('ولد ١٩٩٠ م')") === 'ولد 1990 م', ev("toWesternDigits('ولد ١٩٩٠ م')"));
+      ok('toWesternDigits: null ورقم عادي', ev("toWesternDigits(null) + '|' + toWesternDigits(12)") === '|12', ev("toWesternDigits(null) + '|' + toWesternDigits(12)"));
+
+      /* ② منسّق أرقام المنصة enNum */
+      ok('enNum: مدخل هندي ١٢٣٤ ← 1,234', ev("enNum('١٢٣٤')") === '1,234', ev("enNum('١٢٣٤')"));
+      ok('enNum: قيمة فارغة أو غير رقمية ← 0', ev("enNum(null) + '|' + enNum('abc')") === '0|0', ev("enNum(null) + '|' + enNum('abc')"));
+
+      /* ③ نصوص الواجهة التي كانت بالأرقام الهندية */
+      ok('تلميح كلمة المرور: 8 أحرف', /8/.test(($('#suPassHint') || {}).textContent || '') && !AR.test(($('#suPassHint') || {}).textContent || ''), ($('#suPassHint') || {}).textContent);
+      ok('خانات كود التحقق: aria-label بأرقام إنجليزية', !AR.test([1,2,3,4,5,6].map(i => (($('#suD' + i) || {}).getAttribute ? $('#suD' + i).getAttribute('aria-label') : '') || '').join(' ')), (($('#suD1') || {}).getAttribute ? $('#suD1').getAttribute('aria-label') : ''));
+      ok('ملاحظة بصمة كلمة المرور: 150 ألف', /150/.test(($('#apPassNote') || {}).textContent || ''), (($('#apPassNote') || {}).textContent || '').slice(0, 40));
+
+      /* ④ خانات كود التحقق تقبل الهندية وتحوّلها عند القراءة */
+      [1,2,3,4,5,6].forEach((i, k) => { const c = $('#suD' + i); if (c) c.value = ['١','٢','٣','٤','٥','٦'][k]; });
+      ok('قيمة كود التحقق بعد إدخال ١٢٣٤٥٦ ← 123456', ev('suCodeValue()') === '123456', ev('suCodeValue()'));
+
+      /* ⑤ أرقام الجوال وأكواد الأشجار تُوحَّد */
+      ok('normDigits: جوال هندي ← إنجليزي', ev("normDigits('٠٥٥١٢٣٤٥٦٧')") === '0551234567', ev("normDigits('٠٥٥١٢٣٤٥٦٧')"));
+      ok('normCode: كود شجرة بأرقام هندية', ev("normCode('INF-١٢AB')") === 'INF12AB', ev("normCode('INF-١٢AB')"));
+
+      /* ⑥ كل نص يُعرض يمر على esc: رقم داخل الاسم يظهر إنجليزيًا */
+      ok('esc: رقم داخل النص ← إنجليزي', ev("esc('ولد ١٩٩٠')") === 'ولد 1990', ev("esc('ولد ١٩٩٠')"));
+
+      /* ⑦ التواريخ والأوقات: أم القرى بأرقام إنجليزية */
+      const dateStr = ev("new Date(2026, 11, 5).toLocaleDateString(NU_LATN)");
+      ok('تاريخ عربي بأرقام إنجليزية فقط', typeof dateStr === 'string' && !AR.test(dateStr) && /[0-9]/.test(dateStr), dateStr);
+      const timeStr = ev('syncTime(Date.now())');
+      ok('وقت المزامنة بأرقام إنجليزية', typeof timeStr === 'string' && !AR.test(timeStr) && /[0-9]/.test(timeStr), timeStr);
+      const stamp = ev('fmtSyncStamp(' + Date.now() + ')');
+      ok('ختم آخر مزامنة بأرقام إنجليزية', typeof stamp === 'string' && !AR.test(stamp) && /[0-9]/.test(stamp), stamp);
+      const plat = ev('platFmt(' + Date.now() + ')');
+      ok('وقت لوحة المنصة بأرقام إنجليزية', typeof plat === 'string' && !AR.test(plat) && /[0-9]/.test(plat), plat);
+      const logRow = ev("(function(){ const x = document.createElement('div'); x.innerHTML = '<span>' + syncTime(Date.now()) + '</span>'; return x.textContent; })()");
+      ok('صف السجل الزمني بلا أرقام هندية', typeof logRow === 'string' && !AR.test(logRow), logRow);
+
+      /* ⑧ لا أرقام هندية في أي نص معروض على الشاشة بعد فتح بطاقة شخص */
+      ev("openPerson('p_a1')");
+      await wait(320);
+      const card = ($('#panel') || d.body).innerText || '';
+      ok('بطاقة الشخص: سنة الميلاد والعمر بأرقام إنجليزية', /1964/.test(card) && !AR.test(card), card.replace(/\s+/g, ' ').slice(0, 60));
+
+      const text = (d.body.innerText || '');
+      ok('الشاشة كلها: لا أرقام عربية هندية ولا فارسية', !AR.test(text), (text.match(AR) || []).join(''));
+
+      /* ⑨ شريط الحالة: نتائج البحث بلا «٠» هندية */
+      ev("runSearch('عبدالله')");
+      await wait(320);
+      const fx = (($('#fbTxt') || {}).textContent || '').trim();
+      ok('شريط نتائج البحث بلا أرقام هندية', !!fx && !AR.test(fx), fx.slice(0, 60));
+    } catch (e) {
+      ok('استثناء أثناء الاختبار', false, (e && e.message) || e);
+    }
+    paint();
+  }
+
+  function paint(){
+    const pass = R.filter(x => x.pass).length;
+    const sum = document.getElementById('sum');
+    sum.textContent = (pass === R.length ? 'ناجح ' : 'فشل ') + pass + '/' + R.length;
+    sum.className = pass === R.length ? 'ok' : 'bad';
+    document.title = (pass === R.length ? 'PASS ' : 'FAIL ') + pass + '/' + R.length;
+    document.getElementById('list').innerHTML = R.map(x =>
+      '<li><span class="' + (x.pass ? 'ok' : 'bad') + '">' + (x.pass ? '✓' : '✗') + '</span> <b>' + x.name + '</b>' +
+      (x.extra ? '<code>' + String(x.extra).replace(/[<>&]/g, c => ({ '<':'&lt;', '>':'&gt;', '&':'&amp;' }[c])) + '</code>' : '') + '</li>'
+    ).join('');
+  }
+})();
+</script>
+</body>
+</html>
