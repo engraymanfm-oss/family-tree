@@ -1295,7 +1295,10 @@ try{
 .ifAuth .ifaBtn:disabled{opacity:.62;cursor:default}
 .ifAuth .ifaRow{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:-2px 2px 9px;font-size:10.5px;color:#9FB6D2}
 .ifAuth .ifaRow label{display:inline-flex;align-items:center;gap:6px;cursor:pointer}
-.ifAuth .ifaRow input[type=checkbox]{width:13px;height:13px;accent-color:#D9C49A}
+.ifAuth .ifaRow input[type=checkbox]{appearance:none;-webkit-appearance:none;width:15px;height:15px;border-radius:5px;cursor:pointer;
+  border:1px solid rgba(127,178,229,.5);background:rgba(4,14,28,.7);position:relative;margin:0}
+.ifAuth .ifaRow input[type=checkbox]:checked{background:linear-gradient(180deg,#F3E6CC,#D9C49A);border-color:transparent}
+.ifAuth .ifaRow input[type=checkbox]:checked::after{content:'✓';position:absolute;inset:0;display:grid;place-items:center;color:#20180A;font-size:11px;font-weight:800}
 .ifAuth .ifaPass{position:relative}
 .ifAuth .ifaPass input{padding-inline-end:42px}
 .ifAuth .ifaEye{position:absolute;inset-inline-end:6px;top:50%;transform:translateY(-50%);width:30px;height:30px;display:grid;place-items:center;
