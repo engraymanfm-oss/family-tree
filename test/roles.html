@@ -239,6 +239,11 @@ async function seedTwo(sess){
   ok('زر «＋ شجرة جديدة وكود جديد» ظاهر للمالك', q('#treeCodeNew') && getComputedStyle(q('#treeCodeNew')).display !== 'none');
   ok('المالك يرى زر توليد كود لكل شجرة ظاهرة', D().querySelectorAll('#treeCodeList [data-renew]').length === 3, D().querySelectorAll('#treeCodeList [data-renew]').length);
   ok('إدارة المنصة (تبويبها داخل اللوحة) حصرية للمالك', q('#tabPlatform') && getComputedStyle(q('#tabPlatform')).display !== 'none');
+  ok('لا بند مكرر لفتح لوحة الأدمن في قائمة ••• (زر الدرع وحده)',
+     !q('#cmdSettings') && [...D().querySelectorAll('#cmdMenu .cmdItem')].every(b => !/الإعدادات|لوحة الأدمن/.test(b.textContent || '')),
+     [...D().querySelectorAll('#cmdMenu .cmdItem')].map(b => b.textContent.trim()).join(' | '));
+  ok('بقية بنود قائمة ••• سليمة (إعادة التسمية · شجرة جديدة · التصدير)',
+     !!q('#treeRename') && !!q('#treeNew') && !!q('#cmdExport'));
   W().switchAdminTab('perm'); await sleep(220);
   ok('المالك يرى كل الأشجار في قائمة لوحة الأدمن', [...q('#apTree').options].length === 3, [...q('#apTree').options].length);
   W().switchAdminTab('accounts'); await sleep(260);
