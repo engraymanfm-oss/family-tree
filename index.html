@@ -6958,6 +6958,9 @@ async function cloudPush(opts){
   if(pushing) return { ok:true, queued:true };
   /* انتظار قرار المستخدم بين نسختين: لا رفع حتى يختار (بياناته تبقى على الجهاز) */
   if(syncHold) return { ok:true, held:true };
+  /* جهاز بلا حساب (تثبيت جديد قبل الدخول) لا يرفع شيئًا: ما عنده إلا الشجرة الافتراضية،
+     ورفعها يحل محل نسخة العائلة السحابية. أول رفع يحدث بعد الدخول. */
+  if(!gateOpen() && !ownerReady()) return { ok:true, skipped:true };
   if(!SYNC.dirty && !(opts && opts.force)) return { ok:true, skipped:true };
   pushing = true;
   const p = buildPayload();
@@ -7132,7 +7135,8 @@ async function bootCloudPull(){
   }
   /* بعد انتهاء الجلب الأول يُفتح الرفغ إلا إذا كان القرار مؤجلًا */
   if(res !== 'deferred') syncHold = false;
-  if(SYNC.dirty && !syncHold) cloudPush({ force:true });
+  /* لا يُرفع شيء من جهاز بلا حساب: بياناته مجرد شجرة افتراضية ورفعها يهدد نسخة العائلة */
+  if(SYNC.dirty && !syncHold && (gateOpen() || ownerReady())) cloudPush({ force:true });
   /* شاشة الدخول قد تكون مفتوحة قبل انتهاء الجلب: تُحدَّث بحالة النسخة المشفّرة */
   if(res === 'locked'){ try{ refreshAuthHints(); }catch(e){} }
   return res;
