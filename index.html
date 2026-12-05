@@ -1295,8 +1295,8 @@ try{
 .ifAuth .ifaBtn:disabled{opacity:.62;cursor:default}
 .ifAuth .ifaRow{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:-2px 2px 9px;font-size:10.5px;color:#9FB6D2}
 .ifAuth .ifaRow label{display:inline-flex;align-items:center;gap:6px;cursor:pointer}
-.ifAuth .ifaRow input[type=checkbox]{appearance:none;-webkit-appearance:none;width:15px;height:15px;border-radius:5px;cursor:pointer;
-  border:1px solid rgba(127,178,229,.5);background:rgba(4,14,28,.7);position:relative;margin:0}
+.ifAuth .ifaRow input[type=checkbox]{appearance:none;-webkit-appearance:none;width:15px;min-width:15px;max-width:15px;height:15px;min-height:15px;padding:0;border-radius:5px;cursor:pointer;box-shadow:none;
+  border:1px solid rgba(127,178,229,.5);background:rgba(4,14,28,.7);position:relative;margin:0;flex:0 0 auto}
 .ifAuth .ifaRow input[type=checkbox]:checked{background:linear-gradient(180deg,#F3E6CC,#D9C49A);border-color:transparent}
 .ifAuth .ifaRow input[type=checkbox]:checked::after{content:'✓';position:absolute;inset:0;display:grid;place-items:center;color:#20180A;font-size:11px;font-weight:800}
 .ifAuth .ifaPass{position:relative}
@@ -2191,7 +2191,9 @@ try{
   </div>
 </div>
 <div class="ifAuth on" id="authScr" role="dialog" aria-modal="true" aria-labelledby="authTitle" aria-hidden="false">
-  <div class="ifaCard">
+
+  <!-- ===== الخطوة 1 · الدخول بالحساب: نفس قالب المنصات الأربع حرفيًا ===== -->
+  <div class="ifaCard" id="ftStep1">
     <div class="ifaMark" aria-hidden="true">
       <svg class="ifaRing" viewBox="0 0 120 120"><circle class="rA" cx="60" cy="60" r="52"/><circle class="rB" cx="60" cy="60" r="41"/></svg>
       <span class="ifaLogo"><img src="assets/logo-mark-256.png" alt="شعار Infinity Family" width="60" height="60" decoding="async"></span>
@@ -2202,11 +2204,11 @@ try{
     <div class="ifaErr" id="lgErr"></div>
     <div class="ifaTabs" role="tablist" aria-label="تسجيل الدخول أو إنشاء حساب">
       <button type="button" role="tab" id="lgTabIn" aria-controls="lgPaneIn" aria-selected="true" class="on">تسجيل الدخول</button>
-      <button type="button" role="tab" id="lgTabUp" aria-controls="lgPaneUp" aria-selected="false">حساب جديد</button>
+      <button type="button" role="tab" id="lgTabUp" aria-controls="lgPaneUp" aria-selected="false">إنشاء حساب</button>
     </div>
     <div id="lgPaneIn" role="tabpanel" aria-labelledby="lgTabIn">
-      <div class="ifaField"><span>اسم الحساب أو البريد</span>
-        <input id="lgName" list="lgList" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="اسمك أو بريدك">
+      <div class="ifaField"><span>البريد أو اسم الحساب</span>
+        <input id="lgName" list="lgList" dir="ltr" autocomplete="username" autocapitalize="none" spellcheck="false" inputmode="email" placeholder="name@example.com">
         <datalist id="lgList"></datalist>
       </div>
       <div class="ifaField"><span>كلمة المرور</span>
@@ -2214,15 +2216,7 @@ try{
           <button class="ifaEye" id="lgEye" type="button" aria-label="إظهار كلمة المرور"><svg viewBox="0 0 24 24"><path d="M2.6 12s3.5-6 9.4-6 9.4 6 9.4 6-3.5 6-9.4 6S2.6 12 2.6 12Z"/><circle cx="12" cy="12" r="2.5"/></svg></button>
         </span>
       </div>
-      <div class="ifaField"><span>كود الشجرة</span>
-        <input id="lgCode" dir="ltr" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="INF-XXXX" maxlength="12">
-        <div class="ifaHint" id="lgCodeHint"></div>
-      </div>
-      <div class="ifaField" id="lgEncBox" style="display:none">
-        <span>كلمة مرور التشفير السحابي</span>
-        <input id="lgEnc" type="password" dir="ltr" autocomplete="off" spellcheck="false" placeholder="لفتح نسخة العائلة المشفّرة وجلب حسابك">
-        <div class="ifaHint" id="lgEncHint"></div>
-      </div>
+      <div class="ifaRow"><label><input type="checkbox" id="lgShowPw"> إظهار كلمة المرور</label></div>
       <button class="ifaBtn" id="lgGo" type="button">تسجيل الدخول</button>
     </div>
     <div id="lgPaneUp" role="tabpanel" aria-labelledby="lgTabUp" style="display:none">
@@ -2267,28 +2261,7 @@ try{
         <button class="ifaBtn" id="suOpenTree" type="button">افتح الشجرة</button>
         <div class="ifaAlt"><button class="btn ghost" id="suNewTree" type="button">إنشاء شجرة عائلة جديدة</button></div>
         <button class="ifaGuest" id="suSkip" type="button" style="margin-top:6px">تصفّح كمشاهد الآن</button>
-        <div class="ifaHint">لو أضاف أدمن الشجرة بريدك في «الصلاحيات»، يدخلك بصلاحيتك مباشرة.</div>
       </div>
-    </div>
-    <div class="ifaBox" id="lgNewBox" style="display:none">
-      <div class="ifaField" style="margin:0"><span>اسم الشجرة الجديدة</span>
-        <input id="lgNewName" maxlength="48" placeholder="مثال: شجرة آل فلان">
-      </div>
-      <div class="ifaAlt" style="margin-top:8px">
-        <button class="btn gold" id="lgNewGo" type="button">إنشاء الشجرة</button>
-        <button class="btn ghost" id="lgNewCancel" type="button">إلغاء</button>
-      </div>
-      <div class="ifaHint" style="text-align:start">تُنشأ الشجرة بكود جديد، وتُحفظ وتُزامن مع Supabase، وتظهر فوراً في لوحة الأدمن ← «الأشجار والأكواد».</div>
-    </div>
-    <div class="ifaBox" id="lgGBox" style="display:none">
-      <div class="ifaWho" id="lgGWho"></div>
-      <div class="ifaHint" id="lgGMsg" style="text-align:start"></div>
-      <div class="ifaAlt" style="margin-top:8px">
-        <button class="btn gold" id="lgGGo" type="button">افتح الشجرة بالكود</button>
-        <button class="btn ghost" id="lgGNew" type="button">إنشاء شجرة جديدة</button>
-        <button class="btn ghost" id="lgGView" type="button">متابعة كمشاهد</button>
-      </div>
-      <div class="ifaHint" style="text-align:start">اكتب «كود الشجرة» فوق ثم اضغط «افتح الشجرة بالكود» — التحقق محفوظ، ولا تحتاج تدخل بقوقل مرة ثانية.</div>
     </div>
     <div class="ifaOr"><span>أو</span></div>
     <div class="ifaGHost" id="lgGbtn" style="display:none"></div>
@@ -2305,15 +2278,63 @@ try{
     <div class="ifaNote" id="lgGext" style="display:none; text-align:start">
       <a id="lgGextLink" href="#" rel="noopener">افتح الموقع في متصفح الجهاز</a>، ثم سجّل الدخول بحساب قوقل هناك.
     </div>
-    <button class="ifaGuest" id="lgGuest" type="button">متابعة كمشاهد</button>
-    <div class="ifaAlt">
-      <button id="lgNew" type="button">＋ إنشاء شجرة جديدة</button>
-      <button id="lgBoot" type="button" style="display:none">إعداد حساب المالك</button>
-    </div>
-    <div class="ifaHint" id="lgHint"></div>
+    <button class="ifaGuest" id="lgGuest" type="button">المتابعة كمشاهد · قراءة فقط</button>
     <div class="ifaFoot"><span>Infinity Family</span><b>The ∞ Engineer</b></div>
-    <button class="btn ghost closeBtn" id="lgClose" type="button" aria-label="إغلاق شاشة الدخول"
-      style="position:absolute;top:10px;inset-inline-end:10px;width:30px;height:30px;border-radius:50%;padding:0">✕</button>
+  </div>
+
+  <!-- ===== الخطوة 2 · صفحة الشجرة بعد الدخول: كود الشجرة ورمز التشفير ===== -->
+  <div class="ifaCard" id="ftStep2" style="display:none">
+    <div class="ifaMark" aria-hidden="true">
+      <svg class="ifaRing" viewBox="0 0 120 120"><circle class="rA" cx="60" cy="60" r="52"/><circle class="rB" cx="60" cy="60" r="41"/></svg>
+      <span class="ifaLogo"><img src="assets/logo-mark-256.png" alt="شعار Infinity Family" width="60" height="60" decoding="async"></span>
+    </div>
+    <div class="ifaName">The ∞ Engineer</div>
+    <h2 class="ifaTitle">دخول الشجرة</h2>
+    <p class="ifaSub" id="ftStep2Sub">تم الدخول بحسابك. اكتب كود الشجرة لفتحها، أو أنشئ شجرة جديدة.</p>
+    <div class="ifaErr" id="ftErr2"></div>
+    <div class="ifaField"><span>كود الشجرة</span>
+      <input id="lgCode" dir="ltr" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="INF-XXXX" maxlength="12">
+      <div class="ifaHint" id="lgCodeHint"></div>
+    </div>
+    <div class="ifaField" id="lgEncBox">
+      <span>رمز التشفير</span>
+      <span class="ifaPass"><input id="lgEnc" type="password" autocomplete="off" spellcheck="false" placeholder="رمز التشفير">
+        <button class="ifaEye" id="lgEncEye" type="button" aria-label="إظهار رمز التشفير"><svg viewBox="0 0 24 24"><path d="M2.6 12s3.5-6 9.4-6 9.4 6 9.4 6-3.5 6-9.4 6S2.6 12 2.6 12Z"/><circle cx="12" cy="12" r="2.5"/></svg></button>
+      </span>
+      <div class="ifaHint" id="lgEncHint">اتركه فاضي لو ما فيه تشفير على الشجرة.</div>
+    </div>
+    <button class="ifaBtn" id="ftTreeGo" type="button">دخول الشجرة</button>
+    <div id="lgNewBox" style="display:none">
+      <div class="ifaField" style="margin-top:10px"><span>اسم الشجرة الجديدة</span>
+        <input id="lgNewName" maxlength="48" placeholder="مثال: شجرة آل فلان">
+      </div>
+      <div class="ifaAlt" style="margin-top:8px">
+        <button class="ifaBtn" id="lgNewGo" type="button">إنشاء الشجرة</button>
+      </div>
+      <button class="ifaGuest" id="lgNewCancel" type="button" style="border-top:0;margin-top:4px">إلغاء</button>
+      <div class="ifaHint" style="text-align:start">تُنشأ الشجرة بكود جديد وتُحفظ وتُزامن، وتظهر في لوحة الأدمن ← «الأشجار والأكواد».</div>
+    </div>
+    <button class="ifaGuest" id="ftTreeNew" type="button" style="border-top:0;margin-top:6px">+ إنشاء شجرة جديدة</button>
+    <button class="ifaGuest" id="ftTreeSkip" type="button" style="display:none">استكمال الشجرة المحفوظة</button>
+    <button class="ifaGuest" id="ftTreeBack" type="button" style="border-top:0;margin-top:0;font-size:10.5px;color:#7F96B2">رجوع · حساب آخر</button>
+    <div class="ifaFoot"><span>Infinity Family</span><b>The ∞ Engineer</b></div>
+  </div>
+
+  <!-- عناصر قديمة تُبقيها الأكواد العاملة (إدارة الشجرة/قوقل) في الصفحة، وهي مخفية دائمًا -->
+  <div id="ftLegacy" style="display:none" aria-hidden="true">
+    <div class="ifaBox" id="lgGBox">
+      <div class="ifaWho" id="lgGWho"></div>
+      <div class="ifaHint" id="lgGMsg"></div>
+      <div class="ifaAlt" style="margin-top:8px">
+        <button class="btn gold" id="lgGGo" type="button">افتح الشجرة بالكود</button>
+        <button class="btn ghost" id="lgGNew" type="button">إنشاء شجرة جديدة</button>
+        <button class="btn ghost" id="lgGView" type="button">متابعة كمشاهد</button>
+      </div>
+    </div>
+    <button id="lgNew" type="button">＋ إنشاء شجرة جديدة</button>
+    <button id="lgBoot" type="button">إعداد حساب المالك</button>
+    <div class="ifaHint" id="lgHint"></div>
+    <button class="btn ghost closeBtn" id="lgClose" type="button" aria-label="إغلاق شاشة الدخول">✕</button>
   </div>
 </div>
 
@@ -2618,6 +2639,8 @@ let SYNC = Object.assign({ at:0, uploadAt:0, pullAt:0, dirty:false, ok:null, msg
 let applyingRemote = false;
 /* النسخة السحابية مقفلة بكلمة مرور التشفير: لا تُعرف الحسابات قبل فتحها، فتُطلب كلمة المرور في شاشة الدخول */
 let cloudLocked = false;
+/* هوية داخلة تحقّقت من حسابها في الخطوة 1 وتنتظر كود الشجرة في الخطوة 2 */
+let pendingAuth = null;
 let SESS = load(SESSK, null);
 if(SESS && !SESS.role) SESS = null;
 /* انتهاء صلاحية الجلسة: ١٢ ساعة من آخر دخول. ملاحظة: الكود كله على العميل،
@@ -3191,26 +3214,9 @@ async function onGoogleCredential(resp){
   if(note) note.textContent = '';
   if(!v.ok){ authErr(v.msg); return; }
   lastGoogle = { email: v.email, name: v.name };
-  /* كود الشجرة: قد يكون في السحابة فقط (جهاز جديد) — يُبحث عنه قبل تحديد الدور */
-  const typed = normCode(loginCodeValue());
-  if(typed && CODE_N.test(typed) && !treeByCode(typed) && (!JOIN || JOIN.code !== typed || JOIN.missing || JOIN.error)){
-    try{ JOIN = await resolveJoin(typed); }catch(e){ JOIN = null; }
-    syncLoginCodeHint();
-  }
-  const code = readLoginCode();
-  if(code.err){ authErr(code.err); return; }
-  /* جهاز جديد: تُجلب شجرة الكود من السحابة قبل البحث عن البريد فيها */
-  if(cloudOn() && !ownerReady() && (!trees.length || isLocalDefault())){
-    if(!JOIN){
-      authErr('هذا جهاز جديد. اكتب «كود الشجرة» فوق أولًا لتنزل شجرتك من السحابة، أو أنشئ شجرة جديدة.');
-      return;
-    }
-    if(note) note.textContent = 'جارٍ جلب الشجرة من السحابة…';
-    const res = await loginCloudPull();
-    if(note) note.textContent = '';
-    if(res === 'locked' || res === 'badkey' || res === 'error' || res === 'timeout') return;
-  }
-  googleEnter(v, code.tree || (typed ? treeByCode(typed) : null));
+  /* تم التحقق من حساب قوقل ← صفحة الشجرة (الخطوة 2): كود الشجرة ورمز التشفير */
+  pendingAuth = { kind: 'google', g: lastGoogle };
+  showTreeStep();
 }
 /* فتح الدور بعد التحقق من البريد */
 function googleEnter(g, codeTree, opts){
@@ -3247,7 +3253,12 @@ function googleEnter(g, codeTree, opts){
     enterSession({ role:'viewer', name: g.name || mail, pid:null, treeId: codeTree.id, src:'google', email:mail });
     return;
   }
-  showGoogleGate(g);
+  /* 5) استكمال بلا كود وبلا ارتباط: مشاهدة عامة على الشجرة المفتوحة (إن سمح الأدمن) */
+  if(CFG.gAllowViewer !== false){
+    enterSession({ role:'viewer', name: g.name || mail, pid:null, treeId:null, src:'google', email:mail });
+    return;
+  }
+  authErr('بريدك مو مرتبط بشجرة ولا بصلاحية، والدخول كمشاهد متوقف من الأدمن. اطلب من الأدمن يضيف بريدك أو يعطيك كود شجرة.');
 }
 function showGoogleGate(g){
   const box = $('#lgGBox');
@@ -3255,7 +3266,7 @@ function showGoogleGate(g){
   const allow = CFG.gAllowViewer !== false;
   if($('#lgGWho')) $('#lgGWho').innerHTML = `<b>${esc(g.name || '')}</b> · <span dir="ltr">${esc(g.email)}</span>`;
   if($('#lgGMsg')) $('#lgGMsg').textContent = allow
-    ? 'تم التحقق من بريدك. باقي خطوة واحدة: اكتب «كود الشجرة» في الحقل فوق ثم اضغط «افتح الشجرة بالكود»، أو أنشئ شجرة جديدة، أو تابع كمشاهد.'
+    ? 'تم التحقق من بريدك. اكتب «كود الشجرة» ثم اضغط «افتح الشجرة بالكود»، أو أنشئ شجرة جديدة، أو تابع كمشاهد.'
     : 'تم التحقق من بريدك، لكنه مو مرتبط بشجرة ولا بصلاحية، والدخول كمشاهد متوقف من الأدمن. اطلب من الأدمن يضيف بريدك أو يعطيك كود شجرة.';
   if($('#lgGView')) $('#lgGView').style.display = allow ? '' : 'none';
   if($('#lgGGo')) $('#lgGGo').style.display = allow ? '' : 'none';
@@ -3521,10 +3532,13 @@ async function suFinishVerified(mail, name, pw){
   if($('#suPass')) $('#suPass').value = '';
   if($('#suNote')) $('#suNote').textContent = '';
   if($('#suDoneMail')) $('#suDoneMail').textContent = k;
-  if($('#suDone')) $('#suDone').style.display = '';
+  if($('#suDone')) $('#suDone').style.display = 'none';
   switchAuthTab('up');
   authErr('');
-  const f = $('#suTreeCode'); if(f) setTimeout(() => { try{ f.focus(); }catch(e){} }, 60);
+  /* بعد تأكيد البريد صار الحساب جاهزًا: يُنتقل إلى صفحة الشجرة (كود الشجرة ورمز التشفير) */
+  const acctNow = mailAccountOf(k) || { name: String(name || '').trim() };
+  pendingAuth = { kind: 'mail', hit: { name: acctNow.name || k, email: k, mail: true, role: 'viewer', treeId: null } };
+  showTreeStep();
   toast('تم التحقق من بريدك');
 }
 /* إكمال حساب بعد وصول رابط تحقق (لا كود) */
@@ -7752,9 +7766,79 @@ document.addEventListener('keydown', e => {
 
 /* ================= واجهة الدخول · حسابي · إدارة الحسابات ================= */
 function authErr(msg){
-  const e = $('#lgErr'); if(!e) return;
+  /* الخطأ يظهر في البطاقة الظاهرة الآن: خطوة الدخول أو خطوة كود الشجرة */
+  const two = $('#ftStep2');
+  const onTwo = !!(two && two.style.display !== 'none');
+  const e = onTwo ? $('#ftErr2') : $('#lgErr');
+  const other = onTwo ? $('#lgErr') : $('#ftErr2');
+  if(other){ other.textContent = ''; other.classList.remove('on'); }
+  if(!e) return;
   e.textContent = msg || '';
   e.classList.toggle('on', !!msg);
+}
+/* ================= خطوتان: (1) الدخول بالحساب · (2) كود الشجرة ورمز التشفير ================= */
+function isTreeStep(){
+  const two = $('#ftStep2');
+  return !!(two && two.style.display !== 'none');
+}
+function showAuthStep(which){
+  const one = $('#ftStep1'), two = $('#ftStep2');
+  const second = which === 2;
+  if(one) one.style.display = second ? 'none' : '';
+  if(two) two.style.display = second ? '' : 'none';
+  if(!second){
+    pendingAuth = null;
+    if($('#lgNewBox')) $('#lgNewBox').style.display = 'none';
+    const c = $('#lgCode'); if(c) c.value = '';
+    const e = $('#lgEnc'); if(e){ e.value = ''; e.type = 'password'; }
+  }
+  authErr('');
+}
+/* فتح صفحة الشجرة بعد نجاح التحقق من الحساب: تعرض الكود ورمز التشفير فقط */
+function showTreeStep(){
+  const wrap = $('#authScr'); if(!wrap) return;
+  showAuthStep(2);
+  wrap.classList.add('on'); wrap.setAttribute('aria-hidden', 'false');
+  document.body.style.overflow = 'hidden';
+  const sub = $('#ftStep2Sub');
+  if(sub){
+    const mail = pendingAuth && (pendingAuth.g ? pendingAuth.g.email
+      : (pendingAuth.hit ? (pendingAuth.hit.email || pendingAuth.hit.name)
+        : (pendingAuth.acc ? pendingAuth.acc.email : ''))) || '';
+    sub.innerHTML = mail
+      ? ('تم الدخول بحساب <b dir="ltr" style="font-weight:600">' + esc(mail) + '</b><br>اكتب كود الشجرة لفتحها، أو أنشئ شجرة جديدة.')
+      : 'تم الدخول بحسابك. اكتب كود الشجرة لفتحها، أو أنشئ شجرة جديدة.';
+  }
+  /* خيار استكمال الشجرة المحفوظة يظهر فقط إن كانت هناك شجرة على هذا الجهاز */
+  const skip = $('#ftTreeSkip');
+  if(skip) skip.style.display = (trees && trees.length && curId) ? '' : 'none';
+  if($('#lgNewBox')) $('#lgNewBox').style.display = 'none';
+  if($('#ftTreeGo')){ $('#ftTreeGo').disabled = false; $('#ftTreeGo').textContent = 'دخول الشجرة'; }
+  showLoginEncBox(false);
+  syncLoginCodeHint();
+  const f = $('#lgCode'); if(f) setTimeout(() => { try{ f.focus(); }catch(e){} }, 90);
+}
+/* دور الهوية الداخلة من بريدها (يُستخدم عند إنشاء شجرة أو الاستكمال) */
+function roleForEmail(mail){
+  const m = normMail(mail);
+  if(!m) return 'viewer';
+  if(ownerEmails().includes(m)) return 'owner';
+  const p = findPersonByEmail(m);
+  if(p) return memberRoleOf(p.treeId, p.pid) || 'viewer';
+  const made = trees.find(t => normMail(t.by) === m);
+  if(made) return made.byRole === 'global' ? 'global' : 'tree_admin';
+  return 'viewer';
+}
+/* جلسة مؤقتة من الهوية المنتظرة، حتى تعمل «إنشاء شجرة جديدة» وهي قبل فتح أي شجرة */
+function ensurePendingSession(){
+  if(SESS || !pendingAuth) return;
+  let name = 'مالك الشجرة', mail = '';
+  if(pendingAuth.g){ name = pendingAuth.g.name || pendingAuth.g.email; mail = pendingAuth.g.email; }
+  else if(pendingAuth.hit){ name = pendingAuth.hit.name || ''; mail = pendingAuth.hit.email || ''; }
+  else if(pendingAuth.acc){ name = pendingAuth.acc.name || ''; mail = pendingAuth.acc.email || ''; }
+  SESS = { role: roleForEmail(mail), name: name, pid: null, treeId: null, src: 'login', at: Date.now() };
+  if(mail) SESS.email = normMail(mail);
+  saveSess();
 }
 function fillAccountList(){
   const dl = $('#lgList'), inp = $('#lgName');
@@ -7793,14 +7877,16 @@ function refreshAuthHints(){
 /* حقل كلمة مرور التشفير في شاشة الدخول: يظهر فقط حين تكون النسخة السحابية مشفّرة وتحتاج فتحًا */
 function showLoginEncBox(on){
   const box = $('#lgEncBox'); if(!box) return;
-  box.style.display = on ? '' : 'none';
-  if(!on){ const f = $('#lgEnc'); if(f) f.value = ''; }
+  /* في صفحة الشجرة (الخطوة 2) الحقل ظاهر دائمًا كخانة اختيارية، وفي خطوة الدخول لا يظهر */
+  const two = isTreeStep();
+  box.style.display = (on || two) ? '' : 'none';
+  if(!on && !two){ const f = $('#lgEnc'); if(f) f.value = ''; }
   const h = $('#lgEncHint');
   if(h) h.textContent = on
     ? ((JOIN && JOIN.enc)
-      ? 'شجرة مشفّرة: اكتب كلمة مرور التشفير أو كود الاسترداد (REC-…) مرة واحدة لهذا الجهاز.'
+      ? 'شجرة مشفّرة: اكتب رمز التشفير أو كود الاسترداد (REC-…) مرة واحدة لهذا الجهاز.'
       : 'تُكتب مرة واحدة لجلب نسخة العائلة المشفّرة إلى هذا الجهاز.')
-    : '';
+    : 'اتركه فاضي لو ما فيه تشفير على الشجرة.';
 }
 function loginEncValue(){ const f = $('#lgEnc'); return f ? String(f.value || '') : ''; }
 /* مهلة آمنة لأي وعد: لا تتجمد شاشة الدخول على شبكة بطيئة */
@@ -7816,11 +7902,13 @@ function showAuth(preview){
   const wrap = $('#authScr'); if(!wrap) return;
   try{ document.documentElement.removeAttribute('data-authed'); }catch(e){}
   wrap.dataset.preview = preview ? '1' : '';
+  /* أي فتح جديد لشاشة الدخول يبدأ من الخطوة 1 (الحساب) لا من كود الشجرة */
+  showAuthStep(1);
   if($('#authTitle')) $('#authTitle').textContent = CFG.title || 'أهلاً بعودتك';
   const sub = $('#authSub');
   if(sub){ sub.textContent = CFG.sub || ''; sub.style.display = CFG.sub ? '' : 'none'; }
   const g = $('#lgGuest');
-  if(g){ g.textContent = preview ? 'إغلاق المعاينة' : 'متابعة كمشاهد'; g.style.display = (preview || CFG.allowGuest !== false) ? '' : 'none'; }
+  if(g){ g.textContent = preview ? 'إغلاق المعاينة' : 'المتابعة كمشاهد · قراءة فقط'; g.style.display = (preview || CFG.allowGuest !== false) ? '' : 'none'; }
   const go = $('#lgGo');
   if(go){ go.textContent = preview ? 'معاينة الشاشة' : 'تسجيل الدخول'; go.disabled = !!preview; }
   if($('#lgNewBox')) $('#lgNewBox').style.display = 'none';
@@ -7878,10 +7966,8 @@ async function doLogin(){
     let r = null;
     try { r = await window.InfinitySSO.login(name, pw); } catch(e){ r = null; }
     if(!r || !r.ok) return false;
-    const own = normMail(r.acc.email) === normMail(OWNER_GMAIL);
-    enterSession({ role: own ? 'owner' : 'viewer', name: r.acc.name || r.acc.email,
-                   pid: null, treeId: null, src: 'sso', email: normMail(r.acc.email) });
-    toast('تم الدخول — اكتب كود الشجرة لفتح شجرة، أو أنشئ شجرة جديدة');
+    pendingAuth = { kind: 'sso', acc: { name: r.acc.name, email: normMail(r.acc.email) } };
+    showTreeStep();
     return true;
   };
   /* جهاز جديد (لا شيء في هذا التطبيق) أو حساب لم يصل بعد: تُجلب نسخة العائلة من السحابة قبل الحكم بغيابه */
@@ -7894,7 +7980,7 @@ async function doLogin(){
       if(await ssoTry()) return;
     }
     if(!cands.length && res === 'needcode'){
-      authErr('هذا جهاز جديد. اكتب «كود الشجرة» فوق لتنزل شجرتك من السحابة، أو أنشئ شجرة جديدة من الزر أسفل الشاشة.');
+      authErr('هذا جهاز جديد. بعد الدخول تفتح صفحة الشجرة وتكتب كودها لتنزل شجرتك من السحابة.');
       return;
     }
     if(!cands.length && (res === 'locked' || res === 'badkey')) return;
@@ -7934,22 +8020,87 @@ async function doLogin(){
   }
   /* الشجرة المطلوبة: كود محلي أو كود نزل من السحابة */
   const target = code.tree || (typed ? treeByCode(typed) : null) || null;
+  /* نجاح التحقق من الحساب فقط ← صفحة الشجرة (الخطوة 2): كود الشجرة ورمز التشفير */
+  pendingAuth = { kind: 'mail', hit: hit };
+  showTreeStep();
+}
+/* دخول الشجرة بكودها من هوية تحققت في الخطوة السابقة (بريد أو قوقل أو السجل الموحّد) */
+function mailEnterWithCode(hit, target){
   /* كود الشجرة: المالك يفتح أي شجرة، والأدمن العام والعضو يفتحان شجرتهما فقط */
-  if(target && hit.role !== 'owner'){
+  if(target && hit && hit.role !== 'owner'){
     if(hit.treeId && target.id !== hit.treeId){
-      authErr('كود ' + (target.code || '') + ' يفتح شجرة «' + target.name + '»، وحسابك مرتبط بشجرة «' + treeNameOf(hit.treeId) + '». اترك كود الشجرة فاضي أو اكتب كود شجرتك.');
-      return;
+      authErr('كود ' + (target.code || '') + ' يفتح شجرة «' + target.name + '»، وحسابك مرتبط بشجرة «' + treeNameOf(hit.treeId) + '». اكتب كود شجرتك.');
+      return false;
     }
   }
   /* حساب بريد ارتبط بشجرة: كود شجرة أخرى يُرفض كما في دخول قوقل */
-  if(hit.mail && target){
+  if(hit && hit.mail && target){
     const person = findPersonByEmail(hit.email);
     if(person && person.treeId !== target.id){
-      authErr('بريدك مرتبط بشجرة «' + treeNameOf(person.treeId) + '» — افتحها بلا كود، أو اطلب من أدمن «' + target.name + '» يضيف بريدك.');
-      return;
+      authErr('بريدك مرتبط بشجرة «' + treeNameOf(person.treeId) + '» — اطلب من أدمن «' + target.name + '» يضيف بريدك.');
+      return false;
     }
   }
   enterSession(mailSessionFor(hit, target));
+  return true;
+}
+/* دخول الشجرة من صفحة الخطوة 2: يتحقق من الكود (محليًا أو من السحابة) ورمز التشفير ثم يفتح */
+async function treeStepGo(){
+  if($('#authScr').dataset.preview === '1') return;
+  if(!pendingAuth){ showAuthStep(1); return; }
+  authErr('');
+  const typed = normCode(loginCodeValue());
+  if(!typed){ authErr('اكتب كود الشجرة'); const f = $('#lgCode'); if(f) f.focus(); return; }
+  if(!CODE_N.test(typed)){ authErr('كود الشجرة بصيغة INF-XXXX'); const f = $('#lgCode'); if(f) f.focus(); return; }
+  const btn = $('#ftTreeGo'), label = btn ? (btn.textContent || 'دخول الشجرة') : '';
+  const busy = (on, txt) => { if(btn){ btn.disabled = !!on; btn.textContent = on ? txt : label; } };
+  let target = treeByCode(typed);
+  if(!target){
+    busy(true, 'جارٍ التحقق من كود الشجرة…');
+    try{ JOIN = await resolveJoin(typed); }catch(e){ JOIN = null; }
+    target = treeByCode(typed) || null;
+    busy(false);
+    syncLoginCodeHint();
+  }
+  /* جهاز جديد أو شجرة مشفّرة: جلب النسخة السحابية برمز التشفير المكتوب إن وُجد */
+  if((!target || loginEncValue()) && cloudOn()){
+    busy(true, 'جارٍ جلب الشجرة من السحابة…');
+    const res = await loginCloudPull();
+    busy(false);
+    if(res === 'locked' || res === 'badkey') return;
+    if(!target){ target = treeByCode(typed) || null; }
+  }
+  if(!target){
+    const shown = (loginCodeValue() || typed).toUpperCase();
+    authErr((JOIN && JOIN.missing)
+      ? 'ما لقينا شجرة بكود ' + shown + ' — تأكد من الكود، أو أنشئ شجرة جديدة.'
+      : 'كود الشجرة غير معروف على هذا الجهاز ولا في السحابة — تأكد من ' + shown + '، أو أنشئ شجرة جديدة.');
+    return;
+  }
+  if(pendingAuth.kind === 'google'){
+    googleEnter(pendingAuth.g, target, { openCode: true });
+    return;
+  }
+  if(pendingAuth.kind === 'mail'){
+    mailEnterWithCode(pendingAuth.hit, target);
+    return;
+  }
+  /* حساب السجل الموحّد: يفتح الشجرة كمشاهد/حسب دوره على الشجرة */
+  const acc = pendingAuth.acc || {};
+  const mail = normMail(acc.email || '');
+  enterSession({ role: (roleForEmail(mail) === 'owner') ? 'owner' : 'viewer', name: acc.name || mail,
+                 pid: null, treeId: target.id, src: 'sso', email: mail, openTree: target.id });
+}
+/* «استكمال الشجرة المحفوظة»: متابعة الحساب الذي تحقق بدون كود */
+function treeStepSkip(){
+  if(!pendingAuth){ showAuthStep(1); return; }
+  authErr('');
+  if(pendingAuth.kind === 'google'){ googleEnter(pendingAuth.g, null, { skipTree: true }); return; }
+  if(pendingAuth.kind === 'mail'){ mailEnterWithCode(pendingAuth.hit, null); return; }
+  const acc = pendingAuth.acc || {};
+  const mail = normMail(acc.email || '');
+  enterSession({ role: (roleForEmail(mail) === 'owner') ? 'owner' : 'viewer', name: acc.name || mail,
+                 pid: null, treeId: null, src: 'sso', email: mail });
 }
 /* دور حساب البريد بعد التحقق: فرد في شجرة ← صلاحيته، شجرة أنشأها ← أدمن عائلة،
    كود شجرة مكتوب ← مشاهدة عليها، وإلا مشاهدة على الشجرة الحالية */
@@ -8004,6 +8155,8 @@ async function loginCloudPull(){
 function createTreeFromLogin(){
   const nm = (($('#lgNewName') || {}).value || '').trim();
   if(!nm){ authErr('اكتب اسم الشجرة'); const f = $('#lgNewName'); if(f) f.focus(); return; }
+  /* الإنشاء من صفحة الشجرة يجري بعد التحقق من الحساب وقبل فتح أي شجرة: تُثبّت جلسة مؤقتة */
+  ensurePendingSession();
   const who = (lastGoogle && lastGoogle.email) || (suMailVerified && suMailVerified.mail) || (SESS && SESS.email) || '';
   const t = createTree(nm, { email: who, byPid: (SESS && SESS.pid) || '', byRole: (SESS && SESS.role) || '' });
   ensureTreeCodes({ silent:true });
@@ -10352,11 +10505,12 @@ $('#accClose').onclick = closeAccount;
 $('#accModal').addEventListener('click', e => { if(e.target === e.currentTarget) closeAccount(); });
 $('#lgGo').onclick = doLogin;
 $('#lgEye').onclick = () => { const i = $('#lgPass'); i.type = i.type === 'password' ? 'text' : 'password'; };
+if($('#lgShowPw')) $('#lgShowPw').onchange = (e) => { const i = $('#lgPass'); if(i) i.type = e.target.checked ? 'text' : 'password'; };
 $('#lgName').addEventListener('keydown', e => { if(e.key === 'Enter'){ e.preventDefault(); const p = $('#lgPass'); if(p) p.focus(); } });
 $('#lgPass').addEventListener('keydown', e => { if(e.key === 'Enter'){ e.preventDefault(); doLogin(); } });
 if($('#lgCode')){
   $('#lgCode').addEventListener('input', () => { JOIN = null; syncLoginCodeHint(); scheduleJoinResolve(); });
-  $('#lgCode').addEventListener('keydown', e => { if(e.key === 'Enter'){ e.preventDefault(); doLogin(); } });
+  $('#lgCode').addEventListener('keydown', e => { if(e.key === 'Enter'){ e.preventDefault(); treeStepGo(); } });
 }
 /* تبويبا الدخول وإنشاء الحساب + كود التحقق بالبريد */
 $('#lgTabIn').onclick = () => switchAuthTab('in');
@@ -10409,9 +10563,15 @@ $('#suTreeCode').addEventListener('keydown', e => { if(e.key === 'Enter'){ e.pre
   });
 })();
 $('#lgGGo').onclick = googleGateContinue;
-/* حقل كلمة مرور فك التشفير: Enter يكمل الدخول */
+/* صفحة الشجرة: كود الشجرة ورمز التشفير */
+if($('#ftTreeGo')) $('#ftTreeGo').onclick = treeStepGo;
+if($('#ftTreeNew')) $('#ftTreeNew').onclick = () => { openLoginNewTree(); };
+if($('#ftTreeSkip')) $('#ftTreeSkip').onclick = treeStepSkip;
+if($('#ftTreeBack')) $('#ftTreeBack').onclick = () => { pendingAuth = null; if($('#lgPass')) $('#lgPass').value = ''; showAuthStep(1); const f = $('#lgName'); if(f) setTimeout(() => { try{ f.focus(); }catch(e){} }, 60); };
+if($('#lgEncEye')) $('#lgEncEye').onclick = () => { const i = $('#lgEnc'); if(i) i.type = i.type === 'password' ? 'text' : 'password'; };
+/* حقل رمز التشفير: Enter يكمل دخول الشجرة */
 if($('#lgEnc')){
-  $('#lgEnc').addEventListener('keydown', e => { if(e.key === 'Enter'){ e.preventDefault(); doLogin(); } });
+  $('#lgEnc').addEventListener('keydown', e => { if(e.key === 'Enter'){ e.preventDefault(); treeStepGo(); } });
 }
 /* زر قوقل الاحتياطي: يظهر إذا لم يُرسم زر قوقل الرسمي ويشرح الحالة بوضوح
    ---------- فتح الموقع في متصفح الجهاز ----------
