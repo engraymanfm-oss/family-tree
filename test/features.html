@@ -197,7 +197,8 @@ const ok = (name, cond, extra) => R.push({ name, pass: !!cond, extra: extra == n
         w.closeKin();
         return out;
       };
-      const fullName = id => { const p = w.byId(id); return p ? w.displayName(p) : ''; };
+      const seedP = id => people.find(p => p.id === id);
+      const fullName = id => { const p = seedP(id); return p ? String(p.name) : ''; };
       const firstName = id => fullName(id).split(' ')[0];
 
       const k1 = kinUI('p_b1', 'p_c1');
