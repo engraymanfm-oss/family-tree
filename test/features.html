@@ -109,7 +109,7 @@ const ok = (name, cond, extra) => R.push({ name, pass: !!cond, extra: extra == n
       ok('شارة طيّ على كل والد له أبناء', parentIds.every(id => {
         const n = node(id); return !!(n && n.querySelector('.collapseBadge'));
       }), parentIds.map(id => id + ':' + !!(node(id) && node(id).querySelector('.collapseBadge'))).join(' '));
-      ok('بلا شارة على من لا أبناء', !(node('p_a3') && node('p_a3').querySelector('.collapseBadge')));
+      ok('بلا شارة على من لا أبناء', !(node('p_b2') && node('p_b2').querySelector('.collapseBadge')));
 
       w.toggleCollapse('p_a1');
       const hiddenGone = !node('p_b1') && !node('p_b2') && !node('p_c1');
@@ -238,7 +238,8 @@ const ok = (name, cond, extra) => R.push({ name, pass: !!cond, extra: extra == n
       /* ⑧ تصدير نظيف بلا أزرار ولا شارات */
       const mk = w.treeSVGMarkup(0);
       const drawn = (mk && mk.markup.match(/class="node/g) || []).length;
-      ok('التصدير يرسم الشجرة كاملة', drawn === 10, 'nodes=' + drawn);
+      const expectedNodes = people.filter(p => !p.spouseOf).length;
+      ok('التصدير يرسم الشجرة كاملة', drawn === expectedNodes, 'nodes=' + drawn + '/' + expectedNodes);
       ok('التصدير بلا شارات طيّ/حلقات', !!mk && !mk.markup.includes('collapseBadge') && !mk.markup.includes('kinRing'));
 
       /* ⑩ أسهم التنقل بين نتائج البحث المكررة (٤ نتائج فأكثر) */
