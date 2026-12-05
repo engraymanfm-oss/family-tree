@@ -1857,6 +1857,7 @@ const treeNameOf = id => { const t = trees.find(x => x.id === id); return t ? t.
    ويُولد تلقائياً للشجرة الجديدة ولأي شجرة قديمة بلا كود. */
 const CODE_ALPHA = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 const CODE_RE = /^INF-[A-Z0-9]{4}$/;
+const CODE_N = /^INF[A-Z0-9]{4}$/;   /* الصيغة بعد normCode (بلا شرطة) */
 function normCode(s){
   const ar = '٠١٢٣٤٥٦٧٨٩';
   return String(s == null ? '' : s)
@@ -1881,6 +1882,10 @@ function treeByCode(s){
 /* ---------- مساحة العمل لكل شجرة (عزل الأشجار) ----------
    الشجرة الجديدة أو المستقلة تأخذ مساحة عمل خاصة بها مشتقة من كودها: tree:inf-xxxx
    وشجرة المالك الأصلية (بلا ws) تبقى على DEFAULT_WS كما هي — توافق تام مع الصف الحالي. */
+function codeDisplay(code){
+  const c = normCode(code);
+  return CODE_N.test(c) ? ('INF-' + c.slice(3)) : c;
+}
 function wsForCode(code){
   const c = normCode(code);
   return c ? (TREE_WS_PREFIX + c.toLowerCase()) : DEFAULT_WS;
@@ -2078,7 +2083,7 @@ function rowLabel(p){
    الكود واسم الشجرة يُقرآن من رأس الحمولة حتى لو كانت مشفّرة. */
 async function resolveJoin(code){
   const c = normCode(code);
-  if(!CODE_RE.test(c)) return null;
+  if(!CODE_N.test(c)) return null;
   const t = treeByCode(c);
   if(t) return { code:c, ws: treeWs(t) || (CLOUD.workspace || DEFAULT_WS), name: t.name, local:true };
   if(!cloudOn()) return { code:c, ws: wsForCode(c), name:'', missing:true };
@@ -2121,7 +2126,7 @@ function syncLoginCodeHint(){
   if(t){ h.textContent = '✓ ' + t.name; h.className = 'lgHintLine ok'; return; }
   const c = normCode(v);
   if(c.length < 7){ h.textContent = 'اكتب الكود كامل مثل INF-AB12'; h.className = 'lgHintLine bad'; return; }
-  if(!CODE_RE.test(c)){ h.textContent = 'كود غير صالح — الصيغة INF-XXXX'; h.className = 'lgHintLine bad'; return; }
+  if(!CODE_N.test(c)){ h.textContent = 'كود غير صالح — الصيغة INF-XXXX'; h.className = 'lgHintLine bad'; return; }
   if(JOIN && JOIN.code === c){
     if(JOIN.missing){ h.textContent = 'كود غير موجود على السحابة — تأكد منه'; h.className = 'lgHintLine bad'; }
     else { h.textContent = '✓ ' + (JOIN.name || c) + (JOIN.enc ? ' · 🔒 مشفّرة' : ''); h.className = 'lgHintLine ok'; }
@@ -2135,7 +2140,7 @@ let joinTimer = null, joinSeq = 0;
 function scheduleJoinResolve(delay){
   clearTimeout(joinTimer);
   const c = normCode(loginCodeValue());
-  if(!CODE_RE.test(c)){ JOIN = null; syncLoginCodeHint(); refreshAuthHints(); return; }
+  if(!CODE_N.test(c)){ JOIN = null; syncLoginCodeHint(); refreshAuthHints(); return; }
   const local = treeByCode(c);
   if(local){
     JOIN = { code:c, ws: treeWs(local) || (CLOUD.workspace || DEFAULT_WS), name: local.name, local:true };
@@ -2161,7 +2166,7 @@ function inviteUrl(code){
   }catch(e){}
   base = String(base).split('?')[0].split('#')[0];
   if(!/\/$/.test(base) && !/\.html?$/i.test(base)) base += '/';
-  return base + '?code=' + encodeURIComponent(normCode(code));
+  return base + '?code=' + encodeURIComponent(codeDisplay(code));
 }
 function inviteCodeFromUrl(){
   try{
@@ -2172,14 +2177,14 @@ function inviteCodeFromUrl(){
       if(m) c = decodeURIComponent(m[1]);
     }
     const n = normCode(c);
-    return CODE_RE.test(n) ? n : '';
+    return CODE_N.test(n) ? n : '';
   }catch(e){ return ''; }
 }
 /* عند فتح رابط دعوة: يُكتب الكود في شاشته ويُبحث عن شجرته قبل الجلب السحابي */
 async function applyInviteFromUrl(){
   const c = inviteCodeFromUrl();
   if(!c) return;
-  if($('#lgCode') && !$('#lgCode').value) $('#lgCode').value = c;
+  if($('#lgCode') && !$('#lgCode').value) $('#lgCode').value = codeDisplay(c);
   try{ JOIN = await resolveJoin(c); }catch(e){ JOIN = null; }
   syncLoginCodeHint();
   try{ refreshAuthHints(); }catch(e){}
@@ -2335,7 +2340,7 @@ async function onGoogleCredential(resp){
   lastGoogle = { email: v.email, name: v.name };
   /* كود الشجرة: قد يكون في السحابة فقط (جهاز جديد) — يُبحث عنه قبل تحديد الدور */
   const typed = normCode(loginCodeValue());
-  if(typed && CODE_RE.test(typed) && !treeByCode(typed) && !(JOIN && JOIN.code === typed)){
+  if(typed && CODE_N.test(typed) && !treeByCode(typed) && !(JOIN && JOIN.code === typed)){
     try{ JOIN = await resolveJoin(typed); }catch(e){ JOIN = null; }
     syncLoginCodeHint();
   }
@@ -5478,7 +5483,7 @@ if($('#treeCodeInvite')) $('#treeCodeInvite').onclick = async () => {
   if(!c) return;
   const url = inviteUrl(c);
   const ok = await copyText(url);
-  toast(ok ? ('نُسخ رابط دعوة ' + normCode(c)) : ('رابط الدعوة: ' + url));
+  toast(ok ? ('نُسخ رابط دعوة ' + codeDisplay(c)) : ('رابط الدعوة: ' + url));
 };
 $('#treeCodeNew').onclick = () => {
   if(!isSuper()){ toast('الشجرة: للمالك أو الأدمن العام'); return; }
@@ -6381,7 +6386,7 @@ async function doLogin(){
   const busy = (on, txt) => { go.disabled = !!on; go.textContent = on ? txt : label; };
   /* كود شجرة غير موجود على هذا الجهاز: يُبحث عنه في السحابة قبل الحكم عليه */
   const typed = normCode(loginCodeValue());
-  if(typed && CODE_RE.test(typed) && !treeByCode(typed) && !(JOIN && JOIN.code === typed)){
+  if(typed && CODE_N.test(typed) && !treeByCode(typed) && !(JOIN && JOIN.code === typed)){
     busy(true, 'جارٍ التحقق من كود الشجرة…');
     try{ JOIN = await resolveJoin(typed); }catch(e){ JOIN = null; }
     busy(false);
@@ -6827,7 +6832,7 @@ function renderTreeCodes(){
       const url = inviteUrl(code);
       const ok = await copyText(url);
       if(ok){ b.textContent = '✓ نُسخ الرابط'; setTimeout(() => { if(b) b.textContent = 'نسخ رابط الدعوة'; }, 1800); }
-      toast(ok ? ('نُسخ رابط دعوة ' + normCode(code)) : ('رابط الدعوة: ' + url));
+      toast(ok ? ('نُسخ رابط دعوة ' + codeDisplay(code)) : ('رابط الدعوة: ' + url));
     };
   });
   box.querySelectorAll('[data-copy]').forEach(b => {
@@ -6854,7 +6859,7 @@ function renderTreeCodes(){
 function currentInvite(){
   ensureTreeCodes({ silent:true });
   const t = trees.find(x => x.id === curId);
-  const code = t && t.code ? normCode(t.code) : '';
+  const code = t && t.code ? codeDisplay(t.code) : '';
   return { t, code, url: code ? inviteUrl(code) : '' };
 }
 function renderInvite(){
@@ -6863,7 +6868,7 @@ function renderInvite(){
   if($('#inviteNote')) $('#inviteNote').textContent = inv.code
     ? (encCfg(cloudWs()).on
       ? 'الشجرة مشفّرة: المدعو يحتاج كلمة مرور التشفير أو كود الاسترداد مرة واحدة على جهازه، ثم لا تُكتب في كل فتح.'
-      : 'الشجرة غير مشفّرة: المدعو يدخل بكود الشجرة وحسابه فقط، وشجرته تحمل مساحة عمل مستقلة باسم tree:' + inv.code.toLowerCase() + '.')
+      : 'الشجرة غير مشفّرة: المدعو يدخل بكود الشجرة وحسابه فقط، وشجرته تحمل مساحة عمل مستقلة باسم ' + wsForCode(inv.code) + '.')
     : 'لا يوجد كود لهذه الشجرة بعد — يُولّد تلقائيًا من زر «توليد أكواد الناقصة».';
   if($('#inviteCopy')) $('#inviteCopy').disabled = !inv.url;
   if($('#inviteWa')) $('#inviteWa').disabled = !inv.url;
@@ -7817,7 +7822,7 @@ function platRowMeta(r){
     id: r && r.id,
     created: r && r.created_at ? new Date(r.created_at).getTime() : 0,
     name: p.name || first.name || String((r && r.workspace_key) || ''),
-    code: normCode(p.code || first.code || ''),
+    code: codeDisplay(p.code || first.code || ''),
     enc: encd,
     updated: Number(p.updatedAt) || 0,
     people: encd ? 0 : platPeople(p),
@@ -7923,7 +7928,7 @@ function renderPlatform(){
         if(act === 'invite'){
           const url = inviteUrl(meta.code);
           const ok = await copyText(url);
-          toast(ok ? ('نُسخ رابط الدعوة ' + normCode(meta.code)) : url);
+          toast(ok ? ('نُسخ رابط الدعوة ' + meta.code) : url);
           return;
         }
         if(act === 'del') platDeleteRow(meta);
