@@ -3104,6 +3104,14 @@ async function initGoogleLogin(){
     }
     return;
   }
+  /* الشاشات الضيقة (الجوال): زر قوقل الرسمي لا يتّسع لعبارته العربية فيُرسم مبتورًا،
+     فنبقي زرنا الموحّد «الدخول بحساب قوقل» كما في باقي المنصات، ونفتح منه نافذة قوقل. */
+  if(window.innerWidth < 420){
+    host.textContent = ''; host.style.display = 'none';
+    fb.style.display = '';
+    if(note) note.textContent = '';
+    return;
+  }
   const ok = await loadGsi();
   if(!ok){
     if(note) note.textContent = 'تعذّر تحميل خدمة قوقل — تحقق من الاتصال، أو سجّل الدخول باسم الحساب وكلمة المرور.';
@@ -10636,8 +10644,20 @@ $('#lgGoogle').onclick = async () => {
   const ok = await loadGsi();
   if(!ok){ authErr('تعذّر تحميل خدمة قوقل — تحقق من الاتصال، أو سجّل الدخول باسم الحساب وكلمة المرور.'); return; }
   await initGoogleLogin();
-  if($('#lgGbtn') && $('#lgGbtn').style.display !== 'none') { const n = $('#lgGnote'); if(n) n.textContent = 'اضغط زر قوقل الظاهر.'; }
-  else authErr('تعذّر تجهيز زر قوقل — تأكد من صحة Google Client ID في إعدادات الأدمن.');
+  if($('#lgGbtn') && $('#lgGbtn').style.display !== 'none'){
+    const n = $('#lgGnote'); if(n) n.textContent = 'اضغط زر قوقل الظاهر.';
+    return;
+  }
+  /* زرنا الموحّد (شاشة ضيقة): نفتح نافذة قوقل مباشرة من الضغطة */
+  try{
+    google.accounts.id.initialize({ client_id: gClientId(), callback: onGoogleCredential,
+      ux_mode: 'popup', auto_select: false, cancel_on_tap_outside: true, itp_support: true });
+    gsiInitKey = gClientId();
+    google.accounts.id.prompt();
+    const n = $('#lgGnote'); if(n) n.textContent = 'اختر حسابك من نافذة قوقل، وإذا ما ظهرت سجّل بالبريد وكلمة المرور.';
+  }catch(e){
+    authErr('تعذّر تجهيز زر قوقل — سجّل بالبريد وكلمة المرور.');
+  }
 };
 /* إنشاء شجرة جديدة من شاشة الدخول */
 function openLoginNewTree(){
