@@ -110,6 +110,28 @@ const ok = (name, cond, extra) => R.push({ name, pass: !!cond, extra: extra == n
       w.toggleCollapse('p_a1');
       ok('الفتح يرجع الذرية', !!node('p_b1') && !!node('p_c1'));
 
+      /* ①-ب) زر «توسيع/طيّ الفروع»: تبديل بالاتجاهين ونصه يتبع الحالة */
+      const expBtn = d.querySelector('#vmExpand');
+      const expLabel = () => String((d.querySelector('#vmExpandT') || {}).textContent || '').trim();
+      ok('زر الفروع يبدأ بنص «طيّ الفروع» وكل الفروع مفتوحة', !!expBtn && expLabel() === 'طيّ الفروع', expLabel());
+      if(expBtn) expBtn.click();
+      await wait(140);
+      ok('ضغطة واحدة تطوي كل فرع له أبناء وتبدّل النص إلى «توسيع الفروع»',
+         expLabel() === 'توسيع الفروع' && !node('p_c1') && !node('p_b2'),
+         expLabel() + ' · c1=' + !!node('p_c1') + ' · b2=' + !!node('p_b2'));
+      ok('الجذر وأبناؤه لا يُخفون عند طيّ الفروع', !!node('p_root') && !!node('p_a1') && !!node('p_a2'));
+      if(expBtn) expBtn.click();
+      await wait(140);
+      ok('الضغط مرة أخرى يوسّع كل الفروع ويعيد النص إلى «طيّ الفروع»',
+         expLabel() === 'طيّ الفروع' && !!node('p_c1') && !!node('p_b2'),
+         expLabel() + ' · c1=' + !!node('p_c1'));
+      w.toggleCollapse('p_a2');
+      await wait(80);
+      ok('نص الزر يتبع حالة الطيّ بعد طيّ فرع واحد', expLabel() === 'توسيع الفروع', expLabel());
+      w.toggleCollapse('p_a2');
+      await wait(80);
+      ok('يعود النص بعد فتح الفرع يدوياً', expLabel() === 'طيّ الفروع', expLabel());
+
       /* ② حاسبة القرابة */
       const kl = (a, b) => w.kinshipOf(a, b).label;
       ok('قرابة: أب', kl('p_b1', 'p_c1') === 'أب', kl('p_b1', 'p_c1'));
