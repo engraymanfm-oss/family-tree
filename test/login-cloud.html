@@ -61,7 +61,7 @@ async function seal(plain, pass){
     url: 'https://login-test.invalid', key: 'test-key', workspace: 'login-test-cloud', enabled: true
   }));
   const p = nextLoad();
-  fr.src = '/index.html?t=' + Date.now();
+  fr.src = new URL('../index.html', location.href).pathname + '?t=' + Date.now();
   await p; await sleep(900);
 
   /* بصمة كلمة مرور حساب المالك تُحسب بدالة التطبيق نفسها */
