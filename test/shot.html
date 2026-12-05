@@ -56,11 +56,12 @@ function loadFrame(){
     if (state === 'account') W().eval('openAccount()');
     if (state === 'admin') W().eval("openAdmin('accounts')");
     if (state === 'mini') {
-      /* الشجرة الخاصة لشخص: بلا مربع حول البطاقة + الشريط الإرشادي أسفل الشاشة */
-      W().eval("openMini('p_a1')");
+      /* الشجرة الخاصة لشخص: بلا مربع حول البطاقة + الشريط الإرشادي أسفل الشاشة.
+         نداء مباشر بدل eval: نسخة GitHub Pages محمية بـCSP تمنع eval. */
+      W().openMini('p_a1');
       await sleep(900);
       /* للقطة فقط: يُعاد إظهار الشريط كل ٦٠٠ مللي — في التطبيق يختفي وحده بعد ١٤٠٠ مللي */
-      setInterval(() => { try{ W().eval("showMiniHint(byId('p_a1'))"); }catch(e){} }, 600);
+      setInterval(() => { try{ W().showMiniHint(W().byId('p_a1')); }catch(e){} }, 600);
       await sleep(220);
     }
     if (state === 'cloud') W().eval("openAdmin('cloud')");
