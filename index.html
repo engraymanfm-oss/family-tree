@@ -6157,15 +6157,20 @@ async function doLogin(){
   let hit = null;
   for(const a of cands){ if(await verifyPassword(pw, a.salt, a.hash)){ hit = a; break; } }
   /* كلمة المرور لم تطابق هذا الجهاز: قد تكون تغيّرت على جهاز آخر، فتُجرَّب نسخة السحابة مرة واحدة */
+  let missRes = '';
   if(!hit && cloudOn()){
     busy(true, 'جارٍ المزامنة من السحابة…');
-    const res = await loginCloudPull();
-    if(res === 'applied' || res === 'same'){
+    missRes = await loginCloudPull();
+    if(missRes === 'applied' || missRes === 'same'){
       for(const a of matches()){ if(await verifyPassword(pw, a.salt, a.hash)){ hit = a; break; } }
     }
   }
   busy(false);
-  if(!hit){ authErr('اسم الحساب أو كلمة المرور غير صحيحة'); const f = $('#lgPass'); if(f){ f.value = ''; f.focus(); } return; }
+  if(!hit){
+    /* الجلب نفسه منع التحقق (نسخة مشفّرة غير مفتوحة): تبقى رسالته، وهي الأنفع من «كلمة مرور خاطئة» */
+    if(missRes === 'locked' || missRes === 'badkey') return;
+    authErr('اسم الحساب أو كلمة المرور غير صحيحة'); const f = $('#lgPass'); if(f){ f.value = ''; f.focus(); } return;
+  }
   /* كود الشجرة: المالك والأدمن العام يفتحان أي شجرة، والعضو شجرته فقط */
   if(code.tree && !(hit.role === 'owner' || hit.role === 'global')){
     if(hit.treeId && code.tree.id !== hit.treeId){
