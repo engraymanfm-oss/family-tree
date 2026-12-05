@@ -944,8 +944,14 @@
   .acctChip.hasBadge .acctTxt i{display:none}
   /* الجوال: الشارة أسفل الدائرة داخل ارتفاع الهيدر — لا تبرز فوق الحافة العلوية ولا تخرب الشريط */
   @media (max-width:560px){
+    header.top{gap:5px}
     .acctChip{padding:1px 4px 2px; width:auto; height:auto; min-height:42px; flex-direction:column; gap:1px; justify-content:center; border-radius:13px}
     #acctBadge{position:static; margin:0; padding:0 6px; font-size:10px; line-height:1.5; border-radius:7px; max-width:82px}
+  }
+  /* شاشات ضيقة جداً: شارة أصغر تبقى مقروءة ولا تزاحم عنوان الشجرة */
+  @media (max-width:370px){
+    .acctChip{min-height:40px; padding:1px 3px 2px}
+    #acctBadge{font-size:9px; padding:0 4px; max-width:70px}
   }
   /* بطاقة معلومات الصلاحيات في تبويب الصلاحيات */
   .roleInfo{display:grid; gap:8px; margin-top:8px}
