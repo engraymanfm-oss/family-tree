@@ -1,0 +1,85 @@
+name: Maintain Tree
+
+# صيانة شجرة العائلة من Infinity Dashboard (workflow_dispatch.inputs.section):
+#   refresh     · تحديث المنصة وإعادة نشر GitHub Pages
+#   tests       · فحوصات الشجرة وملفات test/
+#   sync_check  · فحص اتصال Supabase
+on:
+  workflow_dispatch:
+    inputs:
+      section:
+        description: 'القسم: refresh · tests · sync_check'
+        type: choice
+        default: refresh
+        options:
+          - refresh
+          - tests
+          - sync_check
+  schedule:
+    # كل سبت الساعة 8:00 صباحًا بتوقيت الرياض (05:00 UTC) — تحديث المنصة افتراضيًا
+    - cron: '0 5 * * 6'
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  maintain:
+    runs-on: ubuntu-latest
+    env:
+      SECTION: ${{ github.event.inputs.section || 'refresh' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: القسم المطلوب
+        run: echo "SECTION=$SECTION"
+
+      # ── tests · فحوصات الشجرة ──────────────────────────────────────────────
+      - name: فحوصات الشجرة
+        if: env.SECTION == 'tests' || env.SECTION == 'refresh'
+        run: python3 scripts/check_tree.py
+
+      # ── sync_check · اتصال Supabase ────────────────────────────────────────
+      - name: فحص مزامنة Supabase
+        if: env.SECTION == 'sync_check'
+        run: |
+          url="https://gyufbddujnllmmahysdz.supabase.co/rest/v1/family_workspaces?select=id&limit=1"
+          code=$(curl -sS -o /tmp/sb.json -w "%{http_code}" --max-time 20 "$url")
+          echo "Supabase REST: HTTP $code"
+          head -c 300 /tmp/sb.json || true
+          echo
+          case "$code" in
+            200|206) echo "✓ الجدول family_workspaces يستجيب (المفتاح العام يقرأ)";;
+            401|403) echo "✓ الخادم حيّ — الرد $code يعني أن سياسة RLS تحمي الجدول (متوقع بلا مفتاح)";;
+            *) echo "!! الخادم لم يستجب كما هو متوقع (HTTP $code)"; exit 1;;
+          esac
+
+      # ── refresh · إعادة نشر Pages ──────────────────────────────────────────
+      - name: إعادة نشر GitHub Pages
+        if: env.SECTION == 'refresh'
+        run: |
+          code=$(curl -sS -o /tmp/pages.json -w "%{http_code}" -X POST \
+            -H "Authorization: Bearer ${{ secrets.GITHUB_TOKEN }}" \
+            -H "Accept: application/vnd.github+json" \
+            -H "X-GitHub-Api-Version: 2022-11-28" \
+            https://api.github.com/repos/${{ github.repository }}/pages/builds)
+          echo "pages build: HTTP $code"
+          cat /tmp/pages.json || true
+          if [ "$code" -ge 400 ]; then echo "!! تعذر طلب بناء Pages (HTTP $code)"; exit 1; fi
+      - name: التحقق من الموقع الحي
+        if: env.SECTION == 'refresh'
+        run: |
+          sleep 25
+          code=$(curl -sS -o /dev/null -w "%{http_code}" --max-time 20 "https://engraymanfm-oss.github.io/family-tree/")
+          echo "الموقع الحي: HTTP $code"
+          [ "$code" = "200" ] || { echo "!! الموقع لم يرجع 200"; exit 1; }
