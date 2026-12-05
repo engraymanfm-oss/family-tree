@@ -7808,7 +7808,7 @@ function createTreeFromLogin(){
   else if(SESS && SESS.role === 'global') role = 'global';
   else if(SESS && (SESS.role === 'tree_admin' || SESS.role === 'family')) role = 'tree_admin';
   const nmSess = (lastGoogle && lastGoogle.name) || (suMailVerified && suMailVerified.name) || (SESS && SESS.name) || 'مالك الشجرة';
-  SESS = { role, name: nmSess, pid: null, treeId: (role === 'owner') ? null : (role === 'global' ? (prevHome || t.id) : t.id), src:'creator', at: Date.now() };
+  SESS = { role, name: nmSess, pid: (SESS && SESS.pid) || null, treeId: (role === 'owner') ? null : (role === 'global' ? (prevHome || t.id) : t.id), src:'creator', at: Date.now() };
   if(lastGoogle) SESS.email = lastGoogle.email;
   else if(suMailVerified && suMailVerified.mail) SESS.email = suMailVerified.mail;
   saveSess();
