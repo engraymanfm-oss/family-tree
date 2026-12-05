@@ -13,13 +13,14 @@
    تُصفّر التخزين، تُعطّل المزامنة، ويمكنها تهيئة شجرة وبريد مالك للاختبار:
    ?seed=1   شجرة فيها فردان (أحدهم جواله 0551234567)
    ?owner=1  مع الشجرة: حساب مالك وجلسة سارية (كلمة المرور own1234)
-   ?empty=1  جهاز بلا مالك وبلا جلسة (الحالة الافتراضية أصلًا) */
+   ?empty=1  جهاز بلا مالك وبلا جلسة (الحالة الافتراضية أصلًا)
+   ?live=1   جهاز جديد على مساحة العمل الحقيقية (قراءة فقط): لاختبار مسار الجلب/التشفير في شاشة الدخول */
 (async () => {
   const P = new URLSearchParams(location.search);
   const msg = document.getElementById('msg');
   try { localStorage.clear(); sessionStorage.clear(); } catch (e) {}
-  /* مزامنة معطّلة تمامًا: لا قراءة ولا كتابة على أي مشروع حقيقي */
-  localStorage.setItem('ft:cloud:v1', JSON.stringify({
+  /* مزامنة معطّلة تمامًا: لا قراءة ولا كتابة على أي مشروع حقيقي — إلا في وضع live حيث تُترك الإعدادات الافتراضية */
+  if (P.get('live') !== '1') localStorage.setItem('ft:cloud:v1', JSON.stringify({
     url: 'https://gyufbddujnllmmahysdz.supabase.co',
     key: 'sb_publishable_8s14niKbonh-czes1Ey4tQ_Cbyg4x5d',
     workspace: 'shot-only', enabled: false
@@ -41,7 +42,39 @@
     }));
   }
 
-  if (P.get('owner') === '1') {
+  /* ?full=1: شجرة العائلة التجريبية الكاملة (19 فردًا · 4 أجيال) لاختبار ميزات العرض */
+  if (P.get('full') === '1') {
+    const people = [
+      { id:'p_root', name:'عبدالله بن محمد', gender:'m', birth:1938, city:'المدينة المنورة', work:'مزارع', parentId:null, dead:true },
+      { id:'p_s1', name:'منيرة بنت سالم', gender:'f', birth:1945, spouseOf:'p_root', city:'المدينة المنورة' },
+      { id:'p_a1', name:'محمد بن عبدالله', gender:'m', birth:1964, city:'الرياض', work:'مهندس', parentId:'p_root' },
+      { id:'p_a1w', name:'نورة بنت فهد', gender:'f', birth:1968, spouseOf:'p_a1', city:'الرياض' },
+      { id:'p_a2', name:'سالم بن عبدالله', gender:'m', birth:1968, city:'جدة', work:'مدير مدرسة', parentId:'p_root' },
+      { id:'p_a3', name:'خديجة بنت عبدالله', gender:'f', birth:1971, parentId:'p_root', city:'المدينة المنورة' },
+      { id:'p_a4', name:'فهد بن عبدالله', gender:'m', birth:1974, parentId:'p_root', city:'الرياض', work:'رجل أعمال' },
+      { id:'p_b1', name:'عبدالله بن محمد', gender:'m', birth:1990, parentId:'p_a1', motherId:'p_a1w', city:'الرياض', work:'مهندس برمجيات', phone:'0551234567' },
+      { id:'p_b1w', name:'ريم بنت سعد', gender:'f', birth:1993, spouseOf:'p_b1', city:'الرياض' },
+      { id:'p_b2', name:'سارة بنت محمد', gender:'f', birth:1993, parentId:'p_a1', motherId:'p_a1w', city:'الرياض' },
+      { id:'p_b3', name:'فيصل بن محمد', gender:'m', birth:1996, parentId:'p_a1', motherId:'p_a1w', city:'الرياض', work:'طالب طب' },
+      { id:'p_b4', name:'عمر بن سالم', gender:'m', birth:1995, parentId:'p_a2', city:'جدة' },
+      { id:'p_b5', name:'هند بنت سالم', gender:'f', birth:1998, parentId:'p_a2', city:'جدة' },
+      { id:'p_b6', name:'لينا بنت فهد', gender:'f', birth:2001, parentId:'p_a4', city:'الرياض' },
+      { id:'p_b7', name:'تركي بن فهد', gender:'m', birth:2004, parentId:'p_a4', city:'الرياض' },
+      { id:'p_c1', name:'محمد بن عبدالله', gender:'m', birth:2016, parentId:'p_b1', motherId:'p_b1w', city:'الرياض' },
+      { id:'p_c2', name:'دانة بنت عبدالله', gender:'f', birth:2019, parentId:'p_b1', motherId:'p_b1w', city:'الرياض' },
+      { id:'p_c3', name:'عبدالعزيز بن عبدالله', gender:'m', birth:2022, parentId:'p_b1', motherId:'p_b1w', city:'الرياض' },
+      { id:'p_c4', name:'سلمان بن عمر', gender:'m', birth:2021, parentId:'p_b4', city:'جدة' }
+    ];
+    const trees = [{ id:'t1', name:'شجرة العائلة', made:Date.now(), code:'INF-FULL', by:null }];
+    localStorage.setItem('ft:trees:v1', JSON.stringify(trees));
+    localStorage.setItem('ft:current', 't1');
+    localStorage.setItem('ft:tree:t1', JSON.stringify({
+      people, events: [], log: [],
+      settings: { hideFemale:false, hideFemalePhotos:false, role:'super', creatorId:'p_root', canvasBg:'dark', dialCode:'966', members:{} }
+    }));
+  }
+
+  if (P.get('owner') === '1' || P.get('full') === '1') {
     msg.textContent = 'اشتقاق بصمة المالك…';
     const salt = Array.from(crypto.getRandomValues(new Uint8Array(12))).map(b => b.toString(16).padStart(2, '0')).join('');
     const enc = new TextEncoder();

@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>اختبار ميزات الشجرة التفاعلية</title>
+<style>
+  body{background:#050a12;color:#DED6C2;font:14px/1.7 system-ui,sans-serif;margin:0;padding:18px}
+  h1{font-size:16px;margin:0 0 4px;color:#F0E1C4}
+  .sub{font-size:12px;color:#93A9C4;margin-bottom:12px}
+  #sum{font-weight:700;margin:10px 0;font-size:15px}
+  .ok{color:#6FE0C4}.bad{color:#FF7A7A}
+  ul{list-style:none;padding:0;margin:0}
+  li{padding:6px 0;border-bottom:1px solid rgba(127,178,229,.14);font-size:12.5px}
+  li b{color:#EAF1FA}
+  li code{color:#93A9C4;font-size:11.5px;margin-inline-start:6px}
+  #frameBox{position:fixed;left:-9999px;top:0;width:1280px;height:900px}
+</style>
+</head>
+<body>
+<h1>اختبار ميزات الشجرة التفاعلية</h1>
+<div class="sub">يُهيّئ شجرة تجريبية معزولة (تخزين مُصفَّر ومزامنة معطّلة) ثم يشغّل الشجرة في إطار ويختبر الوظائف الجديدة.</div>
+<div id="sum">جارٍ الاختبار…</div>
+<ul id="list"></ul>
+<div id="frameBox"></div>
+<script>
+const R = [];
+const ok = (name, cond, extra) => R.push({ name, pass: !!cond, extra: extra == null ? '' : String(extra) });
+
+(async () => {
+  const P = new URLSearchParams(location.search);
+  try { localStorage.clear(); sessionStorage.clear(); } catch (e) {}
+  /* مزامنة معطّلة تمامًا */
+  localStorage.setItem('ft:cloud:v1', JSON.stringify({
+    url: 'https://gyufbddujnllmmahysdz.supabase.co',
+    key: 'sb_publishable_8s14niKbonh-czes1Ey4tQ_Cbyg4x5d',
+    workspace: 'features-only', enabled: false
+  }));
+
+  /* شجرة مصغّرة بأربعة أجيال وقرابات معروفة */
+  const people = [
+    { id:'p_root', name:'عبدالله بن محمد', gender:'m', birth:1938, parentId:null, dead:true },
+    { id:'p_s1', name:'منيرة بنت سالم', gender:'f', birth:1945, spouseOf:'p_root' },
+    { id:'p_a1', name:'محمد بن عبدالله', gender:'m', birth:1964, parentId:'p_root' },
+    { id:'p_a1w', name:'نورة بنت فهد', gender:'f', birth:1968, spouseOf:'p_a1' },
+    { id:'p_a2', name:'سالم بن عبدالله', gender:'m', birth:1968, parentId:'p_root' },
+    { id:'p_a3', name:'خديجة بنت عبدالله', gender:'f', birth:1971, parentId:'p_root' },
+    { id:'p_a4', name:'فهد بن عبدالله', gender:'m', birth:1974, parentId:'p_root' },
+    { id:'p_b1', name:'عبدالله بن محمد', gender:'m', birth:1990, parentId:'p_a1', motherId:'p_a1w' },
+    { id:'p_b2', name:'سارة بنت محمد', gender:'f', birth:1993, parentId:'p_a1', motherId:'p_a1w' },
+    { id:'p_b4', name:'عمر بن سالم', gender:'m', birth:1995, parentId:'p_a2' },
+    { id:'p_b6', name:'لينا بنت فهد', gender:'f', birth:2001, parentId:'p_a4' },
+    { id:'p_c1', name:'محمد بن عبدالله', gender:'m', birth:2016, parentId:'p_b1' }
+  ];
+  localStorage.setItem('ft:trees:v1', JSON.stringify([{ id:'t1', name:'شجرة الاختبار', made:Date.now(), code:'INF-FEAT', by:null }]));
+  localStorage.setItem('ft:current', 't1');
+  localStorage.setItem('ft:tree:t1', JSON.stringify({
+    people, events: [], log: [],
+    settings: { hideFemale:false, hideFemalePhotos:false, role:'super', creatorId:'p_root', canvasBg:'dark', dialCode:'966', members:{} }
+  }));
+
+  /* حساب مالك + جلسة سارية (كلمة المرور own1234) */
+  const salt = Array.from(crypto.getRandomValues(new Uint8Array(12))).map(b => b.toString(16).padStart(2, '0')).join('');
+  const enc = new TextEncoder();
+  const base = await crypto.subtle.importKey('raw', enc.encode('own1234'), 'PBKDF2', false, ['deriveBits']);
+  const bits = await crypto.subtle.deriveBits({ name:'PBKDF2', salt: enc.encode('ft-pass:' + salt), iterations: 150000, hash:'SHA-256' }, base, 256);
+  const hex = Array.from(new Uint8Array(bits)).map(b => b.toString(16).padStart(2, '0')).join('');
+  localStorage.setItem('ft:auth:v1', JSON.stringify({ owner: { name:'The ∞ Engineer', salt, hash:'pbkdf2:150000:' + hex, setAt: Date.now() } }));
+  localStorage.setItem('ft:session:v1', JSON.stringify({ role:'owner', name:'The ∞ Engineer', pid:null, treeId:null, at: Date.now() }));
+
+  const fr = document.createElement('iframe');
+  fr.id = 'fr';
+  fr.src = '../index.html?t=' + Date.now();
+  fr.style.cssText = 'width:1280px;height:900px;border:0';
+  document.getElementById('frameBox').appendChild(fr);
+  fr.addEventListener('load', () => setTimeout(() => run(fr), 900));
+  setTimeout(() => { if (!document.getElementById('sum').dataset.done) run(fr); }, 5000);
+
+  async function run(fr){
+    if (document.getElementById('sum').dataset.done) return;
+    document.getElementById('sum').dataset.done = '1';
+    let w, d;
+    try {
+      w = fr.contentWindow; d = w.document;
+    } catch (e) {
+      ok('الوصول إلى إطار الشجرة', false, e.message); return paint();
+    }
+    const $ = s => d.querySelector(s);
+    const wait = ms => new Promise(r => setTimeout(r, ms));
+    const node = id => d.querySelector('.node[data-id="' + id + '"]');
+    const tr = id => {
+      const n = node(id); if (!n) return null;
+      const m = /translate\(([-\d.]+) ([-\d.]+)\)/.exec(n.getAttribute('transform') || '');
+      return m ? { x: +m[1], y: +m[2] } : null;
+    };
+
+    try {
+      /* ① الطيّ: شارة على كل والد + إخفاء الذرية وإرجاعها */
+      const parentIds = ['p_root', 'p_a1', 'p_a2', 'p_a4'];
+      ok('شارة طيّ على كل والد له أبناء', parentIds.every(id => {
+        const n = node(id); return !!(n && n.querySelector('.collapseBadge'));
+      }), parentIds.map(id => id + ':' + !!(node(id) && node(id).querySelector('.collapseBadge'))).join(' '));
+      ok('بلا شارة على من لا أبناء', !(node('p_a3') && node('p_a3').querySelector('.collapseBadge')));
+
+      w.toggleCollapse('p_a1');
+      const hiddenGone = !node('p_b1') && !node('p_b2') && !node('p_c1');
+      const badgeTxt = (node('p_a1') && node('p_a1').querySelector('.collapseBadge text').textContent) || '';
+      ok('الطيّ يخفي الذرية ويعرض +N', hiddenGone && badgeTxt === '+3', badgeTxt);
+      const anchorStable = tr('p_a1');
+      w.toggleCollapse('p_a1');
+      ok('الفتح يرجع الذرية', !!node('p_b1') && !!node('p_c1'));
+
+      /* ② حاسبة القرابة */
+      const kl = (a, b) => w.kinshipOf(a, b).label;
+      ok('قرابة: أب', kl('p_b1', 'p_c1') === 'أب', kl('p_b1', 'p_c1'));
+      ok('قرابة: أب من الجذر', kl('p_root', 'p_a1') === 'أب', kl('p_root', 'p_a1'));
+      ok('قرابة: الجد الأكبر', kl('p_root', 'p_c1') === 'الجد الأكبر', kl('p_root', 'p_c1'));
+      ok('قرابة: أخ شقيق', kl('p_b1', 'p_b2') === 'أخ', kl('p_b1', 'p_b2'));
+      ok('قرابة: أخ من الأب', kl('p_a1', 'p_a2') === 'أخ من الأب', kl('p_a1', 'p_a2'));
+      ok('قرابة: بنت عم', kl('p_b6', 'p_b4') === 'بنت عم', kl('p_b6', 'p_b4'));
+      ok('قرابة: زوجة', kl('p_s1', 'p_root') === 'زوجة', kl('p_s1', 'p_root'));
+      ok('قرابة: زوجة أب', kl('p_s1', 'p_a1') === 'زوجة أب', kl('p_s1', 'p_a1'));
+      ok('قرابة: نفس الشخص', kl('p_b1', 'p_b1') === 'نفس الشخص', kl('p_b1', 'p_b1'));
+      const kres = w.kinshipOf('p_b6', 'p_b4');
+      ok('مسار القرابة: سلسلة بالترتيب', Array.isArray(kres.chain) && kres.chain[0] === 'p_b6' && kres.chain[kres.chain.length - 1] === 'p_b4',
+        (kres.chain || []).join('>'));
+
+      /* لون المسار سماوي وليس ذهبي */
+      w.openKin('p_b6', 'p_b4');
+      const ring = $('.kinRing');
+      const ringStroke = ring ? w.getComputedStyle(ring).stroke : '';
+      ok('مسار القرابة سماوي #38BDF8', /56, ?189, ?248/.test(ringStroke.replace(/\s/g, '')), ringStroke);
+      const goldOnPath = !!(ring && /245, ?189, ?2/.test(w.getComputedStyle(ring).stroke));
+      ok('بلا ذهبي في مسار القرابة', !goldOnPath);
+      w.closeKin();
+
+      /* ④ البحث يميّز ويُخفّت غير المطابق */
+      const si = $('#search');
+      si.value = 'سارة';
+      si.dispatchEvent(new w.Event('input', { bubbles: true }));
+      await wait(420);
+      const dimmed = d.querySelectorAll('#tree .node.dim').length;
+      const lit = d.querySelectorAll('#tree .node:not(.dim)').length;
+      ok('البحث يبرز المطابق ويُخفّت الباقي', lit === 1 && dimmed > 0, 'lit=' + lit + ' dim=' + dimmed);
+
+      /* ⑤ الجيل: تصفية تميّز صفًّا واحدًا */
+      const gp = $('#genPick');
+      gp.value = '2';
+      gp.dispatchEvent(new w.Event('change', { bubbles: true }));
+      await wait(120);
+      const genLit = d.querySelectorAll('#tree .node:not(.dim)').length;
+      ok('تصفية الجيل الثاني: 4 أفراد', genLit === 4, 'lit=' + genLit);
+      gp.value = '0';
+      gp.dispatchEvent(new w.Event('change', { bubbles: true }));
+
+      /* ③ الخريطة المصغّرة */
+      $('#viewToolsBtn').click();
+      $('#vmMmap').click();
+      await wait(120);
+      ok('الخريطة المصغّرة تظهر', $('#mmap').classList.contains('on') && $('#mmapCv').width > 0);
+      $('#vmMmap').click();
+      ok('إخفاء الخريطة', !$('#mmap').classList.contains('on'));
+
+      /* ⑤ التخطيط الأفقي */
+      w.setOrient('h');
+      await wait(120);
+      const r = tr('p_root'), c = tr('p_a1');
+      ok('أفقي: الجذر يمين الأبناء', !!r && !!c && r.x > c.x, r && c ? (r.x + ' > ' + c.x) : '—');
+      const bad = tr('p_a2');
+      ok('أفقي: الإخوة على محور رأسي', !!bad && Math.abs(bad.x - c.x) < 1 && Math.abs(bad.y - c.y) > 100, bad ? (bad.x + ',' + bad.y) : '—');
+      w.setOrient('v');
+      await wait(120);
+      const r2 = tr('p_root'), c2 = tr('p_a1');
+      ok('رأسي: الجذر أعلى الأبناء', !!r2 && !!c2 && r2.y < c2.y);
+
+      /* ⑨ خط النسب */
+      w.traceLineage('p_c1');
+      await wait(120);
+      ok('خط النسب: 4 حلقات و3 وصلات', d.querySelectorAll('#tree .node .linRing').length === 4 && d.querySelectorAll('#tree .edge.linEdge').length === 3,
+        d.querySelectorAll('#tree .node .linRing').length + '/' + d.querySelectorAll('#tree .edge.linEdge').length);
+
+      /* ⑦ الجولة */
+      w.startTour();
+      await wait(200);
+      ok('الجولة تعمل بشريط عائم', $('#tourBar').classList.contains('on') && $('#tbLbl').textContent.trim().length > 0, $('#tbLbl').textContent.trim());
+      w.stopTour();
+      ok('الخروج من الجولة يخفي الشريط', !$('#tourBar').classList.contains('on'));
+
+      /* ⑧ تصدير نظيف بلا أزرار ولا شارات */
+      const mk = w.treeSVGMarkup(0);
+      const drawn = (mk && mk.markup.match(/class="node/g) || []).length;
+      ok('التصدير يرسم الشجرة كاملة', drawn === 10, 'nodes=' + drawn);
+      ok('التصدير بلا شارات طيّ/حلقات', !!mk && !mk.markup.includes('collapseBadge') && !mk.markup.includes('kinRing'));
+    } catch (e) {
+      ok('استثناء أثناء الاختبار', false, (e && e.message) || e);
+    }
+    paint();
+  }
+
+  function paint(){
+    const pass = R.filter(x => x.pass).length;
+    const sum = document.getElementById('sum');
+    sum.textContent = (pass === R.length ? 'ناجح ' : 'فشل ') + pass + '/' + R.length;
+    sum.className = pass === R.length ? 'ok' : 'bad';
+    document.title = (pass === R.length ? 'PASS ' : 'FAIL ') + pass + '/' + R.length;
+    document.getElementById('list').innerHTML = R.map(x =>
+      '<li><span class="' + (x.pass ? 'ok' : 'bad') + '">' + (x.pass ? '✓' : '✗') + '</span> <b>' + x.name + '</b>' +
+      (x.extra ? '<code>' + String(x.extra).replace(/[<>&]/g, c => ({ '<':'&lt;', '>':'&gt;', '&':'&amp;' }[c])) + '</code>' : '') + '</li>'
+    ).join('');
+  }
+})();
+</script>
+</body>
+</html>
