@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>تهيئة عرض الأدوار والشارات</title>
+<style>body{background:#050a12;color:#DED6C2;font:14px/1.7 system-ui,sans-serif;padding:24px}</style>
+</head>
+<body>
+<p id="msg">تجهيز شجرة أدوار للعرض…</p>
+<script>
+/* تهيئة معزولة للعرض والتصوير: تخزين مُصفَّر ومزامنة معطّلة تمامًا (لا تُمسّ أي بيانات على Supabase).
+   شجرة صغيرة فيها: مالك التطبيق (منشئ الشجرة) + أدمن شجرة + أدمن الشجرة المحددة + محرر + مشاهد + مناسبة. */
+(async () => {
+  const msg = document.getElementById('msg');
+  try { localStorage.clear(); sessionStorage.clear(); } catch (e) {}
+  localStorage.setItem('ft:cloud:v1', JSON.stringify({
+    url: 'https://gyufbddujnllmmahysdz.supabase.co',
+    key: 'sb_publishable_8s14niKbonh-czes1Ey4tQ_Cbyg4x5d',
+    workspace: 'demo-only', enabled: false
+  }));
+  const hex = buf => Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+  const rnd = n => Array.from(crypto.getRandomValues(new Uint8Array(n || 12))).map(b => b.toString(16).padStart(2, '0')).join('');
+  async function passHash(pw, salt){
+    const enc = new TextEncoder();
+    const base = await crypto.subtle.importKey('raw', enc.encode(pw), 'PBKDF2', false, ['deriveBits']);
+    const bits = await crypto.subtle.deriveBits({ name:'PBKDF2', salt: enc.encode('ft-pass:' + salt), iterations:150000, hash:'SHA-256' }, base, 256);
+    return 'pbkdf2:150000:' + hex(bits);
+  }
+  const salt = rnd(12);
+  const people = [
+    { id:'d0', name:'عبدالله بن محمد', gender:'m', birth:1942, city:'المدينة المنورة', parentId:null },
+    { id:'d1', name:'محمد بن عبدالله', gender:'m', birth:1970, city:'الرياض', work:'مهندس', parentId:'d0' },
+    { id:'d2', name:'سالم بن محمد', gender:'m', birth:1994, city:'الرياض', parentId:'d1' },
+    { id:'d3', name:'نورا بنت محمد', gender:'f', birth:1997, city:'جدة', parentId:'d1' },
+    { id:'d4', name:'فهد بن عبدالله', gender:'m', birth:1976, city:'الدمام', parentId:'d0' }
+  ];
+  localStorage.setItem('ft:auth:v1', JSON.stringify({ owner: { name:'The ∞ Engineer', salt, hash: await passHash('own1234', salt), setAt: Date.now() } }));
+  localStorage.setItem('ft:trees:v1', JSON.stringify([{ id:'td', name:'شجرة آل المهندس', made: Date.now(), code:'INF-ROLE', by:null }]));
+  localStorage.setItem('ft:current', 'td');
+  localStorage.setItem('ft:tree:td', JSON.stringify({
+    people,
+    events: [{ id:'ev1', title:'زواج سالم', date:'2026-01-16', place:'الرياض', attendees:['d2','d3'] }],
+    log: [{ t: Date.now() - 3600000, role:'super', act:'دخول', detail:'The ∞ Engineer — مالك التطبيق' }],
+    settings: { hideFemale:false, hideFemalePhotos:false, role:'super', creatorId:'d0', canvasBg:'dark', dialCode:'966',
+      members: {
+        d1: { role:'tree_admin', treeId:'td', salt, password: await passHash('aaa111', salt), passwordSetAt: Date.now() },
+        d2: { role:'family', treeId:'td', salt, password: await passHash('bbb222', salt), passwordSetAt: Date.now() },
+        d3: { role:'editor', treeId:'td', salt, password: await passHash('ccc333', salt), passwordSetAt: Date.now() },
+        d4: { role:'viewer', treeId:'td', salt, password: await passHash('ddd444', salt), passwordSetAt: Date.now() }
+      } }
+  }));
+  localStorage.setItem('ft:session:v1', JSON.stringify({ role:'owner', name:'The ∞ Engineer', pid:null, treeId:null, at: Date.now() }));
+  msg.textContent = 'جاهز — يُفتح التطبيق…';
+  const P = new URLSearchParams(location.search);
+  location.replace('../index.html?t=' + Date.now() + (P.get('tab') ? '&tab=' + P.get('tab') : ''));
+})();
+</script>
+</body>
+</html>

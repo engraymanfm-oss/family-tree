@@ -6806,8 +6806,9 @@ async function applyOwnPassword(cur, nw, cf){
 function renderOwnerSec(){
   const box = $('#ownerBody'), sec = $('#ownerSec');
   if(!box || !sec) return;
-  /* حساب المالك (مالك التطبيق) يُنشأ مرة واحدة ويُدار من مالكه فقط — لا من أدمن عام */
-  const can = isPlatformOwner() || !ownerReady();
+  /* حساب مالك التطبيق يُدار من مالكه فقط؛ وحساب أدمن الشجرة الذي أُنشئ على هذا الجهاز يُدار من صاحبه */
+  const ownNow = AUTH.owner && AUTH.owner.hash ? AUTH.owner : null;
+  const can = isPlatformOwner() || !ownerReady() || !!(ownNow && ownNow.role === 'tree_admin');
   sec.style.display = can ? '' : 'none';
   if(!can){ box.innerHTML = ''; return; }
   const own = AUTH.owner && AUTH.owner.hash ? AUTH.owner : null;
@@ -6826,18 +6827,18 @@ function renderOwnerSec(){
     </div>
     <div class="note">${own
       ? `آخر تحديث لكلمة المرور: ${esc(when)} · تُحفظ بصمة <b>PBKDF2-SHA256</b> مع ملح عشوائي، بلا نص صريح، في هذا المتصفح.`
-      : 'أول مرة: أنشئ حساب المالك وسيُسجّل دخولك به فورًا كمالك وأدمن عام إلى كل الأشجار. الحساب يُحفظ في هذا المتصفح.'}</div>`;
+      : 'أول مرة: أنشئ حساب مالك الشجار وسيُسجّل دخولك به مالكًا لهذه الشجرة وحدها. <b>مالك التطبيق</b> واحد فقط ويُعرف ببريده في قوقل.'}</div>`;
   $('#owSave').onclick = saveOwnerAccount;
   if($('#owGoLogin')) $('#owGoLogin').onclick = () => { closeAdmin(); showAuth(); };
 }
 async function saveOwnerAccount(){
   const nm = (($('#owName') || {}).value || '').trim() || OWNER_NAME;
   const own = (AUTH.owner && AUTH.owner.hash) ? AUTH.owner : null;
-  if(own && !isPlatformOwner()){ toast('حساب مالك التطبيق يُدار من المالك نفسه فقط'); return; }
+  if(own && own.role !== 'tree_admin' && !isPlatformOwner()){ toast('حساب مالك التطبيق يُدار من المالك نفسه فقط'); return; }
   if(own && !sessionFresh()) return;   /* تغيير كلمة المالك عملية حساسة: الجلسة لازم تكون سارية */
   /* B4: الإنشاء يبقى ممكنًا (أول استخدام) لكن خلف تأكيد صريح */
   if(!own){
-    const ok = confirm('سيُنشئ هذا حساب مالك على هذا الجهاز، ويسجّل دخولك به مالكًا وأدمنًا عامًا على كل الأشجار في هذا المتصفح.\n\nلا يمنحك صلاحية على جهاز آخر، ولا يُرفع فوق مالك آخر في السحابة إن كانت المزامنة مفعّلة.\n\nمتابعة؟');
+    const ok = confirm('سيُنشئ هذا حساب مالك لهذه الشجرة على هذا الجهاز، ويسجّل دخولك به مالكًا لشجرتك ومنشئًا لها.\n\nلا يمنحك صلاحية مالك التطبيق (مالك المنصة) ولا صلاحية على أجهزة أخرى.\n\nمتابعة؟');
     if(!ok){ toast('أُلغي إنشاء حساب المالك'); return; }
   }
   const cur = $('#owCur') ? ($('#owCur').value || '') : '';
@@ -6854,11 +6855,30 @@ async function saveOwnerAccount(){
   }
   if(!own && !pw) return;
   const rec = { name: nm, salt: own ? (own.salt || '') : '', hash: own ? own.hash : '', setAt: own ? (own.setAt || null) : Date.now() };
+  if(own && own.role) rec.role = own.role;
   if(pw){ rec.salt = randomSalt(); rec.hash = await hashPassword(pw, rec.salt); rec.setAt = Date.now(); }
-  AUTH.owner = rec; saveAuth();
+  AUTH.owner = rec;
+  /* أول حساب على هذا الجهاز = مالك شجرته (أدمن الشجرة)، وليس مالك التطبيق:
+     مالك التطبيق واحد فقط (The ∞ Engineer) ويُعطى للبريد المعتمد في قوقل. */
   const first = !SESS;
-  if(first){ SESS = { role:'owner', name:nm, pid:null, treeId:null, at:Date.now() }; saveSess(); }
-  else if(SESS.role === 'owner'){ SESS.name = nm; saveSess(); }
+  if(first) rec.role = 'tree_admin';
+  if(first){
+    saveAuth();
+    SESS = { role:'tree_admin', name:nm, pid:null, treeId:curId, at:Date.now(), src:'creator' };
+    saveSess();
+  }else{
+    saveAuth();
+    if(SESS.role === 'owner'){ SESS.name = nm; saveSess(); }
+  }
+  /* شجرة بلا مساحة عمل خاصة: تُعطى مساحة مشتقة من كودها، فلا تُرفع فوق مساحة مالك التطبيق الأصلية */
+  if(first && !isPlatformOwner()){
+    const t = trees.find(x => x.id === curId);
+    if(t && !treeWs(t)){
+      ensureTreeCodes({ silent:true });
+      t.ws = wsForCode(t.code);
+      try{ localStorage.setItem(TREES_KEY, JSON.stringify(trees)); }catch(e){}
+    }
+  }
   addLog('حساب المالك', `${nm}${pw ? ' · كلمة المرور محدّثة' : ' · تحديث الاسم'}`);
   hideAuth();
   applyAuthChrome(); renderOwnerSec(); renderAccList(); renderMyAcc(); syncLoginCfg(); fillAccountList(); renderLog();
