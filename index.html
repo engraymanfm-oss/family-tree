@@ -910,6 +910,36 @@
   .codeActs{display:flex; gap:6px; flex:0 0 auto}
   .codeActs .btn{padding:6px 9px; font-size:11.5px}
   .treeCodeLine{display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin:0 0 10px; font-size:11.5px; color:var(--dim)}
+  /* ---------- لوحة مالك التطبيق (إدارة المنصة) ---------- */
+  .platBtn{width:38px;height:38px;padding:0;justify-content:center;color:#8FE3D0;
+    border-color:rgba(143,227,208,.45);
+    background:linear-gradient(180deg, rgba(143,227,208,.16), rgba(11,60,122,.42));
+    box-shadow:0 0 0 1px rgba(143,227,208,.10) inset, 0 0 16px rgba(143,227,208,.14)}
+  .platBtn:hover{background:linear-gradient(180deg, rgba(143,227,208,.28), rgba(11,60,122,.5))}
+  .platBtn:focus-visible{outline:2px solid #8FE3D0; outline-offset:2px}
+  .platGrid{display:grid; grid-template-columns:repeat(auto-fit,minmax(104px,1fr)); gap:8px; margin:2px 0 4px}
+  .platKpi{padding:9px 10px; border-radius:11px; border:1px solid var(--line); background:rgba(2,10,20,.55)}
+  .platKpi b{display:block; font-size:17px; color:var(--txt); line-height:1.35}
+  .platKpi span{font-size:10.5px; color:var(--dim)}
+  .platRow{display:flex; gap:8px; align-items:flex-start; flex-wrap:wrap; padding:10px 0; border-bottom:1px dashed rgba(127,178,229,.16)}
+  .platRow:last-child{border-bottom:0}
+  .platMain{flex:1 1 190px; min-width:0}
+  .platMain b{font-size:12.5px; color:var(--txt); display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+  .platMain .wsid{font-family:ui-monospace,Menlo,Consolas,monospace; font-size:10px; color:var(--dim); direction:ltr; display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; text-align:start}
+  .platTags{display:flex; gap:6px; flex-wrap:wrap; font-size:10.5px; color:var(--dim); flex:1 1 150px}
+  .platTag{border:1px solid var(--line); border-radius:999px; padding:2px 7px}
+  .platTag.lock{color:#F0D79A; border-color:rgba(240,215,154,.4); background:rgba(240,215,154,.08)}
+  .platTag.open{color:#8FE3D0; border-color:rgba(143,227,208,.36); background:rgba(143,227,208,.06)}
+  .platActs{display:flex; gap:6px; flex:0 0 auto}
+  .platActs .btn{padding:6px 9px; font-size:11.5px}
+  .platAcc{font-size:11px; color:#C6D4E6; line-height:1.85; margin-top:4px}
+  .platLog{font-size:10.5px; color:var(--dim); line-height:1.7; margin-top:4px; padding-inline-start:7px; border-inline-start:2px solid rgba(127,178,229,.28)}
+  .platDetail{border:1px solid rgba(127,178,229,.28); border-radius:12px; padding:10px; background:rgba(2,10,20,.5); margin-top:8px}
+  .platWarn{font-size:11px; color:#F5C7A0; line-height:1.8}
+  .recBox{margin-top:10px; padding:12px; border-radius:13px; border:1px solid rgba(240,215,154,.5); background:rgba(240,215,154,.08)}
+  .recKey{font-family:ui-monospace,Menlo,Consolas,monospace; direction:ltr; text-align:center; font-size:15px; letter-spacing:1.6px;
+    color:#F7ECD2; padding:9px 6px; border-radius:10px; background:rgba(2,10,20,.6); border:1px dashed rgba(240,215,154,.45); user-select:all; word-break:break-all}
+  @media (max-width:640px){ #platBtn{width:36px;height:36px} }
   @media (max-width:430px){ .adminTabs button{font-size:11px; padding:8px 3px} }
   /* شريط تمرير داكن يوافق الهوية بدل الشريط الأبيض الافتراضي */
   *{scrollbar-width:thin; scrollbar-color:rgba(127,178,229,.35) transparent}
@@ -967,6 +997,11 @@
       </button>
     </div>
   </div>
+  <button class="btn platBtn" id="platBtn" title="لوحة مالك التطبيق — كل الأشجار والمنصة" aria-label="لوحة مالك التطبيق" aria-haspopup="dialog" style="display:none">
+    <svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round">
+      <path d="M3 21h18"/><path d="M4 21V9.5l8-5.5 8 5.5V21"/><path d="M9.5 21v-5.5h5V21"/><path d="M8 11.5h.01M16 11.5h.01"/>
+    </svg>
+  </button>
   <button class="btn adminBtn" id="adminBtn" title="لوحة الأدمن: الصلاحيات وكلمات المرور والسجلات" aria-label="لوحة الأدمن" aria-haspopup="dialog">
     <svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round">
       <path d="M12 2.8 4.8 5.6v6.1c0 4.4 3 8.1 7.2 9.5 4.2-1.4 7.2-5.1 7.2-9.5V5.6Z"/>
@@ -1124,8 +1159,8 @@
         </div>
         <button class="btn ghost closeBtn" id="encClose" aria-label="إغلاق">✕</button>
       </div>
-      <div class="field" style="margin-top:6px"><label for="encPass">كلمة مرور التشفير</label>
-        <input id="encPass" type="password" dir="ltr" autocomplete="current-password" spellcheck="false"></div>
+      <div class="field" style="margin-top:6px"><label for="encPass">كلمة مرور التشفير أو كود الاسترداد</label>
+        <input id="encPass" type="password" dir="ltr" autocomplete="current-password" spellcheck="false" placeholder="كلمة المرور أو REC-XXXX-XXXX-XXXX-XXXX"></div>
       <div class="note" id="encHint" style="margin-top:8px">تُستخدم في هذا المتصفح فقط، ولا تُرسل إلى أي مكان.</div>
       <div class="acts" style="margin-top:10px">
         <button class="btn gold" id="encUnlock">فتح</button>
@@ -1133,6 +1168,27 @@
       </div>
     </div>
   </div>
+
+<div class="modalWrap" id="recModal" aria-hidden="true">
+  <div class="modalBox" role="dialog" aria-modal="true" aria-labelledby="recTitle" style="max-width:440px">
+    <div class="modalHead">
+      <div>
+        <h3 id="recTitle">🔑 كود الاسترداد</h3>
+        <div class="modalSub">مفتاح بديل يفتح النسخة المشفّرة لو نسيت كلمة المرور</div>
+      </div>
+      <button class="btn ghost closeBtn" id="recClose" aria-label="إغلاق">✕</button>
+    </div>
+    <div class="recBox">
+      <div class="recKey" id="recKey">—</div>
+      <div class="note" id="recNote" style="margin-top:8px">اكتبه أو صوره واحفظه خارج الجوال (ورقة في مكان آمن، أو مدير كلمات مرور). لا يُعرض مرة ثانية بعد إغلاق هذه النافذة.</div>
+      <div class="acts" style="margin-top:10px">
+        <button class="btn gold" id="recCopy">نسخ كود الاسترداد</button>
+        <button class="btn ghost" id="recDone">حفظته، إغلاق</button>
+      </div>
+    </div>
+    <div class="note" style="margin-top:10px">من يملك كود الاسترداد يفتح النسخة المشفّرة بلا كلمة المرور، فاحفظه كأنه كلمة المرور نفسها ولا ترسله في مجموعة عامة.</div>
+  </div>
+</div>
 
   <div class="modalWrap" id="addModal" aria-hidden="true">
     <div class="modalBox" role="dialog" aria-modal="true" aria-labelledby="addTitle">
@@ -1261,6 +1317,7 @@
   <div class="treeCodeLine" id="treeCodeLine" style="display:none">
     <span>كود الشجرة</span><span class="codeChip" dir="ltr" id="treeCodeVal">—</span>
     <button class="btn ghost" id="treeCodeCopy" type="button" style="padding:5px 9px;font-size:11.5px">نسخ الكود</button>
+    <button class="btn ghost" id="treeCodeInvite" type="button" style="padding:5px 9px;font-size:11.5px">نسخ رابط الدعوة</button>
   </div>
   <div class="acts">
     <button class="btn gold" id="treeSave">حفظ</button>
@@ -1312,6 +1369,7 @@
       <button data-atab="accounts" role="tab" aria-selected="false">الحسابات</button>
       <button data-atab="trees" role="tab" aria-selected="false" title="الأشجار والأكواد">الأشجار والأكواد</button>
       <button data-atab="cloud" role="tab" aria-selected="false">المزامنة</button>
+      <button data-atab="platform" role="tab" aria-selected="false" id="tabPlatform" title="لوحة مالك التطبيق" style="display:none">🏛️ إدارة المنصة</button>
       <button data-atab="logs" role="tab" aria-selected="false">السجلات <span class="cnt" id="logCount">0</span></button>
     </div>
 
@@ -1439,6 +1497,16 @@
         </div>
       </div>
       <div class="adminSec">
+        <h4>رابط دعوة الشجرة الحالية</h4>
+        <div class="note">رابط جاهز يفتح شاشة الدخول وكود الشجرة مكتوب فيه — ينسخه المالك ويرسله لمجموعة العائلة، فيدخلون بشجرته مباشرة بلا كتابة كود.</div>
+        <div class="treeCodeLine" style="margin-top:8px"><span class="codeChip" id="inviteUrlVal" dir="ltr">—</span></div>
+        <div class="acts" style="justify-content:flex-start">
+          <button class="btn gold" id="inviteCopy" type="button">نسخ رابط الدعوة</button>
+          <button class="btn ghost" id="inviteWa" type="button">إرسال في واتساب</button>
+        </div>
+        <div class="note" id="inviteNote" style="margin-top:6px">إن كانت الشجرة مشفّرة، يحتاج المدعو كلمة مرور التشفير أو كود الاسترداد مرة واحدة على جهازه.</div>
+      </div>
+      <div class="adminSec">
         <h4>طريقة فتح شجرة بكودها</h4>
         <div class="note">شاشة الدخول ← «كود الشجرة» ← اكتب <b>INF-XXXX</b> ← «الدخول بحساب قوقل» أو اسم الحساب وكلمة المرور. المالك والأدمن العام يفتحان أي كود، والعضو يفتح شجرته فقط، والزائر يدخلها للقراءة إن كان مسموحاً.</div>
       </div>
@@ -1470,7 +1538,14 @@
             <button class="btn gold" id="sbEncSave">تفعيل التشفير</button>
             <button class="btn ghost" id="sbEncCancel">إلغاء</button>
           </div>
-          <div class="note">لو نسيت كلمة المرور، البيانات المحفوظة على أجهزتك تبقى كما هي، لكن النسخة السحابية لا تُفتح — احفظها عندك.</div>
+          <div class="note">لو نسيت كلمة المرور: كود الاسترداد الذي يظهر بعد التفعيل يفتح النسخة السحابية بدلًا عنها — احفظه خارج الجوال.</div>
+        </div>
+        <div id="sbKeyBox" style="display:none;margin-top:8px">
+          <div class="acts" style="justify-content:flex-start">
+            <button class="btn ghost" id="sbRec" type="button">🔑 إصدار كود استرداد</button>
+            <button class="btn ghost" id="sbForget" type="button">نسيان مفتاح التشفير من هذا الجهاز</button>
+          </div>
+          <div class="note">مفتاح التشفير يُحفظ على هذا الجهاز بعد أول فتح، فلا يُطلب من أفراد العائلة كتابة كلمة المرور في كل مرة. «نسيان المفتاح» يمسحه من هذا المتصفح وحده.</div>
         </div>
         <div class="acts" style="margin-top:10px">
           <button class="btn gold" id="sbSave">حفظ واختبار الاتصال</button>
@@ -1479,6 +1554,23 @@
         </div>
         <div class="stLine"><i class="stDot" id="sbDot"></i><span id="sbStatus">لم تُضبط بعد</span></div>
         <div class="note" id="sbNote">يُرفع إلى جدول <b>family_workspaces</b> كل الأشجار وأفرادها ومناسباتها وصلاحياتها وكلمات مرورها وبصمة حساب المالك وإعدادات الشاشة، في صف واحد يحمل معرّف مساحة العمل. وبفتح التطبيق على جهاز آخر بنفس المعرّف ينزل كل شيء تلقائيًا.</div>
+      </div>
+    </div>
+
+    <div class="adminPane" id="apPlatform" role="tabpanel">
+      <div class="adminSec">
+        <h4>مالك التطبيق · إدارة المنصة</h4>
+        <div class="note">كل الأشجار المسجّلة على Supabase في جدول <b>family_workspaces</b> — كل شجرة في مساحة عمل مستقلة. الأشجار المشفّرة تظهر حالتها ووقت آخر تحديث فقط، ولا تُقرأ بياناتها الخاصة.</div>
+        <div class="platGrid" id="platKpis"></div>
+        <div class="acts" style="margin-top:8px">
+          <button class="btn gold" id="platRefresh">تحديث القائمة</button>
+          <button class="btn ghost" id="platToCloud">إعدادات الاتصال</button>
+        </div>
+        <div class="stLine" style="margin-top:8px"><i class="stDot" id="platDot"></i><span id="platStatus">لم تُجلب بعد</span></div>
+      </div>
+      <div class="adminSec">
+        <h4>الأشجار والمساحات <span class="cnt" id="platCount">0</span></h4>
+        <div id="platList"><div class="empty">اضغط «تحديث القائمة» لجلب الأشجار من السحابة.</div></div>
       </div>
     </div>
 
@@ -1735,11 +1827,16 @@ function addLog(act, detail){ log.push({ t: Date.now(), role: myRole(), act, det
 const AUTHK = 'ft:auth:v1', SESSK = 'ft:session:v1', CFGK = 'ft:authcfg:v1', CLOUDK = 'ft:cloud:v1', SYNCK = 'ft:sync:v1';
 const PREIMPORTK = 'ft:preimport:v1';   /* نسخة كاملة بصيغة التصدير قبل استبدال الشجرة باستيراد */
 const SYNC_TABLE = 'family_workspaces';
+/* مساحة عمل المالك الأصلي (صف Ayman الحالي id=12 على Supabase) — تبقى للتوافق التام مع الأجهزة القديمة */
+const DEFAULT_WS = 'the-infinity-engineer';
+/* كل شجرة جديدة/مستقلة تأخذ مساحة عمل خاصة بها داخل نفس الجدول، مشتقة من كودها INF-XXXX */
+const TREE_WS_PREFIX = 'tree:';
+const INVITE_BASE = 'https://engraymanfm-oss.github.io/family-tree/';
 /* مشروع Supabase الحقيقي (infinity-family) — تُحفظ القيم كإعداد افتراضي جاهز ويمكن تعديلها */
 const CLOUD_DEFAULTS = {
   url: 'https://gyufbddujnllmmahysdz.supabase.co',
   key: 'sb_publishable_8s14niKbonh-czes1Ey4tQ_Cbyg4x5d',
-  workspace: 'the-infinity-engineer',
+  workspace: DEFAULT_WS,
   enabled: true
 };
 const OWNER_NAME = 'The ∞ Engineer';
@@ -1781,6 +1878,19 @@ function treeByCode(s){
   if(!c) return null;
   return trees.find(t => normCode(t.code) === c) || null;
 }
+/* ---------- مساحة العمل لكل شجرة (عزل الأشجار) ----------
+   الشجرة الجديدة أو المستقلة تأخذ مساحة عمل خاصة بها مشتقة من كودها: tree:inf-xxxx
+   وشجرة المالك الأصلية (بلا ws) تبقى على DEFAULT_WS كما هي — توافق تام مع الصف الحالي. */
+function wsForCode(code){
+  const c = normCode(code);
+  return c ? (TREE_WS_PREFIX + c.toLowerCase()) : DEFAULT_WS;
+}
+function treeWs(t){ return (t && t.ws) ? String(t.ws) : ''; }
+function treeByWs(ws){
+  const w = String(ws || '');
+  if(!w) return null;
+  return trees.find(t => treeWs(t) === w) || null;
+}
 /* يضمن وجود كود لكل شجرة (بما فيها القديمة) ويحفظ التغيير */
 function ensureTreeCodes(opts){
   let changed = false, added = 0;
@@ -1803,7 +1913,8 @@ function madeDate(ts){
 /* شجرة جديدة (اسم + كود) مع بيانات فارغة، ومنشئها إن عُرف بريده */
 function createTree(name, opts){
   const id = 't' + Date.now().toString(36) + Math.random().toString(36).slice(2, 4);
-  const t = { id, name: String(name || '').trim() || 'شجرة جديدة', made: Date.now(), code: genTreeCode() };
+  const code = genTreeCode();
+  const t = { id, name: String(name || '').trim() || 'شجرة جديدة', made: Date.now(), code, ws: wsForCode(code) };
   if(opts && opts.email) t.by = normMail(opts.email);
   trees.push(t);
   localStorage.setItem(TREES_KEY, JSON.stringify(trees));
@@ -1955,13 +2066,51 @@ function loginCodeValue(){
   const el = $('#lgCode');
   return el ? String(el.value || '').trim() : '';
 }
-/* يقرأ حقل الكود: فراغ = بلا كود، كود معروف = شجرته، غير معروف = خطأ واضح */
+/* اسم الشجرة من حمولة سحابية (مقروءة أو مشفّرة) */
+function rowLabel(p){
+  if(!p || typeof p !== 'object') return '';
+  if(p.name) return String(p.name);
+  if(Array.isArray(p.trees) && p.trees[0]) return String(p.trees[0].name || '');
+  return '';
+}
+/* تحديد مساحة عمل الشجرة المطلوبة بكودها:
+   محليًا → ثم مساحة مشتقة من الكود (tree:inf-xxxx) → ثم مساحة المالك الأصلية (توافق مع الصف الحالي)
+   الكود واسم الشجرة يُقرآن من رأس الحمولة حتى لو كانت مشفّرة. */
+async function resolveJoin(code){
+  const c = normCode(code);
+  if(!CODE_RE.test(c)) return null;
+  const t = treeByCode(c);
+  if(t) return { code:c, ws: treeWs(t) || (CLOUD.workspace || DEFAULT_WS), name: t.name, local:true };
+  if(!cloudOn()) return { code:c, ws: wsForCode(c), name:'', missing:true };
+  const primary = wsForCode(c);
+  const got = await sbGetRow(primary);
+  if(got && got.row){
+    const p = got.row.payload || {};
+    return { code:c, ws: primary, row: got.row, name: rowLabel(p), enc: p.enc === '1' };
+  }
+  /* توافق: كود شجرة المالك الأصلي موجود في صف the-infinity-engineer */
+  const leg = await sbGetRow(DEFAULT_WS);
+  if(leg && leg.row){
+    const p = leg.row.payload || {};
+    const inTrees = Array.isArray(p.trees) && p.trees.some(x => normCode(x && x.code) === c);
+    const sameCode = p.code && normCode(p.code) === c;
+    const legacyOld = (p.enc === '1' && !p.code && !inTrees);
+    if(inTrees || sameCode || legacyOld){
+      return { code:c, ws: DEFAULT_WS, row: leg.row, legacy:true, name: rowLabel(p), enc: p.enc === '1' };
+    }
+  }
+  return { code:c, ws: primary, name:'', missing:true };
+}
+/* يقرأ حقل الكود: فراغ = بلا كود، محلي أو محدد من السحابة = شجرته، غير معروف = خطأ واضح */
 function readLoginCode(){
   const v = loginCodeValue();
   if(!v) return { tree:null };
   const t = treeByCode(v);
-  if(!t) return { tree:null, err:'كود الشجرة غير معروف — تأكد منه أو اترك الحقل فاضي' };
-  return { tree:t };
+  if(t) return { tree:t };
+  const c = normCode(v);
+  if(JOIN && JOIN.code === c && !JOIN.missing) return { tree:null, join:JOIN };
+  if(JOIN && JOIN.code === c && JOIN.missing) return { tree:null, err:'كود الشجرة غير موجود على السحابة — تأكد منه أو اطلب رابط دعوة جديد' };
+  return { tree:null, err:'كود الشجرة غير معروف — تأكد منه أو اترك الحقل فاضي' };
 }
 function syncLoginCodeHint(){
   const h = $('#lgCodeHint');
@@ -1969,8 +2118,71 @@ function syncLoginCodeHint(){
   const v = loginCodeValue();
   if(!v){ h.textContent = ''; h.className = 'lgHintLine'; return; }
   const t = treeByCode(v);
-  if(t){ h.textContent = '✓ ' + t.name; h.className = 'lgHintLine ok'; }
-  else { const c = normCode(v); h.textContent = (c.length >= 7 ? 'كود غير معروف' : 'اكتب الكود كامل مثل INF-AB12'); h.className = 'lgHintLine bad'; }
+  if(t){ h.textContent = '✓ ' + t.name; h.className = 'lgHintLine ok'; return; }
+  const c = normCode(v);
+  if(c.length < 7){ h.textContent = 'اكتب الكود كامل مثل INF-AB12'; h.className = 'lgHintLine bad'; return; }
+  if(!CODE_RE.test(c)){ h.textContent = 'كود غير صالح — الصيغة INF-XXXX'; h.className = 'lgHintLine bad'; return; }
+  if(JOIN && JOIN.code === c){
+    if(JOIN.missing){ h.textContent = 'كود غير موجود على السحابة — تأكد منه'; h.className = 'lgHintLine bad'; }
+    else { h.textContent = '✓ ' + (JOIN.name || c) + (JOIN.enc ? ' · 🔒 مشفّرة' : ''); h.className = 'lgHintLine ok'; }
+    return;
+  }
+  h.textContent = cloudOn() ? 'جارٍ البحث عن الشجرة على السحابة…' : 'كود غير معروف على هذا الجهاز';
+  h.className = 'lgHintLine';
+}
+/* بحث مؤجل عن الشجرة عند كتابة الكود أو فتح رابط الدعوة */
+let joinTimer = null, joinSeq = 0;
+function scheduleJoinResolve(delay){
+  clearTimeout(joinTimer);
+  const c = normCode(loginCodeValue());
+  if(!CODE_RE.test(c)){ JOIN = null; syncLoginCodeHint(); refreshAuthHints(); return; }
+  const local = treeByCode(c);
+  if(local){
+    JOIN = { code:c, ws: treeWs(local) || (CLOUD.workspace || DEFAULT_WS), name: local.name, local:true };
+    syncLoginCodeHint(); refreshAuthHints();
+    return;
+  }
+  syncLoginCodeHint();
+  const seq = ++joinSeq;
+  joinTimer = setTimeout(async () => {
+    let j = null;
+    try{ j = await resolveJoin(c); }catch(e){ j = null; }
+    if(seq !== joinSeq) return;
+    JOIN = j;
+    syncLoginCodeHint();
+    try{ refreshAuthHints(); }catch(e){}
+  }, typeof delay === 'number' ? delay : 550);
+}
+/* رابط الدعوة: https://…/family-tree/?code=INF-XXXX */
+function inviteUrl(code){
+  let base = INVITE_BASE;
+  try{
+    if(/(^|\.)github\.io$/i.test(location.hostname)) base = location.origin + location.pathname;
+  }catch(e){}
+  base = String(base).split('?')[0].split('#')[0];
+  if(!/\/$/.test(base) && !/\.html?$/i.test(base)) base += '/';
+  return base + '?code=' + encodeURIComponent(normCode(code));
+}
+function inviteCodeFromUrl(){
+  try{
+    const s = new URLSearchParams(location.search || '');
+    let c = s.get('code') || '';
+    if(!c){
+      const m = /(?:^#|&)code=([^&]+)/i.exec(String(location.hash || ''));
+      if(m) c = decodeURIComponent(m[1]);
+    }
+    const n = normCode(c);
+    return CODE_RE.test(n) ? n : '';
+  }catch(e){ return ''; }
+}
+/* عند فتح رابط دعوة: يُكتب الكود في شاشته ويُبحث عن شجرته قبل الجلب السحابي */
+async function applyInviteFromUrl(){
+  const c = inviteCodeFromUrl();
+  if(!c) return;
+  if($('#lgCode') && !$('#lgCode').value) $('#lgCode').value = c;
+  try{ JOIN = await resolveJoin(c); }catch(e){ JOIN = null; }
+  syncLoginCodeHint();
+  try{ refreshAuthHints(); }catch(e){}
 }
 
 /* ================= الدخول بحساب قوقل (Google Identity Services) =================
@@ -2121,9 +2333,26 @@ async function onGoogleCredential(resp){
   if(note) note.textContent = '';
   if(!v.ok){ authErr(v.msg); return; }
   lastGoogle = { email: v.email, name: v.name };
+  /* كود الشجرة: قد يكون في السحابة فقط (جهاز جديد) — يُبحث عنه قبل تحديد الدور */
+  const typed = normCode(loginCodeValue());
+  if(typed && CODE_RE.test(typed) && !treeByCode(typed) && !(JOIN && JOIN.code === typed)){
+    try{ JOIN = await resolveJoin(typed); }catch(e){ JOIN = null; }
+    syncLoginCodeHint();
+  }
   const code = readLoginCode();
   if(code.err){ authErr(code.err); return; }
-  googleEnter(v, code.tree);
+  /* جهاز جديد: تُجلب شجرة الكود من السحابة قبل البحث عن البريد فيها */
+  if(cloudOn() && !ownerReady() && (!trees.length || isLocalDefault())){
+    if(!JOIN){
+      authErr('هذا جهاز جديد. اكتب «كود الشجرة» فوق أولًا لتنزل شجرتك من السحابة، أو أنشئ شجرة جديدة.');
+      return;
+    }
+    if(note) note.textContent = 'جارٍ جلب الشجرة من السحابة…';
+    const res = await loginCloudPull();
+    if(note) note.textContent = '';
+    if(res === 'locked' || res === 'badkey' || res === 'error' || res === 'timeout') return;
+  }
+  googleEnter(v, code.tree || (typed ? treeByCode(typed) : null));
 }
 /* فتح الدور بعد التحقق من البريد */
 function googleEnter(g, codeTree){
@@ -4870,6 +5099,7 @@ function openTreeModal(mode){
       ensureTreeCodes({ silent:true });
       if($('#treeCodeVal')) $('#treeCodeVal').textContent = cur.code || '—';
       if($('#treeCodeCopy')) $('#treeCodeCopy').setAttribute('data-code', cur.code || '');
+      if($('#treeCodeInvite')) $('#treeCodeInvite').setAttribute('data-code', cur.code || '');
       line.style.display = 'flex';
     } else {
       line.style.display = 'none';
@@ -5241,6 +5471,14 @@ if($('#treeCodeCopy')) $('#treeCodeCopy').onclick = async () => {
   if(!c) return;
   const ok = await copyText(c);
   toast(ok ? ('نُسخ الكود ' + c) : ('كود الشجرة: ' + c));
+};
+/* نسخ رابط دعوة الشجرة من نافذة الشجرة */
+if($('#treeCodeInvite')) $('#treeCodeInvite').onclick = async () => {
+  const c = $('#treeCodeInvite').getAttribute('data-code') || '';
+  if(!c) return;
+  const url = inviteUrl(c);
+  const ok = await copyText(url);
+  toast(ok ? ('نُسخ رابط دعوة ' + normCode(c)) : ('رابط الدعوة: ' + url));
 };
 $('#treeCodeNew').onclick = () => {
   if(!isSuper()){ toast('الشجرة: للمالك أو الأدمن العام'); return; }
@@ -5844,8 +6082,9 @@ function openAdmin(tab){
   switchAdminTab(tab || 'perm');
   syncAdminPick(); apFillTree(); fillAdminPeople(); apSyncForm(); renderMembers(); renderLog();
   syncDialField();
-  renderOwnerSec(); renderAccList(); renderMyAcc(); syncLoginCfg(); paintCloud(); applyAuthChrome();
+  renderOwnerSec(); renderAccList(); renderMyAcc(); syncLoginCfg(); paintCloud(); paintEncKeys(); applyAuthChrome();
   renderTreeCodes();
+  renderPlatform();
 }
 function closeAdmin(){
   const box = $('#adminModal'); if(!box) return;
@@ -5861,11 +6100,13 @@ function switchAdminTab(name){
   if($('#apAccounts')) $('#apAccounts').classList.toggle('on', name === 'accounts');
   if($('#apTrees')) $('#apTrees').classList.toggle('on', name === 'trees');
   if($('#apCloud')) $('#apCloud').classList.toggle('on', name === 'cloud');
+  if($('#apPlatform')) $('#apPlatform').classList.toggle('on', name === 'platform');
   if($('#apLogs')) $('#apLogs').classList.toggle('on', name === 'logs');
   if(name === 'logs') renderLog();
   if(name === 'accounts'){ renderOwnerSec(); renderAccList(); renderMyAcc(); syncLoginCfg(); }
   if(name === 'trees') renderTreeCodes();
-  if(name === 'cloud') paintCloud();
+  if(name === 'cloud'){ paintCloud(); paintEncKeys(); }
+  if(name === 'platform'){ renderPlatform(); if(!PLAT.at && !PLAT.busy) platLoad(); }
 }
 function renderAdminPanel(){
   const box = $('#adminModal');
@@ -6059,14 +6300,16 @@ function refreshAuthHints(){
   const preview = wrap.dataset.preview === '1';
   const has = ownerReady();
   if($('#lgBoot')) $('#lgBoot').style.display = (!has && !preview) ? '' : 'none';
-  showLoginEncBox(!preview && cloudLocked && !ENC_KEY);
+  showLoginEncBox(!preview && ((cloudLocked && !ENC_KEY) || (JOIN && JOIN.enc && !(ENC_KEY && ENC_KEY_FOR === (JOIN.ws || cloudWs())) && !encCfg(JOIN.ws || cloudWs()).k)));
   if($('#lgHint')){
     $('#lgHint').textContent = preview
       ? 'هذه معاينة فقط، ولا يُسجّل الدخول منها.'
       : (has ? ''
         : (cloudLocked
-          ? 'نسخة العائلة على السحابة مشفّرة. اكتب كلمة مرور التشفير في حقلها فوق زر الدخول، ثم اضغط «تسجيل الدخول» لجلب حسابك إلى هذا الجهاز.'
-          : 'ما فيه حساب مالك بعد. اضغط «إعداد حساب المالك» أسفل الشاشة لإنشائه على هذا الجهاز، أو سجّل بحساب قوقل.'));
+          ? 'نسخة العائلة على السحابة مشفّرة. اكتب كلمة مرور التشفير أو كود الاسترداد في حقلها فوق زر الدخول، ثم اضغط «تسجيل الدخول» لجلب حسابك إلى هذا الجهاز.'
+          : (JOIN && !JOIN.missing
+            ? 'شجرة «' + (JOIN.name || JOIN.code) + '» — سجّل باسم حسابك وكلمة المرور (أو بحساب قوقل) لتنزل شجرتك على هذا الجهاز.'
+            : 'ما فيه حساب مالك بعد. اضغط «إعداد حساب المالك» أسفل الشاشة لإنشائه على هذا الجهاز، أو سجّل بحساب قوقل.')));
   }
   fillAccountList();
   applyAuthChrome();
@@ -6077,7 +6320,11 @@ function showLoginEncBox(on){
   box.style.display = on ? '' : 'none';
   if(!on){ const f = $('#lgEnc'); if(f) f.value = ''; }
   const h = $('#lgEncHint');
-  if(h) h.textContent = on ? 'تُكتب مرة واحدة لجلب نسخة العائلة المشفّرة إلى هذا الجهاز.' : '';
+  if(h) h.textContent = on
+    ? ((JOIN && JOIN.enc)
+      ? 'شجرة مشفّرة: اكتب كلمة مرور التشفير أو كود الاسترداد (REC-…) مرة واحدة لهذا الجهاز.'
+      : 'تُكتب مرة واحدة لجلب نسخة العائلة المشفّرة إلى هذا الجهاز.')
+    : '';
 }
 function loginEncValue(){ const f = $('#lgEnc'); return f ? String(f.value || '') : ''; }
 /* مهلة آمنة لأي وعد: لا تتجمد شاشة الدخول على شبكة بطيئة */
@@ -6130,10 +6377,19 @@ async function doLogin(){
   authErr('');
   if(!name){ authErr('اكتب اسم الحساب'); const f = $('#lgName'); if(f) f.focus(); return; }
   if(!pw){ authErr('اكتب كلمة المرور'); const f = $('#lgPass'); if(f) f.focus(); return; }
-  const code = readLoginCode();
-  if(code.err){ authErr(code.err); return; }
   const go = $('#lgGo'), label = go.textContent || 'تسجيل الدخول';
   const busy = (on, txt) => { go.disabled = !!on; go.textContent = on ? txt : label; };
+  /* كود شجرة غير موجود على هذا الجهاز: يُبحث عنه في السحابة قبل الحكم عليه */
+  const typed = normCode(loginCodeValue());
+  if(typed && CODE_RE.test(typed) && !treeByCode(typed) && !(JOIN && JOIN.code === typed)){
+    busy(true, 'جارٍ التحقق من كود الشجرة…');
+    try{ JOIN = await resolveJoin(typed); }catch(e){ JOIN = null; }
+    busy(false);
+    syncLoginCodeHint();
+    try{ refreshAuthHints(); }catch(e){}
+  }
+  const code = readLoginCode();
+  if(code.err){ authErr(code.err); return; }
   const matches = () => findAccounts().filter(a => normName(a.name) === normName(name));
   let cands = matches();
   /* جهاز جديد (لا شيء في هذا التطبيق) أو حساب لم يصل بعد: تُجلب نسخة العائلة من السحابة قبل الحكم بغيابه */
@@ -6142,6 +6398,10 @@ async function doLogin(){
     const res = await loginCloudPull();
     busy(false);
     cands = matches();
+    if(!cands.length && res === 'needcode'){
+      authErr('هذا جهاز جديد. اكتب «كود الشجرة» فوق لتنزل شجرتك من السحابة، أو أنشئ شجرة جديدة من الزر أسفل الشاشة.');
+      return;
+    }
     if(!cands.length && (res === 'locked' || res === 'badkey')) return;
     if(!cands.length && res === 'error'){
       authErr('تعذّر جلب نسخة العائلة من السحابة (' + (SYNC.msg || 'تحقق من الاتصال') + '). تحقق من الإنترنت وأعد المحاولة.');
@@ -6171,33 +6431,46 @@ async function doLogin(){
     if(missRes === 'locked' || missRes === 'badkey') return;
     authErr('اسم الحساب أو كلمة المرور غير صحيحة'); const f = $('#lgPass'); if(f){ f.value = ''; f.focus(); } return;
   }
+  /* الشجرة المطلوبة: كود محلي أو كود نزل من السحابة */
+  const target = code.tree || (typed ? treeByCode(typed) : null) || null;
   /* كود الشجرة: المالك والأدمن العام يفتحان أي شجرة، والعضو شجرته فقط */
-  if(code.tree && !(hit.role === 'owner' || hit.role === 'global')){
-    if(hit.treeId && code.tree.id !== hit.treeId){
-      authErr('كود ' + (code.tree.code || '') + ' يفتح شجرة «' + code.tree.name + '»، وحسابك مرتبط بشجرة «' + treeNameOf(hit.treeId) + '». اترك كود الشجرة فاضي أو اكتب كود شجرتك.');
+  if(target && !(hit.role === 'owner' || hit.role === 'global')){
+    if(hit.treeId && target.id !== hit.treeId){
+      authErr('كود ' + (target.code || '') + ' يفتح شجرة «' + target.name + '»، وحسابك مرتبط بشجرة «' + treeNameOf(hit.treeId) + '». اترك كود الشجرة فاضي أو اكتب كود شجرتك.');
       return;
     }
   }
-  enterSession(Object.assign({}, hit, { openTree: code.tree ? code.tree.id : null }));
+  enterSession(Object.assign({}, hit, { openTree: target ? target.id : null }));
 }
 /* جلب من السحابة لشاشة الدخول
    يمرّر كلمة مرور التشفير من حقل الشاشة إن كُتبت، وإلا يسألها لاحقاً بلا نافذة (quiet) حتى لا تظهر
    نافذة فوق شاشة الدخول، ويُطبّق النسخة في الذاكرة بلا إعادة تحميل الصفحة. */
+/* بعد نجاح الدخول بكود شجرة: تُثبّت مساحة العمل على الجهاز إن كانت الشجرة بلا مساحة خاصة (صف المالك الأصلي) */
+function adoptJoinWorkspace(){
+  if(!JOIN) return;
+  const t = treeByCode(JOIN.code);
+  if(!t) return;
+  if(!treeWs(t) && JOIN.ws){ CLOUD.workspace = JOIN.ws; saveCloud(); }
+  JOIN = Object.assign({}, JOIN, { local:true, missing:false });
+}
 async function loginCloudPull(){
   const pass = loginEncValue();
+  const ws = String((JOIN && JOIN.ws) || cloudWs());
+  /* جهاز جديد بلا كود شجرة: لا يُجلب صف المالك الافتراضي — لا يدخل أحد على شجرة ليست شجرته */
+  if(!JOIN && !ownerReady() && ws === DEFAULT_WS) return 'needcode';
   let res = 'timeout';
-  try{ res = await withTimeout(cloudPull({ quiet: !pass, pass: pass }), 25000, 'timeout'); }
+  try{ res = await withTimeout(cloudPull({ quiet: !pass, pass: pass, ws }), 25000, 'timeout'); }
   catch(e){ res = 'error'; }
-  if(res === 'applied'){ adoptLocalState(); refreshAuthHints(); }
+  if(res === 'applied'){ adoptLocalState(); adoptJoinWorkspace(); refreshAuthHints(); }
   if(res === 'locked'){
     cloudLocked = true;
     refreshAuthHints();
-    authErr('نسخة العائلة على السحابة مشفّرة. اكتب كلمة مرور التشفير في حقلها فوق زر الدخول، ثم اضغط «تسجيل الدخول» مرة ثانية.');
+    authErr('شجرة العائلة على السحابة مشفّرة. اكتب كلمة مرور التشفير أو كود الاسترداد (REC-…) في حقلها فوق زر الدخول، ثم اضغط «تسجيل الدخول» مرة ثانية.');
     const f = $('#lgEnc'); if(f) setTimeout(() => { try{ f.focus(); }catch(e){} }, 40);
   }else if(res === 'badkey'){
     cloudLocked = true;
     refreshAuthHints();
-    authErr('كلمة مرور التشفير لا تطابق النسخة السحابية. جرّب مرة ثانية.');
+    authErr('كلمة مرور التشفير أو كود الاسترداد لا يفتح هذه النسخة السحابية. جرّب مرة ثانية.');
     const f = $('#lgEnc'); if(f){ f.value = ''; setTimeout(() => { try{ f.focus(); }catch(e){} }, 40); }
   }
   return res;
@@ -6262,6 +6535,10 @@ function applyAuthChrome(){
   const role = myRole();
   const admin = gateOpen() && (isAdmin() || !ownerReady());   /* قبل الدخول لا يُفتح الإعداد؛ وإنشاء المالك من شاشة الدخول */
   if($('#adminBtn')) $('#adminBtn').style.display = admin ? '' : 'none';
+  /* لوحة مالك التطبيق (إدارة المنصة): للمالك الحقيقي وحده — لا أدمن عائلة ولا محرر ولا مشاهد */
+  const plat = gateOpen() && isPlatformOwner();
+  if($('#platBtn')) $('#platBtn').style.display = plat ? '' : 'none';
+  if($('#tabPlatform')) $('#tabPlatform').style.display = plat ? '' : 'none';
   if($('#addTop')) $('#addTop').style.display = role === 'viewer' ? 'none' : '';
   if($('#emptyAdd')) $('#emptyAdd').style.display = role === 'viewer' ? 'none' : '';
   showRow('#treeNew', isSuper()); showRow('#treeRename', isSuper()); showRow('#cmdExport', isSuper());
@@ -6538,10 +6815,21 @@ function renderTreeCodes(){
       <div class="codeMeta"><span>${treePeopleCount(t.id)} فرد</span><span>${madeDate(t.made)}</span>${t.id === curId ? '<span class="curTag">المفتوحة الآن</span>' : ''}</div>
       <div class="codeActs">
         <button class="btn ghost" type="button" data-copy="${esc(code)}">نسخ الكود</button>
+        <button class="btn ghost" type="button" data-invite="${esc(code)}">نسخ رابط الدعوة</button>
         ${t.id === curId ? '' : `<button class="btn ghost" type="button" data-open="${esc(t.id)}">فتح</button>`}
       </div>
     </div>`;
   }).join('');
+  box.querySelectorAll('[data-invite]').forEach(b => {
+    b.onclick = async () => {
+      const code = b.getAttribute('data-invite') || '';
+      if(!code || code === '—'){ toast('لا يوجد كود لهذه الشجرة بعد'); return; }
+      const url = inviteUrl(code);
+      const ok = await copyText(url);
+      if(ok){ b.textContent = '✓ نُسخ الرابط'; setTimeout(() => { if(b) b.textContent = 'نسخ رابط الدعوة'; }, 1800); }
+      toast(ok ? ('نُسخ رابط دعوة ' + normCode(code)) : ('رابط الدعوة: ' + url));
+    };
+  });
   box.querySelectorAll('[data-copy]').forEach(b => {
     b.onclick = async () => {
       const code = b.getAttribute('data-copy') || '';
@@ -6560,7 +6848,39 @@ function renderTreeCodes(){
       location.reload();
     };
   });
+  renderInvite();
 }
+/* رابط دعوة الشجرة الحالية: ?code=INF-XXXX */
+function currentInvite(){
+  ensureTreeCodes({ silent:true });
+  const t = trees.find(x => x.id === curId);
+  const code = t && t.code ? normCode(t.code) : '';
+  return { t, code, url: code ? inviteUrl(code) : '' };
+}
+function renderInvite(){
+  const inv = currentInvite();
+  if($('#inviteUrlVal')) $('#inviteUrlVal').textContent = inv.url || '—';
+  if($('#inviteNote')) $('#inviteNote').textContent = inv.code
+    ? (encCfg(cloudWs()).on
+      ? 'الشجرة مشفّرة: المدعو يحتاج كلمة مرور التشفير أو كود الاسترداد مرة واحدة على جهازه، ثم لا تُكتب في كل فتح.'
+      : 'الشجرة غير مشفّرة: المدعو يدخل بكود الشجرة وحسابه فقط، وشجرته تحمل مساحة عمل مستقلة باسم tree:' + inv.code.toLowerCase() + '.')
+    : 'لا يوجد كود لهذه الشجرة بعد — يُولّد تلقائيًا من زر «توليد أكواد الناقصة».';
+  if($('#inviteCopy')) $('#inviteCopy').disabled = !inv.url;
+  if($('#inviteWa')) $('#inviteWa').disabled = !inv.url;
+}
+if($('#inviteCopy')) $('#inviteCopy').onclick = async () => {
+  const inv = currentInvite();
+  if(!inv.url){ toast('لا يوجد كود لهذه الشجرة بعد'); return; }
+  const ok = await copyText(inv.url);
+  toast(ok ? ('نُسخ رابط دعوة ' + inv.code) : ('رابط الدعوة: ' + inv.url));
+};
+if($('#inviteWa')) $('#inviteWa').onclick = () => {
+  const inv = currentInvite();
+  if(!inv.url){ toast('لا يوجد كود لهذه الشجرة بعد'); return; }
+  const txt = 'دعوة لشجرة «' + (inv.t ? inv.t.name : '') + '» على Infinity Family:\n' + inv.url;
+  try{ window.open('https://wa.me/?text=' + encodeURIComponent(txt), '_blank', 'noopener'); }
+  catch(e){ toast('رابط الدعوة: ' + inv.url); }
+};
 
 /* ---------- إعدادات شاشة الدخول ---------- */
 function setSw(sel, on){
@@ -6626,7 +6946,15 @@ $('#cfgPreview').onclick = () => { closeAdmin(); showAuth(true); };
    صف واحد لكل مساحة عمل: يُرفع بـPATCH إن وُجد وإلا POST، ويُجلب عند الفتح والدخول. */
 const cloudOn = () => !!(CLOUD && CLOUD.enabled !== false && CLOUD.url && CLOUD.key);
 const cloudBase = () => String(CLOUD.url || '').trim().replace(/\/+$/, '');
-const cloudWs = () => (CLOUD.workspace || CLOUD_DEFAULTS.workspace);
+/* مساحة العمل الفعّالة: شجرة لها مساحة خاصة بها ← مساحتها (عزل الأشجار)، وإلا المساحة المحفوظة على الجهاز */
+function cloudWs(){
+  const t = trees.find(x => x.id === curId);
+  const own = treeWs(t);
+  if(own) return own;
+  return CLOUD.workspace || DEFAULT_WS;
+}
+/* شجرة مطلوبة بكود أو رابط دعوة: مساحتها تُحدّد من السحابة قبل الدخول ولا تُحفظ إلا بعد نجاحه */
+let JOIN = null;   /* { code, ws, row, legacy, name, enc } */
 function sbHeaders(extra){
   const h = { apikey: CLOUD.key, Authorization: 'Bearer ' + CLOUD.key, 'Content-Type': 'application/json', Accept: 'application/json' };
   return Object.assign(h, extra || {});
@@ -6658,10 +6986,11 @@ function sbNetErr(e){
   if(e && e.name === 'AbortError') return 'انتهت مهلة الاتصال';
   return 'تعذّر الاتصال بالشبكة — تحقق من الإنترنت';
 }
-async function sbGetRow(){
+async function sbGetRow(wsKey){
   if(!cloudOn()) return { error: 'المزامنة متوقفة' };
+  const ws = String(wsKey || cloudWs());
   const url = cloudBase() + '/rest/v1/' + SYNC_TABLE
-    + '?workspace_key=eq.' + encodeURIComponent(cloudWs())
+    + '?workspace_key=eq.' + encodeURIComponent(ws)
     + '&select=id,payload,created_at&order=created_at.desc&limit=1';
   try{
     const r = await sbFetch(url, { headers: sbHeaders() });
@@ -6676,21 +7005,35 @@ async function sbGetRow(){
 /* حزمة واحدة كاملة: الأشجار وأفرادها ومناسباتها وسجلّها وصلاحياتها وكلمات مرورها + حساب المالك + إعدادات الشاشة */
 function buildPayload(){
   ensureTreeCodes({ silent:true });
+  const ws = cloudWs();
+  /* مساحة شجرة واحدة (tree:…) تحمل شجرتها وحدها — فلا تختلط أشجار المالكين؛
+     ومساحة المالك الأصلية تحمل كل أشجاره كما كانت (توافق تام). */
+  const scoped = ws !== DEFAULT_WS;
+  let list = trees;
+  if(scoped){
+    const own = trees.filter(t => treeWs(t) === ws);
+    list = own.length ? own : trees.filter(t => t.id === curId);
+  }
   const data = {};
-  trees.forEach(t => {
+  list.forEach(t => {
     const raw = (t.id === curId)
       ? { people, events, log: (log || []).slice(-400), settings }
       : load(TREE_PREFIX + t.id, null);
     if(raw) data[t.id] = { people: raw.people || [], events: raw.events || [], log: raw.log || [], settings: raw.settings || {} };
   });
+  const cur = list.find(t => t.id === curId) || list[0] || null;
   return {
     v: 2,
     updatedAt: Date.now(),
     app: 'infinity-family',
-    workspace: cloudWs(),
-    trees: trees.map(t => ({ id:t.id, name:t.name, made:t.made || null, code:t.code || null, by:t.by || null })),
+    workspace: ws,
+    /* كود واسم الشجرة في رأس الحمولة: يبقيان مقروءين حتى مع التشفير، فتُعرض في لوحة مالك التطبيق
+       ويُتحقق منهما عند الدخول بكود شجرة — وهما ليسا من البيانات الخاصة */
+    code: cur && cur.code ? normCode(cur.code) : '',
+    name: cur ? cur.name : '',
+    trees: list.map(t => ({ id:t.id, name:t.name, made:t.made || null, code:t.code || null, by:t.by || null, ws: treeWs(t) || null })),
     data,
-    current: curId,
+    current: cur ? cur.id : curId,
     auth: { owner: AUTH.owner || null },
     cfg: CFG
   };
@@ -6719,7 +7062,7 @@ function applyPayload(p){
   try{
     /* نسخة أمان تلقائية قبل أي استبدال — دائمًا، حتى للجهاز الذي يبدو افتراضيًا */
     backupLocal('قبل تطبيق نسخة سحابية');
-    const nextTrees = p.trees.filter(t => t && t.id).map(t => ({ id:t.id, name:t.name || 'شجرة', made:t.made || Date.now(), code: t.code || null, by: t.by || null }));
+    const nextTrees = p.trees.filter(t => t && t.id).map(t => ({ id:t.id, name:t.name || 'شجرة', made:t.made || Date.now(), code: t.code || null, by: t.by || null, ws: t.ws || null }));
     if(!nextTrees.length) return false;
     nextTrees.forEach(t => {
       const d = p.data[t.id] || { people:[], events:[], log:[], settings:{} };
@@ -6841,18 +7184,20 @@ function askSyncChoice(p, remoteAt, localAt){
    بمفتاح مشتق من كلمة مرور العائلة: PBKDF2-SHA256 ثم AES-GCM.
    المفتاح يبقى في الذاكرة لهذه الجلسة فقط، والملح وحده يُحفظ على الجهاز. */
 const ENC_IT = 250000;
-const encStoreKey = () => 'ft:enc:v1:' + cloudWs();
+const encStoreKey = (ws) => 'ft:enc:v1:' + String(ws || cloudWs());
 let ENC_KEY = null;
+let ENC_BITS = '';          /* مفتاح البيانات الخام base64 — يُحفظ على الجهاز حتى لا تُطلب كلمة المرور كل مرة */
+let ENC_KEY_FOR = '';        /* مساحة العمل التي ينتمي إليها المفتاح المفتوح حاليًا */
 let encResolver = null;
 /* النسخة السحابية المشفّرة المطلوب فتحها: تحمل ملحها وعدد تكراراتها، وهما المرجع على جهاز جديد
    لا يملك ملحًا محليًا بعد */
 let ENC_PENDING = null;
-function encCfg(){
-  try{ return JSON.parse(localStorage.getItem(encStoreKey()) || 'null') || { on:false, salt:'' }; }
+function encCfg(ws){
+  try{ return JSON.parse(localStorage.getItem(encStoreKey(ws)) || 'null') || { on:false, salt:'' }; }
   catch(e){ return { on:false, salt:'' }; }
 }
-function encCfgSave(c){ try{ localStorage.setItem(encStoreKey(), JSON.stringify(c)); }catch(e){} }
-const encOn = () => { try { return !!(encCfg().on && cloudOn()); } catch(e){ return false; } };
+function encCfgSave(c, ws){ try{ localStorage.setItem(encStoreKey(ws), JSON.stringify(c)); }catch(e){} }
+const encOn = (ws) => { try { return !!(encCfg(ws).on && cloudOn()); } catch(e){ return false; } };
 function encB64(buf){
   const b = new Uint8Array(buf); let s = '';
   for(let i = 0; i < b.length; i++) s += String.fromCharCode(b[i]);
@@ -6867,19 +7212,84 @@ function encUnb64(str){
 function encRand(n){ return crypto.getRandomValues(new Uint8Array(n)); }
 async function encDerive(pass, saltB64, it){
   const salt = saltB64 ? encUnb64(saltB64) : encRand(16);
-  const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(pass), 'PBKDF2', false, ['deriveKey']);
-  const key = await crypto.subtle.deriveKey(
-    { name:'PBKDF2', salt, iterations: it || ENC_IT, hash:'SHA-256' },
-    base, { name:'AES-GCM', length:256 }, false, ['encrypt', 'decrypt']);
-  return { key, salt: saltB64 || encB64(salt) };
+  const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(pass), 'PBKDF2', false, ['deriveBits']);
+  const bits = await crypto.subtle.deriveBits(
+    { name:'PBKDF2', salt, iterations: it || ENC_IT, hash:'SHA-256' }, base, 256);
+  const key = await crypto.subtle.importKey('raw', bits, { name:'AES-GCM' }, false, ['encrypt', 'decrypt']);
+  return { key, salt: saltB64 || encB64(salt), bits: encB64(bits) };
+}
+/* استيراد مفتاح خام محفوظ (بعد أول فتح) — لا يحتاج كلمة مرور ولا PBKDF2 */
+async function encImportBits(bitsB64){
+  return crypto.subtle.importKey('raw', encUnb64(bitsB64), { name:'AES-GCM' }, false, ['encrypt', 'decrypt']);
+}
+/* تذكّر المفتاح على هذا الجهاز: أفراد العائلة لا يعيدون كتابة كلمة مرور التشفير في كل فتح للتطبيق.
+   المفتاح يُحفظ خامًا داخل هذا المتصفح وحده — مثل بقية بيانات الشجرة المحلية، ويُنسى بزرّ واحد. */
+function encRememberKey(bitsB64, ws){
+  const w = String(ws || cloudWs());
+  ENC_BITS = bitsB64 || ENC_BITS;
+  ENC_KEY_FOR = w;
+  if(!ENC_BITS) return;
+  const c = encCfg(w);
+  c.k = ENC_BITS; c.kAt = Date.now(); c.on = true;
+  encCfgSave(c, w);
+}
+function encForgetKey(ws){
+  const w = String(ws || cloudWs());
+  const c = encCfg(w);
+  delete c.k; delete c.kAt;
+  encCfgSave(c, w);
+  ENC_KEY = null; ENC_BITS = ''; ENC_KEY_FOR = '';
+}
+async function encRestoreKey(ws){
+  const w = String(ws || cloudWs());
+  if(ENC_KEY && ENC_KEY_FOR === w) return ENC_KEY;
+  const c = encCfg(w);
+  if(!c.k) return null;
+  try{
+    ENC_KEY = await encImportBits(c.k);
+    ENC_BITS = c.k; ENC_KEY_FOR = w;
+    return ENC_KEY;
+  }catch(e){ return null; }
+}
+/* ---------- كود الاسترداد: REC-XXXX-XXXX-XXXX-XXXX ----------
+   لا يُحفظ نصًا ولا يُشتق منه مفتاح التشفير مباشرة: يُستعمل لتغليف مفتاح البيانات الخام
+   (AES-GCM)، فيفتح النسخة المشفّرة لو ضاعت كلمة المرور، ويبقى في السحابة مع الحمولة. */
+function recGen(){
+  const part = () => { let x = ''; for(let i = 0; i < 4; i++) x += CODE_ALPHA[Math.floor(Math.random() * CODE_ALPHA.length)]; return x; };
+  return 'REC-' + part() + '-' + part() + '-' + part() + '-' + part();
+}
+const isRecKey = v => /^REC(-[A-Z0-9]{4}){4}$/.test(String(v || '').toUpperCase().replace(/[\s_]+/g, ''));
+const recNorm = v => String(v || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+async function encWrapBits(bitsB64, recKey){
+  const salt = encRand(16);
+  const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(recNorm(recKey)), 'PBKDF2', false, ['deriveBits']);
+  const bits = await crypto.subtle.deriveBits({ name:'PBKDF2', salt, iterations: ENC_IT, hash:'SHA-256' }, base, 256);
+  const wk = await crypto.subtle.importKey('raw', bits, { name:'AES-GCM' }, false, ['encrypt', 'decrypt']);
+  const iv = encRand(12);
+  const ct = await crypto.subtle.encrypt({ name:'AES-GCM', iv }, wk, new TextEncoder().encode(JSON.stringify({ k: bitsB64 })));
+  return { v:1, it: ENC_IT, salt: encB64(salt), iv: encB64(iv), ct: encB64(ct), at: Date.now() };
+}
+async function encUnwrapBits(recKey, rec){
+  if(!rec || !rec.ct) throw new Error('no-rec');
+  const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(recNorm(recKey)), 'PBKDF2', false, ['deriveBits']);
+  const bits = await crypto.subtle.deriveBits({ name:'PBKDF2', salt: encUnb64(rec.salt), iterations: rec.it || ENC_IT, hash:'SHA-256' }, base, 256);
+  const wk = await crypto.subtle.importKey('raw', bits, { name:'AES-GCM' }, false, ['decrypt']);
+  const plain = await crypto.subtle.decrypt({ name:'AES-GCM', iv: encUnb64(rec.iv) }, wk, encUnb64(rec.ct));
+  const o = JSON.parse(new TextDecoder().decode(plain));
+  if(!o || !o.k) throw new Error('bad-rec');
+  return o.k;
 }
 async function encPack(payload){
   if(!ENC_KEY) throw new Error('مفتاح التشفير غير مفتوح');
   const iv = encRand(12);
   const ct = await crypto.subtle.encrypt({ name:'AES-GCM', iv }, ENC_KEY,
     new TextEncoder().encode(JSON.stringify(payload)));
-  const c = encCfg();
-  return { enc:'1', v:3, ws: cloudWs(), updatedAt: payload.updatedAt || Date.now(), seq: payload.updatedAt || Date.now(),
+  const c = encCfg(cloudWs());
+  return { enc:'1', v:3, ws: cloudWs(),
+    /* كود واسم الشجرة وكود الاسترداد تبقى خارج النص المشفّر: الأولان للعرض في لوحة مالك التطبيق
+       والدخول بكود الشجرة، والثالث يفتح المفتاح عندما تُنسى كلمة المرور. */
+    code: payload.code || '', name: payload.name || '', rec: c.rec || null,
+    updatedAt: payload.updatedAt || Date.now(), seq: payload.updatedAt || Date.now(),
     kdf:{ alg:'PBKDF2-SHA256', it: c.it || ENC_IT, salt: c.salt }, iv: encB64(iv), ct: encB64(ct) };
 }
 async function encUnpack(obj){
@@ -6894,25 +7304,39 @@ async function encUnpackWith(key, obj){
    الملح والتكرارات تُؤخذ من النسخة نفسها (p.kdf) لا من الجهاز: جهاز جديد لا يملك ملحًا محليًا،
    وحينها كان encDerive يولّد ملحًا عشوائيًا فيفشل الفك حتى مع كلمة المرور الصحيحة.
    ولا يُحفظ المفتاح ولا يُشغّل التشفير المحلي إلا بعد نجاح الفك، فلا تُشفّر نسخة قادمة بمفتاح خاطئ. */
-async function encUnlockWith(pass, row){
+async function encUnlockWith(input, row, wsKey){
   if(!row || row.enc !== '1' || !row.ct) throw new Error('no-payload');
-  const c = encCfg();
+  const ws = String(wsKey || cloudWs());
+  const c = encCfg(ws);
   const kdf = (row && row.kdf) || null;
   const salt = (kdf && kdf.salt) || c.salt || '';
   const it = (kdf && kdf.it) || c.it || ENC_IT;
-  const d = await encDerive(pass, salt, it);
-  const plain = await encUnpackWith(d.key, row);
-  ENC_KEY = d.key;
-  encCfgSave({ on:true, salt: d.salt || salt, it, setAt: Date.now() });
+  const v = String(input || '').trim();
+  let key = null, bits = '';
+  if(isRecKey(v)){
+    /* كود الاسترداد: يُفك به مفتاح البيانات المغلف، ثم تُختبر النتيجة على الحمولة نفسها (AES-GCM يرفض الخطأ) */
+    const rec = (row && row.rec) || c.rec || null;
+    if(!rec) throw new Error('no-rec');
+    bits = await encUnwrapBits(v, rec);
+    key = await encImportBits(bits);
+  }else{
+    if(v.length < 4) throw new Error('short');
+    const d = await encDerive(v, salt, it);
+    key = d.key; bits = d.bits;
+  }
+  const plain = await encUnpackWith(key, row);
+  ENC_KEY = key; ENC_BITS = bits; ENC_KEY_FOR = ws;
+  const prev = encCfg(ws);
+  encCfgSave(Object.assign({}, prev, { on:true, salt: (salt || prev.salt), it, setAt: prev.setAt || Date.now(), k: bits, kAt: Date.now() }), ws);
   return plain;
 }
 /* نافذة كلمة المرور: تُعيد المفتاح أو null */
-function encAsk(row){
+function encAsk(row, wsKey){
   if(ENC_KEY) return Promise.resolve(ENC_KEY);
   if(encResolver) return encResolver.promise;
   const box = $('#encModal');
   if(!box) return Promise.resolve(null);
-  if(row && typeof row === 'object' && row.enc === '1') ENC_PENDING = row;
+  if(row && typeof row === 'object' && row.enc === '1'){ ENC_PENDING = row; ENC_PENDING_WS = String(wsKey || cloudWs()); }
   let resolveFn;
   const promise = new Promise(r => { resolveFn = r; });
   encResolver = { promise, resolve: resolveFn };
@@ -6929,31 +7353,38 @@ function encFinish(key){
   encResolver = null;
   if(r) r(key || null);
 }
+let ENC_PENDING_WS = '';
 async function encTryUnlock(){
   const pass = ($('#encPass') && $('#encPass').value) || '';
   const note = $('#encHint');
-  if(pass.length < 4){ if(note) note.textContent = 'اكتب كلمة المرور كاملة.'; return; }
+  if(pass.trim().length < 4){ if(note) note.textContent = 'اكتب كلمة المرور كاملة، أو كود الاسترداد REC-…'; return; }
   const row = ENC_PENDING;
+  const ws = ENC_PENDING_WS || (JOIN && JOIN.ws) || cloudWs();
   try{
     if(row && row.enc === '1'){
       const btn = $('#encUnlock'), lbl = btn ? btn.textContent : '';
       if(btn){ btn.disabled = true; btn.textContent = 'جارٍ الفتح…'; }
       if(note) note.textContent = 'جارٍ فك التشفير…';
-      try{ await encUnlockWith(pass, row); }
+      try{ await encUnlockWith(pass, row, ws); }
       finally{ if(btn){ btn.disabled = false; btn.textContent = lbl || 'فتح'; } }
+    }else if(isRecKey(pass)){
+      throw new Error('no-rec');
     }else{
-      const c = encCfg();
+      const c = encCfg(ws);
       const d = await encDerive(pass, c.salt || '', c.it || ENC_IT);
-      ENC_KEY = d.key;
-      encCfgSave({ on:true, salt: d.salt, it: c.it || ENC_IT, setAt: Date.now() });
+      ENC_KEY = d.key; ENC_BITS = d.bits; ENC_KEY_FOR = ws;
+      encCfgSave(Object.assign({}, c, { on:true, salt: d.salt, it: c.it || ENC_IT, setAt: c.setAt || Date.now(), k: d.bits, kAt: Date.now() }), ws);
     }
-    ENC_PENDING = null; cloudLocked = false;
+    ENC_PENDING = null; ENC_PENDING_WS = ''; cloudLocked = false;
     if(note) note.textContent = 'تُستخدم في هذا المتصفح فقط، ولا تُرسل إلى أي مكان.';
     encFinish(ENC_KEY);
     toast('فُتحت النسخة المشفّرة');
     cloudPull().then(r => { if(r === 'applied') location.reload(); });
   }catch(e){
-    if(note) note.textContent = 'كلمة المرور غير صحيحة — جرّب مرة ثانية.';
+    const msg = (e && e.message === 'no-rec')
+      ? 'كود الاسترداد غير صالح أو غير موجود في هذه النسخة — تأكد منه أو اكتب كلمة المرور.'
+      : (isRecKey(pass) ? 'كود الاسترداد لا يفتح هذه النسخة — تأكد منه.' : 'كلمة المرور غير صحيحة — جرّب مرة ثانية.');
+    if(note) note.textContent = msg;
     const inp = $('#encPass'); if(inp) inp.select();
   }
 }
@@ -6968,16 +7399,22 @@ async function cloudPush(opts){
   if(!gateOpen() && !ownerReady()) return { ok:true, skipped:true };
   if(!SYNC.dirty && !(opts && opts.force)) return { ok:true, skipped:true };
   pushing = true;
+  const ws = cloudWs();
   const p = buildPayload();
   let body = p;
-  if(encOn()){
-    if(!ENC_KEY){ pushing = false; encAsk(); return { ok:false, locked:true, error:'التشفير مفعّل — اكتب كلمة المرور' }; }
+  if(encOn(ws)){
+    /* المفتاح المحفوظ على الجهاز يُستعاد تلقائيًا — لا تُطلب كلمة المرور في كل مرة */
+    if(!(ENC_KEY_FOR === ws && ENC_KEY)) await encRestoreKey(ws);
+    if(!(ENC_KEY_FOR === ws && ENC_KEY)){
+      pushing = false; encAsk(null, ws);
+      return { ok:false, locked:true, error:'التشفير مفعّل — اكتب كلمة المرور أو كود الاسترداد' };
+    }
     try{ body = await encPack(p); }
     catch(e){ pushing = false; SYNC.ok = false; SYNC.msg = 'تعذّر تشفير البيانات'; saveSync(); paintCloud(); return { ok:false, error:SYNC.msg }; }
   }
   const target = cloudBase() + '/rest/v1/' + SYNC_TABLE;
   try{
-    const got = await sbGetRow();
+    const got = await sbGetRow(ws);
     if(got.error) throw new Error(got.error);
     /* لا يُرفع فوق مالك آخر في السحابة (B4): إن كانت النسخة مشفّرة فلا بد من فتحها
        بكلمة المرور أولًا حتى نتأكد أن المالك نفسه، وإلا يُرفض الرفع برسالة واضحة. */
@@ -6990,13 +7427,13 @@ async function cloudPush(opts){
     if(guard && guard.warn && !SYNC.ownerWarned){ SYNC.ownerWarned = true; toast(guard.warn); }
     let res;
     if(got.row && got.row.id != null){
-      res = await sbFetch(target + '?workspace_key=eq.' + encodeURIComponent(cloudWs()), {
+      res = await sbFetch(target + '?workspace_key=eq.' + encodeURIComponent(ws), {
         method: 'PATCH', headers: sbHeaders({ Prefer:'return=minimal' }), body: JSON.stringify({ payload: body })
       });
     }else{
       res = await sbFetch(target, {
         method: 'POST', headers: sbHeaders({ Prefer:'return=minimal' }),
-        body: JSON.stringify({ workspace_key: cloudWs(), payload: body })
+        body: JSON.stringify({ workspace_key: ws, payload: body })
       });
     }
     if(!res.ok){
@@ -7022,10 +7459,29 @@ async function cloudPush(opts){
     pushing = false;
   }
 }
+/* فتح حمولة مشفّرة: بالمفتاح المحفوظ على الجهاز، وإلا بما يكتبه المستخدم (كلمة المرور أو كود الاسترداد) */
+async function encOpenRow(p, ws, o){
+  const opts = o || {};
+  let key = (ENC_KEY_FOR === ws && ENC_KEY) ? ENC_KEY : await encRestoreKey(ws);
+  if(key){
+    try{ return { plain: await encUnpackWith(key, p) }; }
+    catch(e){ encForgetKey(ws); key = null; }
+  }
+  if(opts.pass){
+    try{ return { plain: await encUnlockWith(opts.pass, p, ws) }; }
+    catch(e){ return { error:'badkey', rec: isRecKey(opts.pass) }; }
+  }
+  if(opts.quiet) return { error:'locked' };
+  const k = await encAsk(p, ws);
+  if(!k) return { error:'locked' };
+  try{ return { plain: await encUnpackWith(k, p) }; }
+  catch(e){ return { error:'badkey' }; }
+}
 async function cloudPull(opts){
   const o = opts || {};
   if(!cloudOn()) return 'off';
-  const got = await sbGetRow();
+  const ws = String(o.ws || (JOIN && JOIN.ws) || cloudWs());
+  const got = await sbGetRow(ws);
   if(got.error){
     SYNC.ok = false; SYNC.msg = 'تعذّر الجلب: ' + got.error; SYNC.pullAt = Date.now();
     saveSync(); paintCloud();
@@ -7037,40 +7493,20 @@ async function cloudPull(opts){
   }
   let p = got.row.payload;
   if(p && typeof p === 'object' && p.enc === '1'){
-    let plain = null;
-    if(!ENC_KEY){
-      /* كلمة مرور التشفير قد تصل من شاشة الدخول مباشرة (pass)، وإلا فالسؤال المؤجل (quiet) لتفادي
-         نافذة فوق شاشة الدخول، وإلا فالنافذة المعتادة. */
-      if(o.pass){
-        try{ plain = await encUnlockWith(o.pass, p); }
-        catch(e){
-          SYNC.ok = false; SYNC.msg = 'كلمة مرور التشفير لا تطابق النسخة السحابية';
-          saveSync(); paintCloud();
-          return 'badkey';
-        }
-      }else if(o.quiet){
-        cloudLocked = true;
-        SYNC.ok = false; SYNC.msg = 'النسخة السحابية مشفّرة — تحتاج كلمة مرور التشفير'; SYNC.pullAt = Date.now();
-        saveSync(); paintCloud();
-        return 'locked';
-      }else{
-        const k = await encAsk(p);
-        if(!k){
-          cloudLocked = true;
-          SYNC.ok = false; SYNC.msg = 'النسخة السحابية مشفّرة — اكتب كلمة مرور التشفير'; saveSync(); paintCloud(); return 'locked';
-        }
-      }
+    const opened = await encOpenRow(p, ws, o);
+    if(opened.error){
+      SYNC.ok = false;
+      SYNC.msg = (opened.error === 'locked')
+        ? 'النسخة السحابية مشفّرة — تحتاج كلمة مرور التشفير أو كود الاسترداد'
+        : (opened.rec ? 'كود الاسترداد لا يفتح هذه النسخة' : 'كلمة مرور التشفير لا تطابق النسخة السحابية');
+      if(opened.error === 'locked') cloudLocked = true;
+      SYNC.pullAt = Date.now();
+      saveSync(); paintCloud();
+      return opened.error === 'locked' ? 'locked' : 'badkey';
     }
-    if(!plain){
-      try{ plain = await encUnpack(p); }
-      catch(e){
-        SYNC.ok = false; SYNC.msg = 'تعذّر فك التشفير — كلمة المرور لا تطابق النسخة';
-        saveSync(); paintCloud(); return 'badkey';
-      }
-    }
-    p = plain;
+    p = opened.plain;
     cloudLocked = false; ENC_PENDING = null;
-  }else if(encOn()){
+  }else if(encOn(ws)){
     SYNC.ok = false; SYNC.msg = 'النسخة السحابية غير مشفّرة — تم تجاهلها';
     saveSync(); paintCloud(); return 'plain';
   }
@@ -7125,6 +7561,8 @@ function touchSync(){
 let bootRunning = false;
 async function bootCloudPull(){
   if(bootRunning || !cloudOn()){ syncHold = false; return 'off'; }
+  /* جهاز جديد بلا كود شجرة: لا يُجلب صف المالك الافتراضي ولا يُرفع شيء — ينتظر كود شجرة أو إنشاء شجرة */
+  if(!JOIN && !ownerReady() && cloudWs() === DEFAULT_WS){ syncHold = false; return 'needcode'; }
   bootRunning = true;
   /* قبل الدخول لا تُفتح نافذة كلمة مرور التشفير فوق شاشة الدخول؛ تُطلب في مكانها داخل الشاشة */
   const res = await cloudPull({ quiet: !SESS });
@@ -7152,8 +7590,9 @@ function paintCloud(){
   const u = $('#sbUrl'), k = $('#sbKey'), w = $('#sbWs');
   if(u && document.activeElement !== u) u.value = CLOUD.url || '';
   if(k && document.activeElement !== k) k.value = CLOUD.key || '';
-  if(w && document.activeElement !== w) w.value = CLOUD.workspace || '';
+  if(w && document.activeElement !== w) w.value = cloudWs();
   setSw('#sbOn', CLOUD.enabled !== false);
+  try{ setSw('#sbEnc', encCfg(cloudWs()).on); }catch(e){}
   if(!dot || !st) return;
   let txt = 'لم تُضبط بعد', cls = '';
   if(CLOUD.enabled === false) txt = 'المزامنة متوقفة';
@@ -7161,15 +7600,23 @@ function paintCloud(){
   else if(SYNC.uploadAt) { txt = 'متصل · آخر مزامنة ' + syncTime(SYNC.uploadAt); cls = 'ok'; }
   else if(SYNC.pullAt) { txt = 'متصل · آخر جلب ' + syncTime(SYNC.pullAt); cls = 'ok'; }
   else if(cloudOn()) txt = 'جاهز — لم يُزامن بعد';
-  if(encCfg().on) txt += ' · 🔒 مشفّر';
+  if(encCfg((JOIN && JOIN.ws) || cloudWs()).on) txt += ' · 🔒 مشفّر';
   dot.className = 'stDot' + (cls ? ' ' + cls : '');
   st.textContent = txt;
+  try{ paintEncKeys(); }catch(e){}
 }
 async function sbSave(){
   if(!isSuper()){ toast('إعداد المزامنة للمالك أو الأدمن العام'); return; }
   CLOUD.url = (($('#sbUrl').value || '').trim()).replace(/\/+$/, '') || CLOUD_DEFAULTS.url;
   CLOUD.key = ($('#sbKey').value || '').trim() || CLOUD_DEFAULTS.key;
-  CLOUD.workspace = (($('#sbWs').value || '').trim()) || CLOUD_DEFAULTS.workspace;
+  /* معرّف مساحة العمل يُكتب على الشجرة نفسها (عزل الأشجار)؛ فراغ = المساحة المحفوظة على الجهاز */
+  const wsIn = (($('#sbWs').value || '').trim());
+  const curT = trees.find(x => x.id === curId);
+  if(curT){
+    if(wsIn) curT.ws = wsIn; else delete curT.ws;
+    try{ localStorage.setItem(TREES_KEY, JSON.stringify(trees)); }catch(e){}
+  }
+  CLOUD.workspace = wsIn || DEFAULT_WS;
   CLOUD.enabled = CLOUD.enabled !== false;
   saveCloud(); paintCloud();
   if(!/^https:\/\//i.test(CLOUD.url)){
@@ -7191,12 +7638,30 @@ async function sbSave(){
 }
 $('#sbSave').onclick = sbSave;
 /* ===== تشفير المزامنة: التبديل والإعداد ===== */
+function paintEncKeys(){
+  try{
+    const c = encCfg(cloudWs());
+    if($('#sbKeyBox')) $('#sbKeyBox').style.display = c.on ? '' : 'none';
+    if($('#sbForget')) $('#sbForget').style.display = c.k ? '' : 'none';
+    if($('#sbRec')) $('#sbRec').textContent = c.rec ? '🔑 إصدار كود استرداد جديد' : '🔑 إصدار كود استرداد';
+  }catch(e){}
+}
+function showRecovery(key){
+  if($('#recKey')) $('#recKey').textContent = key;
+  const box = $('#recModal');
+  if(box){ box.classList.add('on'); box.setAttribute('aria-hidden', 'false'); }
+}
+function closeRecovery(){
+  const box = $('#recModal');
+  if(box){ box.classList.remove('on'); box.setAttribute('aria-hidden', 'true'); }
+}
 $('#sbEnc').onclick = () => {
-  const c = encCfg();
+  const ws = cloudWs();
+  const c = encCfg(ws);
   if(c.on){
     if(!confirm('إيقاف التشفير؟ النسخة القادمة ستُرفع غير مشفّرة، ويقدر أي أحد يقرأها من سوبابيز.')) return;
-    c.on = false; encCfgSave(c); ENC_KEY = null;
-    setSw('#sbEnc', false); paintCloud();
+    c.on = false; encCfgSave(c, ws); ENC_KEY = null;
+    setSw('#sbEnc', false); paintCloud(); paintEncKeys();
     toast('أُوقف التشفير — النسخة القادمة غير مشفّرة');
     addLog('إعدادات', 'إيقاف تشفير المزامنة');
     return;
@@ -7211,21 +7676,58 @@ $('#sbEncSave').onclick = async () => {
   if(p1 !== p2){ toast('التأكيد لا يطابق كلمة المرور'); return; }
   const btn = $('#sbEncSave'), lbl = btn.textContent;
   btn.disabled = true; btn.textContent = 'يشتق المفتاح…';
+  const ws = cloudWs();
   try{
     const d = await encDerive(p1, '', ENC_IT);
-    ENC_KEY = d.key;
-    encCfgSave({ on:true, salt:d.salt, it:ENC_IT, setAt: Date.now() });
+    ENC_KEY = d.key; ENC_BITS = d.bits; ENC_KEY_FOR = ws;
+    /* كود استرداد يُعرض مرة واحدة ويُغلف به مفتاح البيانات — يفتح النسخة لو ضاعت كلمة المرور */
+    const rec = recGen();
+    const wrapped = await encWrapBits(d.bits, rec);
+    const prev = encCfg(ws);
+    encCfgSave(Object.assign({}, prev, { on:true, salt:d.salt, it:ENC_IT, setAt: Date.now(), k: d.bits, kAt: Date.now(), rec: wrapped }), ws);
     const box = $('#sbEncBox'); if(box) box.style.display = 'none';
     $('#sbEncPass').value = ''; $('#sbEncPass2').value = '';
-    setSw('#sbEnc', true);
-    addLog('إعدادات', 'تشغيل تشفير المزامنة السحابية');
+    setSw('#sbEnc', true); paintEncKeys();
+    addLog('إعدادات', 'تشغيل تشفير المزامنة السحابية + إصدار كود استرداد');
     SYNC.dirty = true; saveSync(); paintCloud();
-    toast('التشفير مفعّل — تُرفع البيانات الآن مشفّرة');
+    showRecovery(rec);
+    toast('التشفير مفعّل — احفظ كود الاسترداد');
     await cloudPush({ force:true });
   }catch(e){
     toast('تعذّر تشغيل التشفير: ' + (e.message || 'خطأ'));
   }finally{ btn.disabled = false; btn.textContent = lbl; }
 };
+$('#sbRec').onclick = async () => {
+  const ws = cloudWs();
+  const c = encCfg(ws);
+  if(!c.on){ toast('التشفير غير مفعّل'); return; }
+  if(!(ENC_KEY_FOR === ws && ENC_KEY)) await encRestoreKey(ws);
+  const bits = (ENC_KEY_FOR === ws) ? ENC_BITS : '';
+  if(!bits){ toast('افتح التشفير بكلمة المرور أولًا ثم أعد المحاولة'); return; }
+  try{
+    const rec = recGen();
+    const wrapped = await encWrapBits(bits, rec);
+    const cc = encCfg(ws); cc.rec = wrapped; encCfgSave(cc, ws);
+    showRecovery(rec);
+    SYNC.dirty = true; saveSync();
+    await cloudPush({ force:true });
+    toast('أُصدر كود استرداد جديد — النسخة السحابية تُحدَّث');
+    paintEncKeys();
+  }catch(e){ toast('تعذّر إصدار كود الاسترداد'); }
+};
+$('#sbForget').onclick = () => {
+  if(!confirm('نسيان مفتاح التشفير من هذا الجهاز؟ ستُطلب كلمة المرور أو كود الاسترداد في الفتح القادم.')) return;
+  encForgetKey(cloudWs());
+  paintEncKeys(); paintCloud();
+  toast('نُسي مفتاح التشفير من هذا الجهاز');
+};
+$('#recCopy').onclick = async () => {
+  const k = $('#recKey') ? $('#recKey').textContent.trim() : '';
+  const ok = await copyText(k);
+  toast(ok ? 'نُسخ كود الاسترداد' : ('كود الاسترداد: ' + k));
+};
+$('#recDone').onclick = closeRecovery;
+$('#recClose').onclick = closeRecovery;
 $('#encUnlock').onclick = encTryUnlock;
 $('#encPass').addEventListener('keydown', e => { if(e.key === 'Enter') encTryUnlock(); });
 $('#encLater').onclick = () => encFinish(null);
@@ -7238,10 +7740,18 @@ $('#sbNow').onclick = async () => {
   toast(r.held ? 'بانتظار اختيارك بين نسخة السحابة ونسخة الجهاز' : (r.ok ? 'تمت المزامنة مع Supabase' : (r.off ? 'المزامنة متوقفة' : (r.error || 'تعذّرت المزامنة'))));
 };
 $('#sbDef').onclick = () => {
+  const t = trees.find(x => x.id === curId);
   CLOUD.url = CLOUD_DEFAULTS.url;
   CLOUD.key = CLOUD_DEFAULTS.key;
-  CLOUD.workspace = CLOUD_DEFAULTS.workspace;
   CLOUD.enabled = true;
+  if(t){
+    /* شجرة لها مساحة خاصة: ترجع لمساحتها المشتقة من كودها، لا لمساحة المالك الأصلي */
+    if(treeWs(t)) t.ws = wsForCode(t.code);
+    CLOUD.workspace = treeWs(t) || DEFAULT_WS;
+    try{ localStorage.setItem(TREES_KEY, JSON.stringify(trees)); }catch(e){}
+  }else{
+    CLOUD.workspace = DEFAULT_WS;
+  }
   saveCloud(); paintCloud();
   toast('استُعيد الإعداد الافتراضي');
 };
@@ -7251,6 +7761,203 @@ $('#sbOn').onclick = () => {
   toast(CLOUD.enabled ? 'المزامنة السحابية مفعّلة' : 'المزامنة السحابية متوقفة');
   if(CLOUD.enabled && SYNC.dirty) cloudPush({ force:true });
 };
+
+/* ================= لوحة مالك التطبيق · إدارة المنصة =================
+   للمالك الحقيقي للتطبيق فقط (role === 'owner': The ∞ Engineer أو بريد في gOwnerEmails)،
+   لا لأدمن العائلة ولا للمحرر ولا للمشاهد. تقرأ صفوف public.family_workspaces وتبقى صامتة
+   عن بيانات الأشجار المشفّرة: حالتها ووقت تحديثها فقط، بلا أعضاء ولا سجل. */
+const isPlatformOwner = () => !!SESS && SESS.role === 'owner';
+const PLAT = { at:0, rows:null, busy:false, err:'' };
+
+function platFmt(ts){
+  const n = Number(ts) || 0;
+  if(!n) return '—';
+  const d = new Date(n);
+  if(isNaN(d.getTime())) return '—';
+  try{ return d.toLocaleDateString('ar-SA') + ' · ' + d.toLocaleTimeString('ar-SA', { hour:'2-digit', minute:'2-digit' }); }
+  catch(e){ return d.toISOString().slice(0, 16).replace('T', ' '); }
+}
+function platPeople(p){
+  if(!p || !p.data) return 0;
+  return Object.keys(p.data).reduce((n, id) => n + ((p.data[id] && p.data[id].people) || []).length, 0);
+}
+function platAccounts(p){
+  const out = [];
+  if(!p || !p.data || !Array.isArray(p.trees)) return out;
+  p.trees.forEach(t => {
+    const d = p.data[t.id] || {};
+    const mem = (d.settings && d.settings.members) || {};
+    const ppl = d.people || [];
+    Object.keys(mem).forEach(pid => {
+      const m = mem[pid];
+      if(!m || !ROLE_SHORT[m.role]) return;
+      const per = ppl.find(x => x.id === pid);
+      out.push({ name: (per && per.name) || 'فرد لم يعد في الشجرة', role: ROLE_SHORT[m.role], tree: t.name || '', has: !!m.password });
+    });
+  });
+  return out;
+}
+function platRecent(p, n){
+  const out = [];
+  if(!p || !p.data) return out;
+  Object.keys(p.data).forEach(id => {
+    const lg = (p.data[id] && p.data[id].log) || [];
+    lg.forEach(e => { if(e && e.at) out.push(e); });
+  });
+  out.sort((a, b) => Number(b.at) - Number(a.at));
+  return out.slice(0, n || 6);
+}
+function platRowMeta(r){
+  const p = (r && r.payload) || {};
+  const encd = p.enc === '1';
+  const treesIn = Array.isArray(p.trees) ? p.trees : [];
+  const first = treesIn[0] || {};
+  return {
+    ws: String((r && r.workspace_key) || ''),
+    id: r && r.id,
+    created: r && r.created_at ? new Date(r.created_at).getTime() : 0,
+    name: p.name || first.name || String((r && r.workspace_key) || ''),
+    code: normCode(p.code || first.code || ''),
+    enc: encd,
+    updated: Number(p.updatedAt) || 0,
+    people: encd ? 0 : platPeople(p),
+    trees: treesIn.length,
+    accounts: encd ? [] : platAccounts(p),
+    log: encd ? [] : platRecent(p, 6)
+  };
+}
+async function platLoad(){
+  if(!isPlatformOwner()){ toast('لوحة مالك التطبيق للمالك فقط'); return; }
+  if(!cloudOn()){ PLAT.err = 'المزامنة السحابية متوقفة — شغّلها من تبويب «المزامنة»'; PLAT.rows = null; renderPlatform(); return; }
+  PLAT.busy = true; PLAT.err = '';
+  renderPlatform();
+  const url = cloudBase() + '/rest/v1/' + SYNC_TABLE + '?select=id,created_at,workspace_key,payload&order=created_at.desc&limit=300';
+  try{
+    const r = await sbFetch(url, { headers: sbHeaders() }, 18000);
+    if(!r.ok){ const t = await r.text(); console.error('platform list', r.status, t); throw new Error(sbErrText(r.status)); }
+    const rows = await r.json();
+    PLAT.rows = Array.isArray(rows) ? rows : [];
+    PLAT.at = Date.now();
+  }catch(e){
+    const m = (e && /Failed to fetch|NetworkError|load failed/i.test(String(e.message || ''))) ? sbNetErr(e) : (e.message || 'خطأ');
+    PLAT.err = 'تعذّر جلب قائمة الأشجار: ' + m;
+  }finally{
+    PLAT.busy = false;
+    renderPlatform();
+  }
+}
+function platDetailHTML(meta){
+  const head = `<div class="platAcc">مساحة <b dir="ltr">${esc(meta.ws)}</b> · صف #${esc(String(meta.id == null ? '—' : meta.id))}<br>أُنشئت ${esc(platFmt(meta.created))} · آخر تحديث ${esc(platFmt(meta.updated))}</div>`;
+  if(meta.enc){
+    return `<div class="platWarn">🔒 مشفّرة — البيانات الخاصة محمية. لا تُعرض الأعضاء ولا السجل هنا، ولا يفكّها إلا كلمة مرور التشفير أو كود الاسترداد عند مالك الشجرة.</div>${head}`;
+  }
+  const accs = meta.accounts.length
+    ? meta.accounts.slice(0, 14).map(a => `${esc(a.name)} <span style="color:var(--dim)">· ${esc(a.role)}${a.tree ? ' · ' + esc(a.tree) : ''}${a.has ? ' · 🔑' : ''}</span>`).join('<br>')
+    : '<span style="color:var(--dim)">ما فيه حسابات مسجّلة.</span>';
+  const logs = meta.log.length
+    ? meta.log.map(e => `${esc(e.act || 'نشاط')} — ${esc(e.detail || '')} <span style="color:var(--dim)">${esc(platFmt(e.at))}</span>`).join('<br>')
+    : '<span style="color:var(--dim)">ما فيه نشاط مسجّل.</span>';
+  return `${head}
+    <div class="platAcc"><b>${meta.people}</b> فرد · <b>${meta.trees}</b> شجرة · <b>${meta.accounts.length}</b> حساب</div>
+    <div class="platAcc"><b>الحسابات والصلاحيات</b><br>${accs}</div>
+    <div class="platLog"><b>آخر النشاطات</b><br>${logs}</div>`;
+}
+function renderPlatform(){
+  const list = $('#platList'), kp = $('#platKpis'), st = $('#platStatus'), dot = $('#platDot');
+  if(!list) return;
+  if(!isPlatformOwner()){
+    list.innerHTML = '<div class="note">لوحة مالك التطبيق تظهر للمالك فقط (The ∞ Engineer أو بريد في قائمة بريد المالك).</div>';
+    if(kp) kp.innerHTML = '';
+    return;
+  }
+  const rows = PLAT.rows || [];
+  const metas = rows.map(platRowMeta);
+  const encCount = metas.filter(m => m.enc).length;
+  const openMetas = metas.filter(m => !m.enc);
+  const ppl = openMetas.reduce((n, m) => n + m.people, 0);
+  const accs = openMetas.reduce((n, m) => n + m.accounts.length, 0);
+  const treeN = openMetas.reduce((n, m) => n + m.trees, 0);
+  const has = !!PLAT.rows;
+  if(kp) kp.innerHTML = `
+    <div class="platKpi"><b>${has ? metas.length : '—'}</b><span>مساحة عمل</span></div>
+    <div class="platKpi"><b>${has ? openMetas.length : '—'}</b><span>🔓 مفتوحة</span></div>
+    <div class="platKpi"><b>${has ? encCount : '—'}</b><span>🔒 مشفّرة</span></div>
+    <div class="platKpi"><b>${has ? treeN : '—'}</b><span>أشجار مقروءة</span></div>
+    <div class="platKpi"><b>${has ? ppl : '—'}</b><span>أفراد في المفتوحة</span></div>
+    <div class="platKpi"><b>${has ? accs : '—'}</b><span>حسابات</span></div>`;
+  if($('#platCount')) $('#platCount').textContent = has ? metas.length : 0;
+  if(dot && st){
+    dot.className = 'stDot' + (PLAT.busy ? '' : (PLAT.err ? ' bad' : (PLAT.at ? ' ok' : '')));
+    st.textContent = PLAT.busy ? 'جارٍ الجلب من Supabase…'
+      : (PLAT.err ? PLAT.err
+        : (PLAT.at ? ('آخر تحديث للقائمة ' + platFmt(PLAT.at)) : 'لم تُجلب بعد'));
+  }
+  if(PLAT.busy){ list.innerHTML = '<div class="empty">جارٍ جلب الأشجار من السحابة…</div>'; return; }
+  if(!metas.length){ list.innerHTML = '<div class="empty">' + (PLAT.err ? 'تعذّر الجلب — أعد المحاولة' : 'ما فيه مساحات بعد.') + '</div>'; return; }
+  const mineWs = ws => trees.some(t => treeWs(t) === ws) || ws === cloudWs();
+  list.innerHTML = metas.map(m => `
+    <div class="platRow" data-ws="${esc(m.ws)}">
+      <div class="platMain"><b>${esc(m.name)}${mineWs(m.ws) ? ' <span class="curTag" style="font-size:10px;color:var(--bright)">شجرتك</span>' : ''}</b>
+        <span class="wsid">${esc(m.ws)}</span></div>
+      <div class="platTags">
+        ${m.code ? `<span class="codeChip">${esc(m.code)}</span>` : ''}
+        <span class="platTag ${m.enc ? 'lock' : 'open'}">${m.enc ? '🔒 مشفّرة' : '🔓 مفتوحة'}</span>
+        ${m.enc ? '' : `<span class="platTag">${m.people} فرد</span><span class="platTag">${m.accounts.length} حساب</span>`}
+        <span class="platTag">آخر تحديث ${esc(platFmt(m.updated))}</span>
+      </div>
+      <div class="platActs">
+        <button class="btn ghost" type="button" data-act="detail">تفاصيل</button>
+        ${m.code ? '<button class="btn ghost" type="button" data-act="invite">رابط الدعوة</button>' : ''}
+        <button class="btn ghost" type="button" data-act="del" style="color:#E6A0A0;border-color:rgba(230,160,160,.35)">حذف</button>
+      </div>
+      <div class="platDetail" hidden></div>
+    </div>`).join('');
+  list.querySelectorAll('.platRow').forEach(row => {
+    const ws = row.dataset.ws;
+    const meta = metas.find(x => x.ws === ws);
+    const box = row.querySelector('.platDetail');
+    row.querySelectorAll('[data-act]').forEach(b => {
+      b.onclick = async () => {
+        const act = b.dataset.act;
+        if(act === 'detail'){ box.hidden = !box.hidden; if(!box.hidden) box.innerHTML = platDetailHTML(meta); return; }
+        if(act === 'invite'){
+          const url = inviteUrl(meta.code);
+          const ok = await copyText(url);
+          toast(ok ? ('نُسخ رابط الدعوة ' + normCode(meta.code)) : url);
+          return;
+        }
+        if(act === 'del') platDeleteRow(meta);
+      };
+    });
+  });
+}
+async function platDeleteRow(meta){
+  if(!isPlatformOwner()) return;
+  if(!meta || !meta.ws) return;
+  if(trees.some(t => treeWs(t) === meta.ws) || meta.ws === cloudWs() || meta.ws === DEFAULT_WS){
+    toast('هذه مساحة شجرتك — لا تُحذف من لوحة المنصة');
+    return;
+  }
+  const typed = window.prompt('حذف مساحة «' + meta.name + '» نهائيًا من السحابة.\nاكتب معرّف المساحة للتأكيد:\n' + meta.ws, '');
+  if(typed == null) return;
+  if(String(typed).trim() !== meta.ws){ toast('لم يُطابق المعرّف — أُلغي الحذف'); return; }
+  const btn = window.confirm('تأكيد أخير: حذف صف «' + meta.ws + '» من family_workspaces؟ لا يمكن الرجوع.');
+  if(!btn) return;
+  const url = cloudBase() + '/rest/v1/' + SYNC_TABLE + '?workspace_key=eq.' + encodeURIComponent(meta.ws);
+  try{
+    const r = await sbFetch(url, { method:'DELETE', headers: sbHeaders({ Prefer:'return=minimal' }) }, 18000);
+    if(!r.ok){ const t = await r.text(); console.error('platform delete', r.status, t); throw new Error(sbErrText(r.status)); }
+    addLog('منصة', 'حذف مساحة عمل ' + meta.ws);
+    PLAT.rows = (PLAT.rows || []).filter(x => String(x.workspace_key) !== meta.ws);
+    renderPlatform();
+    toast('حُذفت المساحة ' + meta.ws);
+  }catch(e){
+    toast('تعذّر الحذف: ' + (e.message || 'خطأ'));
+  }
+}
+if($('#platRefresh')) $('#platRefresh').onclick = () => platLoad();
+if($('#platToCloud')) $('#platToCloud').onclick = () => switchAdminTab('cloud');
+if($('#platBtn')) $('#platBtn').onclick = () => openAdmin('platform');
 
 /* ================= ٨ ميزات تفاعلية للشجرة =================
    ① طيّ/فتح الفروع + اهتزاز لمسي هادئ     ② حاسبة صلة القرابة ومسار سماوي #38BDF8
@@ -7926,7 +8633,7 @@ $('#lgEye').onclick = () => { const i = $('#lgPass'); i.type = i.type === 'passw
 $('#lgName').addEventListener('keydown', e => { if(e.key === 'Enter'){ e.preventDefault(); const p = $('#lgPass'); if(p) p.focus(); } });
 $('#lgPass').addEventListener('keydown', e => { if(e.key === 'Enter'){ e.preventDefault(); doLogin(); } });
 if($('#lgCode')){
-  $('#lgCode').addEventListener('input', syncLoginCodeHint);
+  $('#lgCode').addEventListener('input', () => { JOIN = null; syncLoginCodeHint(); scheduleJoinResolve(); });
   $('#lgCode').addEventListener('keydown', e => { if(e.key === 'Enter'){ e.preventDefault(); doLogin(); } });
 }
 if($('#lgEnc')){
@@ -8268,6 +8975,8 @@ function bootAuthUI(){
 }
 /* الجلب السحابي قبل تقرير شاشة الدخول: قد تنزل بصمة حساب المالك من جهاز آخر */
 (async () => {
+  try{ await encRestoreKey(); }catch(e){}
+  try{ await applyInviteFromUrl(); }catch(e){}
   try{ await bootCloudPull(); }catch(e){}
   bootAuthUI();
 })();
