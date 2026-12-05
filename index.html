@@ -444,6 +444,17 @@
   #mini .mfull[data-id] rect{transition:stroke .18s, fill .18s}
   #mini .mfull[data-id]:hover rect,#mini .mfull[data-id]:focus-visible rect{stroke:#F5BD02; fill:rgba(245,189,2,.09)}
   #mini .mRing{ animation:heartGlow 3s ease-in-out infinite }
+  /* الشخص المحوري: دائرة ذهبية حول صورته فقط — لا إطار/مربع حول البطاقة كلها */
+  #mini .node, #mini .node:focus, #mini .node:focus-visible{ outline:none !important }
+  #mini .mfocus > rect{ stroke:none !important; fill:transparent !important }
+  /* علامة إرشادية صغيرة أسفل الشاشة عند فتح شجرة شخص بضغطة واحدة (تختفي وحدها وتتكرر كل مرة) */
+  .miniHint{ position:absolute; inset-inline:10px; bottom:8px; margin:0 auto; width:max-content; max-width:calc(100% - 20px);
+    padding:6px 12px; border-radius:11px; z-index:9; pointer-events:none;
+    background:rgba(4,12,22,.72); border:1px solid rgba(240,225,196,.22); color:#E8DFC8;
+    font-size:11.5px; line-height:1.55; text-align:center; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+    opacity:0; transform:translateY(6px); transition:opacity .2s ease, transform .2s ease; backdrop-filter:blur(6px) }
+  .miniHint.on{ opacity:.94; transform:translateY(0) }
+  #canvas.light .miniHint{ background:rgba(255,255,255,.9); border-color:rgba(11,60,122,.18); color:#22324A }
   @keyframes mRingSpin{ to{ transform:rotate(360deg) } }
   #mini .mRingSpin{ transform-box:fill-box; transform-origin:center; animation:mRingSpin 11s linear infinite }
   @media (prefers-reduced-motion: reduce){ #mini .mRing, #mini .mRingSpin{ animation:none } }
@@ -1208,7 +1219,9 @@
         <button class="fbBtn ghost" id="tbNext" type="button">التالي</button>
         <button class="fbBtn ghost" id="tbExit" type="button">خروج</button>
       </div>
-      <div id="mini" aria-hidden="true"><svg id="miniTree"></svg></div>
+      <div id="mini" aria-hidden="true"><svg id="miniTree"></svg>
+        <div class="miniHint" id="miniHint" aria-hidden="true"><span id="miniHintT"></span></div>
+      </div>
       <div id="focusBar" class="focusBar" role="status" aria-live="polite">
         <span class="fbDot" aria-hidden="true"></span>
         <span class="fbTxt" id="fbTxt"></span>
@@ -4781,6 +4794,7 @@ function renderMini(){
       if(hit){ openPerson(hit); return; }
       lastTap = { id: p.id, t: performance.now(), x: e.clientX, y: e.clientY };
       if(p.id !== miniId) openMini(p.id);
+      else showMiniHint(p);   /* ضغط الشخص المحوري نفسه يعيد العلامة الإرشادية */
     });
     node.addEventListener('keydown', e => {
       if(e.key !== 'Enter') return;
@@ -4840,6 +4854,22 @@ function mAnimate(target, dur = 400){
 }
 
 /* فتح الشجرة الخاصة لشخص — وضغطة أخرى داخل الشجرة الخاصة تنقل لشجرة الشخص الآخر */
+/* علامة إرشادية أسفل الشاشة: تُظهر عند كل ضغطة واحدة على أي شخص أنه صار في شجرته الخاصة،
+   وأن الضغطتين تفتحان البطاقة. تختفي وحدها بعد ~١.٤ ثانية وتتكرر في كل ضغطة. */
+let miniHintTimer = null;
+function showMiniHint(p){
+  const box = $('#miniHint'), txt = $('#miniHintT');
+  if(!box || !txt) return;
+  const who = p ? (displayName(p) || p.name || '') : '';
+  txt.textContent = 'أنت الآن في شجرة عائلة ' + who + ' · اضغط ضغطتين لفتح البطاقة';
+  box.classList.add('on');
+  box.setAttribute('aria-hidden', 'false');
+  clearTimeout(miniHintTimer);
+  miniHintTimer = setTimeout(() => {
+    box.classList.remove('on');
+    box.setAttribute('aria-hidden', 'true');
+  }, 1400);
+}
 function openMini(id){
   if(!gateOpen()){ showAuth(); return; }
   const p = byId(id); if(!p) return;
@@ -4865,12 +4895,18 @@ function openMini(id){
     mAnimate(t, wasOpen ? 350 : 470);
   }
   syncFocusBar();
+  /* العلامة الإرشادية أسفل الشاشة في كل مرة يُفتح فيها شخص بضغطة واحدة */
+  showMiniHint(p);
 }
 
 /* الرجوع للشجرة الأصلية الكاملة بحركة زووم أوت */
 function closeMini(opts){
   if(!miniId) return;
   const closingId = miniId;
+  /* العلامة الإرشادية تختفي مع الشجرة الخاصة */
+  clearTimeout(miniHintTimer);
+  const hintEl = $('#miniHint');
+  if(hintEl){ hintEl.classList.remove('on'); hintEl.setAttribute('aria-hidden', 'true'); }
   const el = $('#mini');
   miniId = null; miniCount = 0; mMeta = null;
   stopMAnim();

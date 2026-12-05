@@ -55,6 +55,14 @@ function loadFrame(){
   try {
     if (state === 'account') W().eval('openAccount()');
     if (state === 'admin') W().eval("openAdmin('accounts')");
+    if (state === 'mini') {
+      /* الشجرة الخاصة لشخص: بلا مربع حول البطاقة + الشريط الإرشادي أسفل الشاشة */
+      W().eval("openMini('p_a1')");
+      await sleep(900);
+      /* للقطة فقط: يُعاد إظهار الشريط كل ٦٠٠ مللي — في التطبيق يختفي وحده بعد ١٤٠٠ مللي */
+      setInterval(() => { try{ W().eval("showMiniHint(byId('p_a1'))"); }catch(e){} }, 600);
+      await sleep(220);
+    }
     if (state === 'cloud') W().eval("openAdmin('cloud')");
     if (state === 'perm') W().eval("openAdmin('perm')");
     if (state === 'setup') W().eval('hideAuth(); openAdmin(\'accounts\')');
