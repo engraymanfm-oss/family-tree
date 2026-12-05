@@ -61,7 +61,7 @@ public class MainActivity extends Activity implements DownloadBridge.Host {
     private static final String AUTH_CALLBACK = "https://engraymanfm-oss.github.io/family-tree/auth-callback.html";
     private static final String AUTH_SCHEME = "infinityfamily";
     private static final String AUTH_HOST = "auth";
-    private static final String UA_SUFFIX = " InfinityFamilyApp/1.1";
+    private static final String UA_SUFFIX = " InfinityFamilyApp/1.2";
     private static final String BG = "#00224B";
 
     /* مفاتيح Custom Tabs بلا مكتبة android.support.customtabs (الجلسة الفارغة كافية) */
@@ -124,6 +124,9 @@ public class MainActivity extends Activity implements DownloadBridge.Host {
         s.setDisplayZoomControls(false);
         s.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
         s.setCacheMode(WebSettings.LOAD_DEFAULT);
+        /* صوت إنترو الشعار يبدأ تلقائيًا مع الشاشة داخل التطبيق بلا انتظار لمسة
+           (WebView افتراضيًا يشترط لمسة قبل تشغيل الصوت) */
+        s.setMediaPlaybackRequiresUserGesture(false);
         s.setUserAgentString(s.getUserAgentString() + UA_SUFFIX);
 
         CookieManager.getInstance().setAcceptCookie(true);

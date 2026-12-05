@@ -1462,14 +1462,32 @@ try{
    وإن حظر المتصفح التشغيل التلقائي يُفعّل بأول لمسة أو بزر «الصوت»،
    ويُغلق الإنترو بعد نهاية المقطع (~5.2s) لا عند 3.2s حتى لا ينقطع الصوت، ويُتخطى بضغطة. */
 (function(){
-  var el = document.getElementById('ftIntro'); if(!el) return;
+  var el = document.getElementById('ftIntro');
+  /* إعادة تحميل في أول الصفحة (جلب سحابي أو تحديث ذاتي) لا تقطع الإنترو:
+     تنتظر انتهاءه ثم تُحمّل الصفحة، فلا تعود الحركة من أولها ولا يُقطع الصوت. */
+  window.reloadAfterIntro = function(){
+    if(!window.__ftIntroStarted || window.__ftIntroDone){ location.reload(); return; }
+    var waited = 0;
+    var t = setInterval(function(){
+      waited += 200;
+      if(window.__ftIntroDone || waited > 13000){ clearInterval(t); location.reload(); }
+    }, 200);
+  };
+  if(!el) return;
+  /* حارس واحد: الإنترو يبدأ مرة واحدة فقط في الجلسة حتى لو أُعيد تحميل الصفحة
+     وهو يعمل — فلا يظهر مقطوعًا من جديد */
+  if(window.__ftIntroStarted){ try{ el.remove(); }catch(e){} window.__ftIntroDone = true; return; }
   var force = false, seen = false;
   try{ force = new URLSearchParams(location.search).get('intro') === '1'; }catch(e){}
   try{ seen = sessionStorage.getItem('ft:intro') === '1'; }catch(e){}
   if(seen && !force){
-    el.remove(); window.__ftIntroDone = true;
+    try{ el.remove(); }catch(e){}
+    window.__ftIntroDone = true;
     return;
   }
+  window.__ftIntroStarted = true;
+  /* يُعلَّم من لحظة البداية لا عند الإغلاق: أي إعادة تحميل عارضة لا تعيده من أوله */
+  try{ sessionStorage.setItem('ft:intro', '1'); }catch(e){}
   var RM = false;
   try{ RM = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches); }catch(e){}
   var au = document.getElementById('fiAudioEl');
@@ -2410,9 +2428,6 @@ try{
       <span>الدخول بحساب قوقل</span>
     </button>
     <div class="ifaNote" id="lgGnote"></div>
-    <div class="ifaNote" id="lgGext" style="display:none; text-align:start">
-      <a id="lgGextLink" href="#" rel="noopener">افتح الموقع في متصفح الجهاز</a>، ثم سجّل الدخول بحساب قوقل هناك.
-    </div>
     <button class="ifaGuest" id="lgGuest" type="button">المتابعة كمشاهد · قراءة فقط</button>
     <div class="ifaFoot"><span>Infinity Family</span><b>The ∞ Engineer</b></div>
   </div>
@@ -3437,7 +3452,6 @@ function resetGoogleGate(){
   const box = $('#lgGBox');
   if(box) box.style.display = 'none';
   if($('#lgGWho')) $('#lgGWho').textContent = '';
-  if($('#lgGext')) $('#lgGext').style.display = 'none';
 }
 /* ربط بريد المالك من لوحة الأدمن: يتحقق من بريد قوقل ويضيفه للقائمة */
 async function onGoogleLinkCredential(resp){
@@ -9537,7 +9551,8 @@ async function bootCloudPull(){
   if(res === 'applied'){
     if(reloads < 2){
       sessionStorage.setItem('ft:sync_reloads', String(reloads + 1));
-      location.reload();
+      /* لا تقطع الإنترو: إعادة التحميل تنتظر انتهاء العرض الأول */
+      if(window.reloadAfterIntro) window.reloadAfterIntro(); else location.reload();
       return 'applied';
     }
   }else if(res !== 'error'){
@@ -10720,60 +10735,19 @@ if($('#lgEncEye')) $('#lgEncEye').onclick = () => { const i = $('#lgEnc'); if(i)
 if($('#lgEnc')){
   $('#lgEnc').addEventListener('keydown', e => { if(e.key === 'Enter'){ e.preventDefault(); treeStepGo(); } });
 }
-/* زر قوقل الاحتياطي: يظهر إذا لم يُرسم زر قوقل الرسمي ويشرح الحالة بوضوح
-   ---------- فتح الموقع في متصفح الجهاز ----------
-   داخل تطبيق أندرويد (WebView) يعمل دخول قوقل في نافذة منبثقة لا يسمح بها التطبيق، فيبقى زر قوقل بلا أثر.
-   رابط intent:// يُسلَّم إلى نظام أندرويد (تطبيق Infinity Family يعترضه في MainActivity) فيفتح الموقع في
-   المتصفح، ويبقى رابط بديل ظاهر في الشاشة إن لم يفتح. */
-function extIntentUrl(){
-  const path = (location.pathname || '/').replace(/^\/+/, '');
-  const tail = path + (location.search || '');
-  return 'intent://' + location.host + '/' + tail + '#Intent;scheme=https;action=android.intent.action.VIEW;end';
-}
-async function openInDeviceBrowser(){
-  let gone = false;
-  const onVis = () => { if(document.hidden) gone = true; };
-  document.addEventListener('visibilitychange', onVis);
-  const url = extIntentUrl();
-  try{
-    /* نقرة رابط حقيقية (مثل روابط mailto/واتساب في الصفحة) يمرّ بها التطبيق إلى النظام،
-       فيفتح المتصفح بلا أن يبقى الإطار على صفحة خطأ */
-    const a = document.createElement('a');
-    a.href = url; a.rel = 'noopener'; a.style.display = 'none';
-    document.body.appendChild(a);
-    a.click();
-    setTimeout(() => { try{ a.remove(); }catch(e){} }, 1500);
-  }catch(e){ try{ location.href = url; }catch(e2){} }
-  await new Promise(r => setTimeout(r, 1300));
-  document.removeEventListener('visibilitychange', onVis);
-  return gone || document.hidden;
-}
-function showExtFallback(){
-  const box = $('#lgGext'); if(!box) return;
-  const a = $('#lgGextLink'); if(a) a.setAttribute('href', extIntentUrl());
-  box.style.display = '';
-  if($('#lgGnote')) $('#lgGnote').textContent = 'دخول قوقل يحتاج نافذة منبثقة لا يسمح بها التطبيق، فيُفتح الموقع في المتصفح.';
-  authErr('لم يُفتح المتصفح تلقائيًا — اضغط «افتح الموقع في متصفح الجهاز» أسفل زر قوقل.');
-}
-/* زر قوقل الاحتياطي: يظهر إذا لم يُرسم زر قوقل الرسمي ويشرح الحالة بوضوح */
+/* زر الدخول بحساب قوقل: يفتح صفحة موافقة قوقل مباشرة (accounts.google.com/o/oauth2/v2/auth)
+   — داخل التطبيق يلتقطها MainActivity في Custom Tab ويعود عبر infinityfamily://auth،
+   وفي المتصفح يعمل زر GIS الرسمي. لا يوجد بديل «افتح في متصفح الجهاز» ولا رسالة حمراء. */
 $('#lgGoogle').onclick = async () => {
   if($('#authScr').dataset.preview === '1') return;
   authErr('');
   if(inFamilyApp()){
-    if($('#lgGext')) $('#lgGext').style.display = 'none';
-    /* v1.1+: نافذة قوقل الآمنة ترجع الرمز للتطبيق مباشرة. الإصدارات الأقدم: فتح الموقع في المتصفح. */
-    if(appNativeAuth()){
-      if(!gClientId()){
-        authErr('الدخول بحساب قوقل غير مفعّل بعد — يضبطه مالك التطبيق من لوحة الأدمن ← «الحسابات».');
-        return;
-      }
-      if(!openGoogleAuthTab()) return;
-      const n = $('#lgGnote'); if(n) n.textContent = 'جارٍ فتح نافذة قوقل… بعد الموافقة ترجع للتطبيق مسجّلاً.';
+    if(!gClientId()){
+      authErr('الدخول بحساب قوقل غير مفعّل بعد — يضبطه مالك التطبيق من لوحة الأدمن ← «الحسابات».');
       return;
     }
-    toast('سيُفتح الموقع في متصفح الجهاز لتسجيل الدخول بحساب قوقل');
-    const left = await openInDeviceBrowser();
-    if(!left) showExtFallback();
+    if(!openGoogleAuthTab()) return;
+    const n = $('#lgGnote'); if(n) n.textContent = 'جارٍ فتح نافذة قوقل… بعد الموافقة ترجع للتطبيق مسجّلاً.';
     return;
   }
   if(!gClientId()){
@@ -11150,7 +11124,11 @@ document.addEventListener('visibilitychange', () => { if(!document.hidden) rende
     const remote = new Date(lm), loaded = new Date(document.lastModified || 0);
     if(loaded.getTime() && remote - loaded > 60000){
       sessionStorage.setItem('ft_autoupd','1');
-      location.replace(location.pathname + '?fresh=' + Date.now());
+      const fresh = () => location.replace(location.pathname + '?fresh=' + Date.now());
+      if(window.__ftIntroStarted && !window.__ftIntroDone){
+        let w = 0;
+        const iv = setInterval(() => { w += 200; if(window.__ftIntroDone || w > 13000){ clearInterval(iv); fresh(); } }, 200);
+      } else fresh();
     }
   }catch(e){}
 })();
