@@ -97,10 +97,15 @@ async function memberTreePayload(ws, code, opts){
   };
 }
 /* تثبيت الشبكة الوهمية داخل التطبيق بعد كل تحميل للإطار */
+let mockHandler = () => ({ row:null });
 function mockCloud(handler){
-  W().sbGetRow = async (ws) => handler(ws);
-  W().sbFetch = async () => ({ ok:true, status:200, json: async () => [], text: async () => '' });
+  if(typeof handler === 'function') mockHandler = handler;
+  try{
+    W().sbGetRow = async (ws) => mockHandler(ws);
+    W().sbFetch = async () => ({ ok:true, status:200, json: async () => [], text: async () => '' });
+  }catch(e){}
 }
+fr.addEventListener('load', () => { setTimeout(() => mockCloud(), 30); });
 
 (async () => {
   /* ========== أ) لوحة مالك التطبيق ========== */
@@ -176,11 +181,11 @@ function mockCloud(handler){
 
   q('#lgName').value = 'سالم بن عبدالله';
   q('#lgPass').value = 'mem12345';
-  const lp = nextLoad();
   q('#lgGo').click();
-  await lp; await sleep(500);
-  mockCloud(ws => (ws === 'tree:infjoin' ? { row: { id: 77, payload: joinPayload } } : { row: null }));
-  await sleep(900);
+  await poll(() => !!store('ft:session:v1'), 25000);
+  await sleep(800);
+  mockCloud();
+  await sleep(600);
   const sess = store('ft:session:v1');
   ok('الدخول بكود شجرة من رابط الدعوة ينجح', !!sess && sess.name === 'سالم بن عبدالله', JSON.stringify(sess));
   ok('العضو يدخل بشجرته وبدوره المسجّل', !!sess && sess.treeId === 'tjoin' && sess.role === 'editor', JSON.stringify(sess));
