@@ -2320,6 +2320,8 @@ function inviteUrl(code){
     if(/(^|\.)github\.io$/i.test(location.hostname)) base = location.origin + location.pathname;
   }catch(e){}
   base = String(base).split('?')[0].split('#')[0];
+  /* رابط نظيف: مجلد الشجرة لا ملف index.html */
+  base = base.replace(/index\.html?$/i, '');
   if(!/\/$/.test(base) && !/\.html?$/i.test(base)) base += '/';
   return base + '?code=' + encodeURIComponent(codeDisplay(code));
 }
@@ -3280,11 +3282,11 @@ function avatarNode(p, color, clipId){
   g.appendChild(ring);
   if(isOwnerRole){
     const arc = document.createElementNS('http://www.w3.org/2000/svg','circle');
-    arc.setAttribute('r', R + 1.5); arc.setAttribute('fill','none');
+    arc.setAttribute('r', R + 3); arc.setAttribute('fill','none');
     arc.setAttribute('stroke', '#F5BD02');
-    arc.setAttribute('stroke-width', 3.8);
+    arc.setAttribute('stroke-width', 4);
     arc.setAttribute('stroke-linecap','round');
-    arc.setAttribute('stroke-dasharray','52 157');
+    arc.setAttribute('stroke-dasharray','70 139');
     arc.setAttribute('class','ringGold ownerArc');
     g.appendChild(arc);
   }
