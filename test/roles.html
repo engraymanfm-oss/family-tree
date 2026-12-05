@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>اختبار الأدوار والصلاحيات والشارات وإطار المالك</title>
+<style>
+  body{background:#050a12;color:#DED6C2;font:14px/1.7 system-ui,sans-serif;margin:0;padding:18px}
+  h1{font-size:16px;margin:0 0 4px;color:#F0E1C4}
+  .sub{font-size:12px;color:#93A9C4;margin-bottom:12px}
+  #sum{font-weight:700;margin:10px 0;font-size:15px}
+  ul{list-style:none;padding:0;margin:0}
+  li{padding:6px 0;border-bottom:1px solid rgba(127,178,229,.14);font-size:12.5px}
+  li b{color:#EAF1FA}
+  li code{color:#93A9C4;font-size:11.5px;margin-inline-start:6px}
+  .ok{color:#6FE0C4}.bad{color:#FF7A7A}
+  #frameBox{position:fixed;left:-9999px;top:0;width:1280px;height:900px}
+</style>
+</head>
+<body>
+<h1>اختبار الأدوار والصلاحيات والشارات وإطار مالك التطبيق</h1>
+<div class="sub">تخزين مُصفَّر ومزامنة معطّلة — لا يمسّ أي بيانات حقيقية.</div>
+<div id="sum">جارٍ الاختبار…</div>
+<ul id="list"></ul>
+<div id="frameBox"></div>
+<script>
+const R = [];
+function paint(){
+  const fails = R.filter(x => !x.pass).length;
+  const s = document.getElementById('sum');
+  s.textContent = 'ناجح ' + (R.length - fails) + '/' + R.length + (fails ? ' — فيه فشل' : '');
+  s.className = fails ? 'bad' : 'ok';
+  document.getElementById('list').innerHTML = R.map(x =>
+    `<li><b class="${x.pass ? 'ok' : 'bad'}">${x.pass ? '✓' : '✗'} ${x.name}</b><code>${String(x.extra).replace(/</g, '&lt;')}</code></li>`).join('');
+}
+const ok = (name, cond, extra) => { R.push({ name, pass: !!cond, extra: extra == null ? '' : String(extra) }); paint(); };
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const fr = document.createElement('iframe');
+fr.style.cssText = 'width:1280px;height:900px;border:0';
+document.getElementById('frameBox').appendChild(fr);
+const W = () => fr.contentWindow;
+const D = () => fr.contentDocument;
+const q = s => { try { return D().querySelector(s); } catch (e) { return null; } };
+const store = k => { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } };
+async function poll(fn, ms = 12000){
+  const t0 = Date.now();
+  while(Date.now() - t0 < ms){ let v = false; try { v = fn(); } catch (e) {} if(v) return true; await sleep(150); }
+  return false;
+}
+function nextLoad(){ return new Promise(res => { fr.addEventListener('load', function h(){ fr.removeEventListener('load', h); setTimeout(res, 80); }); }); }
+const hex = buf => Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+async function passHash(pw, salt){
+  const enc = new TextEncoder();
+  const base = await crypto.subtle.importKey('raw', enc.encode(pw), 'PBKDF2', false, ['deriveBits']);
+  const bits = await crypto.subtle.deriveBits({ name:'PBKDF2', salt: enc.encode('ft-pass:' + salt), iterations:150000, hash:'SHA-256' }, base, 256);
+  return 'pbkdf2:150000:' + hex(bits);
+}
+const rnd = n => Array.from(crypto.getRandomValues(new Uint8Array(n || 12))).map(b => b.toString(16).padStart(2, '0')).join('');
+
+async function seed(sess){
+  localStorage.clear(); sessionStorage.clear();
+  localStorage.setItem('ft:cloud:v1', JSON.stringify({ url:'https://roles-test.invalid', key:'k', workspace:'roles-only', enabled:false }));
+  const people = [
+    { id:'r0', name:'عبدالله الجد', gender:'m', birth:1940, parentId:null },
+    { id:'r1', name:'محمد الابن', gender:'m', birth:1970, parentId:'r0' },
+    { id:'r2', name:'سالم الحفيد', gender:'m', birth:1995, parentId:'r1' },
+    { id:'r3', name:'نورا الحفيدة', gender:'f', birth:1998, parentId:'r1' },
+    { id:'r4', name:'فهد ابن العم', gender:'m', birth:1980, parentId:'r0' }
+  ];
+  const salt = rnd(12);
+  localStorage.setItem('ft:auth:v1', JSON.stringify({ owner: { name:'The ∞ Engineer', salt, hash: await passHash('own1234', salt), setAt: Date.now() } }));
+  localStorage.setItem('ft:trees:v1', JSON.stringify([{ id:'tr', name:'شجرة الأدوار', made: Date.now(), code:'INF-ROLE', by:null }]));
+  localStorage.setItem('ft:current', 'tr');
+  localStorage.setItem('ft:tree:tr', JSON.stringify({
+    people, events: [{ id:'e1', title:'عرس', date:'2026-01-10', place:'الرياض', attendees:['r2'] }],
+    log: [{ t: Date.now(), role:'super', act:'دخول', detail:'اختبار' }],
+    settings: { hideFemale:false, hideFemalePhotos:false, role:'super', creatorId:'r0', canvasBg:'dark', dialCode:'966',
+      members: {
+        r1: { role:'tree_admin', treeId:'tr', salt, password: await passHash('aaa111', salt), passwordSetAt: Date.now() },
+        r2: { role:'family', treeId:'tr', salt, password: await passHash('bbb222', salt), passwordSetAt: Date.now() },
+        r3: { role:'editor', treeId:'tr', salt, password: await passHash('ccc333', salt), passwordSetAt: Date.now() },
+        r4: { role:'viewer', treeId:'tr', salt, password: await passHash('ddd444', salt), passwordSetAt: Date.now() }
+      } }
+  }));
+  if(sess) localStorage.setItem('ft:session:v1', JSON.stringify(Object.assign({ at: Date.now() }, sess)));
+}
+
+(async () => {
+  /* 1) مالك التطبيق: الشارة، معلومات الصلاحيات، منع منح المالك، إطار المالك */
+  await seed({ role:'owner', name:'The ∞ Engineer', pid:null, treeId:null });
+  let p = nextLoad();
+  fr.src = '../index.html?t=' + Date.now();
+  await p; await sleep(800);
+  W().openAdmin('perm');
+  await sleep(300);
+  ok('شارة الدور في رأس التطبيق للمالك', (q('#acctBadge') || {}).textContent === 'مالك التطبيق',
+     q('#acctBadge') ? q('#acctBadge').textContent + ' / ' + getComputedStyle(q('#acctBadge')).display : 'missing');
+  ok('شارة المالك بلون رويال بلو', q('#acctBadge') && /rgb\(31,\s*107,\s*255\)/.test(getComputedStyle(q('#acctBadge')).backgroundImage),
+     q('#acctBadge') ? getComputedStyle(q('#acctBadge')).backgroundImage.slice(0, 80) : 'x');
+  ok('تبويب الصلاحيات يعرض معلومات كل صلاحية', q('#roleInfo') && q('#roleInfo').querySelectorAll('.roleInfoCard').length === 6,
+     q('#roleInfo') ? q('#roleInfo').querySelectorAll('.roleInfoCard').length : 'missing');
+  ok('المعلومات تذكر استثناءات الأدمن العام', /بلا لوحة مالك التطبيق/.test((q('#roleInfo') || {}).textContent || ''));
+  const opts = [...(q('#apRole') ? q('#apRole').options : [])].map(o => o.value);
+  ok('قائمة الصلاحيات لا تعرض «مالك التطبيق»', opts.indexOf('owner') === -1, opts.join(','));
+  ok('قائمة الصلاحيات فيها أدمن الشجرة والفرع', opts.indexOf('tree_admin') > -1 && opts.indexOf('family') > -1, opts.join(','));
+  /* محاولة منح المالك عبر الكود تُرفض */
+  q('#apPerson').value = 'r2'; W().apSyncForm && W().apSyncForm();
+  const sel = q('#apRole');
+  const fake = D().createElement('option'); fake.value = 'owner'; fake.textContent = 'مالك التطبيق'; sel.appendChild(fake);
+  sel.value = 'owner';
+  W().apSave();
+  await sleep(400);
+  const mem = (store('ft:tree:tr') || {}).settings.members || {};
+  ok('منح دور مالك التطبيق مرفوض في الكود', (mem.r2 || {}).role !== 'owner', JSON.stringify((mem.r2 || {}).role));
+  /* إطار المالك على عقدة منشئ الشجرة/المالك */
+  const ownerNode = D().querySelector('.node[data-id="r0"]');
+  ok('إطار المالك المزدوج (رويال بلو + ذهبي) على عقدته', !!ownerNode && ownerNode.classList.contains('roleOwner') && !!ownerNode.querySelector('.ringGold.ownerArc'),
+     ownerNode ? ownerNode.className : 'missing');
+  const globalNode = D().querySelector('.node[data-id="r1"]');
+  ok('منشئ الشجرة (أدمن الشجرة) بلا إطار متحرك', !!globalNode && !globalNode.classList.contains('roleOwner') && !globalNode.querySelector('.ringGold'),
+     globalNode ? globalNode.className : 'missing');
+  /* شارة الدور في بطاقة الشخص */
+  W().openPerson('r2'); await sleep(250);
+  const cardBadge = q('#panel .roleBadge');
+  ok('بطاقة الشخص تعرض شارة دوره', !!cardBadge && /أدمن الشجرة المحددة/.test(cardBadge.textContent), cardBadge ? cardBadge.textContent : 'missing');
+  ok('شارة «أدمن الشجرة المحددة» برتقالية', !!cardBadge && /rgb\(240,\s*138,\s*36\)/.test(getComputedStyle(cardBadge).backgroundImage),
+     cardBadge ? getComputedStyle(cardBadge).backgroundImage.slice(0, 80) : 'x');
+
+  /* 2) الأدمن العام: بلا لوحة المنصة وبلا تشفير */
+  await seed({ role:'global', name:'مساعد الأدمن', pid:null, treeId:null });
+  p = nextLoad(); fr.src = '../index.html?t=' + Date.now();
+  await p; await sleep(800);
+  ok('الأدمن العام بلا زر لوحة مالك التطبيق', q('#platBtn') && getComputedStyle(q('#platBtn')).display === 'none');
+  ok('الأدمن العام بلا تبويب إدارة المنصة', q('#tabPlatform') && getComputedStyle(q('#tabPlatform')).display === 'none');
+  W().openAdmin('cloud'); await sleep(250);
+  ok('الأدمن العام بلا مفتاح تشفير', q('#sbEncRow') && getComputedStyle(q('#sbEncRow')).display === 'none' && /مالك التطبيق/.test((q('#encOwnerNote') || {}).textContent || ''));
+  ok('شارة الأدمن العام حمراء', q('#acctBadge') && /rgb\(224,\s*74,\s*74\)/.test(getComputedStyle(q('#acctBadge')).backgroundImage),
+     q('#acctBadge') ? getComputedStyle(q('#acctBadge')).backgroundImage.slice(0, 80) : 'x');
+
+  /* 3) أدمن العائلة (فرع): بلا إهداء والمناسبات مشاهدة، والتحرير داخل فرعه فقط */
+  await seed({ role:'family', name:'سالم الحفيد', pid:'r2', treeId:'tr' });
+  p = nextLoad(); fr.src = '../index.html?t=' + Date.now();
+  await p; await sleep(800);
+  W().showTab && W().showTab('gifts'); await sleep(200);
+  ok('إهداء أدمن العائلة مخفي', q('#gFormCard') && getComputedStyle(q('#gFormCard')).display === 'none', q('#gFormCard') ? getComputedStyle(q('#gFormCard')).display : 'x');
+  W().showTab('events'); await sleep(200);
+  ok('مناسبات أدمن العائلة مشاهدة فقط', q('#evFormCard') && getComputedStyle(q('#evFormCard')).display === 'none' && getComputedStyle(q('#evReadNote')).display !== 'none');
+  ok('أدمن العائلة يحرر داخل فرعه', W().canEditPerson('r2') === true);
+  ok('أدمن العائلة لا يحرر جذور الآخرين', W().canEditPerson('r4') === false && W().canEditPerson('r0') === false);
+  ok('أدمن العائلة بلا لوحة مالك التطبيق', q('#platBtn') && getComputedStyle(q('#platBtn')).display === 'none');
+
+  /* 4) المحرر: بلا إهداء، مناسبات مشاهدة، تحرير فرعه فقط */
+  await seed({ role:'editor', name:'نورا الحفيدة', pid:'r3', treeId:'tr' });
+  p = nextLoad(); fr.src = '../index.html?t=' + Date.now();
+  await p; await sleep(800);
+  W().showTab && W().showTab('gifts'); await sleep(200);
+  ok('إهداء المحرر مخفي', q('#gFormCard') && getComputedStyle(q('#gFormCard')).display === 'none');
+  W().showTab('events'); await sleep(200);
+  ok('مناسبات المحرر مشاهدة فقط', q('#evFormCard') && getComputedStyle(q('#evFormCard')).display === 'none');
+  ok('المحرر لا يحرر خارج فرعه', W().canEditPerson('r1') === false);
+  ok('شارة المحرر صفراء', q('#acctBadge') && /rgb\(245,\s*197,\s*24\)/.test(getComputedStyle(q('#acctBadge')).backgroundImage),
+     q('#acctBadge') ? getComputedStyle(q('#acctBadge')).backgroundImage.slice(0, 80) : 'x');
+
+  /* 5) المشاهد */
+  await seed({ role:'viewer', name:'فهد ابن العم', pid:'r4', treeId:'tr' });
+  p = nextLoad(); fr.src = '../index.html?t=' + Date.now();
+  await p; await sleep(800);
+  ok('المشاهد بلا تحرير', W().canEditPerson('r4') === false);
+  ok('شارة المشاهد خضراء', q('#acctBadge') && /rgb\(63,\s*191,\s*127\)/.test(getComputedStyle(q('#acctBadge')).backgroundImage),
+     q('#acctBadge') ? getComputedStyle(q('#acctBadge')).backgroundImage.slice(0, 80) : 'x');
+
+  const fails = R.filter(x => !x.pass).length;
+  paint();
+  const d = document.createElement('div'); d.id = 'done'; d.textContent = 'DONE ' + fails; document.body.appendChild(d);
+})().catch(e => {
+  document.getElementById('sum').textContent = 'انقطع: ' + e.message;
+  document.getElementById('sum').className = 'bad';
+  const d = document.createElement('div'); d.id = 'done'; d.textContent = 'DONE FAIL'; document.body.appendChild(d);
+});
+</script>
+</body>
+</html>
