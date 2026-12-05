@@ -80,7 +80,7 @@ async function seal(plain, pass){
   /* بناء نسخة العائلة المشفّرة كما ترفعها الأجهزة الحقيقية */
   const salt = Array.from(crypto.getRandomValues(new Uint8Array(12))).map(b => b.toString(16).padStart(2,'0')).join('');
   const plainPayload = {
-    v: 2, updatedAt: Date.now() + 60000, app: 'infinity-family', workspace: WS,
+    v: 2, updatedAt: Date.now() - 5000, app: 'infinity-family', workspace: WS,
     trees: [{ id:'tcloud', name:'شجرة آل الاختبار', made:Date.now(), code:'INF-CL01', by:null }],
     data: {
       tcloud: {
