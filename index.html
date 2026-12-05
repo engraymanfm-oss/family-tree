@@ -6675,7 +6675,11 @@ $('#treeDelete').onclick = (e) => {
   trees = trees.filter(t => t.id !== curId);
   localStorage.setItem(TREES_KEY, JSON.stringify(trees));
   localStorage.removeItem(TREE_PREFIX + curId);
-  localStorage.setItem(CUR_KEY, trees[0].id);
+  /* التالى: شجرة الحساب المعيّنة، وإلا أول شجرة أنشأها هو، وإلا الأولى */
+  const mine = (SESS && SESS.role === 'global')
+    ? (trees.find(t => SESS.treeId && t.id === SESS.treeId) || trees.find(t => SESS.pid && t.byPid && String(t.byPid) === String(SESS.pid)))
+    : null;
+  localStorage.setItem(CUR_KEY, (mine || trees[0]).id);
   touchSync();
   location.reload();
 };
@@ -6694,7 +6698,10 @@ $('#treeSave').onclick = () => {
   if(!canCreateTree()){ toast('شجرة جديدة: لمالك التطبيق أو الأدمن العام'); return; }
   const t = createTree(name, { email: (SESS && SESS.email) || '', byPid: (SESS && SESS.pid) || '', byRole: (SESS && SESS.role) || '' });
   ensureTreeCodes({ silent:true });
+  /* الشجرة الجديدة تصير المفتوحة قبل المزامنة، فتُرفع إلى مساحة عملها هي (صف مستقل) */
+  saveTree();
   localStorage.setItem(CUR_KEY, t.id);
+  curId = t.id;
   touchSync();
   closeTreeModal();
   try{
