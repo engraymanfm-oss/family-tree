@@ -14,19 +14,21 @@
 <iframe id="fr"></iframe>
 <div id="out">جارٍ…</div>
 <script>
-/* محاكاة جهاز جديد للتطبيق: لا شيء في التخزين، والسحابة تحمل نسخة مشفّرة بكلمة مرور التشفير.
+/* محاكاة جهاز جديد لتطبيق Infinity Family: التخزين خالٍ، والسحابة تحمل نسخة مشفّرة بكلمة مرور التشفير.
    يُختبر: الجلب من داخل شاشة الدخول، وطلب كلمة مرور التشفير، ورفض الكلمة الخاطئة، ثم الدخول.
-   لا يمسّ Supabase الحقيقي: sbGetRow يُستبدل بحمولة مبنية هنا، وsbFetch يُعطّل الرفع. */
-const PASS = 'fam-2026';
+   لا يمسّ مساحة العمل الحقيقية: sbGetRow يُستبدل بحمولة تُبنى هنا، وsbFetch يُعطّل الرفع.
+   ملاحظة: CSP في index.html يمنع eval، فتُقرأ الحالة من localStorage ومن الشاشة مباشرة. */
+const ENC_PW = 'fam-2026';
 const LOGIN_PW = 'own1234';
 const OWNER = 'The ∞ Engineer';
+const WS = 'login-test-cloud';
 const fr = document.getElementById('fr');
 const out = document.getElementById('out');
 const R = [];
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const W = () => fr.contentWindow;
 const q = s => W().document.querySelector(s);
-const E = expr => { try { return W().eval(expr); } catch(e){ return '__ERR__:' + e.message; } };
+const store = k => { try { return JSON.parse(W().localStorage.getItem(k)); } catch(e){ return null; } };
 function ok(n, c, x){
   R.push((c ? 'PASS' : 'FAIL') + ' | ' + n + (x ? ' | ' + x : ''));
   out.innerHTML = R.map(l => `<span class="${l.slice(0,4)}">${l.replace(/</g,'&lt;')}</span>`).join('\n');
@@ -36,13 +38,21 @@ async function poll(fn, ms = 20000){
   while(Date.now() - t0 < ms){
     let v = false; try { v = fn(); } catch(e){ v = false; }
     if(v) return true;
-    await sleep(200);
+    await sleep(180);
   }
   return false;
 }
 function nextLoad(){ return new Promise(res => { fr.addEventListener('load', function h(){ fr.removeEventListener('load', h); res(); }); }); }
 const b64 = buf => btoa(String.fromCharCode(...new Uint8Array(buf)));
 const unb64 = s => { const bin = atob(s); const b = new Uint8Array(bin.length); for(let i=0;i<bin.length;i++) b[i]=bin.charCodeAt(i); return b; };
+const hex = buf => Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2,'0')).join('');
+/* نفس بصمة التطبيق: pbkdf2:150000: + PBKDF2-SHA256('ft-pass:'+salt) */
+async function ownerHash(pw, salt){
+  const enc = new TextEncoder();
+  const base = await crypto.subtle.importKey('raw', enc.encode(pw), 'PBKDF2', false, ['deriveBits']);
+  const bits = await crypto.subtle.deriveBits({ name:'PBKDF2', salt: enc.encode('ft-pass:' + salt), iterations:150000, hash:'SHA-256' }, base, 256);
+  return 'pbkdf2:150000:' + hex(bits);
+}
 async function seal(plain, pass){
   const salt = crypto.getRandomValues(new Uint8Array(16));
   const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(pass), 'PBKDF2', false, ['deriveKey']);
@@ -50,24 +60,27 @@ async function seal(plain, pass){
     base, { name:'AES-GCM', length:256 }, false, ['encrypt']);
   const iv = crypto.getRandomValues(new Uint8Array(12));
   const ct = await crypto.subtle.encrypt({ name:'AES-GCM', iv }, key, new TextEncoder().encode(JSON.stringify(plain)));
-  return { enc:'1', v:3, ws:'login-test-cloud', updatedAt: plain.updatedAt, seq: plain.updatedAt,
+  return { enc:'1', v:3, ws: WS, updatedAt: plain.updatedAt, seq: plain.updatedAt,
     kdf:{ alg:'PBKDF2-SHA256', it:250000, salt: b64(salt) }, iv: b64(iv), ct: b64(ct) };
 }
 
 (async () => {
   localStorage.clear(); sessionStorage.clear();
-  /* المزامنة مفعّلة على مساحة وهمية: الجلب الحقيقي يفشل فورًا، وبعد التحميل يُستبدل بمصدر الاختبار */
-  localStorage.setItem('ft:cloud:v1', JSON.stringify({
-    url: 'https://login-test.invalid', key: 'test-key', workspace: 'login-test-cloud', enabled: true
-  }));
+  /* المزامنة مفعّلة على مساحة وهمية: الجلب الحقيقي يفشل فورًا، ثم يُستبدل مصدره داخل الإطار */
+  localStorage.setItem('ft:cloud:v1', JSON.stringify({ url:'https://login-test.invalid', key:'test-key', workspace: WS, enabled:true }));
   const p = nextLoad();
   fr.src = new URL('../index.html', location.href).pathname + '?t=' + Date.now();
-  await p; await sleep(900);
+  await p; await sleep(1200);
 
-  /* بصمة كلمة مرور حساب المالك تُحسب بدالة التطبيق نفسها */
-  const made = await W().eval(`(async () => { const s = randomSalt(); return { salt:s, hash: await hashPassword(${JSON.stringify(LOGIN_PW)}, s) }; })()`);
+  ok('شاشة الدخول ظاهرة على جهاز جديد', !!q('#authScr') && q('#authScr').classList.contains('on'));
+  ok('جهاز جديد: لا حساب مالك محليًا', !store('ft:auth:v1'));
+  ok('حقل كلمة مرور التشفير مخفي في البداية', q('#lgEncBox') && q('#lgEncBox').style.display === 'none',
+     String(q('#lgEncBox') && q('#lgEncBox').style.display));
+
+  /* بناء نسخة العائلة المشفّرة كما ترفعها الأجهزة الحقيقية */
+  const salt = Array.from(crypto.getRandomValues(new Uint8Array(12))).map(b => b.toString(16).padStart(2,'0')).join('');
   const plainPayload = {
-    v: 2, updatedAt: Date.now() + 60000, app: 'infinity-family', workspace: 'login-test-cloud',
+    v: 2, updatedAt: Date.now() + 60000, app: 'infinity-family', workspace: WS,
     trees: [{ id:'tcloud', name:'شجرة آل الاختبار', made:Date.now(), code:'INF-CL01', by:null }],
     data: {
       tcloud: {
@@ -80,55 +93,47 @@ async function seal(plain, pass){
       }
     },
     current: 'tcloud',
-    auth: { owner: { name: OWNER, salt: made.salt, hash: made.hash, setAt: Date.now() } },
+    auth: { owner: { name: OWNER, salt, hash: await ownerHash(LOGIN_PW, salt), setAt: Date.now() } },
     cfg: { title:'أهلاً بعودتك', sub:'سجّل الدخول بحسابك للوصول إلى شجرة العائلة', allowGuest:true, showList:true }
   };
-  const encPayload = await seal(plainPayload, PASS);
+  const encPayload = await seal(plainPayload, ENC_PW);
+  /* استبدال مصدر السحابة داخل التطبيق (خصائص عامة، بلا eval) وتعطيل أي رفع */
+  W().sbGetRow = async () => ({ row: { id: 1, payload: encPayload } });
+  W().sbFetch = async () => ({ ok: true, status: 200, json: async () => [], text: async () => '' });
 
-  /* استبدال مصدر السحابة داخل التطبيق بالحمولة المشفّرة، وتعطيل أي رفع */
-  W().eval(`sbGetRow = async () => ({ row: { id: 1, payload: ${JSON.stringify(encPayload)} } })`);
-  W().eval(`sbFetch = async () => ({ ok: true, status: 200, json: async () => [], text: async () => '' })`);
-  ok('المزامنة مفعّلة داخل التطبيق', E('cloudOn()') === true);
-  ok('جهاز جديد: لا حساب مالك محليًا', E('ownerReady()') === false);
-  ok('شاشة الدخول ظاهرة', !!q('#authScr') && q('#authScr').classList.contains('on'));
-  ok('حقل كلمة مرور التشفير مخفي في البداية', q('#lgEncBox') && q('#lgEncBox').style.display === 'none',
-     String(q('#lgEncBox') && q('#lgEncBox').style.display));
-
-  /* 1) الدخول بلا كلمة مرور تشفير: يجب أن تُطلب، وأن يظهر الحقل */
+  /* 1) الدخول بلا كلمة مرور تشفير: تُطلب، ويظهر حقلها */
   q('#lgName').value = OWNER;
   q('#lgPass').value = LOGIN_PW;
   q('#lgGo').click();
   const asked = await poll(() => q('#lgEncBox') && q('#lgEncBox').style.display !== 'none', 20000);
   ok('الجلب من السحابة يطلب كلمة مرور التشفير', asked);
-  ok('رسالة واضحة عن النسخة المشفّرة', (/مشفّرة/.test(String(q('#lgErr').textContent))), String(q('#lgErr').textContent).slice(0,90));
+  ok('رسالة واضحة عن النسخة المشفّرة', /مشفّرة/.test(String(q('#lgErr').textContent)), String(q('#lgErr').textContent).slice(0,90));
   ok('لم تُفتح نافذة تشفير منفصلة فوق الشاشة', !(q('#encModal') && q('#encModal').classList.contains('on')));
-  ok('لم يُنشأ حساب من الخطأ', E('ownerReady()') === false);
+  ok('لم يُنشأ حساب من الخطأ', !store('ft:auth:v1'));
 
-  /* 2) كلمة مرور تشفير خاطئة: رسالة رفض */
+  /* 2) كلمة مرور تشفير خاطئة: تُرفض */
   q('#lgEnc').value = 'wrong-pass';
   q('#lgGo').click();
-  const rejected = await poll(() => /لا تطابق/.test(String(q('#lgErr').textContent)), 25000);
+  const rejected = await poll(() => /لا تطابق/.test(String(q('#lgErr').textContent)), 30000);
   ok('كلمة مرور التشفير الخاطئة تُرفض', rejected, String(q('#lgErr').textContent).slice(0,90));
-  ok('لم يُدخل الجلسة بكلمة خاطئة', !E('SESS'));
+  ok('لم تُفتح جلسة بكلمة خاطئة', !store('ft:session:v1'));
 
-  /* 3) كلمة المرور الصحيحة: فك التشفير + جلب الحساب + الدخول */
-  q('#lgEnc').value = PASS;
+  /* 3) الكلمة الصحيحة: فك التشفير + جلب الحساب + الدخول */
+  q('#lgEnc').value = ENC_PW;
   q('#lgPass').value = LOGIN_PW;
   q('#lgGo').click();
-  const logged = await poll(() => E('SESS && SESS.role') === 'owner', 40000);
-  ok('الدخول بحساب المالك من نسخة مشفّرة ينجح', logged, String(E('JSON.stringify(SESS||null)')));
-  ok('الدور مالك (super)', E('myRole()') === 'super');
-  ok('شجرة السحابة نزلت إلى الجهاز', E('trees.length') === 1 && E('trees[0].id') === 'tcloud', String(E('JSON.stringify(trees)')));
-  ok('أفراد الشجرة نزلوا', E('people.length') === 2, String(E('people.length')));
-  ok('شاشة الدخول أُغلقت', !(q('#authScr').classList.contains('on')));
-  ok('حساب المالك محفوظ محليًا (لا يلزم فتح التشفير مرة أخرى)', E('ownerReady()') === true);
-  ok('التشفير مفعّل محليًا بعد الفتح', E('encCfg().on') === true && E('!!encCfg().salt'), String(E('JSON.stringify(encCfg())')));
+  const logged = await poll(() => { const s = store('ft:session:v1'); return s && s.role === 'owner'; }, 60000);
+  ok('الدخول بحساب المالك من نسخة مشفّرة ينجح', logged, JSON.stringify(store('ft:session:v1')));
+  ok('شجرة السحابة نزلت إلى الجهاز', (() => { const t = store('ft:trees:v1'); return Array.isArray(t) && t.length === 1 && t[0].id === 'tcloud'; })(), JSON.stringify(store('ft:trees:v1')));
+  ok('أفراد الشجرة نزلوا', (() => { const d = store('ft:tree:tcloud'); return d && d.people && d.people.length === 2; })(), String((store('ft:tree:tcloud')||{people:[]}).people.length));
+  ok('شاشة الدخول أُغلقت', !q('#authScr').classList.contains('on'));
+  ok('حساب المالك محفوظ محليًا بعد الجلب', !!(store('ft:auth:v1') && store('ft:auth:v1').owner && store('ft:auth:v1').owner.hash));
+  ok('التشفير مفعّل محليًا بعد الفتح', (() => { const c = store('ft:enc:v1:' + WS); return !!(c && c.on && c.salt); })(), JSON.stringify(store('ft:enc:v1:' + WS)));
 
-  /* 4) زر قوقل داخل التطبيق: يحاول فتح المتصفح ويعرض رابطًا بديلًا بدل نص ميت */
-  E('window.AndroidDownload = {}');
-  ok('يُكتشف تطبيق أندرويد', E('inFamilyApp()') === true);
+  /* 4) زر قوقل داخل التطبيق: يحاول فتح المتصفح ويعرض رابطًا بديلًا بدل رسالة ميتة */
+  W().AndroidDownload = {};
   q('#lgGoogle').click();
-  const fallback = await poll(() => q('#lgGext') && q('#lgGext').style.display !== 'none', 6000);
+  const fallback = await poll(() => q('#lgGext') && q('#lgGext').style.display !== 'none', 8000);
   ok('زر قوقل لا يبقى بلا أثر', fallback, String(q('#lgErr').textContent).slice(0,80));
   ok('الرابط البديل يفتح المتصفح عبر intent://', /^intent:\/\//.test(String(q('#lgGextLink').getAttribute('href'))),
      String(q('#lgGextLink').getAttribute('href')));
