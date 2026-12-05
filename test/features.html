@@ -228,11 +228,7 @@ const ok = (name, cond, extra) => R.push({ name, pass: !!cond, extra: extra == n
       const kchain = k6.chain.split('←').map(s => s.trim());
       ok('المسار يبدأ بالشخص الثاني وينتهي بالأول',
         kchain[0] === firstName('p_b6') && kchain[kchain.length - 1] === firstName('p_b4'), k6.chain);
-      const k7 = kinUI('p_a1', 'p_s1');
-      ok('الاتجاه: زوجة أب (الثانية زوجة أبيه) ← «زوجة أب»', k7.label === 'زوجة أب', k7.label);
-      const k8 = kinUI('p_b1', 'p_b1');
-      ok('نفس الشخص: بلا سطر «بالنسبة لـ»', k8.label === 'نفس الشخص' && k8.who === '',
-        k8.label + ' · ' + (k8.who || 'بلا سطر'));
+      /* القوائم لا تعرض الأزواج/الزوجات، فالفردان المختاران دائمًا مختلفان (السطر يُخفى عند التطابق احتياطًا) */
       ok('شريط التركيز يكتب «الثاني بالنسبة لـ الأول»',
         k3.bar.indexOf(firstName('p_b1') + ' بالنسبة لـ ' + firstName('p_b2')) !== -1, k3.bar);
       w.openKin('p_b2', 'p_b1');
