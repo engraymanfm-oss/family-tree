@@ -1157,22 +1157,35 @@ try{
   .faWorkIc svg{display:block; width:100%; height:auto; overflow:visible}
   .faWorkIc path{fill:none; stroke:url(#faGrad); stroke-width:9; stroke-linecap:round; stroke-linejoin:round}
   .faWorkIc svg.flaskIco *{stroke:#F0E1C4; stroke-width:1.5; fill:none; filter:drop-shadow(0 0 5px rgba(240,225,196,.35))}
+  /* شعار مختبر العطور الرسمي (القارورة الزرقاء المتوهجة) فوق شكل SVG الاحتياطي:
+     إن لم يُحمّل الملف يبقى شكل القارورة المرسوم ظاهراً، فلا تبقى الخانة فارغة */
+  .faWorkIc{position:relative}
+  .faWorkIc .faWorkImg{position:absolute; inset:4px; width:calc(100% - 8px); height:calc(100% - 8px);
+    object-fit:contain; border-radius:8px; box-shadow:0 0 14px rgba(56,117,176,.5)}
   .faWorkTxt{display:flex; flex-direction:column; gap:0; text-align:center; min-width:0; max-width:100%}
   .faWorkTxt b{color:#FFF9EC; font-size:.79rem; font-weight:700; line-height:1.4}
   .faWorkTxt small{color:rgba(222,214,194,.72); font-size:.69rem; line-height:1.45}
   .faWorkGo{position:absolute; top:5px; inset-inline-end:8px; color:#F0E1C4; font-size:.72rem; line-height:1; opacity:.4; transition:opacity .2s}
   body.faLock{overflow:hidden}
   @media (max-width:380px){ .faScroll{padding:24px 16px 16px} .faWork{flex:1 1 100%; max-width:none} }
-  /* ================= إنترو Infinity Family: الشعار الكبير المرسوم =================
-     نفس أسلوب انترو المنصة: خلفية كحلية، جزيئات هادئة، رسم الشعار بالتدريج (stroke-dashoffset)
-     ثم يظهر الشعار الكبير بكشف متدرج ناعم مع توهج خفيف — ويُتخطى بضغطة. */
+  /* ================= إنترو Infinity Family: الشجرة والإنفنيتي المرسومة =================
+     نفس أسلوب انترو مختبر العطور: خلفية كحلية، هالتان متوهجتان، جزيئات هادئة،
+     ثم رسم الشجرة (الجذع والفروع والأوراق والجذور) وعلامة ∞ المتداخلة معها بالتدريج
+     (stroke-dashoffset) بالألوان الذهبية والسماوية والتوهج وتوقيت الرسم نفسه، ويُتخطى بضغطة. */
   #ftIntro{position:fixed; inset:0; z-index:9999; display:grid; place-items:center; overflow:hidden;
     background:
-      radial-gradient(120% 80% at 50% -10%, rgba(56,117,176,.42), transparent 62%),
-      radial-gradient(90% 70% at 82% 108%, rgba(240,225,196,.12), transparent 66%),
-      linear-gradient(165deg,#00224B 0%,#050506 52%,#083B71 100%);
-    opacity:1; transition:opacity .55s ease, transform .6s cubic-bezier(.4,0,.2,1)}
+      radial-gradient(120% 82% at 50% -8%,rgba(56,117,176,.46),transparent 64%),
+      radial-gradient(92% 70% at 84% 110%,rgba(240,225,196,.13),transparent 68%),
+      linear-gradient(168deg,#00224B 0%,#050506 54%,#083B71 100%);
+    opacity:1; transition:opacity .5s ease, transform .55s cubic-bezier(.4,0,.2,1)}
   #ftIntro.gone{opacity:0; transform:scale(1.045); pointer-events:none}
+  #ftIntro .fiGlow{position:absolute; width:min(72vw,560px); height:min(72vw,560px); border-radius:50%;
+    background:radial-gradient(circle,rgba(56,117,176,.52),transparent 68%); filter:blur(46px);
+    animation:fiBreath 2.6s ease-in-out infinite alternate}
+  #ftIntro .fiGlow.g2{width:min(46vw,330px); height:min(46vw,330px);
+    background:radial-gradient(circle,rgba(240,225,196,.26),transparent 70%);
+    animation-duration:3.4s; animation-delay:.3s}
+  @keyframes fiBreath{from{transform:scale(.86); opacity:.55}to{transform:scale(1.12); opacity:.95}}
   #ftIntro .fiParts{position:absolute; inset:0; pointer-events:none}
   #ftIntro .fiParts i{position:absolute; width:3px; height:3px; border-radius:50%; background:#F0E1C4; opacity:.5;
     animation:fiFloat 3.6s ease-in-out infinite}
@@ -1184,53 +1197,54 @@ try{
   #ftIntro .fiParts i:nth-child(6){left:12%; top:58%; animation-delay:1.5s}
   #ftIntro .fiParts i:nth-child(7){left:48%; top:14%; animation-delay:.9s; background:#7FB2E5}
   #ftIntro .fiParts i:nth-child(8){left:40%; top:88%; animation-delay:1.8s}
-  @keyframes fiFloat{0%,100%{transform:translateY(0); opacity:.25} 50%{transform:translateY(-14px); opacity:.85}}
-  #ftIntro .fiIn{position:relative; z-index:2; display:flex; flex-direction:column; align-items:center; gap:10px;
+  @keyframes fiFloat{0%,100%{transform:translateY(0); opacity:.22}50%{transform:translateY(-14px); opacity:.85}}
+  #ftIntro .fiIn{position:relative; z-index:2; display:flex; flex-direction:column; align-items:center; gap:9px;
     text-align:center; padding:0 18px}
-  #ftIntro .fiMark{position:relative; width:min(78vw, 340px); aspect-ratio:1; display:grid; place-items:center}
-  #ftIntro .fiMark picture{display:contents}
-  #ftIntro .fiInf{position:absolute; inset:0; width:100%; height:100%; overflow:visible; opacity:.7}
-  #ftIntro .fiInf circle{fill:none; stroke-linecap:round}
-  #ftIntro .fiHalo{stroke:rgba(127,178,229,.28); stroke-width:7; stroke-dasharray:1; stroke-dashoffset:1;
-    animation:fiDraw 1.5s cubic-bezier(.65,0,.35,1) .08s forwards}
-  #ftIntro .fiLine{stroke:url(#fiGrad); stroke-width:1.9; stroke-dasharray:1; stroke-dashoffset:1;
-    filter:drop-shadow(0 0 6px rgba(232,200,106,.8)) drop-shadow(0 0 14px rgba(143,185,255,.5));
-    animation:fiDraw 1.5s cubic-bezier(.65,0,.35,1) .08s forwards}
+  #ftIntro .fiMark{position:relative; width:min(64vw,308px); display:grid; place-items:center}
+  #ftIntro .fiTree{display:block; width:100%; height:auto; overflow:visible;
+    filter:drop-shadow(0 0 22px rgba(127,178,229,.22)); animation:fiLogoGlow 1.7s ease-out .35s both}
+  @keyframes fiLogoGlow{
+    0%{filter:drop-shadow(0 0 18px rgba(127,178,229,.18))}
+    32%{filter:drop-shadow(0 0 34px rgba(240,225,196,.55)) drop-shadow(0 0 20px rgba(127,178,229,.55))}
+    100%{filter:drop-shadow(0 0 24px rgba(127,178,229,.34))}}
+  #ftIntro .fiTree path{fill:none; stroke-linecap:round; stroke-linejoin:round;
+    stroke-dasharray:1; stroke-dashoffset:1}
+  #ftIntro .fiRing{stroke:rgba(127,178,229,.3); stroke-width:1.1;
+    animation:fiDraw 1.2s cubic-bezier(.65,0,.35,1) .05s forwards}
+  #ftIntro .fiInf{stroke:url(#fiInfGrad); stroke-width:5.2; filter:drop-shadow(0 0 9px rgba(127,178,229,.55));
+    animation:fiDraw .9s cubic-bezier(.6,0,.3,1) .38s forwards, fiPulse 2.4s ease-in-out 1.4s infinite}
+  #ftIntro .fiWood{stroke:url(#fiWoodGrad)}
+  #ftIntro .fiTrunk{stroke-width:3.2; animation:fiDraw 1.15s cubic-bezier(.65,0,.35,1) .12s forwards}
+  #ftIntro .fiMain{stroke-width:2.7; animation:fiDraw 1.15s cubic-bezier(.65,0,.35,1) .22s forwards}
+  #ftIntro .fiTwig{stroke-width:1.8; animation:fiDraw 1s cubic-bezier(.65,0,.35,1) .5s forwards}
+  #ftIntro .fiRoot{stroke-width:2.1; animation:fiDraw 1s cubic-bezier(.65,0,.35,1) .34s forwards}
+  #ftIntro .fiLeaf{stroke:url(#fiLeafGrad); stroke-width:2; filter:drop-shadow(0 0 6px rgba(240,225,196,.35));
+    animation:fiDraw .9s cubic-bezier(.65,0,.35,1) .72s forwards}
   @keyframes fiDraw{to{stroke-dashoffset:0}}
-  #ftIntro .fiLogo{position:relative; z-index:1; width:100%; height:100%; object-fit:contain;
-    -webkit-mask-image:radial-gradient(circle at 50% 50%, #000 0%, #000 38%, transparent 72%);
-    mask-image:radial-gradient(circle at 50% 50%, #000 0%, #000 38%, transparent 72%);
-    -webkit-mask-repeat:no-repeat; mask-repeat:no-repeat; -webkit-mask-position:center; mask-position:center;
-    -webkit-mask-size:0% 0%; mask-size:0% 0%;
-    filter:drop-shadow(0 12px 26px rgba(0,0,0,.6)) drop-shadow(0 0 22px rgba(240,225,196,.25));
-    animation:fiBloom 1.5s cubic-bezier(.22,1,.36,1) .55s forwards}
-  @keyframes fiBloom{
-    0%{-webkit-mask-size:0% 0%; mask-size:0% 0%; opacity:0; transform:scale(.93)}
-    35%{opacity:1}
-    100%{-webkit-mask-size:300% 300%; mask-size:300% 300%; opacity:1; transform:scale(1)}
-  }
-  #ftIntro .fiName{color:#fff; font-family:'STC Forward','Amiri',serif; font-size:clamp(1.6rem,5.8vw,2.3rem);
-    letter-spacing:.4px; opacity:0; transform:translateY(14px); animation:fiWord .7s cubic-bezier(.22,1,.36,1) 1.2s forwards}
-  #ftIntro .fiName b{color:var(--gold,#F0E1C4); font-weight:500; text-shadow:0 0 18px rgba(240,225,196,.55)}
-  #ftIntro .fiTag{display:flex; flex-direction:column; align-items:center; gap:1px; color:#F0E1C4; font-family:'STC Forward','Amiri',serif;
-    font-size:clamp(.95rem,3.7vw,1.3rem); line-height:1.85; letter-spacing:.2px; text-shadow:0 0 22px rgba(240,225,196,.3);
-    opacity:0; transform:translateY(8px); animation:fiWord .8s cubic-bezier(.22,1,.36,1) 1.4s forwards}
-  #ftIntro .fiTag .fiEn{direction:ltr; unicode-bidi:isolate; font-size:.86em; letter-spacing:.04em; opacity:.92}
+  @keyframes fiPulse{0%,100%{opacity:.9}50%{opacity:1; filter:drop-shadow(0 0 14px rgba(240,225,196,.7))}}
+  #ftIntro .fiName{color:#fff; font-family:'STC Forward','Amiri',serif; font-size:clamp(1.55rem,5.6vw,2.25rem);
+    letter-spacing:.4px; opacity:0; transform:translateY(14px); animation:fiWord .7s cubic-bezier(.22,1,.36,1) 1.3s forwards}
+  #ftIntro .fiName b{color:var(--gold,#F0E1C4); font-weight:500; text-shadow:0 0 18px rgba(240,225,196,.5)}
+  #ftIntro .fiBrand{color:#F0E1C4; font-size:clamp(.62rem,2.4vw,.8rem); letter-spacing:.42em; direction:ltr;
+    opacity:0; transform:translateY(10px); animation:fiWord .7s cubic-bezier(.22,1,.36,1) 1.85s forwards}
+  #ftIntro .fiTag{color:#F0E1C4; font-family:'STC Forward','Amiri',serif; font-size:clamp(.95rem,3.7vw,1.34rem);
+    line-height:1.95; max-width:30ch; letter-spacing:.2px; text-shadow:0 0 22px rgba(240,225,196,.3);
+    opacity:0; transform:translateY(8px); animation:fiWord .85s cubic-bezier(.22,1,.36,1) 2.05s forwards}
+  #ftIntro .fiTag .fiEn{direction:ltr; unicode-bidi:isolate; letter-spacing:.02em}
   #ftIntro .fiTag::after{content:''; display:block; height:1px; margin:11px auto 0; width:0;
-    background:linear-gradient(90deg,transparent,#F0E1C4,transparent); animation:fiLineGrow 1s ease .2s forwards}
-  #ftIntro .fiBrand{color:rgba(240,225,196,.92); font-size:clamp(.7rem,2.9vw,.86rem); letter-spacing:0;
-    opacity:0; transform:translateY(8px); animation:fiWord .7s cubic-bezier(.22,1,.36,1) 1.62s forwards}
-  #ftIntro .fiBrand span[dir="ltr"]{letter-spacing:.08em}
+    background:linear-gradient(90deg,transparent,#F0E1C4,transparent); animation:fiLineGrow 1.1s ease 2.5s forwards}
   @keyframes fiWord{to{opacity:1; transform:none}}
-  @keyframes fiLineGrow{to{width:min(64vw,240px)}}
-  #ftIntro .fiSkip{position:absolute; bottom:max(20px, env(safe-area-inset-bottom)); inset-inline-start:20px; z-index:3;
+  @keyframes fiLineGrow{to{width:min(64vw,230px)}}
+  #ftIntro .fiSkip{position:absolute; bottom:max(18px, env(safe-area-inset-bottom)); inset-inline-start:18px; z-index:3;
     background:rgba(5,5,6,.45); border:1px solid rgba(127,178,229,.45); color:#F0E1C4; border-radius:99px;
-    padding:7px 16px; font-family:inherit; font-size:11.5px; cursor:pointer; opacity:0; animation:fiWord .5s ease 1.5s forwards}
+    padding:6px 14px; font-family:inherit; font-size:.68rem; cursor:pointer; opacity:0;
+    animation:fiWord .5s ease 2.4s forwards}
   #ftIntro .fiSkip:hover{border-color:#F0E1C4}
   @media (prefers-reduced-motion: reduce){
-    #ftIntro .fiParts i, #ftIntro .fiInf circle, #ftIntro .fiLogo, #ftIntro .fiName, #ftIntro .fiBrand, #ftIntro .fiTag, #ftIntro .fiSkip{animation-duration:.01s!important; animation-delay:0s!important}
+    #ftIntro .fiGlow, #ftIntro .fiParts i, #ftIntro .fiTree path, #ftIntro .fiTree, #ftIntro .fiName,
+    #ftIntro .fiBrand, #ftIntro .fiTag, #ftIntro .fiSkip{animation-duration:.01s!important; animation-delay:0s!important}
+    #ftIntro .fiTree path{stroke-dashoffset:0}
     #ftIntro .fiName, #ftIntro .fiBrand, #ftIntro .fiTag, #ftIntro .fiSkip{opacity:1; transform:none}
-    #ftIntro .fiLogo{-webkit-mask-size:300% 300%; mask-size:300% 300%}
   }
   /* شريط تمرير داكن يوافق الهوية بدل الشريط الأبيض الافتراضي */
   *{scrollbar-width:thin; scrollbar-color:rgba(127,178,229,.35) transparent}
@@ -1243,27 +1257,76 @@ try{
 <body>
 
 <div id="ftIntro" role="presentation" aria-label="The ∞ Engineer — Infinity Family">
+  <div class="fiGlow" aria-hidden="true"></div>
+  <div class="fiGlow g2" aria-hidden="true"></div>
   <div class="fiParts" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
   <div class="fiIn">
     <div class="fiMark">
-      <svg class="fiInf" viewBox="0 0 200 200" aria-hidden="true">
-        <defs><linearGradient id="fiGrad" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stop-color="#7FB2E5"/><stop offset=".5" stop-color="#F0E1C4"/><stop offset="1" stop-color="#3875B0"/>
-        </linearGradient></defs>
-        <circle class="fiHalo" cx="100" cy="100" r="95" pathLength="1"/>
-        <circle class="fiLine" cx="100" cy="100" r="84" pathLength="1"/>
+      <svg class="fiTree" viewBox="0 0 200 200" role="img" aria-label="شجرة Infinity Family وعلامة اللانهاية">
+        <defs>
+          <linearGradient id="fiWoodGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#F6E4BA"/><stop offset="1" stop-color="#B08E3C"/>
+          </linearGradient>
+          <linearGradient id="fiInfGrad" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#F0E1C4"/><stop offset=".45" stop-color="#BFDFFB"/><stop offset="1" stop-color="#3875B0"/>
+          </linearGradient>
+          <linearGradient id="fiLeafGrad" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#F0E1C4"/><stop offset=".5" stop-color="#F7D98A"/><stop offset="1" stop-color="#C9A84C"/>
+          </linearGradient>
+        </defs>
+        <circle class="fiRing" cx="100" cy="100" r="94" pathLength="1"/>
+        <path class="fiInf" pathLength="1" transform="translate(0 -7) rotate(-3 100 129)" d="M63.9 112.7 C42.6 112.7 42.6 145.3 63.9 145.3 C85.2 145.3 114.8 112.7 136.1 112.7 C157.4 112.7 157.4 145.3 136.1 145.3 C114.8 145.3 85.2 112.7 63.9 112.7 Z"/>
+        <path class="fiWood fiTrunk" pathLength="1" d="M96.4 152 C97.4 138 98.2 124 98.6 112"/>
+        <path class="fiWood fiTrunk" pathLength="1" d="M103.6 152 C102.6 138 101.8 124 101.4 112"/>
+        <path class="fiWood fiMain" pathLength="1" d="M100 112 C88 108 70 96 60 80 C54 70 52 64 51 58"/>
+        <path class="fiWood fiMain" pathLength="1" d="M100.0 112.0 C112.0 108.0 130.0 96.0 140.0 80.0 C146.0 70.0 148.0 64.0 149.0 58.0"/>
+        <path class="fiWood fiMain" pathLength="1" d="M100 102 C90 96 78 82 70 66 C66 57 65 51 65 45"/>
+        <path class="fiWood fiMain" pathLength="1" d="M100.0 102.0 C110.0 96.0 122.0 82.0 130.0 66.0 C134.0 57.0 135.0 51.0 135.0 45.0"/>
+        <path class="fiWood fiMain" pathLength="1" d="M100 92 C96 80 91 66 88 52 C86 45 86 41 86 36"/>
+        <path class="fiWood fiMain" pathLength="1" d="M100.0 92.0 C104.0 80.0 109.0 66.0 112.0 52.0 C114.0 45.0 114.0 41.0 114.0 36.0"/>
+        <path class="fiWood fiMain" pathLength="1" d="M100 102 C100 86 100 60 100 28"/>
+        <path class="fiWood fiTwig" pathLength="1" d="M100 28 C100 24 100 19 100 14"/>
+        <path class="fiWood fiTwig" pathLength="1" d="M52 58 C50 54 48 51 47 48"/>
+        <path class="fiWood fiTwig" pathLength="1" d="M148.0 58.0 C150.0 54.0 152.0 51.0 153.0 48.0"/>
+        <path class="fiWood fiTwig" pathLength="1" d="M52 58 C55 48 57 40 58 33"/>
+        <path class="fiWood fiTwig" pathLength="1" d="M148.0 58.0 C145.0 48.0 143.0 40.0 142.0 33.0"/>
+        <path class="fiWood fiTwig" pathLength="1" d="M66 45 C69 37 71 29 72 22"/>
+        <path class="fiWood fiTwig" pathLength="1" d="M134.0 45.0 C131.0 37.0 129.0 29.0 128.0 22.0"/>
+        <path class="fiWood fiTwig" pathLength="1" d="M87 36 C87 30 86 23 86 17"/>
+        <path class="fiWood fiTwig" pathLength="1" d="M113.0 36.0 C113.0 30.0 114.0 23.0 114.0 17.0"/>
+        <path class="fiWood fiRoot" pathLength="1" d="M96.5 152 C92 158 87 165 79 171"/>
+        <path class="fiWood fiRoot" pathLength="1" d="M103.5 152 C108 158 113 165 121 171"/>
+        <path class="fiWood fiRoot" pathLength="1" d="M99 154 C97 162 96 170 94 178"/>
+        <path class="fiWood fiRoot" pathLength="1" d="M101 154 C103 162 104 170 106 178"/>
+        <path class="fiWood fiRoot" pathLength="1" d="M100 155 C100 164 100 172 100 180"/>
+        <path class="fiWood fiRoot" pathLength="1" d="M95 153 C90 162 84 168 74 173"/>
+        <path class="fiWood fiRoot" pathLength="1" d="M105 153 C110 162 116 168 126 173"/>
+        <path class="fiLeaf" pathLength="1" transform="translate(47 48) rotate(-52)" d="M0 8.6 C-6.8 3.9 -6.8 -5.6 0 -10.2 C6.8 -5.6 6.8 3.9 0 8.6 Z"/>
+        <path class="fiLeaf" pathLength="1" transform="translate(153 48) rotate(52)" d="M0 8.6 C-6.8 3.9 -6.8 -5.6 0 -10.2 C6.8 -5.6 6.8 3.9 0 8.6 Z"/>
+        <path class="fiLeaf" pathLength="1" transform="translate(58 33) rotate(-30)" d="M0 8.6 C-6.8 3.9 -6.8 -5.6 0 -10.2 C6.8 -5.6 6.8 3.9 0 8.6 Z"/>
+        <path class="fiLeaf" pathLength="1" transform="translate(142 33) rotate(30)" d="M0 8.6 C-6.8 3.9 -6.8 -5.6 0 -10.2 C6.8 -5.6 6.8 3.9 0 8.6 Z"/>
+        <path class="fiLeaf" pathLength="1" transform="translate(72 22) rotate(-14)" d="M0 8.6 C-6.8 3.9 -6.8 -5.6 0 -10.2 C6.8 -5.6 6.8 3.9 0 8.6 Z"/>
+        <path class="fiLeaf" pathLength="1" transform="translate(128 22) rotate(14)" d="M0 8.6 C-6.8 3.9 -6.8 -5.6 0 -10.2 C6.8 -5.6 6.8 3.9 0 8.6 Z"/>
+        <path class="fiLeaf" pathLength="1" transform="translate(86 17) rotate(-5)" d="M0 8.6 C-6.8 3.9 -6.8 -5.6 0 -10.2 C6.8 -5.6 6.8 3.9 0 8.6 Z"/>
+        <path class="fiLeaf" pathLength="1" transform="translate(114 17) rotate(5)" d="M0 8.6 C-6.8 3.9 -6.8 -5.6 0 -10.2 C6.8 -5.6 6.8 3.9 0 8.6 Z"/>
+        <path class="fiLeaf" pathLength="1" transform="translate(100 14) rotate(0)" d="M0 8.6 C-6.8 3.9 -6.8 -5.6 0 -10.2 C6.8 -5.6 6.8 3.9 0 8.6 Z"/>
+        <path class="fiLeaf" pathLength="1" transform="translate(60 80) rotate(-62)" d="M0 8.6 C-6.8 3.9 -6.8 -5.6 0 -10.2 C6.8 -5.6 6.8 3.9 0 8.6 Z"/>
+        <path class="fiLeaf" pathLength="1" transform="translate(140 80) rotate(62)" d="M0 8.6 C-6.8 3.9 -6.8 -5.6 0 -10.2 C6.8 -5.6 6.8 3.9 0 8.6 Z"/>
+        <path class="fiLeaf" pathLength="1" transform="translate(70 66) rotate(-40)" d="M0 8.6 C-6.8 3.9 -6.8 -5.6 0 -10.2 C6.8 -5.6 6.8 3.9 0 8.6 Z"/>
+        <path class="fiLeaf" pathLength="1" transform="translate(130 66) rotate(40)" d="M0 8.6 C-6.8 3.9 -6.8 -5.6 0 -10.2 C6.8 -5.6 6.8 3.9 0 8.6 Z"/>
+        <path class="fiLeaf" pathLength="1" transform="translate(91 66) rotate(-22)" d="M0 8.6 C-6.8 3.9 -6.8 -5.6 0 -10.2 C6.8 -5.6 6.8 3.9 0 8.6 Z"/>
+        <path class="fiLeaf" pathLength="1" transform="translate(109 66) rotate(22)" d="M0 8.6 C-6.8 3.9 -6.8 -5.6 0 -10.2 C6.8 -5.6 6.8 3.9 0 8.6 Z"/>
       </svg>
-      <picture><source srcset="assets/logo-mark-512.webp" type="image/webp"><img class="fiLogo" src="assets/logo-mark-512.png" alt="شعار Infinity Family" width="340" height="340" decoding="async"></picture>
     </div>
     <div class="fiName">Infinity <b>Family</b></div>
-    <div class="fiTag"><span>جذورٌ راسخة وأجيالٌ لا تنتهي</span></div>
-    <div class="fiBrand"><span dir="ltr">The ∞ Engineer</span> — م. أيمن مجلد</div>
+    <div class="fiBrand">The ∞ Engineer</div>
+    <div class="fiTag"><span class="fiEn">Infinity Family…</span> <span>جذورٌ راسخة وأجيالٌ لا تنتهي</span></div>
   </div>
   <button class="fiSkip" id="fiSkip" type="button" aria-label="تخطي المقدمة">تخطي ↤</button>
 </div>
 <script>
 /* انترو الشعار: يعمل مستقلًا عن السكربت الرئيسي، يُعرض مرة واحدة في الجلسة،
-   ويُعاد بـ ?intro=1. لا يحجب الواجهة أكثر من ثلاث ثوانٍ ويُتخطى بضغطة. */
+   ويُعاد بـ ?intro=1. يُغلق تلقائياً بعد اكتمال رسم الشجرة وكتابة الاسم (~3.2s) ويُتخطى بضغطة. */
 (function(){
   var el = document.getElementById('ftIntro'); if(!el) return;
   var force = false, seen = false;
@@ -1285,7 +1348,7 @@ try{
     try{ sessionStorage.setItem('ft:intro', '1'); }catch(e){}
   }
   window.__ftIntroClose = close;
-  setTimeout(close, RM ? 900 : 2850);
+  setTimeout(close, RM ? 900 : 3200);
   var sk = document.getElementById('fiSkip'); if(sk) sk.addEventListener('click', close);
   el.addEventListener('click', function(e){ if(e.target === el) close(); });
 })();
@@ -1329,6 +1392,7 @@ try{
                 <rect x="7.6" y="8.4" width="8.8" height="11.8" rx="2.6"/>
                 <path d="M10 12.4h4"/>
               </svg>
+              <img class="faWorkImg" src="assets/perfume-lab-mark-96.png" alt="" width="44" height="44" loading="lazy" decoding="async">
             </span>
             <span class="faWorkTxt"><b>Infinity Perfume Lab</b><small>مختبر العطور</small></span>
             <span class="faWorkGo" aria-hidden="true">↗</span>
@@ -4508,13 +4572,42 @@ const momIdOf = p => {
   const par = p.parentId ? byId(p.parentId) : null;
   return (par && par.gender === 'f') ? par.id : null;
 };
-/* الإخوة والأخوات: من يشترك في نفس الأب أو نفس الأم — بلا الشخص نفسه وبلا أزواج/زوجات */
+/* مفاتيح الأب والأم للمقارنة: معرّف من هو داخل الشجرة، أو الاسم الخارجي مطبَّعاً
+   (بلا تشكيل ولا تطويل، والألف والياء والتاء الموحدة مُوحَّدة) ليُطابق «أحمد» «أحمد» و«إحمد» */
+function kinName(s){
+  return String(s || '')
+    .replace(/[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED\u0640]/g, '')
+    .replace(/[أإآٱ]/g, 'ا').replace(/[ىئ]/g, 'ي').replace(/ة/g, 'ه')
+    .replace(/\s+/g, ' ').trim().toLowerCase();
+}
+function kinParentKeys(p){
+  if(!p) return { dad: '', mom: '' };
+  const dad = dadIdOf(p), mom = momIdOf(p);
+  const extDad = kinName(p.externalFatherName), extMom = kinName(p.externalMotherName);
+  return {
+    dad: (dad && byId(dad)) ? 'id:' + dad : (extDad ? 'n:' + extDad : ''),
+    mom: (mom && byId(mom)) ? 'id:' + mom : (extMom ? 'n:' + extMom : '')
+  };
+}
+/* رابطة الأخوة: تطابق الأب أو الأم — بالمعرّف للداخل في الشجرة وبالاسم للخارج منها.
+   تُرجع {sameDad, sameMom, dadId, momId} أو null */
+function siblingTie(A, B){
+  if(!A || !B || A.id === B.id) return null;
+  const ka = kinParentKeys(A), kb = kinParentKeys(B);
+  const sameDad = !!ka.dad && ka.dad === kb.dad;
+  const sameMom = !!ka.mom && ka.mom === kb.mom;
+  if(!sameDad && !sameMom) return null;
+  return {
+    sameDad, sameMom,
+    dadId: sameDad && ka.dad.indexOf('id:') === 0 ? ka.dad.slice(3) : '',
+    momId: sameMom && ka.mom.indexOf('id:') === 0 ? ka.mom.slice(3) : ''
+  };
+}
+/* الإخوة والأخوات: من يشترك في نفس الأب أو نفس الأم (داخل الشجرة أو بالاسم الخارجي)
+   — بلا الشخص نفسه وبلا أزواج/زوجات */
 function siblingsOf(p){
   if(!p) return [];
-  const dad = dadIdOf(p), mom = momIdOf(p);
-  if(!dad && !mom) return [];
-  return people.filter(x => x.id !== p.id && !x.spouseOf
-    && ((!!dad && dadIdOf(x) === dad) || (!!mom && momIdOf(x) === mom)));
+  return people.filter(x => x.id !== p.id && !x.spouseOf && !!siblingTie(p, x));
 }
 const malesIn = list => list.filter(x => x.gender !== 'f').length;
 const femalesIn = list => list.filter(x => x.gender === 'f').length;
@@ -7417,7 +7510,7 @@ function apSyncForm(){
 /* ---------- معلومات الصلاحيات: ماذا يستطيع كل دور — بلا سطر سلبي أحمر ---------- */
 const ROLE_INFO = [
   { r:'owner', t:'مالك التطبيق',
-    can:'صلاحيات كاملة على المنصة وكل الأشجار: لوحة مالك التطبيق (إدارة المنصة)، التشفير وكود الاسترداد، أكواد الأشجار، والحسابات وكلمات المرور.' },
+    can:'صلاحيات كاملة على المنصة: لوحة مالك التطبيق (إدارة المنصة)، التشفير وكود الاسترداد، أكواد الأشجار، والحسابات وكلمات المرور.' },
   { r:'global', t:'أدمن عام',
     can:'ينشئ أكثر من شجرة ويدير أشجاره التي أنشأها ويملكها: الأفراد والصلاحيات والحسابات والإعدادات والمناسبات والإهداءات وأكواد أشجاره، ويعيّن لكل شجرة من أشجاره أدمن شجرة ومن يشاء من الأدوار الأدنى.' },
   { r:'tree_admin', t:'أدمن الشجرة',
@@ -9755,6 +9848,16 @@ function bloodKin(aId, bId){
     const d = ancA.get(bId).dist;
     return { label: descLabel(d, A), ids: ancA.get(bId).path.slice(), chain: ancA.get(bId).path.slice(), edges: [], blood: true };
   }
+  /* أخوة قبل البحث عن الجد المشترك: تطابق الأب/الأم بالمعرّف أو بالاسم الخارجي */
+  const tie = siblingTie(A, B);
+  if(tie){
+    const base = A.gender === 'f' ? 'أخت' : 'أخ';
+    const label = (tie.sameDad && tie.sameMom) ? base + (A.gender === 'f' ? ' شقيقة' : ' شقيق')
+      : tie.sameDad ? base + ' لأب' : base + ' لأم';
+    const viaId = tie.dadId || tie.momId;
+    const chain = viaId ? [aId, viaId, bId] : [aId, bId];
+    return { label, ids: chain.slice(), chain, edges: [], blood: true };
+  }
   let best = null;
   ancA.forEach((va, id) => {
     if(!ancB.has(id)) return;
@@ -9775,7 +9878,8 @@ function bloodKin(aId, bId){
     const sameDad = !!dadA && dadA === dadB;
     const sameMom = !!momA && momA === momB;
     const base = male ? 'أخ' : 'أخت';
-    label = (sameDad && sameMom) ? base : sameDad ? base + ' من الأب' : sameMom ? base + ' من الأم' : base;
+    label = (sameDad && sameMom) ? base + (male ? ' شقيق' : ' شقيقة')
+      : sameDad ? base + ' لأب' : sameMom ? base + ' لأم' : base;
   } else if(ua === 1 && ub === 2){
     label = paternal ? (male ? 'عم' : 'عمة') : (male ? 'خال' : 'خالة');
   } else if(ua === 2 && ub === 1){

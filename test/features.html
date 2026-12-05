@@ -50,7 +50,16 @@ const ok = (name, cond, extra) => R.push({ name, pass: !!cond, extra: extra == n
     { id:'p_b2', name:'سارة بنت محمد', gender:'f', birth:1993, parentId:'p_a1', motherId:'p_a1w' },
     { id:'p_b4', name:'عمر بن سالم', gender:'m', birth:1995, parentId:'p_a2' },
     { id:'p_b6', name:'لينا بنت فهد', gender:'f', birth:2001, parentId:'p_a4' },
-    { id:'p_c1', name:'محمد بن عبدالله', gender:'m', birth:2016, parentId:'p_b1' }
+    { id:'p_c1', name:'محمد بن عبدالله', gender:'m', birth:2016, parentId:'p_b1' },
+    /* أخوة بأب/أم خارجية لاختبار شقيق · لأب · لأم */
+    { id:'p_x1', name:'ريم بنت سالم', gender:'f', birth:1999, parentId:'p_a2', externalMotherName:'هيلة بنت ناصر' },
+    { id:'p_x2', name:'بدر بن سالم', gender:'m', birth:2003, parentId:'p_a2', externalMotherName:'هيلة بنت ناصر' },
+    { id:'p_x3', name:'ندى بنت سالم', gender:'f', birth:2005, parentId:'p_a2', externalMotherName:'موضي بنت راشد' },
+    { id:'p_y1', name:'ماجد بن عمر', gender:'m', birth:2001, parentId:'p_a3', externalFatherName:'عمر بن راشد' },
+    { id:'p_y2', name:'هند بنت صالح', gender:'f', birth:2004, parentId:'p_a3', externalFatherName:'صالح بن ناصر' },
+    /* أخوان بأبوين خارجيين تماماً (لا جذر لهما في الشجرة) */
+    { id:'p_z1', name:'مشعل بن حمد', gender:'m', birth:1979, externalFatherName:'حمد بن علي', externalMotherName:'لطيفة بنت سعد' },
+    { id:'p_z2', name:'دلال بنت حمد', gender:'f', birth:1982, externalFatherName:'حمد بن علي', externalMotherName:'لطيفة بنت سعد' }
   ];
   localStorage.setItem('ft:trees:v1', JSON.stringify([{ id:'t1', name:'شجرة الاختبار', made:Date.now(), code:'INF-FEAT', by:null }]));
   localStorage.setItem('ft:current', 't1');
@@ -148,8 +157,15 @@ const ok = (name, cond, extra) => R.push({ name, pass: !!cond, extra: extra == n
       ok('قرابة: أب', kl('p_b1', 'p_c1') === 'أب', kl('p_b1', 'p_c1'));
       ok('قرابة: أب من الجذر', kl('p_root', 'p_a1') === 'أب', kl('p_root', 'p_a1'));
       ok('قرابة: الجد الأكبر', kl('p_root', 'p_c1') === 'الجد الأكبر', kl('p_root', 'p_c1'));
-      ok('قرابة: أخ شقيق', kl('p_b1', 'p_b2') === 'أخ', kl('p_b1', 'p_b2'));
-      ok('قرابة: أخ من الأب', kl('p_a1', 'p_a2') === 'أخ من الأب', kl('p_a1', 'p_a2'));
+      ok('قرابة: أخ شقيق', kl('p_b1', 'p_b2') === 'أخ شقيق', kl('p_b1', 'p_b2'));
+      ok('قرابة: أخت شقيقة · أب داخل الشجرة وأم خارجية بنفس الاسم', kl('p_x1', 'p_x2') === 'أخت شقيقة', kl('p_x1', 'p_x2'));
+      ok('قرابة: أخ لأب', kl('p_a1', 'p_a2') === 'أخ لأب', kl('p_a1', 'p_a2'));
+      ok('قرابة: أخت لأب · أب واحد وأم خارجية مختلفة', kl('p_x1', 'p_x3') === 'أخت لأب', kl('p_x1', 'p_x3'));
+      ok('قرابة: أخ لأم · أم واحدة وأبوان خارجيان مختلفان', kl('p_y1', 'p_y2') === 'أخ لأم', kl('p_y1', 'p_y2'));
+      ok('قرابة: شقيق بأبوين خارجيين فقط (بلا جذر)', kl('p_z1', 'p_z2') === 'أخ شقيق', kl('p_z1', 'p_z2'));
+      ok('قرابة: الاتجاه يعكس الجنس (أخت لأب)', kl('p_x3', 'p_x1') === 'أخت لأب', kl('p_x3', 'p_x1'));
+      ok('مسار الأخوة لأم يمر بالأم', (w.kinshipOf('p_y1', 'p_y2').chain || []).indexOf('p_a3') !== -1,
+        (w.kinshipOf('p_y1', 'p_y2').chain || []).join('>'));
       ok('قرابة: بنت عم', kl('p_b6', 'p_b4') === 'بنت عم', kl('p_b6', 'p_b4'));
       ok('قرابة: زوجة', kl('p_s1', 'p_root') === 'زوجة', kl('p_s1', 'p_root'));
       ok('قرابة: زوجة أب', kl('p_s1', 'p_a1') === 'زوجة أب', kl('p_s1', 'p_a1'));
