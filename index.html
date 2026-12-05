@@ -1138,7 +1138,10 @@ try{
   .faGold{color:#F0E1C4; font-weight:700; text-shadow:0 0 16px rgba(240,225,196,.55)}
   .faName{white-space:nowrap}
   .faFoot{position:relative; margin-top:18px; padding-top:15px; font-family:'STC Forward','Cairo',serif;
-    color:#F0E1C4; font-size:clamp(.92rem,3.8vw,1.04rem); letter-spacing:.2px; text-shadow:0 0 20px rgba(240,225,196,.34)}
+    color:#F0E1C4; font-size:clamp(.85rem,3.6vw,.98rem); letter-spacing:.2px; text-shadow:0 0 20px rgba(240,225,196,.34)}
+  /* نفس ترتيب الإنترو: العربي يميناً ثم النقاط ثم الاسم الإنجليزي معزولاً يساراً */
+  .faFoot .fiAr{unicode-bidi:isolate}
+  .faFoot .fiEn{direction:ltr; unicode-bidi:isolate}
   .faFoot::before{content:""; position:absolute; top:0; left:50%; transform:translateX(-50%); width:84px; height:1px;
     background:linear-gradient(90deg,transparent,rgba(240,225,196,.5),transparent)}
   .faWorks{display:flex; flex-direction:column; align-items:center; margin-top:18px; padding-top:16px; border-top:1px solid rgba(127,178,229,.13)}
@@ -1227,10 +1230,13 @@ try{
   #ftIntro .fiName b{color:var(--gold,#F0E1C4); font-weight:500; text-shadow:0 0 18px rgba(240,225,196,.5)}
   #ftIntro .fiBrand{color:#F0E1C4; font-size:clamp(.62rem,2.4vw,.8rem); letter-spacing:.42em; direction:ltr;
     opacity:0; transform:translateY(10px); animation:fiWord .7s cubic-bezier(.22,1,.36,1) 1.85s forwards}
-  #ftIntro .fiTag{color:#F0E1C4; font-family:'STC Forward','Amiri',serif; font-size:clamp(.95rem,3.7vw,1.34rem);
-    line-height:1.95; max-width:92vw; letter-spacing:.2px; text-wrap:balance; text-shadow:0 0 22px rgba(240,225,196,.3);
+  /* الجملة الختامية: سطر واحد، العربي أولاً (يميناً) ثم النقاط ثم الاسم بالإنجليزية 
+     يساراً — النقاط داخل المقطع العربي حتى لا يقلبها تداخل LTR/RTL، والاسم داخل bdi معزول */
+  #ftIntro .fiTag{color:#F0E1C4; font-family:'STC Forward','Amiri',serif; font-size:clamp(.8rem,3.45vw,1.26rem);
+    line-height:1.95; max-width:96vw; letter-spacing:.2px; white-space:nowrap; text-shadow:0 0 22px rgba(240,225,196,.3);
     opacity:0; transform:translateY(8px); animation:fiWord .85s cubic-bezier(.22,1,.36,1) 2.05s forwards}
-  #ftIntro .fiTag .fiEn{direction:ltr; unicode-bidi:isolate; letter-spacing:.02em}
+  #ftIntro .fiTag .fiEn{direction:ltr; unicode-bidi:isolate; letter-spacing:.02em; font-family:'STC Forward','Amiri',serif}
+  #ftIntro .fiTag .fiAr{unicode-bidi:isolate}
   #ftIntro .fiTag::after{content:''; display:block; height:1px; margin:11px auto 0; width:0;
     background:linear-gradient(90deg,transparent,#F0E1C4,transparent); animation:fiLineGrow 1.1s ease 2.5s forwards}
   @keyframes fiWord{to{opacity:1; transform:none}}
@@ -1240,11 +1246,28 @@ try{
     padding:6px 14px; font-family:inherit; font-size:.68rem; cursor:pointer; opacity:0;
     animation:fiWord .5s ease 2.4s forwards}
   #ftIntro .fiSkip:hover{border-color:#F0E1C4}
+  /* زر الصوت أعلى الشاشة — بنفس ستايل إنترو المنصة ومختبر العطور */
+  #ftIntro .fiAudio{position:absolute; top:max(18px, env(safe-area-inset-top)); inset-inline-start:18px; z-index:3;
+    display:inline-flex; align-items:center; gap:7px; background:rgba(5,5,6,.45); border:1px solid rgba(127,178,229,.45);
+    color:#F0E1C4; border-radius:99px; padding:6px 13px 6px 11px; font-family:inherit; font-size:.68rem; cursor:pointer;
+    opacity:0; animation:fiWord .5s ease 1.05s forwards}
+  #ftIntro .fiAudio svg{width:15px; height:15px; stroke:currentColor; fill:none; stroke-width:1.6; stroke-linecap:round; stroke-linejoin:round}
+  #ftIntro .fiAudio svg path:first-child{fill:currentColor; stroke:none}
+  #ftIntro .fiAudio .wav{transition:opacity .2s}
+  #ftIntro .fiAudio.off{border-color:rgba(222,214,194,.3); color:rgba(222,214,194,.7)}
+  #ftIntro .fiAudio.off .wav{opacity:.16}
+  #ftIntro .fiAudio.hint{border-color:rgba(240,225,196,.85);
+    animation:fiWord .5s ease 1.05s forwards,fiHint 1.9s ease-in-out 2.9s infinite}
+  #ftIntro .fiAudio:hover{border-color:#F0E1C4}
+  @keyframes fiHint{0%,100%{box-shadow:0 0 0 0 rgba(240,225,196,0)}50%{box-shadow:0 0 0 7px rgba(240,225,196,.14)}}
+  @media (max-width:360px){
+    #ftIntro .fiTag{font-size:.74rem}
+  }
   @media (prefers-reduced-motion: reduce){
     #ftIntro .fiGlow, #ftIntro .fiParts i, #ftIntro .fiTree path, #ftIntro .fiTree, #ftIntro .fiName,
-    #ftIntro .fiBrand, #ftIntro .fiTag, #ftIntro .fiSkip{animation-duration:.01s!important; animation-delay:0s!important}
+    #ftIntro .fiBrand, #ftIntro .fiTag, #ftIntro .fiSkip, #ftIntro .fiAudio{animation-duration:.01s!important; animation-delay:0s!important}
     #ftIntro .fiTree path{stroke-dashoffset:0}
-    #ftIntro .fiName, #ftIntro .fiBrand, #ftIntro .fiTag, #ftIntro .fiSkip{opacity:1; transform:none}
+    #ftIntro .fiName, #ftIntro .fiBrand, #ftIntro .fiTag, #ftIntro .fiSkip, #ftIntro .fiAudio{opacity:1; transform:none}
   }
   /* شريط تمرير داكن يوافق الهوية بدل الشريط الأبيض الافتراضي */
   *{scrollbar-width:thin; scrollbar-color:rgba(127,178,229,.35) transparent}
@@ -1423,13 +1446,21 @@ try{
     </div>
     <div class="fiName">Infinity <b>Family</b></div>
     <div class="fiBrand">The ∞ Engineer</div>
-    <div class="fiTag"><span class="fiEn">Infinity Family…</span> <span>جذورٌ راسخة وأجيالٌ لا تنتهي</span></div>
+    <div class="fiTag"><span class="fiAr">جذورٌ راسخة وأجيالٌ لا تنتهي ...</span> <bdi class="fiEn" dir="ltr">Infinity Family</bdi></div>
   </div>
+  <button class="fiAudio" id="fiAudioBtn" type="button" aria-pressed="true" aria-label="كتم صوت المقدمة">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h3.2L12 19V5L7.2 9H4z"/><path class="wav" d="M15.4 9.3a4 4 0 0 1 0 5.4"/><path class="wav" d="M18 6.9a7.6 7.6 0 0 1 0 10.2"/></svg>
+    <span>الصوت</span>
+  </button>
   <button class="fiSkip" id="fiSkip" type="button" aria-label="تخطي المقدمة">تخطي ↤</button>
 </div>
+<!-- عنصر الصوت خارج #ftIntro حتى لا يُزال مع الشاشة، ويُوقف عند التخطي أو انتهاء الإنترو -->
+<audio id="fiAudioEl" preload="auto" playsinline aria-hidden="true" src="assets/infinity-family-intro-v1.mp3"></audio>
 <script>
 /* انترو الشعار: يعمل مستقلًا عن السكربت الرئيسي، يُعرض مرة واحدة في الجلسة،
-   ويُعاد بـ ?intro=1. يُغلق تلقائياً بعد اكتمال رسم الشجرة وكتابة الاسم (~3.2s) ويُتخطى بضغطة. */
+   ويُعاد بـ ?intro=1. الصوت (assets/infinity-family-intro-v1.mp3 · 4.99s) يبدأ مع الشاشة،
+   وإن حظر المتصفح التشغيل التلقائي يُفعّل بأول لمسة أو بزر «الصوت»،
+   ويُغلق الإنترو بعد نهاية المقطع (~5.2s) لا عند 3.2s حتى لا ينقطع الصوت، ويُتخطى بضغطة. */
 (function(){
   var el = document.getElementById('ftIntro'); if(!el) return;
   var force = false, seen = false;
@@ -1441,19 +1472,122 @@ try{
   }
   var RM = false;
   try{ RM = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches); }catch(e){}
-  var closed = false;
-  function close(){
+  var au = document.getElementById('fiAudioEl');
+  var sndBtn = document.getElementById('fiAudioBtn');
+  var KEY = 'ft_intro_sound';
+  var FALLBACK = RM ? 900 : 3200;   /* بلا صوت أو صوت مكتوم: إيقاع الإنترو السابق كما هو */
+  var TAIL = 260;                    /* ذيل بعد نهاية المقطع */
+  var HARD_CAP = 12000;              /* سقف أمان لا تبقي الشاشة أكثر منه */
+  function sndOn(){ try{ return localStorage.getItem(KEY) !== '0'; }catch(e){ return true; } }
+  function sndSet(v){ try{ localStorage.setItem(KEY, v ? '1' : '0'); }catch(e){} }
+  var closed = false, blocked = false, gestureUsed = false, timer = null, capTimer = null, unblockedAt = 0;
+
+  function paint(){
+    if(!sndBtn) return;
+    var on = sndOn();
+    sndBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
+    sndBtn.setAttribute('aria-label', on ? 'كتم صوت المقدمة' : 'تشغيل صوت المقدمة');
+    sndBtn.classList.toggle('off', !on);
+    sndBtn.classList.toggle('hint', blocked && on);
+    var s = sndBtn.querySelector('span');
+    if(s) s.textContent = (blocked && on) ? 'شغّل الصوت' : (on ? 'الصوت' : 'صامت');
+  }
+  function armGesture(){
+    if(gestureUsed) return;
+    addEventListener('pointerdown', onGesture, true);
+    addEventListener('keydown', onGesture, true);
+  }
+  function disarmGesture(){
+    removeEventListener('pointerdown', onGesture, true);
+    removeEventListener('keydown', onGesture, true);
+  }
+  /* أول تفاعل بعد حظر التشغيل التلقائي: يعيد المقطع من أوله ويمدّ بقاء الإنترو */
+  function onGesture(ev){
+    if(closed || gestureUsed) return;
+    if(ev && ev.target && ev.target.closest && ev.target.closest('#fiAudioBtn')) return;
+    gestureUsed = true; disarmGesture();
+    if(!blocked || !sndOn()) return;
+    blocked = false; paint();
+    unblockedAt = Date.now();   /* اللمسة التي شغّلت الصوت لا تُغلق الشاشة */
+    try{ au.currentTime = 0; au.volume = 1; }catch(e){}
+    play(); schedule();
+  }
+  /* التعطيل: يبقى الإنترو بإيقاعه السابق (3.2s) إلا أن يلمس المستخدم فيبدأ الصوت ويمدّ البقاء */
+  function onBlocked(){
+    blocked = true; paint(); armGesture();
+    clearTimeout(timer); timer = setTimeout(function(){ close(false); }, FALLBACK);
+  }
+  function play(){
+    if(!au || !sndOn() || closed) return;
+    try{
+      au.volume = 1;
+      try{ au.currentTime = 0; }catch(e){}
+      var p = au.play();
+      if(p && p.catch) p.catch(function(){ onBlocked(); });
+    }catch(e){ onBlocked(); return; }
+    setTimeout(function(){ /* بعض المتصفحات ترفض بهدوء بلا خطأ */
+      if(!closed && sndOn() && au && au.paused && au.currentTime < 0.05 && !blocked) onBlocked();
+    }, 420);
+  }
+  /* الإغلاق يُوقف الصوت: «تخطي» أو انتهاء الشاشة لا يتركه يعمل بعدها */
+  function close(fast){
     if(closed) return; closed = true;
+    clearTimeout(timer); clearTimeout(capTimer); disarmGesture();
+    try{ if(au && !au.paused) au.pause(); }catch(e){}
     el.classList.add('gone');
-    setTimeout(function(){ try{ el.remove(); }catch(e){} }, 700);
+    setTimeout(function(){ try{ el.remove(); }catch(e){} }, fast ? 520 : 700);
     window.__ftIntroDone = true;
     window.__ftIntroClosed = true;
     try{ sessionStorage.setItem('ft:intro', '1'); }catch(e){}
   }
-  window.__ftIntroClose = close;
-  setTimeout(close, RM ? 900 : 3200);
-  var sk = document.getElementById('fiSkip'); if(sk) sk.addEventListener('click', close);
-  el.addEventListener('click', function(e){ if(e.target === el) close(); });
+  window.__ftIntroClose = function(){ close(true); };
+  /* توقيت الإغلاق من المقطع نفسه قدر الإمكان: لا تُقطع آخر كلمة */
+  function schedule(){
+    if(closed) return;
+    clearTimeout(timer);
+    var ms = FALLBACK;
+    try{
+      if(au && sndOn() && !blocked && isFinite(au.duration) && au.duration > 0){
+        var lag = (au.readyState < 3 && au.currentTime < 0.05) ? 2500 : 0;
+        ms = Math.max(700, (au.duration - au.currentTime) * 1000 + TAIL + lag);
+      }
+    }catch(e){}
+    timer = setTimeout(function(){ close(false); }, ms);
+  }
+  if(au){
+    au.addEventListener('playing', function(){ if(closed) return; blocked = false; paint(); schedule(); });
+    au.addEventListener('loadedmetadata', function(){ if(!closed && !blocked) schedule(); });
+    au.addEventListener('ended', function(){ if(!closed) close(false); });
+    au.addEventListener('error', function(){ if(closed) return; clearTimeout(timer); timer = setTimeout(function(){ close(false); }, 700); });
+  }
+  paint();
+  if(au && !RM && sndOn()) play();
+  schedule();
+  capTimer = setTimeout(function(){ close(false); }, HARD_CAP);
+  if(sndBtn) sndBtn.addEventListener('click', function(ev){
+    ev.stopPropagation(); ev.preventDefault();
+    if(closed) return;
+    if(blocked){ /* أول نقرة على الزر تفكّ حظر التشغيل */
+      blocked = false; gestureUsed = true; disarmGesture(); sndSet(true); paint();
+      try{ au.currentTime = 0; }catch(e){}
+      play(); schedule(); return;
+    }
+    if(!sndOn()){ sndSet(true); paint(); try{ au.currentTime = 0; }catch(e){} play(); schedule(); return; }
+    /* كتم: يوقف المقطع، ويُغلق الإنترو بعد مهلة قصيرة كي لا يبقى صامتاً */
+    sndSet(false); paint();
+    try{ au.pause(); }catch(e){}
+    clearTimeout(timer); timer = setTimeout(function(){ close(false); }, 900);
+  });
+  var sk = document.getElementById('fiSkip');
+  if(sk) sk.addEventListener('click', function(ev){ ev.stopPropagation(); close(true); });
+  el.addEventListener('click', function(e){
+    if(e.target !== el) return;
+    if(Date.now() - unblockedAt < 900) return;   /* نقرة تفعيل الصوت لا تُخطي الإنترو */
+    close(true);
+  });
+  addEventListener('keydown', function(e){
+    if(e.key === 'Escape' || e.key === 'Enter' || e.key === ' '){ close(true); }
+  });
 })();
 </script>
 
@@ -1471,7 +1605,7 @@ try{
       <p class="faBio" id="ftAboutBio1">أهلاً بك في <b class="faGold">Infinity Family</b> — منصةٌ صمّمها وبناها <span class="faName"><b class="faGold">The ∞ Engineer</b> — م. أيمن مجلد</span>.</p>
       <p class="faBio">شجرةٌ حيّة تجمع الأجداد والأبناء والأحفاد في خريطة واحدة تفاعلية، تُوثّق الأنساب وتَحفظ صلة الرحم، وتُدير المناسبات والإهداءات، وتُبقي ذكرى العائلة حاضرةً عبر الأجيال.</p>
       <p class="faBio">تأسست في <b class="faGold">15 ديسمبر 2026</b>، لتكون سجلّ عائلتك الحيّ عبر الأجيال.</p>
-      <div class="faFoot">Infinity Family… جذورٌ راسخة وأجيالٌ لا تنتهي</div>
+      <div class="faFoot"><span class="fiAr">جذورٌ راسخة وأجيالٌ لا تنتهي ...</span> <bdi class="fiEn" dir="ltr">Infinity Family</bdi></div>
       <div class="faWorks">
         <div class="faWorksT">شاهد أعمالنا المميزة:</div>
         <div class="faWorksGrid">
