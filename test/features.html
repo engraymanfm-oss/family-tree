@@ -183,6 +183,65 @@ const ok = (name, cond, extra) => R.push({ name, pass: !!cond, extra: extra == n
       ok('بلا ذهبي في مسار القرابة', !goldOnPath);
       w.closeKin();
 
+      /* ②-ب) اتجاه الوصف: «الشخص الثاني بالنسبة للشخص الأول» — في كل الصلات */
+      const kinUI = (a, b) => {
+        w.openKin(a, b);
+        const lbl = $('#kinResult .kinLabel'), who = $('#kinResult .kinWho'),
+              chn = $('#kinResult .kinChain'), fb = $('#fbTxt');
+        const out = {
+          label: lbl ? lbl.textContent.trim() : '',
+          who: who ? who.textContent.trim() : '',
+          chain: chn ? chn.textContent.trim() : '',
+          bar: fb ? fb.textContent.trim() : ''
+        };
+        w.closeKin();
+        return out;
+      };
+      const fullName = id => { const p = w.byId(id); return p ? w.displayName(p) : ''; };
+      const firstName = id => fullName(id).split(' ')[0];
+
+      const k1 = kinUI('p_b1', 'p_c1');
+      ok('الاتجاه: الأول أب والثاني ابنه ← «ابن»', k1.label === 'ابن', k1.label);
+      ok('الاتجاه: سطر الوصف «الثاني بالنسبة لـ الأول»',
+        k1.who === fullName('p_c1') + ' بالنسبة لـ ' + fullName('p_b1'), k1.who);
+      const k2 = kinUI('p_c1', 'p_b1');
+      ok('الاتجاه: الأول ابن والثاني أبوه ← «أب»', k2.label === 'أب', k2.label);
+      const k3 = kinUI('p_b2', 'p_b1');
+      ok('الاتجاه: الأول أخت والثاني أخوها ← «أخ شقيق»', k3.label === 'أخ شقيق', k3.label);
+      ok('الاتجاه: «الثاني بالنسبة لـ الأول» بأسمائهما',
+        k3.who === fullName('p_b1') + ' بالنسبة لـ ' + fullName('p_b2'), k3.who);
+      const k3b = kinUI('p_b1', 'p_b2');
+      ok('الاتجاه: بالعكس ← «أخت شقيقة»', k3b.label === 'أخت شقيقة', k3b.label);
+      const k3c = kinUI('p_x3', 'p_x1');
+      ok('الاتجاه: أخت لأب بالعكس (الأولى والأخيرة) ← «أخت لأب»', k3c.label === 'أخت لأب', k3c.label);
+      const k4 = kinUI('p_b4', 'p_a1');
+      ok('الاتجاه: الأول ابن الأخ والثاني عمه ← «عم»', k4.label === 'عم', k4.label);
+      const k4b = kinUI('p_a1', 'p_b4');
+      ok('الاتجاه: الأول عم والثاني ابن أخيه ← «ابن الأخ»', k4b.label === 'ابن الأخ', k4b.label);
+      const k5 = kinUI('p_root', 'p_b1');
+      ok('الاتجاه: الأول جد والثاني حفيده ← «حفيد»', k5.label === 'حفيد', k5.label);
+      const k5b = kinUI('p_b1', 'p_root');
+      ok('الاتجاه: الأول حفيد والثاني جده ← «جد»', k5b.label === 'جد', k5b.label);
+      const k6 = kinUI('p_b4', 'p_b6');
+      ok('الاتجاه: الأول ابن عم والثانية بنت عمه ← «بنت عم»', k6.label === 'بنت عم', k6.label);
+      const kchain = k6.chain.split('←').map(s => s.trim());
+      ok('المسار يبدأ بالشخص الثاني وينتهي بالأول',
+        kchain[0] === firstName('p_b6') && kchain[kchain.length - 1] === firstName('p_b4'), k6.chain);
+      const k7 = kinUI('p_a1', 'p_s1');
+      ok('الاتجاه: زوجة أب (الثانية زوجة أبيه) ← «زوجة أب»', k7.label === 'زوجة أب', k7.label);
+      const k8 = kinUI('p_b1', 'p_b1');
+      ok('نفس الشخص: بلا سطر «بالنسبة لـ»', k8.label === 'نفس الشخص' && k8.who === '',
+        k8.label + ' · ' + (k8.who || 'بلا سطر'));
+      ok('شريط التركيز يكتب «الثاني بالنسبة لـ الأول»',
+        k3.bar.indexOf(firstName('p_b1') + ' بالنسبة لـ ' + firstName('p_b2')) !== -1, k3.bar);
+      w.openKin('p_b2', 'p_b1');
+      const kSwapBefore = $('#kinResult .kinLabel').textContent.trim();
+      $('#kinSwap').click();
+      const kSwapAfter = $('#kinResult .kinLabel').textContent.trim();
+      ok('زر التبديل يعكس الوصف', kSwapBefore === 'أخ شقيق' && kSwapAfter === 'أخت شقيقة',
+        kSwapBefore + ' → ' + kSwapAfter);
+      w.closeKin();
+
       /* ④ البحث يميّز ويُخفّت غير المطابق */
       const si = $('#search');
       si.value = 'سارة';

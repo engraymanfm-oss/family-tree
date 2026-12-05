@@ -2538,7 +2538,7 @@ try{
           <circle cx="8" cy="7.5" r="2.8"/><circle cx="16.5" cy="16.5" r="2.8"/><path d="M8 10.3v3a3.2 3.2 0 0 0 3.2 3.2h2.5"/>
         </svg>
       </div>
-      <div><h3 id="kinTitle">صلة القرابة</h3><div class="modalSub">اختر شخصين ليُحسب وصف القرابة ويُبرز مسارها في الشجرة</div></div>
+      <div><h3 id="kinTitle">صلة القرابة</h3><div class="modalSub">يُعرض ما يعنيه الشخص الثاني للشخص الأول، ويُبرز مسار القرابة في الشجرة</div></div>
       <button class="btn ghost closeBtn" id="kinClose" type="button" aria-label="إغلاق">✕</button>
     </div>
     <div class="kinGrid">
@@ -4786,7 +4786,8 @@ function syncFocusBar(){
   /* القرابة تُعرض أولًا لأنها تمييز مؤقت فوق الشجرة */
   if(FX.kin){
     const A = byId(FX.kin.a), B = byId(FX.kin.b);
-    put('القرابة: ', FX.kin.label, (A && B) ? '(' + displayName(A).split(' ')[0] + ' · ' + displayName(B).split(' ')[0] + ')' : '');
+    /* الوصف للشخص الثاني، فيُكتب الاثنان بترتيب الوصف: الثاني ثم الأول */
+    put('القرابة: ', FX.kin.label, (A && B && A.id !== B.id) ? '(' + displayName(B).split(' ')[0] + ' بالنسبة لـ ' + displayName(A).split(' ')[0] + ')' : '');
     return;
   }
   if(FX.lineage){
@@ -10229,7 +10230,10 @@ function fitIds(ids, dur){
   animateCam({ s, tx: box.width / 2 - cx * s, ty: padTop + availH / 2 - cy * s }, dur || 460);
 }
 
-/* ---------- ② حاسبة صلة القرابة ---------- */
+/* ---------- ② حاسبة صلة القرابة ----------
+   الاتجاه المعتمد: kinshipOf(x, y) يصف ما يعنيه x بالنسبة إلى y (أو صلة x بـ y).
+   والواجهة تعرض دائمًا: ما يعنيه الشخص الثاني (#kinB) بالنسبة إلى الشخص الأول (#kinA)،
+   فتستدعي kinshipOf(b, a) — فيكون الوصف والمسار من الثاني إلى الأول. */
 function parentsList(id){
   const p = byId(id); if(!p) return [];
   const out = [], dad = dadIdOf(p), mom = momIdOf(p);
@@ -10338,6 +10342,7 @@ function bloodKin(aId, bId){
   }
   return { label: label.trim(), ids, chain: pa.concat(pb.slice(0, -1).reverse()), edges, blood: true };
 }
+/* kinshipOf(A, B) → «ما يعنيه A بالنسبة إلى B» (وصف A لا وصف B) */
 function kinshipOf(aId, bId){
   if(aId === bId) return { label: 'نفس الشخص', ids: [aId], edges: [] };
   const A = byId(aId), B = byId(bId);
@@ -10413,7 +10418,8 @@ function computeKin(){
   if(!Ael || !Bel) return;
   const a = Ael.value, b = Bel.value, A = byId(a), B = byId(b);
   if(!A || !B) return;
-  const r = kinshipOf(a, b);
+  /* الشخص الثاني بالنسبة للشخص الأول: نبادل الطرفين في الحساب */
+  const r = kinshipOf(b, a);
   FX.kin = { a, b, label: r.label, ids: new Set(r.ids), edges: new Set(r.edges || []) };
   FX.lineage = null; FX.hits = null; FX.hitList = null; FX.hitIdx = 0; FX.gen = 0; focusId = null;
   const box = $('#kinResult');
@@ -10421,11 +10427,12 @@ function computeKin(){
     box.innerHTML = '';
     const l = document.createElement('div'); l.className = 'kinLabel'; l.textContent = r.label;
     box.appendChild(l);
-    if(!r.none){
+    if(!r.none && a !== b){
       const w = document.createElement('div'); w.className = 'kinWho';
-      w.textContent = displayName(A) + ' بالنسبة لـ ' + displayName(B);
+      w.textContent = displayName(B) + ' بالنسبة لـ ' + displayName(A);
       box.appendChild(w);
     }
+    /* المسار يبدأ من الشخص الثاني وينتهي بالشخص الأول ليطابق اتجاه الوصف */
     const c = document.createElement('div'); c.className = 'kinChain';
     c.textContent = (r.chain || r.ids).map(id => { const p = byId(id); return p ? displayName(p).split(' ')[0] : ''; }).filter(Boolean).join(' ← ');
     box.appendChild(c);
