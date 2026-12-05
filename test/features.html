@@ -296,7 +296,26 @@ const ok = (name, cond, extra) => R.push({ name, pass: !!cond, extra: extra == n
       ok('بطاقة المؤسس تُفتح بالضغط على الشعار', !!about && !about.hidden, about ? 'hidden=' + about.hidden : 'missing');
       const at = (about || {}).textContent || '';
       ok('البطاقة: Infinity Family · شجرة العائلة · المؤسس', /Infinity Family/.test(at) && /شجرة العائلة/.test(at) && /The ∞ Engineer/.test(at) && /م\. أيمن مجلد/.test(at), at.slice(0, 60));
-      ok('البطاقة: الجملة الختامية المعتمدة — العربي أولاً ثم النقاط ثم الاسم', /جذورٌ راسخة وأجيالٌ لا تنتهي \.\.\. Infinity Family/.test(at.replace(/\s+/g, ' ')), '');
+      /* الجملة الختامية: الترتيب البصري من اليمين لليسار — الاسم يميناً، النقاط ملتصقة بيساره، العربي يساراً، سطر واحد */
+      const footGeom = (() => {
+        const box = $('#ftAbout .faFoot');
+        if (!box) return null;
+        const en = box.querySelector('.fiEn'), dots = box.querySelector('.fiDots'), ar = box.querySelector('.fiAr');
+        if (!en || !dots || !ar) return null;
+        const E = en.getBoundingClientRect(), P = dots.getBoundingClientRect(), A = ar.getBoundingClientRect();
+        return {
+          enL: E.left, dotsL: P.left, arL: A.left,
+          dotsEn: Math.abs(E.left - P.right),
+          dy: Math.max(E.top, A.top) - Math.min(E.top, A.top),
+          label: 'en=' + Math.round(E.left) + ' dots=' + Math.round(P.left) + ' ar=' + Math.round(A.left) +
+                 ' · dots-en=' + Math.round(E.left - P.right) + 'px · dy=' + Math.round(Math.max(E.top, A.top) - Math.min(E.top, A.top))
+        };
+      })();
+      ok('البطاقة: الجملة الختامية — الاسم يميناً ثم النقاط ملتصقة ثم العربي يساراً في سطر واحد',
+        /Infinity Family\s*\.\.\.\s*جذورٌ راسخة وأجيالٌ لا تنتهي/.test(at.replace(/\s+/g, ' ')) &&
+        !!footGeom && footGeom.enL > footGeom.dotsL && footGeom.dotsL > footGeom.arL &&
+        footGeom.dotsEn <= 8 && footGeom.dy <= 4,
+        footGeom ? footGeom.label : 'لم أجد fiRow في تذييل البطاقة');
       ok('البطاقة: تأسست في 15 ديسمبر 2026', /15 ديسمبر 2026/.test(at));
       const works = [...d.querySelectorAll('#ftAbout .faWork')].map(a => a.getAttribute('href'));
       ok('البطاقة: بطاقتا المنصة والمختبر', works.length === 2 && works.some(u => /infinity-platform/.test(u)) && works.some(u => /infinity-perfume-lab/.test(u)), works.join(' | '));

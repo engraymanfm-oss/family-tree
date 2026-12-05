@@ -1139,7 +1139,10 @@ try{
   .faName{white-space:nowrap}
   .faFoot{position:relative; margin-top:18px; padding-top:15px; font-family:'STC Forward','Cairo',serif;
     color:#F0E1C4; font-size:clamp(.85rem,3.6vw,.98rem); letter-spacing:.2px; text-shadow:0 0 20px rgba(240,225,196,.34)}
-  /* نفس ترتيب الإنترو: العربي يميناً ثم النقاط ثم الاسم الإنجليزي معزولاً يساراً */
+  /* نفس ترتيب الإنترو: الاسم الإنجليزي يميناً، النقاط ملتصقة بيساره، ثم العربي يساراً */
+  .faFoot .fiRow{display:flex; flex-wrap:wrap; justify-content:center; align-items:baseline;
+    gap:0 .3em; direction:rtl; white-space:nowrap}
+  .faFoot .fiDots{direction:rtl; unicode-bidi:isolate}
   .faFoot .fiAr{unicode-bidi:isolate}
   .faFoot .fiEn{direction:ltr; unicode-bidi:isolate}
   .faFoot::before{content:""; position:absolute; top:0; left:50%; transform:translateX(-50%); width:84px; height:1px;
@@ -1230,12 +1233,17 @@ try{
   #ftIntro .fiName b{color:var(--gold,#F0E1C4); font-weight:500; text-shadow:0 0 18px rgba(240,225,196,.5)}
   #ftIntro .fiBrand{color:#F0E1C4; font-size:clamp(.62rem,2.4vw,.8rem); letter-spacing:.42em; direction:ltr;
     opacity:0; transform:translateY(10px); animation:fiWord .7s cubic-bezier(.22,1,.36,1) 1.85s forwards}
-  /* الجملة الختامية: سطر واحد، العربي أولاً (يميناً) ثم النقاط ثم الاسم بالإنجليزية 
-     يساراً — النقاط داخل المقطع العربي حتى لا يقلبها تداخل LTR/RTL، والاسم داخل bdi معزول */
+  /* الجملة الختامية: سطر واحد بلا قص، كما في الصورة المرجعية من اليمين لليسار:
+     «Infinity Family» يميناً ← النقاط ملتصقة بيساره ← ثم العربي يساراً.
+     الترتيب مضبوط بحاوية مرنة direction:rtl (الصف يُرصف من اليمين بترتيب العناصر نفسها)
+     فلا يتوقّف الترتيب على قلب المقاطع في خوارزمية bidi، والاسم داخل bdi معزول */
   #ftIntro .fiTag{color:#F0E1C4; font-family:'STC Forward','Amiri',serif; font-size:clamp(.8rem,3.45vw,1.26rem);
     line-height:1.95; max-width:96vw; letter-spacing:.2px; white-space:nowrap; text-shadow:0 0 22px rgba(240,225,196,.3);
     opacity:0; transform:translateY(8px); animation:fiWord .85s cubic-bezier(.22,1,.36,1) 2.05s forwards}
+  #ftIntro .fiTag .fiRow{display:flex; flex-wrap:wrap; justify-content:center; align-items:baseline;
+    gap:0 .3em; direction:rtl; white-space:nowrap}
   #ftIntro .fiTag .fiEn{direction:ltr; unicode-bidi:isolate; letter-spacing:.02em; font-family:'STC Forward','Amiri',serif}
+  #ftIntro .fiTag .fiDots{direction:rtl; unicode-bidi:isolate}
   #ftIntro .fiTag .fiAr{unicode-bidi:isolate}
   #ftIntro .fiTag::after{content:''; display:block; height:1px; margin:11px auto 0; width:0;
     background:linear-gradient(90deg,transparent,#F0E1C4,transparent); animation:fiLineGrow 1.1s ease 2.5s forwards}
@@ -1446,7 +1454,7 @@ try{
     </div>
     <div class="fiName">Infinity <b>Family</b></div>
     <div class="fiBrand">The ∞ Engineer</div>
-    <div class="fiTag"><span class="fiAr">جذورٌ راسخة وأجيالٌ لا تنتهي ...</span> <bdi class="fiEn" dir="ltr">Infinity Family</bdi></div>
+    <div class="fiTag"><span class="fiRow"><bdi class="fiEn" dir="ltr">Infinity Family</bdi><span class="fiDots" dir="rtl">...</span><span class="fiAr">جذورٌ راسخة وأجيالٌ لا تنتهي</span></span></div>
   </div>
   <button class="fiAudio" id="fiAudioBtn" type="button" aria-pressed="true" aria-label="كتم صوت المقدمة">
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h3.2L12 19V5L7.2 9H4z"/><path class="wav" d="M15.4 9.3a4 4 0 0 1 0 5.4"/><path class="wav" d="M18 6.9a7.6 7.6 0 0 1 0 10.2"/></svg>
@@ -1624,7 +1632,7 @@ try{
       <p class="faBio" id="ftAboutBio1">أهلاً بك في <b class="faGold">Infinity Family</b> — منصةٌ صمّمها وبناها <span class="faName"><b class="faGold">The ∞ Engineer</b> — م. أيمن مجلد</span>.</p>
       <p class="faBio">شجرةٌ حيّة تجمع الأجداد والأبناء والأحفاد في خريطة واحدة تفاعلية، تُوثّق الأنساب وتَحفظ صلة الرحم، وتُدير المناسبات والإهداءات، وتُبقي ذكرى العائلة حاضرةً عبر الأجيال.</p>
       <p class="faBio">تأسست في <b class="faGold">15 ديسمبر 2026</b>، لتكون سجلّ عائلتك الحيّ عبر الأجيال.</p>
-      <div class="faFoot"><span class="fiAr">جذورٌ راسخة وأجيالٌ لا تنتهي ...</span> <bdi class="fiEn" dir="ltr">Infinity Family</bdi></div>
+      <div class="faFoot"><span class="fiRow"><bdi class="fiEn" dir="ltr">Infinity Family</bdi><span class="fiDots" dir="rtl">...</span><span class="fiAr">جذورٌ راسخة وأجيالٌ لا تنتهي</span></span></div>
       <div class="faWorks">
         <div class="faWorksT">شاهد أعمالنا المميزة:</div>
         <div class="faWorksGrid">
