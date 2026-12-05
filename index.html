@@ -832,6 +832,7 @@
   .authName{text-align:center; font-size:12px; color:var(--bright); letter-spacing:.4px; margin:0 0 14px; font-weight:600}
   .authCard .field{margin-bottom:10px}
   .authCard .field input{padding:11px 12px; font-size:14px}
+  .authCard .passRow input{padding-inline-start:46px}
   .authBtn{width:100%; justify-content:center; padding:12px; font-size:14px; margin-top:4px; font-weight:700}
   .authErr{display:none; font-size:11.5px; color:#F0A8A8; background:rgba(230,120,120,.10); border:1px solid rgba(230,120,120,.3);
     border-radius:10px; padding:7px 10px; margin:0 0 10px; line-height:1.6}
@@ -844,6 +845,23 @@
   .authFoot b{color:#8FA6C2; font-weight:600; letter-spacing:.3px}
   .authClose{position:absolute; top:8px; inset-inline-start:8px; width:32px; height:32px; padding:0; justify-content:center; display:none}
   @media (max-height:620px){ .authCard{margin-top:12px} .authLogo{width:62px; height:38px} }
+
+  /* ---------- تبويبا الدخول وإنشاء الحساب + كود التحقق ---------- */
+  .authTabs{display:flex; gap:4px; margin:0 0 14px; padding:3px; border-radius:12px;
+    border:1px solid rgba(127,178,229,.22); background:rgba(2,10,20,.6)}
+  .authTabs button{flex:1; padding:8px 6px; border:0; border-radius:9px; background:none; cursor:pointer;
+    color:var(--dim); font-family:inherit; font-size:12.5px; font-weight:600; line-height:1.3; transition:color .15s ease}
+  .authTabs button:hover{color:var(--cream)}
+  .authTabs button.on{background:linear-gradient(180deg,#F3E6CC,#D9C49A); color:#20180A}
+  .codeCells{display:flex; gap:6px; direction:ltr; justify-content:center; margin:10px 0 2px}
+  .codeCells input{width:38px; height:46px; padding:0; text-align:center; border-radius:10px;
+    font-family:ui-monospace,Menlo,Consolas,monospace; font-size:18px; font-weight:700; color:var(--cream);
+    background:rgba(2,10,20,.72); border:1px solid rgba(127,178,229,.35)}
+  .codeCells input:focus{outline:none; border-color:#E9D9B4; box-shadow:0 0 0 2px rgba(240,225,196,.18)}
+  .suStep{margin-top:10px; padding:11px; border-radius:13px; border:1px solid rgba(240,225,196,.22); background:rgba(2,10,20,.5)}
+  .suStep .acts{margin-top:8px; justify-content:flex-start}
+  .suOk{font-size:12px; color:#9FD8B4; text-align:center; margin:2px 0 10px; line-height:1.7}
+  .suMail{direction:ltr; unicode-bidi:plaintext; color:var(--bright); font-size:11.5px}
 
   /* ---------- نافذة حسابي ---------- */
   .accCard{display:flex; align-items:center; gap:12px; padding:12px; border-radius:14px; border:1px solid var(--line2);
@@ -1505,8 +1523,13 @@
     <h2 class="authTitle" id="authTitle">أهلاً بعودتك</h2>
     <p class="authSub" id="authSub">سجّل الدخول بحسابك للوصول إلى شجرة العائلة</p>
     <div class="authErr" id="lgErr"></div>
+    <div class="authTabs" role="tablist" aria-label="تسجيل الدخول أو إنشاء حساب">
+      <button role="tab" id="lgTabIn" aria-controls="lgPaneIn" aria-selected="true" class="on">تسجيل الدخول</button>
+      <button role="tab" id="lgTabUp" aria-controls="lgPaneUp" aria-selected="false">حساب جديد</button>
+    </div>
+    <div id="lgPaneIn" role="tabpanel" aria-labelledby="lgTabIn">
     <div class="field">
-      <label for="lgName">اسم الحساب</label>
+      <label for="lgName">اسم الحساب أو البريد</label>
       <input id="lgName" list="lgList" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="The ∞ Engineer أو اسمك في الشجرة">
       <datalist id="lgList"></datalist>
     </div>
@@ -1547,6 +1570,59 @@
         <a id="lgGextLink" href="#" rel="noopener">افتح الموقع في متصفح الجهاز</a>، ثم سجّل الدخول بحساب قوقل هناك.
       </div>
     </div>
+    </div><!-- /lgPaneIn -->
+    <div id="lgPaneUp" role="tabpanel" aria-labelledby="lgTabUp" style="display:none">
+      <div id="suForm">
+      <div class="field">
+        <label for="suName">اسمك</label>
+        <input id="suName" autocomplete="name" maxlength="40" placeholder="اسمك في الشجرة">
+      </div>
+      <div class="field">
+        <label for="suMail">البريد الإلكتروني</label>
+        <input id="suMail" type="email" dir="ltr" autocomplete="email" inputmode="email" autocapitalize="none" spellcheck="false" placeholder="name@example.com">
+      </div>
+      <div class="field">
+        <label for="suPass">كلمة المرور</label>
+        <div class="passRow">
+          <input id="suPass" type="password" autocomplete="new-password" placeholder="••••••••">
+          <button class="btn ghost" id="suEye" type="button" aria-label="إظهار كلمة المرور">
+            <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M2.6 12s3.5-6 9.4-6 9.4 6 9.4 6-3.5 6-9.4 6S2.6 12 2.6 12Z"/><circle cx="12" cy="12" r="2.5"/></svg>
+          </button>
+        </div>
+        <div class="lgHintLine" id="suPassHint">٨ أحرف على الأقل.</div>
+      </div>
+      <button class="btn gold authBtn" id="suSend">أرسل كود التحقق</button>
+      </div><!-- /suForm -->
+      <div class="gNote" id="suNote"></div>
+      <div class="suStep" id="suCodeBox" style="display:none">
+        <div class="gWho" id="suMailMsg"></div>
+        <div class="codeCells" id="suCells">
+          <input id="suD1" class="suD" inputmode="numeric" maxlength="1" autocomplete="one-time-code" aria-label="الرقم ١ من ٦">
+          <input id="suD2" class="suD" inputmode="numeric" maxlength="1" aria-label="الرقم ٢ من ٦">
+          <input id="suD3" class="suD" inputmode="numeric" maxlength="1" aria-label="الرقم ٣ من ٦">
+          <input id="suD4" class="suD" inputmode="numeric" maxlength="1" aria-label="الرقم ٤ من ٦">
+          <input id="suD5" class="suD" inputmode="numeric" maxlength="1" aria-label="الرقم ٥ من ٦">
+          <input id="suD6" class="suD" inputmode="numeric" maxlength="1" aria-label="الرقم ٦ من ٦">
+        </div>
+        <button class="btn gold authBtn" id="suVerify">تأكيد الكود</button>
+        <div class="acts" style="margin-top:8px; gap:6px">
+          <button class="btn ghost" id="suResend" disabled>إعادة إرسال الكود</button>
+          <button class="btn ghost" id="suEdit">تغيير البريد</button>
+        </div>
+      </div>
+      <div class="suStep" id="suDone" style="display:none">
+        <div class="suOk">✓ تم التحقق من بريدك <span class="suMail" dir="ltr" id="suDoneMail"></span></div>
+        <div class="field" style="margin-bottom:0">
+          <label for="suTreeCode">كود الشجرة</label>
+          <input id="suTreeCode" dir="ltr" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="INF-XXXX" maxlength="12">
+          <div class="lgHintLine" id="suTreeHint"></div>
+        </div>
+        <button class="btn gold authBtn" id="suOpenTree">افتح الشجرة</button>
+        <div class="acts" style="margin-top:8px"><button class="btn ghost" id="suNewTree">إنشاء شجرة عائلة جديدة</button></div>
+        <button class="authLink" id="suSkip" style="display:block; margin:8px auto 0">تصفّح كمشاهد الآن</button>
+        <div class="gNote">لو أضاف أدمن الشجرة بريدك في «الصلاحيات»، يدخلك بصلاحيتك مباشرة.</div>
+      </div>
+    </div><!-- /lgPaneUp -->
     <div class="lgNewBox" id="lgNewBox" style="display:none">
       <div class="field" style="margin-bottom:0">
         <label for="lgNewName">اسم الشجرة الجديدة</label>
@@ -1562,10 +1638,11 @@
       <div class="gWho" id="lgGWho"></div>
       <div class="gNote" id="lgGMsg" style="text-align:start; margin-top:0"></div>
       <div class="acts" style="margin-top:10px">
-        <button class="btn gold" id="lgGNew">إنشاء شجرة جديدة</button>
+        <button class="btn gold" id="lgGGo">افتح الشجرة بالكود</button>
+        <button class="btn ghost" id="lgGNew">إنشاء شجرة جديدة</button>
         <button class="btn ghost" id="lgGView">متابعة كمشاهد</button>
       </div>
-      <div class="gNote" style="text-align:start">أو اكتب «كود الشجرة» فوق ثم اضغط زر قوقل مرة ثانية لفتحها.</div>
+      <div class="gNote" style="text-align:start">اكتب «كود الشجرة» فوق ثم اضغط «افتح الشجرة بالكود» — التحقق محفوظ، ولا تحتاج تدخل بقوقل مرة ثانية.</div>
     </div>
     <button class="btn ghost closeBtn authClose" id="lgClose" type="button" aria-label="إغلاق شاشة الدخول">✕</button>
     <div class="authAlt">
@@ -1922,6 +1999,13 @@ function findAccounts(){
       out.push({ role:m.role, name:p.name, pid, treeId:t.id, salt:m.salt || '', hash:m.password });
     });
   });
+  /* حسابات أُنشئت بالبريد من شاشة الدخول: يدخل بها باسمها أو ببريدها */
+  const mm = (AUTH.mails && typeof AUTH.mails === 'object') ? AUTH.mails : {};
+  Object.keys(mm).forEach(mail => {
+    const a = mm[mail];
+    if(!a || !a.hash) return;
+    out.push({ role:'viewer', name:a.name || mail, pid:null, treeId:null, salt:a.salt || '', hash:a.hash, email:mail, mail:true });
+  });
   return out;
 }
 /* يقبل البصمة أياً كانت بيئة إنشائها: SHA-256 في https، أو البصمة البديلة في file:// */
@@ -1980,6 +2064,7 @@ function syncLoginCodeHint(){
 const GSI_SRC = 'https://accounts.google.com/gsi/client';
 let gsiPromise = null, gsiOk = false;
 let lastGoogle = null;   /* آخر بريد تحقق منه قوقل في هذه الجلسة */
+let gsiInitKey = '';     /* إعداد الزر المرسوم حاليًا: لا نعيد التهيئة والرسم لنفس الإعداد */
 
 function loadGsi(){
   if(window.google && google.accounts && google.accounts.id) return Promise.resolve(true);
@@ -2002,9 +2087,17 @@ function loadGsi(){
 async function initGoogleLogin(){
   const host = $('#lgGbtn'), fb = $('#lgGoogle'), note = $('#lgGnote');
   if(!host || !fb) return;
-  host.innerHTML = ''; host.style.display = 'none';
-  fb.style.display = '';
   const cid = gClientId();
+  /* تهيئة واحدة لكل تحميل: إعادة الرسم عند كل فتح للشاشة تُفقد النقرة الأولى على زر قوقل،
+     فإن كان الزر مرسومًا لنفس الـClient ID نُبقيه كما هو */
+  if(cid && cid === gsiInitKey && host.childElementCount > 0){
+    host.style.display = 'flex'; fb.style.display = 'none';
+    if(note) note.textContent = '';
+    return;
+  }
+  gsiInitKey = '';
+  host.textContent = ''; host.style.display = 'none';
+  fb.style.display = '';
   if(!cid){
     if(note) note.textContent = 'الدخول بحساب قوقل غير مفعّل بعد — يضبطه الأدمن من لوحة الأدمن ← الحسابات ← «ربط الدخول بحساب قوقل».';
     return;
@@ -2024,14 +2117,17 @@ async function initGoogleLogin(){
       client_id: cid, callback: onGoogleCredential,
       ux_mode: 'popup', auto_select: false, cancel_on_tap_outside: true, itp_support: true
     });
+    host.textContent = '';
     google.accounts.id.renderButton(host, {
       type: 'standard', theme: 'outline', size: 'large', text: 'signin_with',
       shape: 'pill', logo_alignment: 'left', locale: 'ar', width: 320
     });
+    gsiInitKey = cid;
     host.style.display = 'flex';
     fb.style.display = 'none';
     if(note) note.textContent = '';
   }catch(e){
+    gsiInitKey = '';
     if(note) note.textContent = 'تعذّر تجهيز زر قوقل — تأكد من صحة Google Client ID في إعدادات الأدمن.';
   }
 }
@@ -2126,7 +2222,7 @@ async function onGoogleCredential(resp){
   googleEnter(v, code.tree);
 }
 /* فتح الدور بعد التحقق من البريد */
-function googleEnter(g, codeTree){
+function googleEnter(g, codeTree, opts){
   const mail = normMail(g.email);
   /* 1) بريد المالك ← المالك · أدمن عام على كل الأشجار */
   if(ownerEmails().includes(mail)){
@@ -2155,7 +2251,11 @@ function googleEnter(g, codeTree){
     enterSession({ role:'family', name: g.name || mail, pid:null, treeId: made.id, src:'google', email:mail });
     return;
   }
-  /* 4) بلا مطابقة */
+  /* 4) بلا مطابقة: فتح الشجرة بالكود مباشرة (بلا دورة قوقل ثانية) */
+  if(opts && opts.openCode && codeTree){
+    enterSession({ role:'viewer', name: g.name || mail, pid:null, treeId: codeTree.id, src:'google', email:mail });
+    return;
+  }
   showGoogleGate(g);
 }
 function showGoogleGate(g){
@@ -2164,10 +2264,28 @@ function showGoogleGate(g){
   const allow = CFG.gAllowViewer !== false;
   if($('#lgGWho')) $('#lgGWho').innerHTML = `<b>${esc(g.name || '')}</b> · <span dir="ltr">${esc(g.email)}</span>`;
   if($('#lgGMsg')) $('#lgGMsg').textContent = allow
-    ? 'بريد قوقل هذا غير مرتبط بشجرة ولا بصلاحية في المنصة. تقدر تنشئ شجرة جديدة، أو تكتب كود شجرة فوق وتضغط زر قوقل مرة ثانية، أو تتصفح كمشاهد.'
-    : 'بريد قوقل هذا غير مرتبط بشجرة ولا بصلاحية، والدخول كمشاهد متوقف من الأدمن. اطلب من الأدمن يضيف بريدك أو يعطيك كود شجرة.';
+    ? 'تم التحقق من بريدك. باقي خطوة واحدة: اكتب «كود الشجرة» في الحقل فوق ثم اضغط «افتح الشجرة بالكود»، أو أنشئ شجرة جديدة، أو تابع كمشاهد.'
+    : 'تم التحقق من بريدك، لكنه مو مرتبط بشجرة ولا بصلاحية، والدخول كمشاهد متوقف من الأدمن. اطلب من الأدمن يضيف بريدك أو يعطيك كود شجرة.';
   if($('#lgGView')) $('#lgGView').style.display = allow ? '' : 'none';
+  if($('#lgGGo')) $('#lgGGo').style.display = allow ? '' : 'none';
   box.style.display = '';
+}
+/* «افتح الشجرة بالكود» في بوابة قوقل: يستخدم التحقق المحفوظ (lastGoogle) ويفتح الشجرة
+   مباشرة — لا يطلب ضغط زر قوقل مرة ثانية ولا يُظهر رسالة خطأ لعدم وجود شجرة */
+function googleGateContinue(){
+  const box = $('#lgGBox');
+  if(!box || box.style.display === 'none') return;
+  const g = lastGoogle;
+  if(!g || !g.email){ authErr('انتهى تحقق قوقل في هذه الصفحة — اضغط زر قوقل مرة واحدة من جديد.'); return; }
+  authErr('');
+  const code = readLoginCode();
+  if(code.err){ authErr(code.err); return; }
+  if(!code.tree){
+    authErr('اكتب «كود الشجرة» في الحقل فوق ثم اضغط «افتح الشجرة بالكود»، أو أنشئ شجرة جديدة.');
+    const f = $('#lgCode'); if(f) f.focus();
+    return;
+  }
+  googleEnter(g, code.tree, { openCode:true });
 }
 function resetGoogleGate(){
   const box = $('#lgGBox');
@@ -2186,6 +2304,355 @@ async function onGoogleLinkCredential(resp){
   CFG.gOwnerEmails = (String(CFG.gOwnerEmails || '').trim() ? String(CFG.gOwnerEmails).trim() + ', ' : '') + v.email;
   saveCfg(); syncGoogleCfg(); addLog('إعدادات', 'ربط قوقل: إضافة بريد المالك ' + v.email);
   toast('أُضيف ' + v.email + ' لبريد المالك');
+}
+
+/* ================= إنشاء حساب بالبريد + كود تحقق ٦ أرقام (Supabase Auth) =================
+   يُستخدم مشروع Supabase المحفوظ في CLOUD للتحقق من البريد فقط: /auth/v1/otp لإرسال الكود،
+   ثم /auth/v1/verify لتأكيده. لا يُقرأ ولا يُكتب أي صف من جدول family_workspaces هنا،
+   ولا يرتفع أي بيانات مع التحقق. الحساب نفسه يُنشأ في نموذج الحسابات المحلي (AUTH)
+   بنفس دالة البصمة المستخدمة الآن (hashPassword ← PBKDF2-SHA256 مع ملح عشوائي). */
+const MAIL_RE = /^[^\s@]+@[^\s@]+\.[A-Za-z]{2,}$/;
+let suPending = null;      /* { name, mail, pw } بعد إرسال الكود */
+let suMailVerified = null; /* { mail, name } بعد نجاح التحقق (كود أو رابط) */
+let suLinkMode = null;     /* رابط تحقق وصل في عنوان الصفحة */
+let suTimer = 0, suLeft = 0;
+let suBusy = false;        /* يمنع إرسال/تحقق مزدوج أثناء الطلب */
+
+function supaAuthUrl(path){
+  const base = String(CLOUD.url || CLOUD_DEFAULTS.url).replace(/\/+$/, '');
+  return base + '/auth/v1' + path;
+}
+async function supaAuthPost(path, body){
+  const key = String(CLOUD.key || CLOUD_DEFAULTS.key);
+  let r;
+  try{
+    r = await fetch(supaAuthUrl(path), {
+      method: 'POST', cache: 'no-store', credentials: 'omit',
+      headers: { 'Content-Type': 'application/json', apikey: key, Authorization: 'Bearer ' + key },
+      body: JSON.stringify(body || {})
+    });
+  }catch(e){ return { net: true, status: 0, ok: false }; }
+  let data = null;
+  try{ data = await r.json(); }catch(e){}
+  return { status: r.status, ok: r.ok, data: data };
+}
+/* قراءة مع رمز جلسة: تُستخدم للتأكد من رمز رابط التحقق عند Supabase فقط */
+async function supaAuthGet(path, token){
+  const key = String(CLOUD.key || CLOUD_DEFAULTS.key);
+  try{
+    const r = await fetch(supaAuthUrl(path), {
+      cache: 'no-store', credentials: 'omit',
+      headers: { apikey: key, Authorization: 'Bearer ' + token }
+    });
+    let data = null;
+    try{ data = await r.json(); }catch(e){}
+    return { status: r.status, ok: r.ok, data: data };
+  }catch(e){ return { net: true, status: 0, ok: false }; }
+}
+/* أخطاء الخدمة تُعرض بالعربي دائمًا — لا نصوص إنجليزية خام */
+function supaErrMsg(res){
+  const code = res && res.data && (res.data.error_code || res.data.code) || '';
+  if(!res || res.net) return 'تعذّر الاتصال — تحقّق من الشبكة وحاول مرة أخرى.';
+  if(res.status === 429 || code === 'over_email_send_rate_limit' || code === 'over_request_rate_limit') return 'محاولات كثيرة في وقت قصير — جرّب بعد دقيقة.';
+  if(res.status === 422) return 'البريد غير مقبول — تأكد من كتابته صحيحًا.';
+  if(res.status === 403 || res.status === 401) return 'الكود غير صحيح أو انتهت صلاحيته — اطلب كودًا جديدًا.';
+  if(res.status === 404) return 'خدمة التحقق غير مفعّلة — راجع إعدادات المزامنة.';
+  if(res.status >= 500) return 'خدمة التحقق متوقفة مؤقتًا — جرّب بعد قليل.';
+  return 'تعذّر إتمام الطلب الآن — جرّب بعد قليل.';
+}
+/* حسابات البريد المحلية: { بريد: { name, salt, hash, setAt, at } } داخل AUTH */
+function mailAccounts(){
+  if(!AUTH.mails || typeof AUTH.mails !== 'object') AUTH.mails = {};
+  return AUTH.mails;
+}
+function mailAccountOf(mail){
+  const k = normMail(mail);
+  if(!k) return null;
+  const m = (AUTH.mails && typeof AUTH.mails === 'object') ? AUTH.mails[k] : null;
+  return m || null;
+}
+/* البريد مسجّل أصلًا كحساب؟ تُعاد رسالة عربية توضح بوابة الدخول المناسبة */
+function mailTakenMsg(mail){
+  const k = normMail(mail);
+  if(mailAccountOf(k)) return 'هذا البريد مسجّل — انتقل إلى «تسجيل الدخول» واكتب بريدك وكلمة المرور.';
+  if(ownerEmails().includes(k)) return 'هذا البريد بريد المالك — سجّل الدخول بحساب قوقل بدل إنشاء حساب جديد.';
+  if(trees.some(t => normMail(t.by) === k)) return 'هذا البريد مسجّل — سجّل الدخول به بدل ما تنشئ حسابًا جديدًا.';
+  const hit = findPersonByEmail(k);
+  if(hit && memberEntry(hit.treeId, hit.pid)) return 'هذا البريد مسجّل — سجّل الدخول بدل ما تنشئ حسابًا جديدًا.';
+  return '';
+}
+async function createMailAccount(name, mail, pw){
+  const k = normMail(mail);
+  if(!k || !pw) return false;
+  const salt = randomSalt();
+  const hash = await hashPassword(pw, salt);
+  mailAccounts()[k] = {
+    name: String(name || '').trim() || k.split('@')[0],
+    salt: salt, hash: hash, setAt: Date.now(), at: Date.now()
+  };
+  saveAuth();
+  return true;
+}
+function switchAuthTab(which, opts){
+  const up = which === 'up';
+  const ti = $('#lgTabIn'), tu = $('#lgTabUp');
+  const pi = $('#lgPaneIn'), pu = $('#lgPaneUp');
+  if(ti){ ti.classList.toggle('on', !up); ti.setAttribute('aria-selected', up ? 'false' : 'true'); }
+  if(tu){ tu.classList.toggle('on', up); tu.setAttribute('aria-selected', up ? 'true' : 'false'); }
+  if(pi) pi.style.display = up ? 'none' : '';
+  if(pu) pu.style.display = up ? '' : 'none';
+  authErr('');
+  if(!up && !(opts && opts.quiet)) initGoogleLogin();
+}
+/* أرقام خانات الكود */
+function suCells(){
+  const out = [];
+  for(let i = 1; i <= 6; i++){ const el = $('#suD' + i); if(el) out.push(el); }
+  return out;
+}
+function suCodeValue(){
+  return suCells().map(el => String(el.value || '').replace(/[^0-9٠-٩]/g, '')).join('').replace(/[٠-٩]/g, d => String('٠١٢٣٤٥٦٧٨٩'.indexOf(d)));
+}
+function suCellsClear(){
+  suCells().forEach((el, i) => { el.value = ''; if(i === 0) setTimeout(() => { try{ el.focus(); }catch(e){} }, 30); });
+}
+function suShowCodeStep(mail){
+  if($('#suMailMsg')) $('#suMailMsg').innerHTML = 'أرسلنا كودًا من ٦ أرقام إلى <b class="suMail" dir="ltr">' + esc(mail) + '</b>. اكتبه تحت.';
+  if($('#suCodeBox')) $('#suCodeBox').style.display = '';
+  if($('#suSend')) $('#suSend').style.display = 'none';
+  if($('#suNote')) $('#suNote').textContent = '';
+  suCellsClear();
+  startSuResend(60);
+}
+function startSuResend(sec){
+  suLeft = Math.max(0, sec | 0);
+  const b = $('#suResend');
+  const paint = () => {
+    if(!b) return;
+    if(suLeft > 0){ b.disabled = true; b.textContent = 'إعادة الإرسال بعد ' + suLeft; }
+    else { b.disabled = false; b.textContent = 'إعادة إرسال الكود'; }
+  };
+  paint();
+  clearInterval(suTimer); suTimer = 0;
+  if(suLeft <= 0) return;
+  suTimer = setInterval(() => {
+    suLeft -= 1;
+    if(suLeft <= 0){ suLeft = 0; clearInterval(suTimer); suTimer = 0; }
+    paint();
+  }, 1000);
+}
+/* إرسال الكود: يتحقق من الاسم والبريد وكلمة المرور، ثم يطلب كودًا من Supabase */
+async function suSendCode(){
+  if(suBusy) return;
+  if($('#authScr') && $('#authScr').dataset.preview === '1') return;
+  authErr('');
+  const name = (($('#suName') || {}).value || '').trim();
+  const mail = normMail((($('#suMail') || {}).value || ''));
+  const pw = ($('#suPass') || {}).value || '';
+  /* وصل رابط تحقق لهذا البريد: لا حاجة لكود جديد، أكمل الحساب محليًا */
+  if(suMailVerified && suMailVerified.mail === mail) return suCompleteVerified(mail, name, pw);
+  if(!MAIL_RE.test(mail)){
+    authErr('اكتب بريدًا إلكترونيًا صحيحًا مثل name@example.com');
+    const f = $('#suMail'); if(f) f.focus();
+    return;
+  }
+  if(!name){ authErr('اكتب اسمك'); const f = $('#suName'); if(f) f.focus(); return; }
+  if(pw.length < PW_MIN){ authErr('كلمة المرور ' + PW_MIN + ' أحرف على الأقل'); const f = $('#suPass'); if(f) f.focus(); return; }
+  const taken = mailTakenMsg(mail);
+  if(taken){
+    switchAuthTab('in');
+    const n = $('#lgName'); if(n) n.value = mail;
+    authErr(taken);
+    return;
+  }
+  const btn = $('#suSend'), label = btn ? btn.textContent : '';
+  if(btn){ btn.disabled = true; btn.textContent = 'جارٍ الإرسال…'; }
+  suBusy = true;
+  const res = await supaAuthPost('/otp', { email: mail, create_user: true });
+  suBusy = false;
+  if(btn){ btn.disabled = false; btn.textContent = label; }
+  if(!res.ok){ authErr(supaErrMsg(res)); return; }
+  suPending = { name: name, mail: mail, pw: pw };
+  if($('#suPass')) $('#suPass').value = '';
+  suShowCodeStep(mail);
+}
+/* إعادة إرسال الكود بعد انتهاء العدّاد */
+async function suResendNow(){
+  if(!suPending || suLeft > 0) return;
+  authErr('');
+  const b = $('#suResend');
+  if(b){ b.disabled = true; b.textContent = 'جارٍ الإرسال…'; }
+  const res = await supaAuthPost('/otp', { email: suPending.mail, create_user: true });
+  if(!res.ok){ authErr(supaErrMsg(res)); startSuResend(res.status === 429 ? 60 : 0); return; }
+  suCellsClear();
+  startSuResend(60);
+  toast('أُرسل كود جديد إلى ' + suPending.mail);
+}
+/* تأكيد الكود: /auth/v1/verify بنوع email ثم magiclink، والنجاح يعني بريدًا موثّقًا */
+async function suVerifyCode(){
+  if(suBusy) return;
+  authErr('');
+  const token = suCodeValue();
+  if(!/^[0-9]{6}$/.test(token)){ authErr('اكتب الكود كاملًا — ٦ أرقام'); return; }
+  if(!suPending || !suPending.mail){ authErr('أعد إرسال الكود من جديد.'); return; }
+  const mail = suPending.mail;
+  const btn = $('#suVerify'), label = btn ? btn.textContent : '';
+  if(btn){ btn.disabled = true; btn.textContent = 'جارٍ التحقق…'; }
+  suBusy = true;
+  let res = await supaAuthPost('/verify', { type: 'email', email: mail, token: token });
+  if(!res.ok && (res.status === 403 || res.status === 400)){
+    res = await supaAuthPost('/verify', { type: 'magiclink', email: mail, token: token });
+  }
+  suBusy = false;
+  if(btn){ btn.disabled = false; btn.textContent = label; }
+  if(!res.ok){ authErr(supaErrMsg(res)); return; }
+  await suFinishVerified(mail, suPending.name, suPending.pw);
+}
+/* بعد الثقة بالبريد: إنشاء الحساب المحلي ثم خطوة الشجرة */
+async function suFinishVerified(mail, name, pw){
+  const k = normMail(mail);
+  if(pw) await createMailAccount(name, k, pw);
+  const acct = mailAccountOf(k);
+  suMailVerified = { mail: k, name: String(name || '').trim() || (acct && acct.name) || '' };
+  suPending = null;
+  if(suTimer){ clearInterval(suTimer); suTimer = 0; }
+  suLeft = 0;
+  if($('#suCodeBox')) $('#suCodeBox').style.display = 'none';
+  if($('#suSend')) $('#suSend').style.display = 'none';
+  if($('#suForm')) $('#suForm').style.display = 'none';
+  if($('#suPass')) $('#suPass').value = '';
+  if($('#suNote')) $('#suNote').textContent = '';
+  if($('#suDoneMail')) $('#suDoneMail').textContent = k;
+  if($('#suDone')) $('#suDone').style.display = '';
+  switchAuthTab('up');
+  authErr('');
+  const f = $('#suTreeCode'); if(f) setTimeout(() => { try{ f.focus(); }catch(e){} }, 60);
+  toast('تم التحقق من بريدك');
+}
+/* إكمال حساب بعد وصول رابط تحقق (لا كود) */
+async function suCompleteVerified(mail, name, pw){
+  if(!name){ authErr('اكتب اسمك'); const f = $('#suName'); if(f) f.focus(); return; }
+  if(!pw || pw.length < PW_MIN){ authErr('كلمة المرور ' + PW_MIN + ' أحرف على الأقل'); const f = $('#suPass'); if(f) f.focus(); return; }
+  const taken = mailTakenMsg(mail);
+  if(taken){ authErr(taken); return; }
+  await suFinishVerified(mail, name, pw);
+}
+/* «تغيير البريد»: رجوع لنموذج الإرسال مع الإبقاء على الاسم */
+function suEditMail(){
+  authErr('');
+  if($('#suCodeBox')) $('#suCodeBox').style.display = 'none';
+  if($('#suForm')) $('#suForm').style.display = '';
+  if($('#suSend')) $('#suSend').style.display = '';
+  if($('#suResend')) $('#suResend').disabled = true;
+  if(suTimer){ clearInterval(suTimer); suTimer = 0; }
+  suLeft = 0;
+  suPending = null;
+  suMailVerified = null;
+  const f = $('#suMail'); if(f){ f.disabled = false; f.focus(); }
+}
+/* خطوة ما بعد التحقق: كود شجرة، أو شجرة جديدة */
+async function suOpenTree(){
+  authErr('');
+  const v = (($('#suTreeCode') || {}).value || '').trim();
+  const mail = (suMailVerified && suMailVerified.mail) || '';
+  if(!v){ authErr('اكتب كود الشجرة اللي تبي تفتحها، أو أنشئ شجرة جديدة.'); const f = $('#suTreeCode'); if(f) f.focus(); return; }
+  const t = treeByCode(v);
+  if(!t){ authErr('كود الشجرة غير معروف — تأكد منه أو أنشئ شجرة جديدة.'); return; }
+  const acct = mailAccountOf(mail) || {};
+  const nm = (suMailVerified && suMailVerified.name) || acct.name || mail;
+  const hit = mail ? findPersonByEmail(mail) : null;
+  if(hit && hit.treeId !== t.id){
+    authErr('بريدك مرتبط بشجرة «' + treeNameOf(hit.treeId) + '» — افتحها، أو اطلب من أدمن «' + t.name + '» يضيف بريدك.');
+    return;
+  }
+  if(hit){
+    enterSession({ role: memberRoleOf(hit.treeId, hit.pid) || 'viewer', name: hit.name, pid: hit.pid, treeId: hit.treeId, src: 'email', email: mail });
+    return;
+  }
+  enterSession({ role: 'viewer', name: nm, pid: null, treeId: t.id, src: 'email', email: mail });
+}
+function suSkipNow(){
+  const mail = (suMailVerified && suMailVerified.mail) || '';
+  const acct = mailAccountOf(mail) || {};
+  enterSession({ role: 'viewer', name: (suMailVerified && suMailVerified.name) || acct.name || 'مشاهد', pid: null, treeId: null, src: 'email', email: mail });
+}
+/* البريد موثّق من رابط: اطلب الاسم وكلمة المرور لإتمام حساب محلي */
+function suStartLocalAccount(mail){
+  suMailVerified = { mail: mail, name: '' };
+  suLinkMode = null;
+  if($('#suNote')) $('#suNote').textContent = '';
+  if($('#suForm')) $('#suForm').style.display = '';
+  if($('#suMail')){ $('#suMail').value = mail; $('#suMail').disabled = true; }
+  if($('#suName')) $('#suName').value = '';
+  if($('#suSend')){ $('#suSend').style.display = ''; $('#suSend').textContent = 'أنشئ حسابي'; }
+  if($('#suCodeBox')) $('#suCodeBox').style.display = 'none';
+  if($('#suDone')) $('#suDone').style.display = 'none';
+  authErr('');
+  const hint = $('#suPassHint');
+  if(hint) hint.textContent = 'تم تأكيد بريدك ✓ — اكتب اسمك وكلمة المرور لإتمام حسابك.';
+  const n = $('#suName'); if(n) setTimeout(() => { try{ n.focus(); }catch(e){} }, 80);
+}
+/* يمسح رمز التحقق من شريط العنوان حتى لا يُعاد استعماله عند تحديث الصفحة */
+function suCleanUrl(){
+  try{ history.replaceState(null, '', location.pathname + location.search); }catch(e){}
+}
+/* وصول رابط تحقق بدل الكود: ?token_hash=…&type=email — يُكمل التحقق تلقائيًا */
+async function suHandleLink(){
+  let P;
+  try{ P = new URLSearchParams(location.search || ''); }catch(e){ return false; }
+  const th = P.get('token_hash');
+  if(!th) return false;
+  const ty = String(P.get('type') || 'email').toLowerCase();
+  if(['email', 'signup', 'magiclink'].indexOf(ty) < 0) return false;
+  suLinkMode = { tokenHash: th, type: ty };
+  showAuth();
+  switchAuthTab('up');
+  if($('#suNote')) $('#suNote').textContent = 'جارٍ تأكيد بريدك…';
+  const res = await supaAuthPost('/verify', { type: (ty === 'signup' ? 'email' : ty), token_hash: th });
+  suLinkMode = null;
+  if(!res.ok){
+    if($('#suNote')) $('#suNote').textContent = '';
+    authErr(supaErrMsg(res));
+    return true;
+  }
+  const d = res.data || {};
+  const mail = normMail((d.user && d.user.email) || d.email || '');
+  suCleanUrl();
+  if(!mail){
+    if($('#suNote')) $('#suNote').textContent = '';
+    authErr('تعذّر معرفة البريد من الرابط — اطلب كودًا جديدًا من نموذج «حساب جديد».');
+    return true;
+  }
+  suStartLocalAccount(mail);
+  return true;
+}
+/* رابط تحقق بصيغة الرمز (#access_token=…): يُتحقق من الرمز عند Supabase ثم يُكمل
+   — لا نثق برمز في العنوان قبل أن يؤكده Supabase نفسه */
+async function suHandleHashLink(){
+  const h = String(location.hash || '').replace(/^#/, '');
+  if(!h || h.indexOf('access_token=') < 0) return false;
+  let P;
+  try{ P = new URLSearchParams(h); }catch(e){ return false; }
+  const at = P.get('access_token');
+  const ty = String(P.get('type') || '').toLowerCase();
+  if(!at) return false;
+  if(ty && ['magiclink', 'signup', 'email', 'invite'].indexOf(ty) < 0) return false;
+  suLinkMode = { token: at, type: ty };
+  showAuth();
+  switchAuthTab('up');
+  if($('#suNote')) $('#suNote').textContent = 'جارٍ تأكيد بريدك…';
+  const res = await supaAuthGet('/user', at);
+  suLinkMode = null;
+  const d = res.data || {};
+  const mail = normMail(d.email || (d.user && d.user.email) || '');
+  suCleanUrl();
+  if(!res.ok || !mail){
+    if($('#suNote')) $('#suNote').textContent = '';
+    authErr(res.ok ? 'تعذّر معرفة البريد من الرابط — اطلب كودًا جديدًا.' : supaErrMsg(res));
+    return true;
+  }
+  suStartLocalAccount(mail);
+  return true;
 }
 
 /* ---------- helpers ---------- */
@@ -6101,6 +6568,7 @@ function showAuth(preview){
   if(go){ go.textContent = preview ? 'معاينة الشاشة' : 'تسجيل الدخول'; go.disabled = !!preview; }
   if($('#lgNewBox')) $('#lgNewBox').style.display = 'none';
   resetGoogleGate();
+  if(!suLinkMode && $('#lgTabIn')) switchAuthTab('in', { quiet:true });
   syncLoginCodeHint();
   refreshAuthHints();
   authErr('');
@@ -6134,7 +6602,8 @@ async function doLogin(){
   if(code.err){ authErr(code.err); return; }
   const go = $('#lgGo'), label = go.textContent || 'تسجيل الدخول';
   const busy = (on, txt) => { go.disabled = !!on; go.textContent = on ? txt : label; };
-  const matches = () => findAccounts().filter(a => normName(a.name) === normName(name));
+  /* اسم الحساب أو بريده: حساب البريد يُدخل ببريده أو باسمه */
+  const matches = () => findAccounts().filter(a => normName(a.name) === normName(name) || (a.email && normMail(a.email) === normMail(name)));
   let cands = matches();
   /* جهاز جديد (لا شيء في هذا التطبيق) أو حساب لم يصل بعد: تُجلب نسخة العائلة من السحابة قبل الحكم بغيابه */
   if(!cands.length && cloudOn()){
@@ -6178,7 +6647,31 @@ async function doLogin(){
       return;
     }
   }
-  enterSession(Object.assign({}, hit, { openTree: code.tree ? code.tree.id : null }));
+  /* حساب بريد ارتبط بشجرة: كود شجرة أخرى يُرفض كما في دخول قوقل */
+  if(hit.mail && code.tree){
+    const person = findPersonByEmail(hit.email);
+    if(person && person.treeId !== code.tree.id){
+      authErr('بريدك مرتبط بشجرة «' + treeNameOf(person.treeId) + '» — افتحها بلا كود، أو اطلب من أدمن «' + code.tree.name + '» يضيف بريدك.');
+      return;
+    }
+  }
+  enterSession(mailSessionFor(hit, code.tree));
+}
+/* دور حساب البريد بعد التحقق: فرد في شجرة ← صلاحيته، شجرة أنشأها ← أدمن عائلة،
+   كود شجرة مكتوب ← مشاهدة عليها، وإلا مشاهدة على الشجرة الحالية */
+function mailSessionFor(hit, codeTree){
+  const base = Object.assign({}, hit, { openTree: codeTree ? codeTree.id : null });
+  if(!hit || !hit.mail) return base;
+  const mail = normMail(hit.email);
+  const person = findPersonByEmail(mail);
+  if(person){
+    return { role: memberRoleOf(person.treeId, person.pid) || 'viewer', name: person.name, pid: person.pid,
+      treeId: person.treeId, src:'email', email: mail, openTree: codeTree ? codeTree.id : null };
+  }
+  const made = trees.find(t => normMail(t.by) === mail);
+  if(made) return { role:'family', name: hit.name, treeId: made.id, src:'email', email: mail };
+  if(codeTree) return { role:'viewer', name: hit.name, treeId: codeTree.id, src:'email', email: mail };
+  return { role:'viewer', name: hit.name, treeId: null, src:'email', email: mail };
 }
 /* جلب من السحابة لشاشة الدخول
    يمرّر كلمة مرور التشفير من حقل الشاشة إن كُتبت، وإلا يسألها لاحقاً بلا نافذة (quiet) حتى لا تظهر
@@ -6206,7 +6699,7 @@ async function loginCloudPull(){
 function createTreeFromLogin(){
   const nm = (($('#lgNewName') || {}).value || '').trim();
   if(!nm){ authErr('اكتب اسم الشجرة'); const f = $('#lgNewName'); if(f) f.focus(); return; }
-  const who = (lastGoogle && lastGoogle.email) || (SESS && SESS.email) || '';
+  const who = (lastGoogle && lastGoogle.email) || (suMailVerified && suMailVerified.mail) || (SESS && SESS.email) || '';
   const t = createTree(nm, { email: who });
   ensureTreeCodes({ silent:true });
   touchSync();
@@ -6214,9 +6707,10 @@ function createTreeFromLogin(){
   let role = 'family';
   if(SESS && (SESS.role === 'owner' || SESS.role === 'global')) role = SESS.role;
   else if(SESS && SESS.role === 'family') role = 'family';
-  const nmSess = (lastGoogle && lastGoogle.name) || (SESS && SESS.name) || 'مالك الشجرة';
+  const nmSess = (lastGoogle && lastGoogle.name) || (suMailVerified && suMailVerified.name) || (SESS && SESS.name) || 'مالك الشجرة';
   SESS = { role, name: nmSess, pid: null, treeId: (role === 'owner' || role === 'global') ? null : t.id, src:'creator', at: Date.now() };
   if(lastGoogle) SESS.email = lastGoogle.email;
+  else if(suMailVerified && suMailVerified.mail) SESS.email = suMailVerified.mail;
   saveSess();
   try{
     sessionStorage.setItem('ft:pendinglog', JSON.stringify({ act:'شجرة جديدة', detail: nm + ' · كود ' + t.code + ' · من شاشة الدخول' }));
@@ -7929,6 +8423,58 @@ if($('#lgCode')){
   $('#lgCode').addEventListener('input', syncLoginCodeHint);
   $('#lgCode').addEventListener('keydown', e => { if(e.key === 'Enter'){ e.preventDefault(); doLogin(); } });
 }
+/* تبويبا الدخول وإنشاء الحساب + كود التحقق بالبريد */
+$('#lgTabIn').onclick = () => switchAuthTab('in');
+$('#lgTabUp').onclick = () => switchAuthTab('up');
+$('#lgTabIn').onkeydown = e => { if(e.key === 'ArrowLeft' || e.key === 'ArrowRight'){ e.preventDefault(); switchAuthTab('up'); $('#lgTabUp').focus(); } };
+$('#lgTabUp').onkeydown = e => { if(e.key === 'ArrowLeft' || e.key === 'ArrowRight'){ e.preventDefault(); switchAuthTab('in'); $('#lgTabIn').focus(); } };
+$('#suEye').onclick = () => { const i = $('#suPass'); i.type = i.type === 'password' ? 'text' : 'password'; };
+$('#suSend').onclick = suSendCode;
+$('#suVerify').onclick = suVerifyCode;
+$('#suResend').onclick = suResendNow;
+$('#suEdit').onclick = suEditMail;
+$('#suOpenTree').onclick = suOpenTree;
+$('#suNewTree').onclick = () => openLoginNewTree();
+$('#suSkip').onclick = suSkipNow;
+$('#suMail').addEventListener('keydown', e => { if(e.key === 'Enter'){ e.preventDefault(); suSendCode(); } });
+$('#suPass').addEventListener('keydown', e => { if(e.key === 'Enter'){ e.preventDefault(); suSendCode(); } });
+$('#suTreeCode').addEventListener('input', () => {
+  const h = $('#suTreeHint'), v = ($('#suTreeCode').value || '').trim();
+  if(!h) return;
+  if(!v){ h.textContent = ''; h.className = 'lgHintLine'; return; }
+  const t = treeByCode(v);
+  if(t){ h.textContent = '✓ ' + t.name; h.className = 'lgHintLine ok'; }
+  else { h.textContent = 'كود غير معروف'; h.className = 'lgHintLine bad'; }
+});
+$('#suTreeCode').addEventListener('keydown', e => { if(e.key === 'Enter'){ e.preventDefault(); suOpenTree(); } });
+/* خانات الكود: رقم واحد في كل خانة، انتقال تلقائي، ولصق كامل يُوزّع */
+(function(){
+  const cells = suCells();
+  cells.forEach((el, i) => {
+    el.addEventListener('input', () => {
+      el.value = String(el.value || '').replace(/[^0-9٠-٩]/g, '').slice(-1);
+      if(el.value && i < cells.length - 1) cells[i + 1].focus();
+      if(suCodeValue().length === 6) setTimeout(() => { try{ suVerifyCode(); }catch(e){} }, 60);
+    });
+    el.addEventListener('keydown', e => {
+      if(e.key === 'Backspace' && !el.value && i > 0){ e.preventDefault(); cells[i - 1].focus(); cells[i - 1].value = ''; }
+      if(e.key === 'ArrowLeft' && i < cells.length - 1){ e.preventDefault(); cells[i + 1].focus(); }
+      if(e.key === 'ArrowRight' && i > 0){ e.preventDefault(); cells[i - 1].focus(); }
+      if(e.key === 'Enter'){ e.preventDefault(); suVerifyCode(); }
+    });
+    el.addEventListener('paste', e => {
+      const txt = String(((e.clipboardData || {}).getData ? e.clipboardData.getData('text') : '') || '').replace(/[^0-9٠-٩]/g, '');
+      if(!txt) return;
+      e.preventDefault();
+      const digits = txt.replace(/[٠-٩]/g, d => String('٠١٢٣٤٥٦٧٨٩'.indexOf(d))).slice(0, 6).split('');
+      cells.forEach((c, k) => { c.value = digits[k] || ''; });
+      const last = cells[Math.min(digits.length, 6) - 1]; if(last) last.focus();
+      if(digits.length === 6) setTimeout(() => { try{ suVerifyCode(); }catch(e){} }, 60);
+    });
+  });
+})();
+$('#lgGGo').onclick = googleGateContinue;
+/* حقل كلمة مرور فك التشفير: Enter يكمل الدخول */
 if($('#lgEnc')){
   $('#lgEnc').addEventListener('keydown', e => { if(e.key === 'Enter'){ e.preventDefault(); doLogin(); } });
 }
@@ -7967,6 +8513,7 @@ function showExtFallback(){
   if($('#lgGnote')) $('#lgGnote').textContent = 'دخول قوقل يحتاج نافذة منبثقة لا يسمح بها التطبيق، فيُفتح الموقع في المتصفح.';
   authErr('لم يُفتح المتصفح تلقائيًا — اضغط «افتح الموقع في متصفح الجهاز» أسفل زر قوقل.');
 }
+/* زر قوقل الاحتياطي: يظهر إذا لم يُرسم زر قوقل الرسمي ويشرح الحالة بوضوح */
 $('#lgGoogle').onclick = async () => {
   if($('#authScr').dataset.preview === '1') return;
   authErr('');
@@ -8340,6 +8887,14 @@ new MutationObserver(list => {
     }
   });
 }).observe(document.body, { attributes:true, attributeFilter:['class', 'style', 'aria-hidden'], subtree:true });
+
+/* رابط تحقق من البريد في عنوان الصفحة (?token_hash=…&type=email، أو #access_token=…):
+   يُكمل التحقق تلقائيًا عند فتح الصفحة */
+if(/[?&]token_hash=/.test(location.search || '')){
+  setTimeout(() => { try{ suHandleLink(); }catch(e){} }, 0);
+}else if((location.hash || '').indexOf('access_token=') > 0){
+  setTimeout(() => { try{ suHandleHashLink(); }catch(e){} }, 0);
+}
 </script>
 </body>
 </html>
