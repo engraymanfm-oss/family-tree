@@ -12695,5 +12695,41 @@ window.InfinitySSO = (function(){
   window.__familySso = SSO;
 })();
 </script>
+<script>
+/* نبضة حضور مجهولة الهوية — نفس آلية منصّتَي Infinity Platform وInfinity Perfume:
+   رقم تبويب عشوائي في sessionStorage فقط (بلا كوكيز تعريف ولا IP)، ويُكتب مع وقت النبضة
+   في صف يومي واحد: presence:tree:YYYY-MM-DD. لا يُرسل أي اسم أو بيانات عائلية إطلاقًا.
+   خفيفة وصامتة: لا تعمل في التبويب المخفي، ولا ترمي خطأ إن تعذّر الاتصال، ولا تمسّ رسم الشجرة. */
+(function(){
+  try{
+    var SB='https://gyufbddujnllmmahysdz.supabase.co', K='sb_publishable_8s14niKbonh-czes1Ey4tQ_Cbyg4x5d';
+    var H={'apikey':K,'Authorization':'Bearer '+K,'Content-Type':'application/json'};
+    var sid;
+    try{
+      sid=sessionStorage.getItem('ft_pr_sid');
+      if(!sid){ sid=Math.random().toString(36).slice(2)+Date.now().toString(36); sessionStorage.setItem('ft_pr_sid',sid); }
+    }catch(e){ sid=Math.random().toString(36).slice(2); }
+    function ping(){
+      if(document.hidden) return;
+      var now=Date.now();
+      var ROW='presence:tree:'+new Date(now).toISOString().slice(0,10);
+      fetch(SB+'/rest/v1/family_workspaces?workspace_key=eq.'+encodeURIComponent(ROW)+'&select=payload',{headers:H,cache:'no-store'})
+        .then(function(r){ return r.json(); })
+        .then(function(rows){
+          var t=Date.now(), p=(rows && rows[0] && rows[0].payload) || {v:1,list:{}};
+          p.v=1; p.list=p.list||{};
+          Object.keys(p.list).forEach(function(k){ if(t-p.list[k]>86400000) delete p.list[k]; });
+          p.list[sid]=t;
+          if(rows && rows.length)
+            return fetch(SB+'/rest/v1/family_workspaces?workspace_key=eq.'+encodeURIComponent(ROW),{method:'PATCH',headers:H,body:JSON.stringify({payload:p})});
+          return fetch(SB+'/rest/v1/family_workspaces',{method:'POST',headers:H,body:JSON.stringify({workspace_key:ROW,payload:p})});
+        }).catch(function(){});
+    }
+    setTimeout(ping, 1500);
+    setInterval(ping, 60000);
+    document.addEventListener('visibilitychange', function(){ if(!document.hidden) ping(); });
+  }catch(e){}
+})();
+</script>
 </body>
 </html>
