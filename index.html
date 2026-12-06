@@ -1327,6 +1327,75 @@ try{
     .udtUndoWrap{gap:0}
     .udtUndoWrap .cmdIco{width:30px; height:30px; padding:0; font-size:15px}
   }
+
+  /* ===== المرحلة 4 · صور المناسبات وأرشيف العائلة ===== */
+  .phQuotaCard{padding:12px 14px}
+  .phQuotaTop{display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap}
+  .phQuotaTop b{font-size:13px; color:var(--gold)}
+  .phQuotaText{font-size:12px; color:var(--cream)}
+  .phBar{height:6px; border-radius:99px; background:rgba(127,178,229,.16); margin-top:9px; overflow:hidden}
+  .phBar span{display:block; height:100%; width:0; border-radius:99px; background:linear-gradient(90deg, #F0E1C4, #7FB2E5); transition:width .25s ease}
+  .phBar.warn span{background:linear-gradient(90deg, #F5BD02, #E6A0A0)}
+  .phAlert{color:#F3C0C0; font-size:11.5px; margin-top:8px; line-height:1.6}
+  .phMsg{font-size:11.5px; color:var(--dim); margin-top:8px; line-height:1.6; min-height:0}
+  .phField{margin-top:10px; border-top:1px dashed rgba(127,178,229,.16); padding-top:10px}
+  .phFieldTop{display:flex; align-items:center; gap:8px; flex-wrap:wrap}
+  .phFieldTop label{font-size:11.5px; color:var(--dim)}
+  .phCount{font-size:11px; color:var(--dim); margin-inline-start:auto}
+  .phGrid{display:grid; grid-template-columns:repeat(auto-fill, minmax(112px,1fr)); gap:8px; margin-top:8px}
+  .phDraft{margin:0; border:1px solid var(--line); border-radius:12px; overflow:hidden; background:rgba(4,18,34,.55)}
+  .phDraft.dragging{opacity:.45}
+  .phDraft img{display:block; width:100%; height:92px; object-fit:cover}
+  .phDraft figcaption{display:flex; align-items:center; gap:4px; padding:4px 5px; flex-wrap:wrap}
+  .phIdx{font-size:10.5px; color:var(--gold); min-width:12px}
+  .phTagBtn{font-size:10px; padding:2px 7px; border-radius:99px; border:1px solid var(--line); background:transparent; color:var(--dim); cursor:pointer}
+  .phTagBtn.on{color:var(--gold); border-color:var(--line2); background:rgba(240,225,196,.14)}
+  .phTagBtn:focus-visible{outline:2px solid var(--gold); outline-offset:1px}
+  .phMini{width:22px; height:22px; padding:0; border-radius:7px; border:1px solid var(--line); background:rgba(8,59,113,.5); color:var(--cream); font-size:12px; line-height:1; cursor:pointer}
+  .phMini.del{color:#F3C0C0; border-color:rgba(230,160,160,.4)}
+  .phMini:focus-visible{outline:2px solid var(--gold); outline-offset:1px}
+  .phStrip{display:flex; gap:6px; flex-wrap:wrap; margin-top:8px; align-items:center}
+  .phTile{position:relative; width:74px; height:58px; padding:0; border-radius:10px; overflow:hidden; border:1px solid var(--line); background:rgba(4,18,34,.7); cursor:pointer}
+  .phTile img{display:block; width:100%; height:100%; object-fit:cover}
+  .phTile:focus-visible{outline:2px solid var(--gold); outline-offset:2px}
+  .phTile.priv img{filter:blur(7px); transform:scale(1.15)}
+  .phTile .phCover{position:absolute; inset:0; display:grid; place-items:center; font-size:10px; color:var(--gold); background:rgba(2,6,12,.42); text-align:center; padding:2px}
+  .phTile .phTag{position:absolute; inset-inline-start:3px; bottom:3px; font-size:9px; padding:1px 5px; border-radius:99px; background:rgba(2,6,12,.72); color:var(--cream); border:1px solid var(--line)}
+  .phMore{font-size:11.5px; color:var(--dim)}
+  .phNone{font-size:11.5px; color:var(--dim); margin-top:6px}
+  img[data-psrc]{background:linear-gradient(135deg, rgba(11,60,122,.5), rgba(4,18,34,.6))}
+  .phViewer{z-index:70; background:rgba(1,4,9,.88)}
+  .phvBox{max-width:960px; margin:2vh auto 0; background:linear-gradient(180deg,#07182e,#040b16); border:1px solid var(--line2); border-radius:18px; padding:12px; box-shadow:0 28px 70px rgba(0,0,0,.7)}
+  .phvHead{display:flex; align-items:center; gap:10px; margin-bottom:8px}
+  .phvHead h3{margin:0; font-size:15px; color:var(--gold)}
+  .phvHead .closeBtn{margin-inline-start:auto; width:34px; height:34px; padding:0; justify-content:center; flex:0 0 auto}
+  .phvStage{position:relative; display:flex; align-items:center; justify-content:center; gap:6px; background:#02060c; border-radius:12px; overflow:hidden; min-height:220px}
+  .phvStage img{max-width:100%; max-height:64vh; display:block; object-fit:contain}
+  .phvNav{width:38px; height:38px; flex:0 0 auto; border-radius:50%; border:1px solid var(--line2); background:rgba(4,18,34,.72); color:var(--gold); font-size:22px; line-height:1; cursor:pointer}
+  .phvNav[disabled]{opacity:.3; cursor:default}
+  .phvBar{display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-top:9px}
+  .phvCount{font-size:12px; color:var(--cream)}
+  .phvTags{font-size:11px; color:var(--dim)}
+  .phvBar .btn:last-child{margin-inline-start:auto}
+  .phFilters{flex-wrap:wrap}
+  .arcYear{margin-top:14px}
+  .arcYear h4{margin:0 0 4px; font-size:13px; color:var(--gold); display:flex; gap:8px; align-items:center}
+  .arcYear h4 span{font-size:11px; color:var(--dim); font-weight:400}
+  .arcItem{position:relative; display:flex; gap:10px; padding:10px 0; border-top:1px dashed rgba(127,178,229,.16)}
+  .arcDot{width:9px; height:9px; border-radius:50%; background:var(--gold); margin-top:6px; flex:0 0 auto; box-shadow:0 0 0 3px rgba(240,225,196,.12)}
+  .arcBody{flex:1; min-width:0}
+  .arcTop{display:flex; align-items:baseline; gap:8px; flex-wrap:wrap}
+  .arcTop b{font-size:13.5px}
+  .arcDate{font-size:11.5px; color:var(--dim)}
+  .arcTodayRow{display:flex; gap:8px; align-items:center; padding:7px 0; border-bottom:1px dashed rgba(127,178,229,.16); font-size:12.5px}
+  .arcTodayRow:last-child{border-bottom:0}
+  .arcTodayRow .yrs{margin-inline-start:auto; color:var(--gold); font-size:11.5px}
+  @media (max-width:640px){
+    .phGrid{grid-template-columns:repeat(auto-fill, minmax(92px,1fr))}
+    .phTile{width:64px; height:52px}
+    .phvStage img{max-height:52vh}
+    .phvBox{margin-top:1vh; padding:9px}
+  }
 </style>
 <style id="ifAuthCss">
 /* ===== Infinity SSO · القالب الموحّد لواجهة الدخول — نفس الشكل في المنصات الأربع =====
@@ -1877,6 +1946,7 @@ try{
   <button role="tab" id="tab-tree" aria-controls="view-tree" aria-selected="true" data-view="tree" class="on">الشجرة</button>
   <button role="tab" id="tab-events" aria-controls="view-events" aria-selected="false" data-view="events">المناسبات</button>
   <button role="tab" id="tab-gifts" aria-controls="view-gifts" aria-selected="false" data-view="gifts">الإهداءات</button>
+  <button role="tab" id="tab-archive" aria-controls="view-archive" aria-selected="false" data-view="archive">الأرشيف</button>
 </nav>
 
 <div class="layout">
@@ -2105,6 +2175,12 @@ try{
   </div>
 
   <section class="view" id="view-events" role="tabpanel" aria-labelledby="tab-events">
+    <!-- المرحلة 4 · عدّاد الحصة: كم صورة، وكم م.ب من 3.5 م.ب، وفيها كم صورة في المحذوفات -->
+    <div class="card phQuotaCard" id="evQuotaCard">
+      <div class="phQuotaTop"><b>صور المناسبات</b><span class="phQuotaText" id="evQuotaText">صورك: 0 صورة · 0.0 م.ب من 3.5 م.ب</span></div>
+      <div class="phBar" id="evQuotaWrap" role="progressbar" aria-labelledby="evQuotaText" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="evQuotaBar"></span></div>
+      <div class="note" id="evQuotaNote">الصور تُضغط في جهازك قبل الحفظ، وتُخزَّن داخل الحمولة المشفّرة نفسها — لا رفع خارجي ولا روابط عامة.</div>
+    </div>
     <div class="card" id="evFormCard">
       <h3>مناسبة جديدة</h3>
       <div class="row">
@@ -2129,10 +2205,45 @@ try{
       <div style="margin-top:10px"><label id="evPeopleLbl" style="font-size:11.5px;color:var(--dim)">الحضور</label>
         <div role="group" aria-labelledby="evPeopleLbl" class="chipSelect" id="evPeople"></div>
       </div>
+      <!-- المرحلة 4 · صور المناسبة: اختيار من الجهاز، معاينة، ترتيب، وسمان، حذف قبل الحفظ -->
+      <div class="phField" id="evPhotoField">
+        <div class="phFieldTop">
+          <label for="evPhotoPick">صور المناسبة <span style="opacity:.6">(حتى 6 صور)</span></label>
+          <button class="btn ghost" id="evPhotoPick" type="button" style="padding:6px 11px;font-size:12px">إضافة صور</button>
+          <span class="phCount" id="evPhotoCount">الصور: 0 من 6 · 0.0 م.ب</span>
+        </div>
+        <input type="file" id="evPhotoInput" accept="image/*" multiple style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none" tabindex="-1" aria-hidden="true">
+        <div class="phGrid" id="evPhotoGrid" aria-live="polite"></div>
+        <div class="phMsg" id="evPhotoMsg" role="status"></div>
+        <div class="note">تُضغط كل صورة إلى نسختين: مصغّرة للشبكة (≤360px) وكاملة للعرض (≤1400px). إعادة الترميز تُسقط بيانات الموقع (GPS) تلقائيًا.</div>
+      </div>
       <div class="acts"><button class="btn gold" id="evSave">حفظ المناسبة</button>
         <button class="btn ghost" id="evCancelEdit" style="display:none">إلغاء التعديل</button></div>
     </div>
     <div class="card"><h3>المناسبات المسجّلة</h3><div class="note" id="evReadNote" style="display:none">سجل المناسبات للعرض فقط بدورك الحالي — الإضافة والتعديل لمالك التطبيق أو أدمن الشجرة.</div><div id="evList"></div></div>
+  </section>
+
+  <section class="view" id="view-archive" role="tabpanel" aria-labelledby="tab-archive">
+    <div class="card phQuotaCard" id="arcQuotaCard">
+      <div class="phQuotaTop"><b>أرشيف العائلة</b><span class="phQuotaText" id="arcQuotaText">صورك: 0 صورة · 0.0 م.ب من 3.5 م.ب</span></div>
+      <div class="phBar" id="arcQuotaWrap" role="progressbar" aria-labelledby="arcQuotaText" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="arcQuotaBar"></span></div>
+      <div class="note" id="arcQuotaNote">صور الأرشيف جزء من نفس الحصة: 3.5 م.ب لكل الأشجار في هذا الجهاز.</div>
+    </div>
+    <div class="card" id="arcTodayCard" style="display:none">
+      <h3>في مثل هذا اليوم</h3>
+      <div class="note" id="arcTodayNote"></div>
+      <div id="arcToday"></div>
+    </div>
+    <div class="card">
+      <h3>أرشيف العائلة</h3>
+      <div class="row phFilters">
+        <div class="field"><label for="arcYear">السنة</label><select id="arcYear"><option value="">كل السنوات</option></select></div>
+        <div class="field"><label for="arcWho">المشارك</label><select id="arcWho"><option value="">كل الحضور</option></select></div>
+        <div class="field"><label for="arcKind">النوع</label><select id="arcKind"><option value="">كل الأنواع</option></select></div>
+      </div>
+      <div class="note" id="arcTotal" aria-live="polite">—</div>
+      <div id="arcList"></div>
+    </div>
   </section>
 
   <section class="view" id="view-gifts" role="tabpanel" aria-labelledby="tab-gifts">
@@ -2202,6 +2313,13 @@ try{
       <button type="button" class="fmt" data-fmt="svg">SVG</button>
     </div>
     <div class="expHint" id="treeFmtHint">نسخة احتياطية كاملة للبيانات — تُسترجع عبر «استيراد ملف»</div>
+    <!-- المرحلة 4 · صور المناسبات في التصدير: خيار صريح أولًا، والحجم قبل التنزيل -->
+    <div class="phFieldTop" id="treePhotosRow" role="group" aria-label="الصور في تصدير JSON" style="display:none; margin-top:9px">
+      <span style="font-size:11.5px;color:var(--dim)">صور المناسبات:</span>
+      <button type="button" class="phTagBtn on" data-ph="with" aria-pressed="true">مع الصور</button>
+      <button type="button" class="phTagBtn" data-ph="none" aria-pressed="false">بلا صور</button>
+      <span class="phCount" id="treePhotosSize">—</span>
+    </div>
     <div class="acts" style="margin-top:9px">
       <button class="btn gold" id="treeExport">تصدير JSON</button>
       <button class="btn ghost" id="treeImport">استيراد ملف</button>
@@ -2659,6 +2777,27 @@ try{
     </div>
     <div id="udtBody"></div>
     <div class="acts" id="udtActs" style="flex-direction:column; align-items:stretch; gap:8px"></div>
+  </div>
+</div>
+
+<!-- المرحلة 4 · عارض صور المناسبة: يُحمَّل فيه الحجم الكامل عند الفتح فقط -->
+<div class="modalWrap phViewer" id="photoViewer" aria-hidden="true">
+  <div class="phvBox" role="dialog" aria-modal="true" aria-labelledby="pvTitle">
+    <div class="phvHead">
+      <div style="min-width:0"><h3 id="pvTitle">صور المناسبة</h3><div class="modalSub" id="pvSub">—</div></div>
+      <button class="btn ghost closeBtn" id="pvClose" type="button" aria-label="إغلاق العارض">✕</button>
+    </div>
+    <div class="phvStage">
+      <button class="phvNav" id="pvPrev" type="button" aria-label="الصورة السابقة">‹</button>
+      <img id="pvImg" alt="" decoding="async">
+      <button class="phvNav" id="pvNext" type="button" aria-label="الصورة التالية">›</button>
+    </div>
+    <div class="phvBar">
+      <span class="phvCount" id="pvCount" aria-live="polite">—</span>
+      <span class="phvTags" id="pvTags"></span>
+      <button class="btn ghost" id="pvDelete" type="button" style="display:none">حذف الصورة</button>
+      <button class="btn ghost" id="pvDownload" type="button">تنزيل الصورة</button>
+    </div>
   </div>
 </div>
 
@@ -7374,6 +7513,7 @@ function resetEventForm(){
   if($('#evPeople')) $('#evPeople').querySelectorAll('.chip.on').forEach(c => c.classList.remove('on'));
   if($('#evSave')) $('#evSave').textContent = 'حفظ المناسبة';
   if($('#evCancelEdit')) $('#evCancelEdit').style.display = 'none';
+  try{ if(typeof ftPhotoDraftReset === 'function') ftPhotoDraftReset(); }catch(e){}   /* المرحلة 4 */
 }
 function editEvent(id){
   const ev = events.find(e => e.id === id); if(!ev) return;
@@ -7386,6 +7526,7 @@ function editEvent(id){
   $('#evPeople').querySelectorAll('.chip').forEach(c => c.classList.toggle('on', att.has(c.dataset.id)));
   $('#evSave').textContent = 'حفظ التعديل';
   $('#evCancelEdit').style.display = '';
+  try{ if(typeof ftPhotoDraftLoad === 'function') ftPhotoDraftLoad(ev); }catch(e){}   /* المرحلة 4 · صور المناسبة */
   $('#evTitle').focus();
 }
 function renderEvents(){
@@ -7420,6 +7561,7 @@ function renderEvents(){
         <div class="meta">${esc(ev.date || '—')} ${ev.place ? '· ' + esc(ev.place) : ''}</div>
         ${(ev.details || '').trim() ? `<div class="meta" style="margin-top:4px;color:var(--cream)">${esc(ev.details)}</div>` : ''}
         <div class="meta">الحضور: ${att.length ? esc(att.join('، ')) : 'لم يُسجّل'}</div>
+        ${(typeof ftEventPhotosHTML === 'function') ? ftEventPhotosHTML(ev) : ''}
       </div>
       <div style="display:flex; flex-direction:column; gap:6px">
         ${canGift() ? `<button class="btn ghost" data-invite="${esc(ev.id)}">دعوة الحضور</button>` : ''}
@@ -7434,6 +7576,8 @@ function renderEvents(){
   });
   list.querySelectorAll('[data-edit]').forEach(b => b.onclick = () => { editEvent(b.dataset.edit); toast('عدّل بيانات المناسبة ثم احفظ'); });
   list.querySelectorAll('[data-invite]').forEach(b => b.onclick = () => inviteForEvent(b.dataset.invite));
+  if(typeof ftWirePhotoTiles === 'function') ftWirePhotoTiles(list);   /* المرحلة 4 · معرض الصور */
+  if(typeof ftPaintQuota === 'function') ftPaintQuota();
 }
 $('#evSave').onclick = () => {
   if(!canEditEvents()){ toast('سجل المناسبات للعرض فقط بدورك الحالي'); return; }
@@ -7443,19 +7587,796 @@ $('#evSave').onclick = () => {
   const details = ($('#evDetails') ? $('#evDetails').value : '').trim();
   const att = [...$('#evPeople').querySelectorAll('.chip.on')].map(c => c.dataset.id);
   const date = $('#evDate').value;
+  /* المرحلة 4 · فحص أخير للحصة قبل أي كتابة */
+  try{
+    if(typeof ftProjectedUsage === 'function' && ftProjectedUsage().bytes > FT_PHOTO.BUDGET){
+      toast('الحصة 3.5 م.ب انتهت — احذف صورًا من مناسبة قديمة أولًا');
+      const bx = $('#evPhotoMsg');
+      if(bx){ bx.className = 'phAlert'; bx.textContent = 'الحصة 3.5 م.ب انتهت: احذف صورًا من مناسبة قديمة (أو من المحذوفات نهائيًا) ثم أعد الحفظ.'; }
+      return;
+    }
+  }catch(e){}
+  const draftPhotos = (typeof ftPhotoDraftCopy === 'function') ? ftPhotoDraftCopy() : null;
+  const draftBytes = (typeof ftDraftBytes === 'function') ? ftDraftBytes(draftPhotos || []) : 0;
   udtMark((editingEvent ? 'تعديل مناسبة — ' : 'إضافة مناسبة — ') + title);   /* المرحلة 3 */
   if(editingEvent && events.some(e => e.id === editingEvent)){
     const ev = events.find(e => e.id === editingEvent);
+    const before = JSON.parse(JSON.stringify(ev));
+    const oldPhotos = (Array.isArray(ev.photos) ? ev.photos : []).slice();
     Object.assign(ev, { title, date, place, details, attendees: att });
-    saveE(); addLog('مناسبة', 'تعديل: ' + title + (place ? ' · ' + place : ''));
+    if(draftPhotos) ev.photos = draftPhotos;
+    try{ saveE(); }
+    catch(err){
+      /* إرجاع الحالة السابقة كاملة (في الذاكرة)، والمحفوظ لم يتغيّر — لا فشل صامت */
+      for(const k of Object.keys(ev)) delete ev[k];
+      Object.assign(ev, before);
+      try{ saveE(); }catch(e2){}
+      if(typeof ftQuotaError === 'function') ftQuotaError(err); else toast('امتلأت المساحة — لم يُحفظ التعديل');
+      return;
+    }
+    const phChanged = (typeof ftSamePhotos !== 'function') || !ftSamePhotos(oldPhotos, Array.isArray(ev.photos) ? ev.photos : []);
+    addLog('مناسبة', 'تعديل: ' + title + (place ? ' · ' + place : ''));
+    if(phChanged) addLog('صور المناسبة', title + ' · ' + ((ev.photos || []).length) + ' صورة · ' + ftMB(draftBytes) + ' م.ب');
     resetEventForm(); renderEvents(); toast('حُفظ التعديل'); return;
   }
-  events.push({ id: uid(), title, date, place, details, attendees: att });
-  saveE();
+  const newEv = { id: uid(), title, date, place, details, attendees: att };
+  if(draftPhotos && draftPhotos.length) newEv.photos = draftPhotos;
+  events.push(newEv);
+  try{ saveE(); }
+  catch(err){
+    events.pop();
+    try{ saveE(); }catch(e2){}
+    if(typeof ftQuotaError === 'function') ftQuotaError(err); else toast('امتلأت المساحة — لم تُحفظ المناسبة');
+    return;
+  }
   resetEventForm();
-  addLog('مناسبة', title + (place ? ' · ' + place : '')); renderEvents(); toast('سُجّلت المناسبة');
+  addLog('مناسبة', title + (place ? ' · ' + place : ''));
+  if(newEv.photos && newEv.photos.length) addLog('صور المناسبة', title + ' · ' + newEv.photos.length + ' صورة · ' + ftMB(draftBytes) + ' م.ب');
+  renderEvents(); toast('سُجّلت المناسبة');
 };
 $('#evCancelEdit').onclick = () => { resetEventForm(); toast('أُلغي التعديل'); };
+
+/* ================= المرحلة 4 · صور المناسبات وأرشيف العائلة =================
+   A) صور المناسبة داخل المناسبة نفسها: اختيار من الجهاز (image/* multiple)، معاينة قبل الحفظ،
+      حذف وترتيب في المسودة، وسقف 6 صور للمناسبة. الضغط في المتصفح (canvas) إلى نسختين:
+      thumb بضلع أقصى 360px/جودة 0.62 (هدف ≤40 ك.ب) وfull بضلع أقصى 1400px/جودة 0.7 (هدف ≤220 ك.ب)،
+      مع نسخة blur صغيرة (24px) تُستعمل غلافًا ضبابيًا للصور «الخاصة» بلا كشف الصورة نفسها.
+      إعادة الترميز عبر canvas تُسقط أي بيانات وصفية (GPS/EXIF) تلقائيًا، واتجاه EXIF يُصحَّح عند دعم المتصفح.
+   B) حصة 3.5 م.ب داخل localStorage (~5 م.ب للموقع كله) مع عدّاد ظاهر، ومنع صريح عند بلوغها،
+      وفشل صريح مع إرجاع الحالة السابقة لو امتلأت المساحة أثناء الحفظ (لا try/catch صامت).
+   C) معرض مصغّر كسول (thumb فقط، وبلا حقن الصور الكبيرة) + عارض بأسهم وتنزيل، وقسم «الأرشيف»:
+      خط زمني بالسنوات، فلاتر (السنة/المشارك/النوع)، عدّ إجمالي، و«في مثل هذا اليوم».
+   D) الخصوصية: «فيها نساء» يحترم settings.hideFemalePhotos، و«خاصة» غلاف ضبابي بضغطة صريحة،
+      ودور المشاهدة لا يرى أيًا منهما ولا يدخلان أي تصدير.
+   E) كل تغيير يمرّ على window.__udt.mark/addLog بفحص وجود — فيدخل التراجع والسجل وrev تلقائيًا
+      (الصور داخل حمولة الشجرة نفسها، فـ buildPayload وudtCapture يحملانها بلا أي مساس بهما). */
+var FT_PHOTO = {
+  MAX_PER_EVENT: 6,
+  BUDGET: 3670016,                    /* 3.5 م.ب بالبايت — سقف الصور في هذا الجهاز */
+  MAX_FILE: 26214400,                 /* 25 م.ب للصورة الواحدة قبل الضغط */
+  THUMB: { side: 360, q: 0.62, max: 40960, hard: 61440 },
+  FULL: { side: 1400, q: 0.7, max: 225280, hard: 307200 },
+  BLUR: { side: 24, q: 0.5, max: 3072, hard: 6144 }
+};
+var FT_DRAFT = { evId: null, items: [], dragFrom: -1, busy: false };
+var FT_VIEW = { evId: '', ids: [], i: 0 };
+var FT_ARC = { year: '', who: '', kind: '' };
+var FT_EXPORT = { photos: 'with', key: '' };
+var FT_IO = null;
+
+/* ---------- أدوات القياس: بايتات data URL بلا فكّ ترميز ---------- */
+function ftDataUrlBytes(u){
+  const s = String(u || '');
+  const i = s.indexOf(',');
+  if(i < 0) return 0;
+  const b = s.slice(i + 1);
+  const pad = b.endsWith('==') ? 2 : (b.endsWith('=') ? 1 : 0);
+  return Math.max(0, Math.floor(b.length * 3 / 4) - pad);
+}
+function ftPhotoBytes(ph){
+  if(!ph) return 0;
+  return ftDataUrlBytes(ph.thumb) + ftDataUrlBytes(ph.full) + ftDataUrlBytes(ph.blur);
+}
+function ftDraftBytes(items){ return (items || []).reduce((n, p) => n + ftPhotoBytes(p), 0); }
+function ftMB(bytes){ return toWesternDigits((Math.max(0, Number(bytes) || 0) / 1048576).toFixed(1)); }
+/* للعدّاد: خانتان عشريتان تحت 0.1 م.ب حتى لا يظهر «0.0» لصور صغيرة */
+function ftMBq(bytes){
+  const mb = Math.max(0, Number(bytes) || 0) / 1048576;
+  return toWesternDigits(mb < 0.1 ? mb.toFixed(2) : mb.toFixed(1));
+}
+function ftKB(bytes){ return toWesternDigits(String(Math.max(1, Math.round((Number(bytes) || 0) / 1024)))) + ' ك.ب'; }
+function ftFmtBytes(bytes){
+  const b = Math.max(0, Number(bytes) || 0);
+  return b >= 1048576 ? ftMB(b) + ' م.ب' : ftKB(b);
+}
+/* كل صور الشجرة: صور المناسبات + صور المناسبات المحذوفة في السلة (تبقى محتلة للمساحة) */
+function ftTreePhotoStats(skipIds){
+  let n = 0, bytes = 0, tn = 0, tbytes = 0;
+  (events || []).forEach(ev => {
+    const list = (ev && Array.isArray(ev.photos)) ? ev.photos : [];
+    list.forEach(ph => {
+      if(!ph || !ph.thumb) return;
+      if(skipIds && ph.id && skipIds.has(ph.id)) return;
+      n++; bytes += ftPhotoBytes(ph);
+    });
+  });
+  const trash = (current && Array.isArray(current.trash)) ? current.trash : [];
+  trash.forEach(t => {
+    const it = t && t.item;
+    if(!it || !Array.isArray(it.photos)) return;
+    it.photos.forEach(ph => {
+      if(!ph || !ph.thumb) return;
+      tn++; tbytes += ftPhotoBytes(ph);
+    });
+  });
+  return { n, bytes, trashN: tn, trashBytes: tbytes };
+}
+function ftPhotoUsage(){
+  const s = ftTreePhotoStats(null);
+  return { n: s.n + s.trashN, bytes: s.bytes + s.trashBytes, events: s.n, eventsBytes: s.bytes, trashN: s.trashN, trashBytes: s.trashBytes, limit: FT_PHOTO.BUDGET };
+}
+/* الاستعمال المتوقّع: كل الصور إلا التي في المسودة (تلك تُحسب من المسودة) + مسودة المناسبة الحالية */
+function ftProjectedUsage(){
+  const ids = new Set((FT_DRAFT.items || []).map(p => p && p.id).filter(Boolean));
+  const base = ftTreePhotoStats(ids);
+  return {
+    n: base.n + base.trashN + (FT_DRAFT.items || []).length,
+    bytes: base.bytes + base.trashBytes + ftDraftBytes(FT_DRAFT.items),
+    events: base.n, eventsBytes: base.bytes, trashN: base.trashN, trashBytes: base.trashBytes,
+    limit: FT_PHOTO.BUDGET
+  };
+}
+/* ---------- العدّاد الظاهر: يُعرض في تبويب المناسبات وتبويب الأرشيف ---------- */
+function ftPaintQuota(){
+  if(!FT_PHOTO || !FT_DRAFT) return;
+  const u = ftProjectedUsage();
+  const txt = 'صورك: ' + u.n + ' صورة · ' + ftMBq(u.bytes) + ' م.ب من ' + ftMB(FT_PHOTO.BUDGET) + ' م.ب';
+  ['evQuotaText', 'arcQuotaText'].forEach(id => {
+    const el = document.getElementById(id);
+    if(el) el.textContent = txt;
+  });
+  const pct = Math.min(100, Math.round((u.bytes / FT_PHOTO.BUDGET) * 100));
+  [['evQuotaWrap', 'evQuotaBar'], ['arcQuotaWrap', 'arcQuotaBar']].forEach(pair => {
+    const wrap = document.getElementById(pair[0]), bar = document.getElementById(pair[1]);
+    if(wrap){
+      wrap.setAttribute('aria-valuenow', String(pct));
+      wrap.setAttribute('aria-valuetext', txt);
+      wrap.classList.toggle('warn', pct >= 85);
+    }
+    if(bar) bar.style.width = pct + '%';
+  });
+  const note = document.getElementById('evQuotaNote');
+  if(note){
+    note.className = 'note';
+    let t = 'الصور تُضغط في جهازك قبل الحفظ، وتُخزَّن داخل الحمولة المشفّرة نفسها — لا رفع خارجي ولا روابط عامة.';
+    if(u.trashN) t += ' منها ' + u.trashN + ' صورة في المحذوفات (' + ftMB(u.trashBytes) + ' م.ب) — تُحرَّر المساحة عند حذفها نهائيًا من «المحذوفات».';
+    note.textContent = t;
+  }
+  const acNote = document.getElementById('arcQuotaNote');
+  if(acNote && u.trashN) acNote.textContent = 'صور الأرشيف جزء من نفس الحصة، ومنها ' + u.trashN + ' صورة في المحذوفات تبقى محتلة حتى الحذف النهائي.';
+  const cnt = document.getElementById('evPhotoCount');
+  if(cnt) cnt.textContent = 'الصور: ' + (FT_DRAFT.items || []).length + ' من ' + FT_PHOTO.MAX_PER_EVENT + ' · ' + ftMB(ftDraftBytes(FT_DRAFT.items)) + ' م.ب';
+}
+/* ---------- الضغط في المتصفح ---------- */
+function ftPhotoFit(w, h, side){
+  const W = Math.round(Number(w) || 0), H = Math.round(Number(h) || 0);
+  if(W <= 0 || H <= 0) return null;
+  const m = Math.max(W, H);
+  if(m <= side) return { w: W, h: H };
+  const k = side / m;
+  return { w: Math.max(1, Math.round(W * k)), h: Math.max(1, Math.round(H * k)) };
+}
+/* فكّ الصورة: createImageBitmap يصحّح اتجاه EXIF بنفسه، وإن لم يوجد فـ<img> (المتصفحات الحديثة تصحّحه أيضًا) */
+async function ftDecodeImage(file){
+  let firstErr = null;
+  if(typeof createImageBitmap === 'function'){
+    try{ return await createImageBitmap(file, { imageOrientation: 'from-image' }); }
+    catch(e){ firstErr = e; }
+    try{ return await createImageBitmap(file); }catch(e){ firstErr = firstErr || e; }
+  }
+  try{
+    return await new Promise((res, rej) => {
+      let url = '';
+      try{ url = URL.createObjectURL(file); }catch(e){ return rej(firstErr || e); }
+      const img = new Image();
+      img.onload = () => { try{ URL.revokeObjectURL(url); }catch(e){} res(img); };
+      img.onerror = () => { try{ URL.revokeObjectURL(url); }catch(e){} rej(firstErr || new Error('decode')); };
+      img.src = url;
+    });
+  }catch(e){ throw e; }
+}
+function ftEncodeOnce(src, fit, quality){
+  const c = document.createElement('canvas');
+  c.width = Math.max(1, fit.w); c.height = Math.max(1, fit.h);
+  const g = c.getContext('2d');
+  if(!g) throw new Error('canvas');
+  /* خلفية بيضاء: PNG الشفاف يتحول أسود بلا خلفية عند JPEG */
+  g.fillStyle = '#ffffff'; g.fillRect(0, 0, c.width, c.height);
+  try{ g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; }catch(e){}
+  g.drawImage(src, 0, 0, c.width, c.height);
+  const url = c.toDataURL('image/jpeg', quality);
+  if(!/^data:image\/jpeg;base64,/.test(String(url))) throw new Error('encode');
+  return url;
+}
+/* تُصغّر الجودة ثم الضلع حتى تدخل السقف، وتُرجع أفضل محاولة إن بقيت تحت السقف الأقصى */
+async function ftShrink(src, spec){
+  let side = spec.side, q = spec.q, best = null;
+  for(let i = 0; i < 6; i++){
+    const fit = ftPhotoFit(src.width, src.height, side);
+    if(!fit) throw new Error('geometry');
+    const url = ftEncodeOnce(src, fit, q);
+    const bytes = ftDataUrlBytes(url);
+    if(bytes <= 512) throw new Error('encode');
+    if(!best || bytes < best.bytes) best = { url, bytes, w: fit.w, h: fit.h };
+    if(bytes <= spec.max) return { url, bytes, w: fit.w, h: fit.h };
+    if(i < 2) q = Math.max(0.4, q - 0.1);
+    else { side = Math.max(48, Math.round(side * 0.82)); q = Math.max(0.4, q - 0.05); }
+  }
+  return (best && best.bytes <= spec.hard) ? best : null;
+}
+async function ftCompressFile(file){
+  const nm = String((file && file.name) || 'صورة');
+  const type = String((file && file.type) || '');
+  if(!file) throw new Error('ما وصل ملف');
+  if(type && !/^image\//.test(type)) throw new Error('«' + nm + '» مو صورة — اختر ملف صورة (JPG أو PNG أو WebP)');
+  if(Number(file.size) > FT_PHOTO.MAX_FILE) throw new Error('«' + nm + '» أكبر من 25 م.ب — صغّرها قبل الإضافة');
+  let bmp = null;
+  try{ bmp = await ftDecodeImage(file); }
+  catch(e){ throw new Error('ما قدرنا نقرأ «' + nm + '» — الملف تالف أو صيغته غير مدعومة'); }
+  try{
+    if(!bmp || !bmp.width || !bmp.height) throw new Error('صورة بلا أبعاد');
+    const t = await ftShrink(bmp, FT_PHOTO.THUMB);
+    const f = await ftShrink(bmp, FT_PHOTO.FULL);
+    const b = await ftShrink(bmp, FT_PHOTO.BLUR);
+    if(!t || !f) throw new Error('«' + nm + '» ما انضغطت داخل الحد (40 ك.ب للمصغّرة و220 ك.ب للكاملة) — جرّب صورة أبسط');
+    return {
+      thumb: t.url, full: f.url, blur: b ? b.url : t.url,
+      w: f.w, h: f.h, tw: t.w, th: t.h,
+      bytes: { t: t.bytes, f: f.bytes, b: b ? b.bytes : 0 },
+      name: nm, women: false, priv: false
+    };
+  } finally {
+    try{ if(bmp && typeof bmp.close === 'function') bmp.close(); }catch(e){}
+  }
+}
+/* ---------- المسودة: ما لم يُحفظ بعد ---------- */
+function ftPhotoDraftLoad(ev){
+  FT_DRAFT.evId = ev ? ev.id : null;
+  FT_DRAFT.items = ((ev && Array.isArray(ev.photos)) ? ev.photos : []).filter(p => p && p.thumb).map(p => ({
+    id: p.id || ('ph' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6)),
+    thumb: p.thumb, full: p.full || p.thumb, blur: p.blur || p.thumb,
+    w: p.w || 0, h: p.h || 0, tw: p.tw || 0, th: p.th || 0,
+    bytes: p.bytes || { t: ftDataUrlBytes(p.thumb), f: ftDataUrlBytes(p.full), b: ftDataUrlBytes(p.blur) },
+    women: !!p.women, priv: !!p.priv, by: p.by || '', at: p.at || 0, name: p.name || ''
+  }));
+  const msg = document.getElementById('evPhotoMsg');
+  if(msg){ msg.className = 'phMsg'; msg.textContent = ''; }
+  ftRenderDraft();
+}
+function ftPhotoDraftReset(){ FT_DRAFT.evId = null; FT_DRAFT.items = []; FT_DRAFT.dragFrom = -1; ftRenderDraft(); }
+function ftPhotoDraftCopy(){ try{ return JSON.parse(JSON.stringify(FT_DRAFT.items || [])); }catch(e){ return []; } }
+function ftSamePhotos(a, b){
+  const A = a || [], B = b || [];
+  if(A.length !== B.length) return false;
+  for(let i = 0; i < A.length; i++){
+    if(!A[i] || !B[i]) return false;
+    if(String(A[i].id) !== String(B[i].id)) return false;
+    if(!!A[i].women !== !!B[i].women || !!A[i].priv !== !!B[i].priv) return false;
+  }
+  return true;
+}
+function ftRenderDraft(){
+  const box = document.getElementById('evPhotoGrid');
+  ftPaintQuota();
+  const pick = document.getElementById('evPhotoPick');
+  if(pick) pick.disabled = (FT_DRAFT.items || []).length >= FT_PHOTO.MAX_PER_EVENT;
+  if(!box) return;
+  const items = FT_DRAFT.items || [];
+  if(!items.length){ box.innerHTML = ''; return; }
+  box.innerHTML = items.map((ph, i) => `
+    <figure class="phDraft" draggable="true" data-di="${i}">
+      <img src="${esc(ph.thumb)}" alt="" draggable="false">
+      <figcaption>
+        <span class="phIdx">${i + 1}</span>
+        <button type="button" class="phTagBtn${ph.women ? ' on' : ''}" data-dtag="women" data-di="${i}" aria-pressed="${ph.women ? 'true' : 'false'}" title="فيها نساء — تُحجب عند تفعيل إخفاء صور النساء">فيها نساء</button>
+        <button type="button" class="phTagBtn${ph.priv ? ' on' : ''}" data-dtag="priv" data-di="${i}" aria-pressed="${ph.priv ? 'true' : 'false'}" title="خاصة — تظهر بغلاف ضبابي">خاصة</button>
+        <span style="display:flex;gap:3px;margin-inline-start:auto">
+          <button type="button" class="phMini" data-dmv="-1" data-di="${i}" aria-label="تقديم الصورة رقم ${i + 1}">›</button>
+          <button type="button" class="phMini" data-dmv="1" data-di="${i}" aria-label="تأخير الصورة رقم ${i + 1}">‹</button>
+          <button type="button" class="phMini del" data-drm="${i}" aria-label="حذف الصورة رقم ${i + 1} من المسودة">✕</button>
+        </span>
+      </figcaption>
+    </figure>`).join('');
+  box.querySelectorAll('[data-dtag]').forEach(b => {
+    b.onclick = () => ftDraftTag(Number(b.dataset.di), b.dataset.dtag);
+  });
+  box.querySelectorAll('[data-dmv]').forEach(b => {
+    b.onclick = () => ftDraftMoveBy(Number(b.dataset.di), Number(b.dataset.dmv));
+  });
+  box.querySelectorAll('[data-drm]').forEach(b => {
+    b.onclick = () => ftDraftRemove(Number(b.dataset.drm));
+  });
+  box.querySelectorAll('.phDraft').forEach(fig => {
+    fig.addEventListener('dragstart', e => {
+      FT_DRAFT.dragFrom = Number(fig.dataset.di);
+      fig.classList.add('dragging');
+      try{ e.dataTransfer.setData('text/plain', String(fig.dataset.di)); e.dataTransfer.effectAllowed = 'move'; }catch(err){}
+    });
+    fig.addEventListener('dragend', () => fig.classList.remove('dragging'));
+    fig.addEventListener('dragover', e => { e.preventDefault(); });
+    fig.addEventListener('drop', e => {
+      e.preventDefault();
+      fig.classList.remove('dragging');
+      const from = FT_DRAFT.dragFrom;
+      ftDraftMove(from, Number(fig.dataset.di));
+    });
+  });
+}
+function ftDraftTag(i, tag){
+  const ph = (FT_DRAFT.items || [])[i];
+  if(!ph || (tag !== 'women' && tag !== 'priv')) return false;
+  ph[tag] = !ph[tag];
+  ftRenderDraft();
+  return ph[tag];
+}
+function ftDraftRemove(i){
+  const items = FT_DRAFT.items || [];
+  if(i < 0 || i >= items.length) return false;
+  const freed = ftPhotoBytes(items[i]);
+  items.splice(i, 1);
+  ftRenderDraft();
+  const msg = document.getElementById('evPhotoMsg');
+  if(msg){ msg.className = 'phMsg'; msg.textContent = 'حُذفت من المسودة — تحرّرت ' + ftKB(freed) + ' (لم تُحفظ بعد)'; }
+  return true;
+}
+function ftDraftMove(from, to){
+  const items = FT_DRAFT.items || [];
+  if(from < 0 || from >= items.length || to < 0 || to >= items.length || from === to) return false;
+  const it = items.splice(from, 1)[0];
+  items.splice(to, 0, it);
+  FT_DRAFT.dragFrom = -1;
+  ftRenderDraft();
+  return true;
+}
+function ftDraftMoveBy(i, delta){
+  return ftDraftMove(i, i + (delta < 0 ? -1 : 1));
+}
+async function ftAddFiles(files){
+  const msg = document.getElementById('evPhotoMsg');
+  const say = (t, cls) => { if(msg){ msg.className = cls || 'phMsg'; msg.textContent = t || ''; } };
+  if(!canEditEvents()){ toast('إضافة الصور لمالك المناسبات أو أدمن الشجرة بدورك'); return []; }
+  const list = Array.from(files || []);
+  if(!list.length) return [];
+  const added = [];
+  let blocked = false;
+  for(let i = 0; i < list.length; i++){
+    if((FT_DRAFT.items || []).length >= FT_PHOTO.MAX_PER_EVENT){
+      say('الحد 6 صور لكل مناسبة — احذف صورة من المسودة قبل إضافة غيرها', 'phAlert');
+      toast('الحد 6 صور لكل مناسبة');
+      blocked = true;
+      break;
+    }
+    say('جاري ضغط الصورة ' + (i + 1) + ' من ' + list.length + '…', 'phMsg');
+    let ph = null;
+    try{ ph = await ftCompressFile(list[i]); }
+    catch(err){
+      const m = (err && err.message) ? err.message : 'ما انضغطت الصورة';
+      say(m, 'phAlert'); toast(m);
+      continue;
+    }
+    const addBytes = ftPhotoBytes(ph);
+    const proj = ftProjectedUsage();
+    if(proj.bytes + addBytes > FT_PHOTO.BUDGET){
+      const m = 'وصلت الحصة: ' + ftMB(proj.bytes) + ' م.ب من ' + ftMB(FT_PHOTO.BUDGET) + ' م.ب. احذف صورًا من مناسبة قديمة (أو من المحذوفات نهائيًا) قبل إضافة هذه.';
+      say(m, 'phAlert'); toast('الحصة 3.5 م.ب انتهت — احذف صورًا قديمة');
+      blocked = true;
+      break;
+    }
+    ph.id = 'ph' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+    ph.by = (SESS && SESS.name) ? String(SESS.name) : '';
+    ph.at = Date.now();
+    FT_DRAFT.items.push(ph);
+    added.push(ph);
+    ftRenderDraft();
+  }
+  if(added.length && !blocked) say('أُضيفت ' + added.length + ' صورة للمسودة — يُحفظ الضغط فعليًا عند حفظ المناسبة', 'phMsg');
+  return added;
+}
+/* ---------- الخصوصية: ماذا يُعرض ولمن ---------- */
+function ftPhotosOf(ev){
+  if(!ev || !Array.isArray(ev.photos)) return [];
+  return ev.photos.filter(p => p && p.thumb).map(p => {
+    if(!p.id) p.id = 'ph' + Math.random().toString(36).slice(2, 9);
+    return p;
+  });
+}
+/* قاعدة العرض الواحدة: دور المشاهدة لا يرى «خاصة» ولا «فيها نساء» إطلاقًا،
+   وغير المالك/الأدمن لا يرى «فيها نساء» ما دام settings.hideFemalePhotos مفعّلًا. */
+function ftPhotoAllowed(ph){
+  if(!ph || !ph.thumb) return false;
+  try{ if(!gateOpen()) return false; }catch(e){ return false; }
+  const viewer = myRole() === 'viewer';
+  if(viewer && (ph.women || ph.priv)) return false;
+  if(ph.women && settings.hideFemalePhotos && !isAdmin()) return false;
+  return true;
+}
+function ftVisiblePhotos(ev){ return ftPhotosOf(ev).filter(ftPhotoAllowed); }
+function ftHiddenPhotos(ev){ return ftPhotosOf(ev).length - ftVisiblePhotos(ev).length; }
+/* شبكة مصغّرة: الصور تُحقن كسولًا عبر data-psrc، والحجم الكامل لا يدخل DOM إلا في العارض */
+function ftEventPhotosHTML(ev, opts){
+  const o = opts || {};
+  const all = ftPhotosOf(ev);
+  if(!all.length) return '';
+  const list = ftVisiblePhotos(ev);
+  const hidden = all.length - list.length;
+  if(!list.length) return `<div class="phNone">${hidden} صورة محجوبة حسب إعداد الخصوصية</div>`;
+  const max = o.max || 6;
+  const tiles = list.slice(0, max).map((ph, i) => {
+    const priv = !!ph.priv;
+    const src = priv ? (ph.blur || ph.thumb) : ph.thumb;
+    const label = priv ? 'اعرض الصورة' : 'اعرض الصورة';
+    return `<button type="button" class="phTile${priv ? ' priv' : ''}" data-ph-ev="${esc(ev.id)}" data-ph-id="${esc(ph.id)}" aria-label="${label} ${i + 1} من ${list.length} — ${esc(ev.title || 'مناسبة')}">
+      <img data-psrc="${esc(src)}" alt="" loading="lazy" decoding="async">
+      ${priv ? '<span class="phCover">اعرض الصورة</span>' : ''}
+      ${ph.women ? '<span class="phTag">نساء</span>' : ''}
+    </button>`;
+  }).join('');
+  const more = list.length > max ? `<span class="phMore">+${list.length - max}</span>` : '';
+  const meta = o.noMeta ? '' : `<div class="meta">الصور: ${list.length}${hidden ? ' · ' + hidden + ' محجوبة' : ''}</div>`;
+  return `<div class="phStrip">${tiles}${more}</div>` + meta;
+}
+/* تحميل كسول للمصغّرات: لا تُحقن في DOM إلا عند ظهورها (وبلا IntersectionObserver تُحقن فورًا) */
+function ftLazyBox(root){
+  if(!root) return;
+  const imgs = root.querySelectorAll('img[data-psrc]');
+  if(!imgs.length) return;
+  if(typeof IntersectionObserver !== 'function'){
+    imgs.forEach(im => { const s = im.getAttribute('data-psrc'); if(s) im.src = s; im.removeAttribute('data-psrc'); });
+    return;
+  }
+  if(!FT_IO){
+    FT_IO = new IntersectionObserver(es => {
+      es.forEach(en => {
+        if(!en.isIntersecting) return;
+        const im = en.target;
+        const s = im.getAttribute('data-psrc');
+        if(s) im.src = s;
+        im.removeAttribute('data-psrc');
+        try{ FT_IO.unobserve(im); }catch(e){}
+      });
+    }, { rootMargin: '240px' });
+  }
+  imgs.forEach(im => { try{ FT_IO.observe(im); }catch(e){ const s = im.getAttribute('data-psrc'); if(s) im.src = s; } });
+}
+function ftWirePhotoTiles(root){
+  if(!root) return;
+  root.querySelectorAll('[data-ph-ev]').forEach(b => {
+    b.onclick = () => ftOpenViewer(b.dataset.phEv, b.dataset.phId);
+  });
+  ftLazyBox(root);
+}
+/* ---------- العارض الكبير ---------- */
+function ftOpenViewer(evId, photoId){
+  const ev = (events || []).find(e => e.id === evId);
+  if(!ev) return false;
+  const list = ftVisiblePhotos(ev);
+  if(!list.length) return false;
+  let i = 0;
+  if(photoId){
+    /* الصورة المطلوبة يجب أن تكون ضمن المسموح عرضه؛ لا ارتداد إلى غيرها (حتى مع رابط مباشر) */
+    i = list.findIndex(p => String(p.id) === String(photoId));
+    if(i < 0) return false;
+  }
+  FT_VIEW = { evId, ids: list.map(p => p.id), i };
+  if(!ftPaintViewer()) return false;
+  const box = document.getElementById('photoViewer');
+  if(box){
+    box.classList.add('on');
+    box.setAttribute('aria-hidden', 'false');
+    document.body.style.overflow = 'hidden';
+    setTimeout(() => { const b = document.getElementById('pvClose'); if(b){ try{ b.focus({ preventScroll: true }); }catch(e){} } }, 40);
+  }
+  return true;
+}
+function ftViewerState(){
+  const ev = (events || []).find(e => e.id === FT_VIEW.evId);
+  if(!ev) return null;
+  const list = ftVisiblePhotos(ev);
+  if(!list.length) return null;
+  const id = FT_VIEW.ids[FT_VIEW.i];
+  let ph = list.find(p => String(p.id) === String(id));
+  if(!ph){ ph = list[0]; FT_VIEW.i = 0; }
+  return { ev, list, ph };
+}
+function ftPaintViewer(){
+  const st = ftViewerState();
+  if(!st) return false;
+  const { ev, list, ph } = st;
+  const img = document.getElementById('pvImg');
+  if(img){
+    img.src = ph.full || ph.thumb;             /* الحجم الكامل يُحقن هنا فقط */
+    img.alt = 'صورة من ' + (ev.title || 'المناسبة');
+  }
+  const title = document.getElementById('pvTitle');
+  if(title) title.textContent = ev.title || 'صور المناسبة';
+  const sub = document.getElementById('pvSub');
+  if(sub){
+    const bits = [];
+    if(ev.date) bits.push(toWesternDigits(ev.date));
+    if(ev.place) bits.push(ev.place);
+    sub.textContent = bits.join(' · ') || '—';
+  }
+  const count = document.getElementById('pvCount');
+  if(count) count.textContent = 'الصورة ' + (FT_VIEW.i + 1) + ' من ' + list.length + ' · ' + ftFmtBytes(ftPhotoBytes(ph));
+  const tags = document.getElementById('pvTags');
+  if(tags){
+    const t = [];
+    if(ph.women) t.push('فيها نساء');
+    if(ph.priv) t.push('خاصة');
+    tags.textContent = t.length ? 'الوسوم: ' + t.join(' · ') : 'بلا وسوم';
+  }
+  const prev = document.getElementById('pvPrev'), next = document.getElementById('pvNext');
+  [prev, next].forEach(b => { if(b) b.disabled = list.length < 2; });
+  const del = document.getElementById('pvDelete');
+  if(del){
+    const can = (typeof canEditEvents === 'function') && canEditEvents();
+    del.style.display = can ? '' : 'none';
+    del.dataset.phId = ph.id;
+  }
+  return true;
+}
+function ftViewerStep(d){
+  const st = ftViewerState();
+  if(!st || st.list.length < 2) return false;
+  const n = st.list.length;
+  FT_VIEW.i = ((FT_VIEW.i + (d < 0 ? -1 : 1)) % n + n) % n;
+  ftPaintViewer();
+  return true;
+}
+function ftCloseViewer(){
+  const box = document.getElementById('photoViewer');
+  if(!box) return false;
+  box.classList.remove('on');
+  box.setAttribute('aria-hidden', 'true');
+  const img = document.getElementById('pvImg');
+  if(img){ img.removeAttribute('src'); img.alt = ''; }   /* لا يبقى الحجم الكامل في DOM */
+  if(!document.querySelector('.modalWrap.on')) document.body.style.overflow = '';
+  return true;
+}
+function ftDataUrlBlob(u){
+  const s = String(u || '');
+  const i = s.indexOf(',');
+  if(i < 0) return null;
+  const head = s.slice(0, i), b = s.slice(i + 1);
+  const m = head.match(/data:([^;]+)/);
+  const mime = (m && m[1]) || 'image/jpeg';
+  try{
+    const bin = atob(b);
+    const arr = new Uint8Array(bin.length);
+    for(let j = 0; j < bin.length; j++) arr[j] = bin.charCodeAt(j);
+    return new Blob([arr], { type: mime });
+  }catch(e){ return null; }
+}
+function ftDownloadPhoto(){
+  const st = ftViewerState();
+  if(!st) return false;
+  const blob = ftDataUrlBlob(st.ph.full || st.ph.thumb);
+  if(!blob){ toast('ما قدرنا نجهّز الصورة للتنزيل'); return false; }
+  const base = String(st.ev.title || 'مناسبة').replace(/[\\/:*?"<>|\r\n\t]+/g, '-').trim() || 'مناسبة';
+  const nm = base + '-' + (FT_VIEW.i + 1) + '.jpg';
+  saveBlob(blob, nm);
+  addLog('تنزيل صورة', base + ' — الصورة ' + (FT_VIEW.i + 1));
+  toast('نزلت الصورة');
+  return true;
+}
+/* حذف صورة محفوظة: يمرّ على udt.mark ثم addLog — فالتراجع يرجعها والسجل يذكر من حذف */
+function ftDeletePhoto(evId, photoId){
+  if(!canEditEvents()){ toast('دورك الحالي لا يسمح بحذف الصور'); return false; }
+  const ev = (events || []).find(e => e.id === evId);
+  if(!ev || !Array.isArray(ev.photos)) return false;
+  const prev = ev.photos.slice();
+  const ph = prev.find(p => String(p.id) === String(photoId));
+  if(!ph) return false;
+  const freed = ftPhotoBytes(ph);
+  try{ if(window.__udt && typeof window.__udt.mark === 'function') window.__udt.mark('حذف صورة — ' + (ev.title || 'مناسبة')); }catch(e){}
+  ev.photos = prev.filter(p => String(p.id) !== String(photoId));
+  try{ saveE(); }
+  catch(err){
+    ev.photos = prev;
+    try{ saveE(); }catch(e2){}
+    ftQuotaError(err);
+    return false;
+  }
+  addLog('حذف صورة', (ev.title || 'مناسبة') + ' · تحررت ' + ftKB(freed));
+  ftAfterPhotoChange(evId);
+  udtToastSoft('حُذفت الصورة — ' + ftKB(freed) + ' تحررت');
+  return true;
+}
+function udtToastSoft(msg){ try{ if(typeof udtToastUndo === 'function') udtToastUndo(msg); else toast(msg); }catch(e){ try{ toast(msg); }catch(e2){} } }
+function ftQuotaError(err){
+  try{ console.error('ft photos quota', err); }catch(e){}
+  const m = 'امتلأت مساحة التخزين في هذا الجهاز — لم يُحفظ التغيير ورجعت الحالة السابقة. أقرب حل: احذف صورًا من مناسبة قديمة (أو احذف صور المحذوفات نهائيًا)، أو صدّر نسخة JSON ثم امسح بعض الصور.';
+  try{ toast('المساحة امتلأت — رجعت الحالة السابقة'); }catch(e){}
+  const box = document.getElementById('evPhotoMsg');
+  if(box){ box.className = 'phAlert'; box.textContent = m; }
+  try{ ftPaintQuota(); }catch(e){}
+}
+function ftAfterPhotoChange(evId){
+  try{ renderEvents(); }catch(e){}
+  try{ renderArchive(); }catch(e){}
+  try{ ftPaintQuota(); }catch(e){}
+  if(FT_VIEW.evId && FT_VIEW.evId === evId) ftPaintViewer();
+}
+function ftPhotosRefresh(){
+  try{ if(FT_DRAFT.items && FT_DRAFT.items.length) ftRenderDraft(); }catch(e){}
+  try{ renderEvents(); }catch(e){}
+  try{ renderArchive(); }catch(e){}
+}
+
+/* ---------- «الأرشيف»: خط زمني بالسنوات، فلاتر، و«في مثل هذا اليوم» ---------- */
+function ftEventYear(ev){ const s = String((ev && ev.date) || ''); return /^\d{4}/.test(s) ? s.slice(0, 4) : ''; }
+function ftTodayMMDD(){
+  const d = new Date(), p = n => String(n).padStart(2, '0');
+  return p(d.getMonth() + 1) + '-' + p(d.getDate());
+}
+function ftArcMatches(ev){
+  if(FT_ARC.year && ftEventYear(ev) !== FT_ARC.year) return false;
+  if(FT_ARC.kind && String(ev.title || '') !== FT_ARC.kind) return false;
+  if(FT_ARC.who && !(ev.attendees || []).some(id => String(id) === String(FT_ARC.who))) return false;
+  return true;
+}
+function ftArcCardHTML(ev){
+  const att = (ev.attendees || []).map(id => byId(id)).filter(Boolean);
+  const vis = ftVisiblePhotos(ev);
+  const names = att.slice(0, 4).map(p => peopleLabel(p)).join('، ');
+  return `<div class="arcItem"><span class="arcDot" aria-hidden="true"></span><div class="arcBody">
+    <div class="arcTop"><b>${esc(ev.title || 'مناسبة')}</b><span class="arcDate">${esc(toWesternDigits(ev.date || 'بلا تاريخ'))}${ev.place ? ' · ' + esc(ev.place) : ''}</span></div>
+    <div class="meta">الحضور: ${att.length}${names ? ' — ' + esc(names) + (att.length > 4 ? ' وغيرهم' : '') : ''} · الصور: ${vis.length}</div>
+    ${ftEventPhotosHTML(ev, { max: 4, noMeta: true })}
+  </div></div>`;
+}
+function ftFillSelect(sel, head, items, keep){
+  if(!sel) return;
+  sel.innerHTML = `<option value="">${esc(head)}</option>` + items.map(it =>
+    `<option value="${esc(it.v)}"${String(it.v) === String(keep) ? ' selected' : ''}>${esc(it.l)}</option>`).join('');
+}
+function renderArchive(){
+  const host = document.getElementById('arcList');
+  if(!host) return;
+  try{ ftPaintQuota(); }catch(e){}
+  const todayCard = document.getElementById('arcTodayCard');
+  if(!gateOpen()){
+    if(todayCard) todayCard.style.display = 'none';
+    host.innerHTML = '<div class="empty">سجّل الدخول لعرض أرشيف العائلة.</div>';
+    const t = document.getElementById('arcTotal'); if(t) t.textContent = '—';
+    return;
+  }
+  const list = (events || []).filter(e => e && e.id);
+  const years = [...new Set(list.map(ftEventYear).filter(Boolean))].sort().reverse();
+  ftFillSelect(document.getElementById('arcYear'), 'كل السنوات', years.map(y => ({ v: y, l: y })), FT_ARC.year);
+  const kinds = [...new Set(list.map(e => String(e.title || '').trim()).filter(Boolean))].sort();
+  ftFillSelect(document.getElementById('arcKind'), 'كل الأنواع', kinds.map(k => ({ v: k, l: k })), FT_ARC.kind);
+  const who = list.reduce((acc, e) => { (e.attendees || []).forEach(id => { const p = byId(id); if(p) acc.set(String(id), peopleLabel(p)); }); return acc; }, new Map());
+  ftFillSelect(document.getElementById('arcWho'), 'كل الحضور', [...who.entries()].map(([v, l]) => ({ v, l })).sort((a, b) => a.l.localeCompare(b.l)), FT_ARC.who);
+  /* «في مثل هذا اليوم»: نفس اليوم والشهر من سنوات سابقة — يُخفى القسم كله إن لم يوجد */
+  const mmdd = ftTodayMMDD(), thisYear = new Date().getFullYear();
+  const sameDay = list.filter(e => String(e.date || '').slice(5) === mmdd && Number(ftEventYear(e)) < thisYear)
+    .sort((a, b) => String(b.date).localeCompare(String(a.date)));
+  if(todayCard){
+    todayCard.style.display = sameDay.length ? '' : 'none';
+    const note = document.getElementById('arcTodayNote');
+    if(note) note.textContent = sameDay.length ? ('مناسبات حلّت في ' + toWesternDigits(mmdd) + ' من سنوات سابقة — ' + sameDay.length + ' مناسبة') : '';
+    const box = document.getElementById('arcToday');
+    if(box){
+      box.innerHTML = sameDay.slice(0, 5).map(e => {
+        const y = Number(ftEventYear(e));
+        const ago = (thisYear - y) === 1 ? 'قبل سنة' : ((thisYear - y) === 2 ? 'قبل سنتين' : 'قبل ' + (thisYear - y) + ' سنوات');
+        return `<div class="arcTodayRow"><b>${esc(e.title || 'مناسبة')}</b><span class="meta">${esc(toWesternDigits(e.date || ''))}${e.place ? ' · ' + esc(e.place) : ''}</span><span class="yrs">${esc(ago)}</span></div>`;
+      }).join('');
+    }
+  }
+  const shown = list.filter(ftArcMatches).sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')));
+  const totalPhotos = shown.reduce((n, e) => n + ftVisiblePhotos(e).length, 0);
+  const totalBytes = shown.reduce((n, e) => n + ftVisiblePhotos(e).reduce((m, p) => m + ftPhotoBytes(p), 0), 0);
+  const allPhotos = list.reduce((n, e) => n + ftVisiblePhotos(e).length, 0);
+  const t = document.getElementById('arcTotal');
+  if(t) t.textContent = 'الإجمالي: ' + list.length + ' مناسبة · ' + allPhotos + ' صورة · المعروض الآن: ' + shown.length + ' مناسبة · ' + totalPhotos + ' صورة · ' + ftMB(totalBytes) + ' م.ب';
+  if(!shown.length){ host.innerHTML = '<div class="empty">ما فيه مناسبات مطابقة للفلتر.</div>'; return; }
+  const byYear = new Map();
+  shown.forEach(e => { const y = ftEventYear(e) || 'بلا تاريخ'; if(!byYear.has(y)) byYear.set(y, []); byYear.get(y).push(e); });
+  const yearsSorted = [...byYear.keys()].sort((a, b) => (a === 'بلا تاريخ') ? 1 : (b === 'بلا تاريخ') ? -1 : String(b).localeCompare(String(a)));
+  host.innerHTML = yearsSorted.map(y => {
+    const arr = byYear.get(y);
+    return `<div class="arcYear"><h4>${esc(y)} <span>${arr.length} مناسبة</span></h4>${arr.map(ftArcCardHTML).join('')}</div>`;
+  }).join('');
+  ftWirePhotoTiles(host);
+}
+
+/* ---------- التصدير: خيار «مع الصور / بلا صور» وحجم الملف قبل التنزيل ---------- */
+function ftExportTree(raw, withPhotos){
+  let copy;
+  try{ copy = JSON.parse(JSON.stringify(raw || {})); }catch(e){ copy = raw || {}; }
+  const viewer = (myRole() === 'viewer');
+  const clean = ev => {
+    if(!ev || !Array.isArray(ev.photos)) return;
+    if(!withPhotos){ delete ev.photos; return; }
+    ev.photos = ev.photos.filter(p => p && p.thumb && !(viewer && (p.women || p.priv)));
+  };
+  if(Array.isArray(copy.events)) copy.events.forEach(clean);
+  if(Array.isArray(copy.trash)) copy.trash.forEach(t => { if(t && t.item) clean(t.item); });
+  return copy;
+}
+function ftEstimateExport(withPhotos){
+  try{
+    const p = exportPayload({ photos: !!withPhotos });
+    return new Blob([JSON.stringify(p, null, 1)]).size;
+  }catch(e){ return 0; }
+}
+function ftPaintExport(){
+  if(!FT_EXPORT || typeof exportFmt === 'undefined') return;
+  const row = document.getElementById('treePhotosRow');
+  if(row) row.style.display = (typeof exportFmt !== 'undefined' && exportFmt === 'json') ? '' : 'none';
+  document.querySelectorAll('#treePhotosRow [data-ph]').forEach(b => {
+    const on = b.dataset.ph === FT_EXPORT.photos;
+    b.classList.toggle('on', on);
+    b.setAttribute('aria-pressed', on ? 'true' : 'false');
+  });
+  const sizeEl = document.getElementById('treePhotosSize');
+  if(!sizeEl) return;
+  const u = ftPhotoUsage();
+  const key = [String(curId), u.n, u.bytes].join(':');
+  if(key !== FT_EXPORT.key){
+    FT_EXPORT.key = key;
+    FT_EXPORT.bytes = { with: ftEstimateExport(true), none: ftEstimateExport(false) };
+  }
+  const b = FT_EXPORT.bytes || {};
+  sizeEl.textContent = (FT_EXPORT.photos === 'with')
+    ? 'الحجم قبل التنزيل ~ ' + ftMB(b.with || 0) + ' م.ب'
+    : 'الحجم قبل التنزيل ~ ' + ftMB(b.none || 0) + ' م.ب';
+}
+
+/* ---------- ربط واجهة الصور ---------- */
+(function ftPhotosWire(){
+  const pick = document.getElementById('evPhotoPick');
+  const input = document.getElementById('evPhotoInput');
+  if(pick && input){
+    pick.onclick = () => { if(FT_DRAFT.items.length >= FT_PHOTO.MAX_PER_EVENT){ toast('الحد 6 صور لكل مناسبة'); return; } try{ input.click(); }catch(e){} };
+    input.onchange = async e => {
+      const files = [...((e.target.files) || [])];
+      e.target.value = '';
+      if(!files.length) return;
+      if(FT_DRAFT.busy) return;
+      FT_DRAFT.busy = true;
+      try{ await ftAddFiles(files); } finally { FT_DRAFT.busy = false; }
+    };
+  }
+  const pv = document.getElementById('photoViewer');
+  if(pv){
+    const cl = document.getElementById('pvClose'); if(cl) cl.onclick = () => ftCloseViewer();
+    pv.onclick = e => { if(e.target === pv) ftCloseViewer(); };
+    const prev = document.getElementById('pvPrev'), next = document.getElementById('pvNext');
+    if(prev) prev.onclick = () => ftViewerStep(-1);
+    if(next) next.onclick = () => ftViewerStep(1);
+    const dl = document.getElementById('pvDownload'); if(dl) dl.onclick = () => ftDownloadPhoto();
+    const del = document.getElementById('pvDelete');
+    if(del) del.onclick = () => { if(FT_VIEW.evId && del.dataset.phId) ftDeletePhoto(FT_VIEW.evId, del.dataset.phId); };
+    pv.addEventListener('keydown', e => {
+      if(e.key === 'Escape'){ e.preventDefault(); ftCloseViewer(); }
+      else if(e.key === 'ArrowLeft'){ e.preventDefault(); ftViewerStep(1); }
+      else if(e.key === 'ArrowRight'){ e.preventDefault(); ftViewerStep(-1); }
+    });
+  }
+  ['arcYear', 'arcWho', 'arcKind'].forEach(id => {
+    const sel = document.getElementById(id);
+    if(!sel) return;
+    sel.onchange = () => { FT_ARC[id === 'arcYear' ? 'year' : (id === 'arcWho' ? 'who' : 'kind')] = sel.value; renderArchive(); };
+  });
+  document.querySelectorAll('#treePhotosRow [data-ph]').forEach(b => {
+    b.onclick = () => { FT_EXPORT.photos = b.dataset.ph === 'none' ? 'none' : 'with'; ftPaintExport(); };
+  });
+  const atab = document.getElementById('tab-archive');
+  if(atab) atab.addEventListener('click', () => { try{ renderArchive(); }catch(e){ console.error('archive', e); } });
+})();
 
 /* ---------- gifts ---------- */
 const SENDER_TAG = 'مرسل الدعوة:';
@@ -8135,19 +9056,27 @@ function saveBlob(blob, name){
 }
 const kb = n => Math.max(1, Math.round(n / 1024)) + ' KB';
 
-/* ---- نسخة JSON الاحتياطية (كل الأشجار) ---- */
-function exportPayload(){
+/* ---- نسخة JSON الاحتياطية (كل الأشجار) ----
+   المرحلة 4 · الصور خيار صريح: بلا صور = نفس الصيغة القديمة، ومع الصور تُضاف داخل كل مناسبة.
+   دور المشاهدة لا يخرج مع صوره «خاصة» ولا «فيها نساء» إطلاقًا. */
+function exportPayload(opts){
   saveTree();
+  const o = opts || {};
+  const withPhotos = o.photos !== false;
+  const pack = raw => (typeof ftExportTree === 'function') ? ftExportTree(raw, withPhotos) : raw;
   const data = {};
-  trees.forEach(t => { const raw = (t.id === curId) ? current : load(TREE_PREFIX + t.id, null); if(raw) data[t.id] = raw; });
-  data[curId] = current;
-  return { app:'family-tree', version:1, exportedAt:new Date().toISOString(), trees, current:curId, data };
+  trees.forEach(t => { const raw = (t.id === curId) ? current : load(TREE_PREFIX + t.id, null); if(raw) data[t.id] = pack(raw); });
+  data[curId] = pack(current);
+  const out = { app:'family-tree', version:1, exportedAt:new Date().toISOString(), trees, current:curId, data };
+  if(!withPhotos) out.photos = 'omitted';   /* إشارة صريحة في الملف أن الصور لم تُضمن */
+  return out;
 }
 function exportJSON(){
-  const payload = exportPayload();
+  const withPhotos = !(typeof FT_EXPORT !== 'undefined' && FT_EXPORT && FT_EXPORT.photos === 'none');
+  const payload = exportPayload({ photos: withPhotos });
   const blob = new Blob([JSON.stringify(payload, null, 1)], { type:'application/json' });
   saveBlob(blob, fileBase() + '.json');
-  toast('نزّل JSON — احفظه في درايف أو أرسله لنفسك');
+  toast(withPhotos ? 'نزّل JSON مع الصور — احفظه في درايف أو أرسله لنفسك' : 'نزّل JSON بلا صور — احفظه في درايف أو أرسله لنفسك');
 }
 
 /* ---- رسم الشجرة كاملًا في SVG مستقل (بلا اعتماد على الشاشة أو التكبير) ---- */
@@ -8355,6 +9284,7 @@ function syncExportUI(){
   document.querySelectorAll('#treeFmt .fmt').forEach(b => b.classList.toggle('on', b.dataset.fmt === exportFmt));
   const h = $('#treeFmtHint'); if(h) h.textContent = f.hint;
   const btn = $('#treeExport'); if(btn) btn.textContent = 'تصدير ' + f.name;
+  try{ if(typeof ftPaintExport === 'function') ftPaintExport(); }catch(e){}   /* المرحلة 4 · صور التصدير وحجمه */
 }
 document.querySelectorAll('#treeFmt .fmt').forEach(b => {
   b.onclick = () => { exportFmt = b.dataset.fmt; syncExportUI(); };
@@ -8597,6 +9527,7 @@ $('#hideFP').onclick = () => {
   $('#hideFP').classList.toggle('gold', settings.hideFemalePhotos);
   $('#hideFP').setAttribute('aria-pressed', settings.hideFemalePhotos ? 'true' : 'false');
   if(selected) openPerson(selected); else render();
+  try{ if(typeof ftPhotosRefresh === 'function') ftPhotosRefresh(); }catch(e){}   /* المرحلة 4 · صور المناسبات تحترم الإعداد */
   toast(settings.hideFemalePhotos ? 'صور الإناث مخفية' : 'صور الإناث ظاهرة');
 };
 
