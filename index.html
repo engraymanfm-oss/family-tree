@@ -1386,6 +1386,61 @@ try{
   background:rgba(224,74,74,.10);color:#FFC9C9;font:inherit;font-size:11.5px;cursor:pointer}
 @media (max-width:600px){ .ifAcct .ifaAcctT{display:none} }
 
+  /* ---------- مساعد الشجرة: زر عائم ونافذة محادثة ---------- */
+  .ftAsstFab{position:fixed; z-index:46; inset-inline-end:14px; bottom:calc(92px + env(safe-area-inset-bottom));
+    width:54px; height:54px; padding:0; border:1px solid rgba(240,225,196,.45); border-radius:50%;
+    display:none; align-items:center; justify-content:center; font-size:23px; line-height:1; cursor:pointer;
+    color:#F0E1C4; background:radial-gradient(120% 120% at 30% 20%, rgba(240,225,196,.22), rgba(11,60,122,.92) 62%, rgba(3,12,24,.98));
+    box-shadow:0 14px 34px rgba(0,0,0,.5), 0 0 0 1px rgba(240,225,196,.12) inset, 0 0 22px rgba(240,225,196,.18);
+    -webkit-backdrop-filter:blur(10px); backdrop-filter:blur(10px);
+    transition:transform .14s, box-shadow .14s, opacity .14s}
+  .ftAsstFab.on{display:flex}
+  .ftAsstFab:hover{transform:translateY(-2px); box-shadow:0 18px 40px rgba(0,0,0,.55), 0 0 26px rgba(240,225,196,.3)}
+  .ftAsstFab:focus-visible{outline:2px solid var(--gold); outline-offset:3px}
+  .ftAsstFab .ftAsstDot{position:absolute; inset-inline-start:7px; top:8px; width:7px; height:7px; border-radius:50%;
+    background:#6FE0C4; box-shadow:0 0 8px rgba(111,224,196,.9)}
+  html[data-canvasbg="light"] .ftAsstFab{color:#0B3C7A; background:radial-gradient(120% 120% at 30% 20%, #FFFFFF, #E9F0F9 62%, #DCE7F4);
+    border-color:rgba(11,60,122,.28); box-shadow:0 14px 30px rgba(11,60,122,.22), 0 0 0 1px rgba(255,255,255,.7) inset}
+  .ftAsstBox{max-width:470px; display:flex; flex-direction:column}
+  .ftAsstLog{display:flex; flex-direction:column; gap:8px; max-height:min(54vh,430px); overflow-y:auto;
+    padding:4px 2px 4px; overscroll-behavior:contain; scrollbar-width:thin}
+  .ftAsstMsg{max-width:90%; padding:9px 11px; border-radius:14px; font-size:12.5px; line-height:1.8;
+    white-space:pre-line; word-break:break-word; text-align:start}
+  .ftAsstMsg.bot{align-self:flex-start; color:#E4EEF9; background:rgba(8,59,113,.34);
+    border:1px solid rgba(127,178,229,.22); border-start-start-radius:5px}
+  .ftAsstMsg.me{align-self:flex-end; color:#FBEFD6; border-start-end-radius:5px;
+    background:linear-gradient(180deg, rgba(240,225,196,.20), rgba(240,225,196,.10)); border:1px solid rgba(240,225,196,.34)}
+  .ftAsstMsg .ftAsstMeta{display:block; margin-top:6px; font-size:10px; color:var(--dim); white-space:normal}
+  .ftAsstChipsWrap{display:flex; flex-wrap:wrap; gap:6px; margin-top:8px}
+  .ftAsstChip{padding:6px 10px; border-radius:999px; font-family:inherit; font-size:11px; cursor:pointer;
+    color:#CFE0F3; border:1px solid rgba(127,178,229,.30); background:rgba(8,59,113,.30); text-align:start}
+  .ftAsstChip:hover{color:var(--gold); border-color:rgba(240,225,196,.45); background:rgba(8,59,113,.55)}
+  .ftAsstChip:focus-visible{outline:2px solid var(--gold); outline-offset:2px}
+  .ftAsstChip.warn{color:#FFD9A8; border-color:rgba(255,196,120,.45)}
+  .ftAsstPreview{margin-top:8px; padding:10px; border-radius:14px; background:rgba(240,225,196,.06);
+    border:1px solid rgba(240,225,196,.32)}
+  .ftAsstPvTop{font-size:11px; font-weight:600; color:var(--gold); margin-bottom:6px}
+  .ftAsstPvRow{display:flex; gap:10px; justify-content:space-between; align-items:baseline;
+    font-size:12px; padding:3px 0; border-bottom:1px dashed rgba(127,178,229,.16)}
+  .ftAsstPvRow:last-of-type{border-bottom:0}
+  .ftAsstPvRow .k{color:var(--dim); flex:0 0 auto}
+  .ftAsstPvRow .v{color:var(--cream); text-align:end; font-weight:600}
+  .ftAsstPvNote{margin-top:7px; font-size:10.5px; line-height:1.75; color:#FFD9A8; white-space:normal}
+  .ftAsstPvActs{display:flex; flex-wrap:wrap; gap:6px; margin-top:9px}
+  .ftAsstPvActs .btn{flex:1 1 0; min-width:0; padding:8px 10px; font-size:12px}
+  .ftAsstPvActs .ftAsstChip{flex:1 1 100%; text-align:center; font-size:11px; padding:7px 10px}
+  .ftAsstForm{display:flex; gap:6px; margin-top:10px}
+  .ftAsstForm input{flex:1; min-width:0; padding:10px 12px; border-radius:12px; font-size:12.5px}
+  .ftAsstForm .btn{flex:0 0 auto; padding:0 14px; border-radius:12px; font-size:12.5px; justify-content:center}
+  .ftAsstFoot{display:flex; gap:8px; align-items:center; justify-content:space-between;
+    margin-top:8px; font-size:10px; color:var(--dim)}
+  .ftAsstFoot b{color:var(--gold); font-weight:600}
+  @media (max-width:640px){
+    .ftAsstFab{width:50px; height:50px; font-size:21px; bottom:calc(148px + env(safe-area-inset-bottom))}
+    .ftAsstBox{margin:0 auto; height:calc(100vh - 18px); height:calc(100dvh - 18px); max-height:none; padding:12px}
+    .ftAsstLog{flex:1 1 auto; max-height:none}
+    .ftAsstMsg{max-width:94%; font-size:13px}
+  }
 </style>
 </head>
 <body>
@@ -2555,6 +2610,37 @@ try{
   </div>
 </div>
 
+
+<!-- ================= مساعد الشجرة =================
+     زر عائم + نافذة محادثة. كل جواب محسوب من بيانات الشجرة نفسها: بلا شبكة وبلا مفتاح ذكاء اصطناعي.
+     الإضافة لا تُكتب إلا بعد ضغط «تأكيد الإضافة»، ومن مسار الإضافة القائم نفسه (#fName/#fParent/#fSave). -->
+<button class="ftAsstFab" id="ftAsstBtn" type="button" aria-label="مساعد الشجرة" title="مساعد الشجرة"
+        aria-haspopup="dialog" aria-controls="ftAsstModal">
+  <span aria-hidden="true">🌳</span><span class="ftAsstDot" aria-hidden="true"></span>
+</button>
+<div class="modalWrap" id="ftAsstModal" aria-hidden="true">
+  <div class="modalBox ftAsstBox" role="dialog" aria-modal="true" aria-labelledby="ftAsstTitle">
+    <div class="modalHead">
+      <div class="shieldBadge" aria-hidden="true" style="font-size:18px">🌳</div>
+      <div>
+        <h3 id="ftAsstTitle">مساعد الشجرة</h3>
+        <div class="modalSub" id="ftAsstSub">أفهم من بيانات شجرتك، بلا إنترنت</div>
+      </div>
+      <button class="btn ghost closeBtn" id="ftAsstClose" type="button" aria-label="إغلاق">✕</button>
+    </div>
+    <div class="ftAsstLog" id="ftAsstLog" role="log" aria-live="polite" aria-label="محادثة المساعد"></div>
+    <div class="ftAsstChipsWrap" id="ftAsstChips" aria-label="أسئلة سريعة"></div>
+    <div class="ftAsstForm">
+      <input id="ftAsstIn" type="text" autocomplete="off" spellcheck="false" enterkeyhint="send"
+             placeholder="اسأل: مين أولاد سالم؟ · وش قرابة سارة من محمد؟" aria-label="سؤالك لمساعد الشجرة">
+      <button class="btn gold" id="ftAsstSend" type="button">إرسال</button>
+    </div>
+    <div class="ftAsstFoot">
+      <span>محسوب من بيانات الشجرة — بلا شبكة</span>
+      <span id="ftAsstRole"></span>
+    </div>
+  </div>
+</div>
 <div class="scrim" id="scrim"></div>
 <div class="toast"><div id="toastMsg"></div></div>
 </div>
@@ -4282,7 +4368,7 @@ function paintBgBtn(){
 let introPending = true;
 function render(){
   /* قبل الدخول: لا عُقد ولا أسماء ولا أرقام — تُعرض حالة مقفلة مكان الشجرة */
-  if(!gateOpen()){ renderLocked(); return; }
+  if(!gateOpen()){ renderLocked(); if(window.__ftAsst) window.__ftAsst.sync(); return; }
   const lkEl = $('#treeLock'); if(lkEl){ lkEl.hidden = true; lkEl.style.display = 'none'; }
   const railEl = $('#ctxRail'); if(railEl) railEl.style.display = '';
   const railBtnEl = $('#railBtn'); if(railBtnEl) railBtnEl.style.visibility = '';
@@ -8493,6 +8579,7 @@ function applyAuthChrome(){
     : 'زائر · مشاهدة فقط — سجّل الدخول من شارة الحساب.';
   /* قائمة الأشجار تتسع للمالك والأدمن العام، وتضيق للعضو على شجرته */
   renderTreeSel();
+  try{ if(window.__ftAsst) window.__ftAsst.sync(); }catch(e){}
 }
 
 /* ---------- نافذة حسابي ---------- */
@@ -11267,6 +11354,1036 @@ if(/[?&]token_hash=/.test(location.search || '')){
 }else if((location.hash || '').indexOf('access_token=') > 0){
   setTimeout(() => { try{ suHandleHashLink(); }catch(e){} }, 0);
 }
+/* ================= مساعد الشجرة · ftAsst =================
+   مساعد محادثة محسوب بالكامل من بيانات الشجرة نفسها:
+     · بلا شبكة وبلا مفتاح ذكاء اصطناعي — كل جواب من `people` و`events` الحالية، فوري ومجاني.
+     · يعيد استخدام محرك القرابة القائم كما هو (kinshipOf بمحرك bloodKin) وقاعدة الاتجاه نفسها:
+       يُعرض دائمًا «الثاني بالنسبة للأول» كما في نافذة «صلة القرابة».
+     · الإضافة لا تُكتب إلا بعد تأكيد صريح، ومن مسار الإضافة القائم (#fName/#fParent/#fSave → saveP)
+       بلا أي نظام تخزين موازٍ، وبلا لمس صفوف Supabase أو طبقة التشفير/المزامنة.
+     · كل الدوال تبدأ بـ ftAsst ولا تُعرَّض إلا عبر window.__ftAsst، فلا تتعارض مع دوال الملف. */
+(function(){
+  'use strict';
+
+  /* «بن/بنت/ابن/ابنة» حروف ربط في الاسم لا تُحسب ضمن كلمات الاسم */
+  var FT_CONN = { 'بن': 1, 'بنت': 1, 'ابن': 1, 'ابنه': 1 };
+  var FT_MONTHS = ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+
+  /* ---------- أدوات نصية ---------- */
+  function ftAsstDigits(s){ return toWesternDigits(String(s == null ? '' : s)); }
+  /* تطبيع اسم عربي: تشكيل وتطويل، أ/إ/آ ← ا، ى ← ي، ة ← ه، وكل ما ليس حرفًا يصير فاصلًا */
+  function ftAsstNorm(s){ return normName(s); }
+  function ftAsstWords(s){
+    var n = ftAsstNorm(s);
+    return n ? n.split(' ').filter(Boolean) : [];
+  }
+  function ftAsstContent(ws){ return (ws || []).filter(function(w){ return !FT_CONN[w]; }); }
+  /* مساواة كلمة اسم: مع تجاهل «ال» التعريف وحروف الجرّ الملتصقة (لعبدالله · بسالم · وسارة) */
+  function ftAsstTokEq(a, b){
+    if(!a || !b) return false;
+    if(a === b || ('ال' + b) === a) return true;
+    if(b.length < 3) return false;
+    return a === ('ل' + b) || a === ('و' + b) || a === ('ب' + b) || a === ('ف' + b) || a === ('ك' + b);
+  }
+  /* تسمية مميّزة: الاسم كما هو مسجّل (فيه «بن الأب») + سنة الميلاد أو الجيل لتمييز المكرر */
+  function ftAsstLabel(p){
+    if(!p) return '';
+    var tail = p.birth ? String(p.birth) : ('الجيل ' + (ftAsstDepth(p) + 1));
+    return ftAsstDigits(displayName(p) + ' · ' + tail);
+  }
+  function ftAsstName(p){ return p ? displayName(p) : ''; }
+
+  /* ---------- ① قراءة الأسماء من نص السؤال ----------
+     تُرجع مجموعات مرتبة حسب موقعها في الجملة: {i, len, persons[]} — والمجموعة قد تحمل أكثر من
+     شخص إذا تكرر الاسم (مثل «عبدالله بن محمد» في جيلين)، فيُسأل بدل التخمين. */
+  function ftAsstScan(words){
+    /* الأسماء تُطابَق على متن السؤال بعد إسقاط حروف الربط («بن/بنت/ابن/ابنة»)،
+       فـ«سالم بن عبدالله» يُطابق اسم «سالم بن عبدالله» كاملًا لا كلمة «عبدالله» وحدها.
+       compact/pos: الكلمات بلا حروف ربط، وموضع كل واحدة في الجملة الأصلية. */
+    var words0 = words || [], compact = [], pos = [];
+    for(var wi = 0; wi < words0.length; wi++){
+      if(FT_CONN[words0[wi]]) continue;
+      compact.push(words0[wi]);
+      pos.push(wi);
+    }
+    var groups = [], cands = {};
+    people.forEach(function(p){
+      var nt = ftAsstContent(ftAsstWords(p && p.name));
+      if(!nt.length) return;
+      for(var i = 0; i + nt.length <= compact.length; i++){
+        var ok = true;
+        for(var k = 0; k < nt.length; k++){ if(!ftAsstTokEq(compact[i + k], nt[k])){ ok = false; break; } }
+        if(!ok) continue;
+        var key = i + ':' + nt.length;
+        var g = cands[key];
+        if(!g){ g = { ci: i, len: nt.length, persons: [] }; cands[key] = g; }
+        var dup = false;
+        for(var j = 0; j < g.persons.length; j++) if(g.persons[j].id === p.id) dup = true;
+        if(!dup) g.persons.push(p);
+      }
+    });
+    var arr = [];
+    for(var kk in cands) if(Object.prototype.hasOwnProperty.call(cands, kk)) arr.push(cands[kk]);
+    arr.sort(function(a, b){ return (b.len - a.len) || (a.ci - b.ci); });
+    var used = [];
+    for(var u = 0; u < compact.length; u++) used.push(false);
+    arr.forEach(function(g){
+      for(var x = g.ci; x < g.ci + g.len; x++) if(used[x]) return;
+      for(var y = g.ci; y < g.ci + g.len; y++) used[y] = true;
+      groups.push(g);
+    });
+    /* ما لم يُطابق اسمًا كاملًا: يُجرَّب الاسم الأول لكل كلمة */
+    for(var s = 0; s < compact.length; s++){
+      if(used[s]) continue;
+      var hit = [];
+      people.forEach(function(p){
+        var nt = ftAsstContent(ftAsstWords(p && p.name));
+        if(nt.length && ftAsstTokEq(compact[s], nt[0])) hit.push(p);
+      });
+      if(hit.length) groups.push({ ci: s, len: 1, persons: hit });
+    }
+    /* الترتيب بموضع الاسم في الجملة الأصلية (كم ظهرت كلمته الأولى) */
+    groups.forEach(function(g){ g.i = pos[g.ci]; });
+    groups.sort(function(a, b){ return a.i - b.i; });
+    return groups;
+  }
+  /* حلّ المجموعات: شخص لكل مجموعة، أو سؤال عند التكرار (force = اختيارات سابقة) */
+  function ftAsstResolve(groups, force){
+    var persons = [], ask = null;
+    groups.forEach(function(g, gi){
+      var f = null;
+      if(force) for(var i = 0; i < force.length; i++) if(force[i] && force[i].gi === gi) f = force[i];
+      if(f){
+        var pp = byId(f.id);
+        var okp = false;
+        for(var j = 0; j < g.persons.length; j++) if(g.persons[j].id === f.id) okp = true;
+        persons.push(okp ? pp : g.persons[0]);
+        return;
+      }
+      if(g.persons.length === 1){ persons.push(g.persons[0]); return; }
+      persons.push(null);
+      if(!ask) ask = { gi: gi, persons: g.persons.slice() };
+    });
+    return { persons: persons, ask: ask, force: force || [] };
+  }
+  function ftAsstAskObject(str, r, out, question){
+    var g = r.ask;
+    out.text = (question || 'فيه أكثر من واحد بهذا الاسم — أي واحد تقصد؟')
+      + '\n«' + ftAsstName(g.persons[0]) + '» مسجّل ' + (g.persons.length === 2 ? 'مرتين' : (g.persons.length + ' مرات')) + ' في الشجرة.';
+    out.options = g.persons.map(function(p){
+      var f = (r.force || []).slice();
+      f.push({ gi: g.gi, id: p.id });
+      return { label: ftAsstLabel(p), id: p.id, text: str, opts: { force: f } };
+    });
+    out.kind = 'ask';
+    return out;
+  }
+  /* أقرب الأسماء: مسافة تحرير على الاسم الكامل أو الأول */
+  function ftAsstLev(a, b){
+    a = String(a || ''); b = String(b || '');
+    var m = a.length, n = b.length, i, j;
+    if(!m) return n;
+    if(!n) return m;
+    var prev = [], cur = [];
+    for(j = 0; j <= n; j++) prev[j] = j;
+    for(i = 1; i <= m; i++){
+      cur[0] = i;
+      for(j = 1; j <= n; j++){
+        var cost = a.charAt(i - 1) === b.charAt(j - 1) ? 0 : 1;
+        cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + cost);
+      }
+      for(j = 0; j <= n; j++) prev[j] = cur[j];
+    }
+    return prev[n];
+  }
+  function ftAsstNearest(q){
+    q = String(q || '').trim();
+    if(!q) return [];
+    var scored = people.map(function(p){
+      var nt = ftAsstContent(ftAsstWords(p && p.name));
+      var full = nt.join(' '), first = nt[0] || '';
+      var d = Math.min(ftAsstLev(q, full), ftAsstLev(q, first));
+      return { p: p, d: d };
+    });
+    scored.sort(function(a, b){ return a.d - b.d; });
+    return scored.slice(0, 3).map(function(x){ return x.p; });
+  }
+  function ftAsstNotFound(str, out){
+    var words = ftAsstWords(str).filter(function(w){ return !FT_STOP[w] && !FT_CONN[w]; });
+    var q = words.join(' ');
+    var near = ftAsstNearest(q);
+    out.text = 'ما لقيته في الشجرة' + (q ? ' — ما فيه أحد باسم «' + q + '».' : '.');
+    if(near.length) out.text += '\nأقرب ثلاثة أسماء:\n• ' + near.map(ftAsstLabel).join('\n• ');
+    out.kind = 'notfound';
+    return out;
+  }
+
+  /* ---------- ② علاقات وأرقام من البيانات ---------- */
+  /* أبناء الشخص: الأب/الأم داخل الشجرة، أو الأب المسجّل لابنٍ مسجّل تحت أمه */
+  function ftAsstKids(id){
+    var seen = {}, out = [];
+    seen[id] = 1;
+    people.forEach(function(p){
+      if(!p || p.id === id || p.spouseOf) return;
+      if(p.parentId === id || p.motherId === id || p.fatherId === id){
+        if(!seen[p.id]){ seen[p.id] = 1; out.push(p); }
+      }
+    });
+    out.sort(function(a, b){
+      var ba = a.birth || 9999, bb = b.birth || 9999;
+      return (ba - bb) || (people.indexOf(a) - people.indexOf(b));
+    });
+    return out;
+  }
+  function ftAsstGrand(id){
+    var kids = ftAsstKids(id), seen = {}, out = [];
+    seen[id] = 1;
+    kids.forEach(function(k){ seen[k.id] = 1; });
+    kids.forEach(function(k){
+      ftAsstKids(k.id).forEach(function(g){
+        if(!seen[g.id]){ seen[g.id] = 1; out.push(g); }
+      });
+    });
+    out.sort(function(a, b){
+      var ba = a.birth || 9999, bb = b.birth || 9999;
+      return (ba - bb) || (people.indexOf(a) - people.indexOf(b));
+    });
+    return out;
+  }
+  function ftAsstDepth(p){
+    var d = 0, cur = p, guard = 0;
+    while(cur && guard++ < 60){
+      var par = cur.parentId ? byId(cur.parentId) : null;
+      if(!par) break;
+      d++;
+      cur = par;
+    }
+    return d;
+  }
+  function ftAsstGenerations(){
+    var max = 0;
+    people.forEach(function(p){ if(!p || p.spouseOf) return; var d = ftAsstDepth(p); if(d > max) max = d; });
+    return max + 1;
+  }
+  function ftAsstPlural(n, one, two, many){ return n === 1 ? one : (n === 2 ? two : many); }
+
+  /* ---------- ③ تواريخ ومناسبات ---------- */
+  function ftAsstToday(){
+    var n = new Date();
+    return new Date(n.getFullYear(), n.getMonth(), n.getDate());
+  }
+  function ftAsstDateParts(s){
+    var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(s || ''));
+    if(!m) return null;
+    var y = parseInt(m[1], 10), mo = parseInt(m[2], 10), d = parseInt(m[3], 10);
+    if(mo < 1 || mo > 12 || d < 1 || d > 31) return null;
+    return new Date(y, mo - 1, d);
+  }
+  function ftAsstDays(s){
+    var d = ftAsstDateParts(s);
+    if(!d) return null;
+    return Math.round((d - ftAsstToday()) / 86400000);
+  }
+  function ftAsstFmtDate(s){
+    var d = ftAsstDateParts(s);
+    if(!d) return ftAsstDigits(s || '—');
+    return d.getDate() + ' ' + FT_MONTHS[d.getMonth()] + ' ' + d.getFullYear();
+  }
+  function ftAsstDaysLabel(n){
+    if(n === null || n === undefined) return '';
+    if(n === 0) return 'اليوم';
+    if(n === 1) return 'بعد يوم';
+    if(n === 2) return 'بعد يومين';
+    if(n === -1) return 'أمس';
+    if(n === -2) return 'قبل يومين';
+    var a = Math.abs(n), unit = (a >= 3 && a <= 10) ? 'أيام' : 'يومًا';
+    return n > 0 ? ('بعد ' + a + ' ' + unit) : ('قبل ' + a + ' ' + unit);
+  }
+
+  /* ---------- ④ نية السؤال ---------- */
+  function ftAsstIntent(qs){
+    if(/(^|\s)(هلا|اهلا|أهلا|مرحبا|السلام|صباح|مساء|هاي|hi|hello)(\s|$)/.test(qs)) return 'greet';
+    if(/(^|\s)(اضف|اضيف|ضيف|اضفلي|ضيفلي|سجل)(\s|$)/.test(qs)) return 'add';
+    if(/(مناسبات|مناسب|اعياد|عيد\s+ميلاد|زواج|عزاء|حفل|دعوه|ميلاد)/.test(qs)) return 'events';
+    if(/(كم\s+شخص|كم\s+فرد|كم\s+عدد|عدد\s+الافراد|كم\s+جيل|كم\s+اجيال|تبلغ\s+الشجره|احصا)/.test(qs)) return 'stats';
+    if(/(اكبر|اصغر|اكبرهم|اصغرهم)/.test(qs)) return 'extreme';
+    if(/(كم\s+عمر|كم\s+صار|عمره|عمرها|عمرهم)/.test(qs)) return 'age';
+    /* القرابة قبل الأبناء: «وش قرابة عبدالله ابن محمد من سارة» ليست سؤال أولاد */
+    if(/(قراب|صل[هة]|علاق|بينهم|بينها|وش\s+بين|صله)/.test(qs)) return 'relation';
+    if(/(حفيد|حفيده|احفاد|احفاده|حفده)/.test(qs)) return 'grand';
+    if(/(اخوان|اخوانه|اخوانها|اخوه|اخوة|اخوات|اشقاء|شقايق|اخوته|اخته)/.test(qs)) return 'siblings';
+    if(/(اولاد|اولاده|اولادها|ابناء|عيال|ذريه|بنات|ابن|بنت)/.test(qs)) return 'children';
+    if(/(وين|اين|موقع|مكان|نسب|سلسله|سلسلة|اصل|فرع)/.test(qs)) return 'lineage';
+    return '';
+  }
+  var FT_STOP = {
+    'من':1,'مين':1,'هو':1,'هي':1,'وش':1,'ايش':1,'ما':1,'كم':1,'في':1,'الشجره':1,'شجره':1,
+    'عندنا':1,'لي':1,'عن':1,'على':1,'اكبر':1,'اصغر':1,'اولاد':1,'اولاده':1,'اولادها':1,'ابناء':1,
+    'عيال':1,'حفيد':1,'حفيده':1,'اخوان':1,'اخوه':1,'اخوات':1,'قرابه':1,'صله':1,'عمر':1,'سنه':1,
+    'شخصيه':1,'اسم':1,'هل':1,'فيه':1,'موجود':1,'موقع':1,'وين':1,'اين':1,'نسب':1,'سلسله':1,
+    'جد':1,'جده':1,'اب':1,'ام':1,'زوج':1,'زوجه':1,'مناسبات':1,'مناسبه':1,'هذا':1,'هذه':1,
+    'الاسبوع':1,'الشهر':1,'اليوم':1,'قريبه':1,'الحين':1,'يعني':1,'كيف':1,'وشو':1,'اي':1
+  };
+
+  /* ---------- ⑤ مولّد الأجوبة ---------- */
+  function ftAsstAnswer(raw, opts){
+    opts = opts || {};
+    var out = { text: '', options: [], chips: [], preview: null, kind: '' };
+    var str = ftAsstDigits(raw == null ? '' : raw).trim();
+    if(!str){ out.text = 'اكتب سؤالك — أقدر أجاوب من بيانات الشجرة نفسها.'; return ftAsstFinish(out); }
+    if(!people.length){ out.text = 'الشجرة ما فيها أفراد بعد — أضف أول شخص وبعدها أقدر أجاوب.'; return ftAsstFinish(out); }
+    var qs = ' ' + ftAsstNorm(str) + ' ';
+    var intent = ftAsstIntent(qs);
+    try{
+      if(intent === 'add') return ftAsstFinish(ftAsstAddFlow(str, opts, out));
+      if(intent === 'greet') return ftAsstFinish(ftAsstHelp(out));
+      if(intent === 'events') return ftAsstFinish(ftAsstEventsAnswer(str, qs, opts, out));
+      if(intent === 'stats') return ftAsstFinish(ftAsstStatsAnswer(str, out));
+      if(intent === 'extreme') return ftAsstFinish(ftAsstExtremeAnswer(str, qs, out));
+      if(intent === 'age') return ftAsstFinish(ftAsstAgeAnswer(str, opts, out));
+      if(intent === 'grand') return ftAsstFinish(ftAsstKidsAnswer(str, opts, out, true));
+      if(intent === 'siblings') return ftAsstFinish(ftAsstSiblingsAnswer(str, opts, out));
+      if(intent === 'children') return ftAsstFinish(ftAsstKidsAnswer(str, opts, out, false));
+      if(intent === 'lineage') return ftAsstFinish(ftAsstLineageAnswer(str, opts, out));
+      if(intent === 'relation') return ftAsstFinish(ftAsstRelAnswer(str, opts, out));
+      /* بلا نية واضحة: إن ذُكر اسم، ملف سريع عنه؛ وإلا مساعدة */
+      var groups = ftAsstScan(ftAsstWords(str));
+      if(groups.length) return ftAsstFinish(ftAsstProfileAnswer(str, groups, opts, out));
+      return ftAsstFinish(ftAsstHelp(out));
+    }catch(e){
+      out.text = 'صار خطأ وأنا أحسب الجواب — جرّب صيغة ثانية، أو اسأل: «مين أولاد سالم؟»';
+      out.kind = 'error';
+      return ftAsstFinish(out);
+    }
+  }
+  function ftAsstFinish(out){
+    out.text = ftAsstDigits(out.text || '');
+    if(out.meta) out.meta = ftAsstDigits(out.meta);
+    (out.options || []).forEach(function(o){ o.label = ftAsstDigits(o.label || ''); });
+    if(out.preview){
+      out.preview.rows = (out.preview.rows || []).map(function(r){ return { k: ftAsstDigits(r.k), v: ftAsstDigits(r.v) }; });
+      out.preview.note = ftAsstDigits(out.preview.note || '');
+    }
+    return out;
+  }
+  function ftAsstHelp(out){
+    out.text = 'أنا مساعد الشجرة — أجاوب من بيانات شجرتك نفسها، بلا إنترنت وبلا مفتاح:\n'
+      + '• «مين أولاد سالم؟»\n'
+      + '• «وش قرابة سارة من محمد؟»\n'
+      + '• «مين أخوان فيصل؟»\n'
+      + '• «كم حفيد لعبدالله؟»\n'
+      + '• «مين أكبر في الشجرة؟» · «كم شخص وكم جيل؟»\n'
+      + '• «وين موقع تركي في الشجرة؟»\n'
+      + '• «وش المناسبات هذا الشهر؟» · «مين مناسبته قريبة؟»\n'
+      + '• «كم عمر فيصل؟»';
+    if(canEdit()) out.text += '\n• «أضف فهد بن محمد المولود 1990» — تظهر بطاقة معاينة، وما ينكتب شيء إلا بعد التأكيد.';
+    out.kind = 'help';
+    return out;
+  }
+
+  /* ---- القرابة ---- */
+  function ftAsstRelAnswer(str, opts, out){
+    var groups = ftAsstScan(ftAsstWords(str));
+    if(groups.length < 2){
+      out.text = 'حدّد شخصين — مثال: «وش قرابة سارة من محمد؟»\n(الاتجاه مثل نافذة «صلة القرابة»: يُعرض الثاني بالنسبة للأول.)';
+      out.kind = 'relation-need';
+      return out;
+    }
+    var r = ftAsstResolve(groups, opts.force);
+    if(r.ask) return ftAsstAskObject(str, r, out);
+    var A = r.persons[0], B = r.persons[1];
+    var kin = kinshipOf(B.id, A.id) || { label: '—', none: true };
+    var back = kinshipOf(A.id, B.id) || { label: '—', none: true };
+    if(kin.none){
+      out.text = 'لا توجد صلة قرابة مسجّلة داخل الشجرة بين «' + ftAsstName(A) + '» و«' + ftAsstName(B) + '».';
+      out.kind = 'relation-none';
+      return out;
+    }
+    var lines = [];
+    lines.push('«' + ftAsstName(B) + '» بالنسبة لـ«' + ftAsstName(A) + '»: ' + kin.label + '.');
+    if(!back.none && back.label !== kin.label){
+      lines.push('وبالعكس: «' + ftAsstName(A) + '» بالنسبة لـ«' + ftAsstName(B) + '»: ' + back.label + '.');
+    }
+    var chain = kin.chain || kin.ids || [];
+    if(chain.length > 1){
+      var names = chain.map(function(id){ var p = byId(id); return p ? ftAsstName(p) : ''; }).filter(Boolean);
+      if(names.length > 1) lines.push('المسار: ' + names.join(' ← '));
+    }
+    out.text = lines.join('\n');
+    out.meta = 'الاتجاه مثل نافذة «صلة القرابة»: الثاني بالنسبة للأول.';
+    out.kind = 'relation';
+    return out;
+  }
+
+  /* ---- الأبناء والأحفاد ---- */
+  function ftAsstKidsAnswer(str, opts, out, grand){
+    var groups = ftAsstScan(ftAsstWords(str));
+    if(!groups.length) return ftAsstNotFound(str, out);
+    var r = ftAsstResolve(groups, opts.force);
+    if(r.ask) return ftAsstAskObject(str, r, out);
+    var p = r.persons[0];
+    var list = grand ? ftAsstGrand(p.id) : ftAsstKids(p.id);
+    var word = grand ? 'أحفاد' : 'أبناء';
+    if(!list.length){
+      out.text = grand
+        ? 'ما فيه أحفاد مسجّلون لـ«' + ftAsstName(p) + '» داخل الشجرة.'
+        : 'ما فيه أبناء مسجّلون لـ«' + ftAsstName(p) + '» داخل الشجرة.';
+      out.kind = grand ? 'grand-empty' : 'kids-empty';
+      return out;
+    }
+    var males = 0;
+    list.forEach(function(k){ if(k.gender !== 'f') males++; });
+    var females = list.length - males;
+    var head = word + ' «' + ftAsstName(p) + '» داخل الشجرة (' + list.length + ') — '
+      + males + ' ' + ftAsstPlural(males, 'ذكر', 'ذكران', 'ذكور') + ' · ' + females + ' ' + ftAsstPlural(females, 'أنثى', 'أنثيان', 'إناث') + ':';
+    out.text = head + '\n• ' + list.map(ftAsstName).join('\n• ');
+    out.kind = grand ? 'grand' : 'kids';
+    return out;
+  }
+
+  /* ---- الإخوة ---- */
+  function ftAsstSiblingsAnswer(str, opts, out){
+    var groups = ftAsstScan(ftAsstWords(str));
+    if(!groups.length) return ftAsstNotFound(str, out);
+    var r = ftAsstResolve(groups, opts.force);
+    if(r.ask) return ftAsstAskObject(str, r, out);
+    var p = r.persons[0];
+    var sib = siblingsOf(p);
+    if(!sib.length){
+      out.text = 'ما فيه إخوة مسجّلون لـ«' + ftAsstName(p) + '» داخل الشجرة.';
+      out.kind = 'sib-empty';
+      return out;
+    }
+    out.text = 'إخوة «' + ftAsstName(p) + '» داخل الشجرة (' + sib.length + '):\n• ' + sib.map(ftAsstLabel).join('\n• ');
+    out.kind = 'siblings';
+    return out;
+  }
+
+  /* ---- العمر ---- */
+  function ftAsstAgeAnswer(str, opts, out){
+    var clean = str.replace(/كم\s+عمر|كم\s+صار\s+عمر|عمره|عمرها|عمرهم/g, ' ');
+    var groups = ftAsstScan(ftAsstWords(clean));
+    if(!groups.length) return ftAsstNotFound(str, out);
+    var r = ftAsstResolve(groups, opts.force);
+    if(r.ask) return ftAsstAskObject(str, r, out);
+    var p = r.persons[0];
+    var a = ageOf(p);
+    if(a == null){
+      out.text = 'ما عندي سنة ميلاد لـ«' + ftAsstName(p) + '» في الشجرة، فما أقدر أحسب عمره.\n'
+        + 'لو انكتبت سنة الميلاد في بطاقته يصير الجواب دقيقًا.';
+      out.kind = 'age-unknown';
+      return out;
+    }
+    var dead = p.dead ? (' — متوفى' + (p.gender === 'f' ? 'ة' : '') + ' رحمه الله') : '';
+    out.text = '«' + ftAsstName(p) + '» عمره ' + a + ' سنة (سنة الميلاد ' + p.birth + ')' + dead + '.';
+    if(p.birth && !p.birthMonth) out.text += '\nاليوم والشهر غير مسجّلين في الشجرة، فالعمر بالسنة وقد يفرق سنة.';
+    out.kind = 'age';
+    return out;
+  }
+
+  /* ---- إحصاء الشجرة ---- */
+  function ftAsstStatsAnswer(str, out){
+    var total = people.length;
+    var spousesOut = 0;
+    people.forEach(function(p){ if(p.spouseOf) spousesOut++; });
+    var roots = people.filter(function(p){ return !p.spouseOf && !p.parentId; });
+    var gens = ftAsstGenerations();
+    var withBirth = 0;
+    people.forEach(function(p){ if(p.birth) withBirth++; });
+    out.text = 'في الشجرة ' + total + ' شخصًا: ' + (total - spousesOut) + ' داخل الشجرة و' + spousesOut + ' زوج/زوجة من خارجها.\n'
+      + 'الأجيال: ' + gens + ' أجيال.\n'
+      + 'الجذر: ' + (roots.length ? roots.map(ftAsstName).join(' · ') : '—') + '.\n'
+      + 'سنة الميلاد مسجّلة لـ' + withBirth + ' من ' + total + '.';
+    out.kind = 'stats';
+    return out;
+  }
+
+  /* ---- الأكبر والأصغر ---- */
+  function ftAsstExtremeAnswer(str, qs, out){
+    var withB = people.filter(function(p){ return p.birth; });
+    if(!withB.length){
+      out.text = 'ما فيه سنة ميلاد مسجّلة لأحد في الشجرة، فما أقدر أحدّد الأكبر والأصغر.';
+      out.kind = 'extreme-empty';
+      return out;
+    }
+    var big = /اكبر/.test(qs);
+    var best = null;
+    withB.forEach(function(p){
+      if(!best) { best = p; return; }
+      if(big ? p.birth < best.birth : p.birth > best.birth) best = p;
+    });
+    var ties = withB.filter(function(p){ return p.birth === best.birth; });
+    var lines = ties.map(function(p){
+      var a = ageOf(p);
+      return '«' + ftAsstName(p) + '» — مولود ' + p.birth + ' (' + a + ' سنة)'
+        + (p.dead ? ' · متوفى رحمه الله' : '');
+    });
+    out.text = (big ? 'أكبر ' : 'أصغر ') + (ties.length > 1 ? 'أشخاص في الشجرة:' : 'شخص في الشجرة:') + '\n• ' + lines.join('\n• ');
+    out.kind = 'extreme';
+    return out;
+  }
+
+  /* ---- الموقع في الشجرة ---- */
+  function ftAsstLineageAnswer(str, opts, out){
+    var clean = str.replace(/وين|اين|موقع|مكان|نسب|سلسله|سلسلة|اصل|فرع/g, ' ');
+    var groups = ftAsstScan(ftAsstWords(clean));
+    if(!groups.length) return ftAsstNotFound(str, out);
+    var r = ftAsstResolve(groups, opts.force);
+    if(r.ask) return ftAsstAskObject(str, r, out);
+    var p = r.persons[0];
+    var chain = [], cur = p, guard = 0;
+    while(cur && guard++ < 60){ chain.unshift(cur); cur = cur.parentId ? byId(cur.parentId) : null; }
+    if(chain.length <= 1){
+      out.text = '«' + ftAsstName(p) + '» جذر الشجرة — ما له أب/أم مسجّلين داخل الشجرة.';
+      out.kind = 'lineage-root';
+      return out;
+    }
+    out.text = '«' + ftAsstName(p) + '» في الجيل ' + chain.length + ' من الشجرة.\n'
+      + 'سلسلة النسب: ' + chain.map(ftAsstName).join(' ← ');
+    out.kind = 'lineage';
+    return out;
+  }
+
+  /* ---- الملف السريع ---- */
+  function ftAsstProfileAnswer(str, groups, opts, out){
+    var r = ftAsstResolve(groups, opts.force);
+    if(r.ask) return ftAsstAskObject(str, r, out);
+    var p = r.persons[0];
+    var dad = dadIdOf(p) ? byId(dadIdOf(p)) : null;
+    var mom = momIdOf(p) ? byId(momIdOf(p)) : null;
+    var sp = spousesOf(p.id);
+    var kids = ftAsstKids(p.id);
+    var lines = [];
+    lines.push('«' + ftAsstName(p) + '» · الجيل ' + (ftAsstDepth(p) + 1));
+    lines.push('الأب: ' + (dad ? ftAsstName(dad) : ((p.externalFatherName || '').trim() || '—')));
+    lines.push('الأم: ' + (mom ? ftAsstName(mom) : ((p.externalMotherName || '').trim() || '—')));
+    if(p.birth) lines.push('سنة الميلاد: ' + p.birth + ' (' + ageOf(p) + ' سنة)' + (p.dead ? ' · متوفى رحمه الله' : ''));
+    if(sp.length) lines.push('الزوج/الزوجة: ' + sp.map(ftAsstName).join(' · '));
+    lines.push('الأبناء: ' + (kids.length ? (kids.length + ' — ' + kids.map(ftAsstName).join('، ')) : 'ما فيه'));
+    out.text = lines.join('\n');
+    out.kind = 'profile';
+    return out;
+  }
+
+  /* ---- المناسبات ---- */
+  function ftAsstEventsAnswer(str, qs, opts, out){
+    if(!events.length){
+      out.text = 'ما فيه مناسبات مسجّلة في الشجرة بعد.';
+      out.kind = 'events-empty';
+      return out;
+    }
+    var clean = str.replace(/مناسبات|مناسبه|اعياد|عيد|ميلاد|حفل|حفلات|دعوه|زواج|عزاء|الحضور/g, ' ');
+    var groups = ftAsstScan(ftAsstWords(clean));
+    var person = null;
+    if(groups.length){
+      var r = ftAsstResolve(groups, opts.force);
+      if(r.ask) return ftAsstAskObject(str, r, out);
+      person = r.persons[0];
+    }
+    var scope = 'upcoming';
+    if(/اسبوع/.test(qs)) scope = 'week';
+    else if(/شهر/.test(qs)) scope = 'month';
+    else if(/قريب|قريبه|جاي|قادم|قادمه/.test(qs)) scope = 'soon';
+
+    var rows = [];
+    events.forEach(function(ev){
+      if(person && (ev.attendees || []).indexOf(person.id) === -1) return;
+      var d = ftAsstDays(ev.date);
+      if(d === null) return;
+      rows.push({ ev: ev, d: d });
+    });
+    var t = ftAsstToday();
+    var weekStart = new Date(t); weekStart.setDate(t.getDate() - t.getDay());
+    var weekEnd = new Date(weekStart); weekEnd.setDate(weekStart.getDate() + 6);
+    var monthStart = new Date(t.getFullYear(), t.getMonth(), 1);
+    var monthEnd = new Date(t.getFullYear(), t.getMonth() + 1, 0);
+
+    var picked = [], head = '';
+    if(scope === 'week'){
+      picked = rows.filter(function(x){
+        var d = ftAsstDateParts(x.ev.date);
+        return d && d >= weekStart && d <= weekEnd;
+      });
+      head = 'مناسبات هذا الأسبوع (' + ftAsstFmtDate(ftAsstIso(weekStart)) + ' إلى ' + ftAsstFmtDate(ftAsstIso(weekEnd)) + ')';
+    } else if(scope === 'month'){
+      picked = rows.filter(function(x){
+        var d = ftAsstDateParts(x.ev.date);
+        return d && d >= monthStart && d <= monthEnd;
+      });
+      head = 'مناسبات شهر ' + FT_MONTHS[t.getMonth()] + ' ' + t.getFullYear();
+    } else if(scope === 'soon'){
+      picked = rows.filter(function(x){ return x.d >= 0 && x.d <= 30; }).sort(function(a, b){ return a.d - b.d; });
+      head = 'المناسبات القريبة (خلال 30 يومًا)';
+    } else {
+      picked = rows.filter(function(x){ return x.d >= 0; }).sort(function(a, b){ return a.d - b.d; }).slice(0, 6);
+      head = 'المناسبات القادمة';
+    }
+    if(person) head += ' — «' + ftAsstName(person) + '»';
+    if(!picked.length){
+      out.text = (scope === 'week' ? 'ما فيه مناسبات مسجّلة هذا الأسبوع.' :
+        scope === 'month' ? ('ما فيه مناسبات مسجّلة في ' + FT_MONTHS[t.getMonth()] + ' ' + t.getFullYear() + '.') :
+        'ما فيه مناسبات قادمة مسجّلة.');
+      var next = rows.filter(function(x){ return x.d >= 0; }).sort(function(a, b){ return a.d - b.d; })[0];
+      if(next) out.text += '\nأقرب مناسبة: «' + next.ev.title + '» — ' + ftAsstFmtDate(next.ev.date) + ' (' + ftAsstDaysLabel(next.d) + ').';
+      out.kind = 'events-none';
+      return out;
+    }
+    out.text = head + ' (' + picked.length + '):\n' + picked.map(function(x){
+      var att = (x.ev.attendees || []).map(function(id){ var p = byId(id); return p ? ftAsstName(p) : ''; }).filter(Boolean);
+      var line = '• «' + (x.ev.title || 'مناسبة') + '» — ' + ftAsstFmtDate(x.ev.date) + ' (' + ftAsstDaysLabel(x.d) + ')';
+      if(x.ev.place) line += ' · ' + x.ev.place;
+      if(att.length) line += '\n   الحضور: ' + att.join('، ');
+      return line;
+    }).join('\n');
+    out.kind = 'events';
+    return out;
+  }
+  function ftAsstIso(d){
+    var m = d.getMonth() + 1, day = d.getDate();
+    return d.getFullYear() + '-' + (m < 10 ? '0' + m : '' + m) + '-' + (day < 10 ? '0' + day : '' + day);
+  }
+
+  /* ---------- ⑥ إضافة شخص بالمحادثة (بعد تأكيد فقط) ---------- */
+  var FT_ADD_NOISE = {
+    'اضف':1,'اضيف':1,'ضيف':1,'اضفلي':1,'ضيفلي':1,'اضافه':1,'لي':1,'في':1,'علي':1,
+    'على':1,'من':1,'الى':1,'الشجره':1,'شجره':1,'شخص':1,'شخصيه':1,'جديد':1,'جديده':1,'سجل':1,
+    'ارجو':1,'لو':1,'سمحت':1,'عندنا':1,'عايله':1,'العايله':1,'هو':1,'هي':1,'الاسم':1,'اسم':1,
+    'المولود':1,'المولوده':1,'مولود':1,'مولوده':1,'مواليد':1,'سنه':1,'عام':1,'تاريخ':1,'الميلاد':1,
+    'ولد':1,'ولدت':1,'تقريبا':1,'ابغاك':1,'ابغى':1,'رجاء':1
+  };
+  function ftAsstCleanTok(t){
+    return String(t || '').replace(/[\u064B-\u0652\u0670\u0640]/g, '');
+  }
+  function ftAsstParseAdd(str){
+    var s = ftAsstDigits(str);
+    var plan = { name: '', gender: 'm', genderMarked: false, year: null,
+                 fatherName: '', grandfatherName: '', motherName: '' };
+    var mm = s.match(/(?:من\s+[أا]م|[أا]مه|[أا]مها|والدته|والدتها)\s+([\u0621-\u064A]+)/);
+    if(mm){ plan.motherName = mm[1]; s = s.replace(mm[0], ' '); }
+    var ym = s.match(/(1[89]\d\d|20\d\d)/);
+    if(ym){ plan.year = parseInt(ym[1], 10); s = s.replace(ym[1], ' '); }
+    s = s.replace(/(?:سنة|عام|المولود[ةه]?|مولود[ةه]?|مواليد|تاريخ|الميلاد|سنه)/g, ' ');
+    var toks = s.split(/[^\u0621-\u064A\u064B-\u0652\u0670\u0640]+/).filter(Boolean);
+    var seq = [];
+    toks.forEach(function(t){
+      var raw = ftAsstCleanTok(t);
+      var n = ftAsstNorm(raw);
+      if(!n || FT_ADD_NOISE[n]) return;
+      seq.push({ raw: raw, n: n });
+    });
+    var ci = -1;
+    for(var i = 0; i < seq.length; i++){ if(FT_CONN[seq[i].n]){ ci = i; break; } }
+    if(ci > 0){
+      plan.name = seq.slice(0, ci).map(function(x){ return x.raw; }).join(' ');
+      if(seq[ci].n === 'بنت'){ plan.gender = 'f'; plan.genderMarked = true; }
+      else if(seq[ci].n === 'بن' || seq[ci].n === 'ابن'){ plan.gender = 'm'; plan.genderMarked = true; }
+      var after = seq.slice(ci + 1);
+      var names = [];
+      after.forEach(function(x){ if(!FT_CONN[x.n]) names.push(x.raw); });
+      if(names[0]) plan.fatherName = names[0];
+      if(names[1]) plan.grandfatherName = names[1];
+    } else if(seq.length){
+      plan.name = seq[0].raw;
+      if(seq.length > 1) plan.fatherName = seq[1].raw;
+    }
+    if(!plan.genderMarked && plan.name){
+      var last = plan.name.charAt(plan.name.length - 1);
+      if(last === 'ة' || last === 'ه') plan.gender = 'f';
+    }
+    return plan;
+  }
+  function ftAsstFindOne(name){
+    if(!name) return { p: null, ask: null };
+    var g = ftAsstScan(ftAsstWords(name));
+    if(!g.length) return { p: null, ask: null };
+    var r = ftAsstResolve([g[0]], null);
+    if(r.ask) return { p: null, ask: r.ask, groups: [g[0]] };
+    return { p: r.persons[0] };
+  }
+  function ftAsstAddFlow(str, opts, out){
+    out.kind = 'add';
+    if(!gateOpen()){ out.text = 'افتح الشجرة أولًا بعدها أقدر أضيف.'; return out; }
+    if(!canEdit()){
+      out.text = 'دورك الحالي مشاهدة فقط — أقدر أجاوبك عن الشجرة، لكن الإضافة تحتاج صلاحية محرر أو أعلى.';
+      out.kind = 'add-denied';
+      return out;
+    }
+    var plan = ftAsstParseAdd(str);
+    if(opts.addGender) { plan.gender = opts.addGender === 'f' ? 'f' : 'm'; plan.genderMarked = true; }
+    if(!plan.name){
+      out.text = 'مين اللي أضيفه؟ اكتب مثل: «أضف فهد بن محمد المولود 1990».';
+      out.kind = 'add-need-name';
+      return out;
+    }
+    /* الأب: من الشجرة إن وُجد بالاسم، وإلا يُسجّل اسمًا خارجيًا في البطاقة فقط */
+    var dadLook = null;
+    if(opts.addFather){
+      dadLook = { p: byId(opts.addFather) };
+    } else {
+      dadLook = ftAsstFindOne(plan.fatherName);
+    }
+    if(dadLook && dadLook.ask){
+      var g = dadLook.groups[0];
+      out.text = 'فيه أكثر من «' + (plan.fatherName || '') + '» في الشجرة — ابن أي واحد؟';
+      out.options = g.persons.map(function(p){
+        return { label: ftAsstLabel(p), id: p.id, text: str, opts: { addFather: p.id, addGender: plan.genderMarked ? plan.gender : '' } };
+      });
+      out.kind = 'add-ask-father';
+      return out;
+    }
+    var father = dadLook && dadLook.p ? dadLook.p : null;
+    var momLook = plan.motherName ? ftAsstFindOne(plan.motherName) : null;
+    var mother = momLook && momLook.p && momLook.p.gender === 'f' ? momLook.p : null;
+    plan.parentId = father ? father.id : null;
+    plan.motherId = mother ? mother.id : null;
+
+    var rows = [
+      { k: 'الاسم', v: plan.name },
+      { k: 'الأب', v: father ? ftAsstName(father) : (plan.fatherName ? (plan.fatherName + ' (من خارج الشجرة)') : '—') },
+      { k: 'الأم', v: mother ? ftAsstName(mother) : (plan.motherName ? (plan.motherName + ' (من خارج الشجرة)') : '—') },
+      { k: 'الجنس', v: plan.gender === 'f' ? 'أنثى' : 'ذكر' },
+      { k: 'سنة الميلاد', v: plan.year ? String(plan.year) : '—' }
+    ];
+    var notes = [];
+    if(!father && plan.fatherName) notes.push('«' + plan.fatherName + '» ما هو مسجّل كفرد، فينحفظ اسمه في بطاقة الابن فقط.');
+    if(!plan.genderMarked) notes.push('الجنس لم يُذكر في طلبك — يُحفظ «' + (plan.gender === 'f' ? 'أنثى' : 'ذكر') + '»، وتقدر تبدّله من البطاقة.');
+    var nameKey = ftAsstContent(ftAsstWords(plan.name))[0] || '';
+    var same = people.filter(function(p){
+      return !p.spouseOf && nameKey && (ftAsstContent(ftAsstWords(p.name))[0] || '') === nameKey;
+    });
+    if(same.length){
+      var sameDad = same.filter(function(p){
+        var d = dadIdOf(p);
+        return (father && d === father.id) || (!father && !d && kinName(p.externalFatherName) === kinName(plan.fatherName));
+      });
+      if(sameDad.length){
+        notes.push('فيه بالفعل «' + ftAsstName(sameDad[0]) + '»' + (sameDad[0].birth ? ' من ' + sameDad[0].birth : '') + ' — تأكد إنه مو نفس الشخص.');
+      } else {
+        notes.push('الاسم «' + plan.name + '» موجود في الشجرة، فبينكتب مميّزًا كـ«' + plan.name + ' ' + (plan.gender === 'f' ? 'بنت ' : 'بن ') + (plan.fatherName || '…') + '» في القوائم.');
+      }
+    }
+    if(plan.grandfatherName) notes.push('الجد «' + plan.grandfatherName + '» ما ينحفظ في هذا المسار — تقدر تضيفه من بطاقة الأب لاحقًا.');
+    out.text = 'بطاقة معاينة — ما انكتب شيء بعد:';
+    out.preview = {
+      title: 'معاينة الإضافة',
+      rows: rows,
+      note: notes.join('\n'),
+      confirm: 'تأكيد الإضافة',
+      cancel: 'إلغاء',
+      plan: {
+        name: plan.name, gender: plan.gender, year: plan.year,
+        parentId: plan.parentId || null, fatherName: plan.fatherName || '',
+        motherId: plan.motherId || null, motherName: plan.motherName || '',
+        genderMarked: plan.genderMarked
+      },
+      toggle: { label: 'تبديل الجنس إلى ' + (plan.gender === 'f' ? 'ذكر' : 'أنثى'),
+                text: str, opts: { addGender: plan.gender === 'f' ? 'm' : 'f', addFather: plan.parentId || '' } }
+    };
+    return out;
+  }
+  /* التنفيذ: من مسار الإضافة القائم نفسه (#fName/#fParent/#fSave) — لا نظام تخزين موازٍ */
+  function ftAsstCommitAdd(plan){
+    var res = { ok: false, text: '', id: null };
+    if(!plan || !plan.name){ res.text = 'ما عندي اسمًا صالحًا للإضافة.'; return res; }
+    if(plan.__done){ res.text = 'هذه الإضافة تمّت بالفعل — ما أكرّرها.'; return res; }
+    if(!gateOpen()){ res.text = 'افتح الشجرة أولًا.'; return res; }
+    if(!canEdit()){ res.text = 'دورك الحالي مشاهدة فقط — ما أقدر أضيف.'; return res; }
+    var nameEl = document.getElementById('fName');
+    if(!nameEl){ res.text = 'نموذج الإضافة غير موجود في هذه الصفحة.'; return res; }
+    try{ if(typeof renderAdd === 'function') renderAdd(); }catch(e){}
+    var before = {};
+    people.forEach(function(p){ before[p.id] = 1; });
+    nameEl.value = plan.name;
+    var gEl = document.getElementById('fGender'); if(gEl) gEl.value = plan.gender === 'f' ? 'f' : 'm';
+    var pEl = document.getElementById('fParent');
+    if(pEl){
+      pEl.value = plan.parentId || '';
+      try{ pEl.dispatchEvent(new Event('change', { bubbles: true })); }catch(e){}
+    }
+    var momEl = document.getElementById('fMother');
+    if(momEl){
+      var has = false;
+      for(var i = 0; i < momEl.options.length; i++) if(momEl.options[i].value === (plan.motherId || '')) has = true;
+      momEl.value = (plan.motherId && has) ? plan.motherId : '';
+    }
+    var extMom = document.getElementById('fExtMother');
+    if(extMom && !extMom.disabled) extMom.value = (plan.motherId ? '' : (plan.motherName || ''));
+    var extDad = document.getElementById('fExtFather');
+    if(extDad && !extDad.disabled) extDad.value = (plan.parentId ? '' : (plan.fatherName || ''));
+    var bEl = document.getElementById('fBirth');
+    if(bEl){
+      var okYear = false;
+      if(plan.year) for(var j = 0; j < bEl.options.length; j++) if(bEl.options[j].value === String(plan.year)) okYear = true;
+      bEl.value = okYear ? String(plan.year) : '';
+    }
+    var natEl = document.getElementById('fNat');
+    if(natEl && !natEl.value) natEl.value = 'سعودي';
+    var saveBtn = document.getElementById('fSave');
+    if(!saveBtn){ res.text = 'مسار الإضافة غير متاح في هذه الصفحة.'; return res; }
+    try{ saveBtn.click(); }
+    catch(e){ res.text = 'تعذّرت الإضافة — جرّبها من زر «إضافة فرد».'; return res; }
+    var added = null;
+    people.forEach(function(p){ if(!before[p.id]) added = p; });
+    if(!added){
+      res.text = 'ما تمّت الإضافة — تأكد من الصلاحية ومن تنبيه النموذج.';
+      return res;
+    }
+    var par = plan.parentId ? byId(plan.parentId) : null;
+    plan.__done = true;
+    res.ok = true;
+    res.id = added.id;
+    res.text = 'أُضيف «' + ftAsstName(added) + '»'
+      + (par ? ' تحت «' + ftAsstName(par) + '»' : '')
+      + (plan.year ? ' · مولود ' + plan.year : '')
+      + '.\nتقدر تكمّل الأم والمدينة والعمل من بطاقته (✎).';
+    return res;
+  }
+
+  /* ---------- ⑦ الواجهة ---------- */
+  var FT_UI = { mounted: false, greeted: false };
+  function ftAsstEl(id){ return document.getElementById(id); }
+  function ftAsstChipsWrap(){
+    var w = ftAsstEl('ftAsstChips');
+    if(!w) return null;
+    w.innerHTML = '';
+    return w;
+  }
+  function ftAsstChipButton(text, onClick, warn){
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'ftAsstChip' + (warn ? ' warn' : '');
+    b.textContent = ftAsstDigits(text);
+    b.addEventListener('click', onClick);
+    return b;
+  }
+  function ftAsstQuickChips(){
+    var list = [];
+    var uniq = function(p){ return p && people.filter(function(x){ return displayName(x) === displayName(p); }).length === 1; };
+    var withKids = null, withGrand = null, withSib = null, lady = null;
+    people.forEach(function(p){
+      if(p.spouseOf || !uniq(p)) return;
+      if(!withKids && ftAsstKids(p.id).length) withKids = p;
+      if(!withGrand && ftAsstGrand(p.id).length) withGrand = p;
+      if(!withSib && siblingsOf(p).length) withSib = p;
+      if(!lady && p.gender === 'f' && p.parentId && uniq(dadIdOf(p) ? byId(dadIdOf(p)) : null)) lady = p;
+    });
+    if(withKids) list.push('مين أولاد ' + displayName(withKids) + '؟');
+    if(lady) list.push('وش قرابة ' + displayName(lady) + ' من ' + displayName(byId(dadIdOf(lady))) + '؟');
+    if(withSib) list.push('مين أخوان ' + displayName(withSib) + '؟');
+    if(withGrand) list.push('كم حفيد لـ' + displayName(withGrand) + '؟');
+    list.push('مين أكبر في الشجرة؟');
+    list.push('وش المناسبات هذا الشهر؟');
+    return list;
+  }
+  function ftAsstPaintChips(){
+    var w = ftAsstChipsWrap();
+    if(!w) return;
+    ftAsstQuickChips().forEach(function(q){
+      w.appendChild(ftAsstChipButton(q, function(){ ftAsstInput(q); }));
+    });
+    if(canEdit() && gateOpen()){
+      w.appendChild(ftAsstChipButton('أضف شخصًا…', function(){
+        ftAsstInput('أضف فهد بن محمد المولود 1990');
+      }, true));
+    }
+  }
+  function ftAsstScroll(){
+    var log = ftAsstEl('ftAsstLog');
+    if(log) log.scrollTop = log.scrollHeight;
+  }
+  function ftAsstPush(who, text, result){
+    var log = ftAsstEl('ftAsstLog');
+    if(!log) return null;
+    var m = document.createElement('div');
+    m.className = 'ftAsstMsg ' + (who === 'me' ? 'me' : 'bot');
+    m.appendChild(document.createTextNode(ftAsstDigits(text || '')));
+    if(result && result.meta){
+      var meta = document.createElement('span');
+      meta.className = 'ftAsstMeta';
+      meta.textContent = ftAsstDigits(result.meta);
+      m.appendChild(meta);
+    }
+    log.appendChild(m);
+    if(result && result.options && result.options.length){
+      var wrap = document.createElement('div');
+      wrap.className = 'ftAsstChipsWrap';
+      result.options.forEach(function(o){
+        wrap.appendChild(ftAsstChipButton(o.label, function(){
+          ftAsstPush('me', o.label);
+          ftAsstRespond(o.text || text, o.opts || null);
+        }));
+      });
+      log.appendChild(wrap);
+    }
+    if(result && result.preview){
+      log.appendChild(ftAsstPreviewCard(result.preview));
+    }
+    ftAsstScroll();
+    return m;
+  }
+  function ftAsstPreviewCard(pv){
+    var box = document.createElement('div');
+    box.className = 'ftAsstPreview';
+    var t = document.createElement('div');
+    t.className = 'ftAsstPvTop';
+    t.textContent = ftAsstDigits(pv.title || 'معاينة');
+    box.appendChild(t);
+    (pv.rows || []).forEach(function(r){
+      var row = document.createElement('div');
+      row.className = 'ftAsstPvRow';
+      var k = document.createElement('span'); k.className = 'k'; k.textContent = ftAsstDigits(r.k);
+      var v = document.createElement('span'); v.className = 'v'; v.textContent = ftAsstDigits(r.v);
+      row.appendChild(k); row.appendChild(v);
+      box.appendChild(row);
+    });
+    if(pv.note){
+      var n = document.createElement('div');
+      n.className = 'ftAsstPvNote';
+      n.textContent = ftAsstDigits(pv.note);
+      box.appendChild(n);
+    }
+    var acts = document.createElement('div');
+    acts.className = 'ftAsstPvActs';
+    var okBtn = document.createElement('button');
+    okBtn.type = 'button'; okBtn.className = 'btn gold';
+    okBtn.textContent = ftAsstDigits(pv.confirm || 'تأكيد الإضافة');
+    var noBtn = document.createElement('button');
+    noBtn.type = 'button'; noBtn.className = 'btn ghost';
+    noBtn.textContent = ftAsstDigits(pv.cancel || 'إلغاء');
+    okBtn.addEventListener('click', function(){
+      if(okBtn.disabled) return;
+      okBtn.disabled = true; noBtn.disabled = true;
+      var res = ftAsstCommitAdd(pv.plan);
+      ftAsstPush('bot', res.text, { text: '', options: [], chips: [] });
+      ftAsstPaintChips();
+    });
+    noBtn.addEventListener('click', function(){
+      okBtn.disabled = true; noBtn.disabled = true;
+      ftAsstPush('bot', 'أُلغي — ما انكتب شيء في الشجرة.', { text: '', options: [] });
+    });
+    if(pv.toggle){
+      var tg = ftAsstChipButton(pv.toggle.label, function(){
+        ftAsstPush('me', pv.toggle.label);
+        ftAsstRespond(pv.toggle.text, pv.toggle.opts);
+      });
+      acts.appendChild(tg);
+    }
+    acts.appendChild(okBtn);
+    acts.appendChild(noBtn);
+    box.appendChild(acts);
+    return box;
+  }
+  function ftAsstRespond(text, opts){
+    var r;
+    try{ r = ftAsstAnswer(text, opts || {}); }
+    catch(e){
+      r = { text: 'صار خطأ وأنا أحسب الجواب — جرّب صيغة ثانية.', options: [], chips: [], preview: null };
+    }
+    ftAsstPush('bot', r.text, r);
+  }
+  function ftAsstInput(q){
+    var inp = ftAsstEl('ftAsstIn');
+    if(!inp) return;
+    inp.value = q;
+    ftAsstSubmit();
+  }
+  function ftAsstSubmit(){
+    var inp = ftAsstEl('ftAsstIn');
+    if(!inp) return;
+    var t = (inp.value || '').trim();
+    if(!t) return;
+    inp.value = '';
+    ftAsstPush('me', t);
+    ftAsstRespond(t, null);
+  }
+  function ftAsstSyncRole(){
+    var el = ftAsstEl('ftAsstRole');
+    if(el) el.textContent = gateOpen() ? (canEdit() ? 'قراءة وإضافة بعد تأكيد' : 'قراءة فقط') : '';
+    var sub = ftAsstEl('ftAsstSub');
+    if(sub) sub.textContent = gateOpen() && !canEdit()
+      ? 'أفهم من بيانات شجرتك، بلا إنترنت — عرض فقط'
+      : 'أفهم من بيانات شجرتك، بلا إنترنت';
+  }
+  function ftAsstGreet(){
+    ftAsstPush('bot', 'هلا! أنا مساعد الشجرة — أجاوب من بيانات شجرتك نفسها، بلا إنترنت.\n'
+      + 'اسألني عن القرابة أو الأبناء أو المناسبات' + (canEdit() ? '، أو أضف شخصًا بالمحادثة.' : '.'));
+    ftAsstPaintChips();
+  }
+  function ftAsstOpen(){
+    if(!gateOpen()){ try{ showAuth(); }catch(e){} return; }
+    var m = ftAsstEl('ftAsstModal');
+    if(!m) return;
+    m.classList.add('on');
+    m.setAttribute('aria-hidden', 'false');
+    document.body.style.overflow = 'hidden';
+    ftAsstSyncRole();
+    if(!FT_UI.greeted){ FT_UI.greeted = true; ftAsstGreet(); }
+    else ftAsstPaintChips();
+    setTimeout(function(){ var i = ftAsstEl('ftAsstIn'); if(i) try{ i.focus({ preventScroll: true }); }catch(e){} }, 120);
+  }
+  function ftAsstClose(){
+    var m = ftAsstEl('ftAsstModal');
+    if(!m) return;
+    m.classList.remove('on');
+    m.setAttribute('aria-hidden', 'true');
+    document.body.style.overflow = '';
+    var b = ftAsstEl('ftAsstBtn');
+    if(b && b.offsetParent) try{ b.focus({ preventScroll: true }); }catch(e){}
+  }
+  /* إظهار الزر بعد فتح البوابة فقط، وإخفاؤه مع النافذة قبل الدخول */
+  function ftAsstSync(){
+    var b = ftAsstEl('ftAsstBtn');
+    if(!b) return;
+    var on = false;
+    try{ on = typeof gateOpen === 'function' && gateOpen(); }catch(e){ on = false; }
+    b.classList.toggle('on', !!on);
+    b.hidden = !on;
+    if(!on) ftAsstClose();
+    ftAsstSyncRole();
+  }
+  function ftAsstMount(){
+    if(FT_UI.mounted) return;
+    var b = ftAsstEl('ftAsstBtn'), m = ftAsstEl('ftAsstModal');
+    if(!b || !m) return;
+    FT_UI.mounted = true;
+    b.addEventListener('click', ftAsstOpen);
+    var c = ftAsstEl('ftAsstClose'); if(c) c.addEventListener('click', ftAsstClose);
+    var s = ftAsstEl('ftAsstSend'); if(s) s.addEventListener('click', ftAsstSubmit);
+    var i = ftAsstEl('ftAsstIn');
+    if(i) i.addEventListener('keydown', function(e){
+      if(e.key === 'Enter'){ e.preventDefault(); ftAsstSubmit(); }
+    });
+    m.addEventListener('click', function(e){ if(e.target === m) ftAsstClose(); });
+    var log = ftAsstEl('ftAsstLog');
+    if(log) log.addEventListener('click', function(){});
+    ftAsstSync();
+  }
+
+  window.__ftAsst = {
+    version: '1.0.0',
+    answer: ftAsstAnswer,
+    ask: ftAsstAnswer,
+    commitAdd: ftAsstCommitAdd,
+    parseAdd: ftAsstParseAdd,
+    resolve: ftAsstResolve,
+    scan: function(s){ return ftAsstScan(ftAsstWords(s)); },
+    norm: ftAsstNorm,
+    nearest: ftAsstNearest,
+    kids: ftAsstKids,
+    grand: ftAsstGrand,
+    depth: ftAsstDepth,
+    generations: ftAsstGenerations,
+    quickChips: ftAsstQuickChips,
+    sync: ftAsstSync,
+    open: ftAsstOpen,
+    close: ftAsstClose,
+    mount: ftAsstMount
+  };
+
+  if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', ftAsstMount, { once: true });
+  else ftAsstMount();
+})();
+
 </script>
 <script id="ifSsoCore">
 /* ================= Infinity SSO v1 — سجل حسابات موحّد على Supabase =================
