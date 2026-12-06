@@ -2941,8 +2941,15 @@ function udtRoleLabel(role){
 function udtCan(){
   try{ return gateOpen() && canEdit(); }catch(e){ return false; }
 }
-function udtCapture(){ return { people: udtClone(people) || [], events: udtClone(events) || [] }; }
-function udtKeyOf(snap){ return udtHash(JSON.stringify([(snap && snap.people) || [], (snap && snap.events) || []])); }
+function udtCapture(){
+  return {
+    people: udtClone(people) || [],
+    events: udtClone(events) || [],
+    /* سلة المحذوفات جزء من الحالة: حذف فرد يضيف سطرًا إليها، فالتراجع عنه يجب أن يسحبه */
+    trash: udtClone((current && current.trash) || []) || []
+  };
+}
+function udtKeyOf(snap){ return udtHash(JSON.stringify([(snap && snap.people) || [], (snap && snap.events) || [], (snap && snap.trash) || []])); }
 function udtEsc(s){ try{ return esc(s); }catch(e){ return String(s == null ? '' : s); } }
 /* نافذة تأكيد موحّدة: تُرجع Promise بقيمة الزر المختار (أو null عند الإلغاء/الإغلاق) */
 function udtDialog(o){
@@ -3037,6 +3044,8 @@ function udtApplySnap(snap, label, keepPending){
   if(selected && !people.some(p => p.id === selected)){ try{ closePanel(); }catch(e){} }
   if(typeof focusId !== 'undefined' && focusId && !people.some(p => p.id === focusId)) focusId = null;
   if(!keepPending) UDT.pending = null;
+  /* السلة ترجع كما كانت في اللقطة (حذف جديد يُسحب، ومحذوف قديم يرجع) */
+  if(Array.isArray(snap.trash)) current.trash = udtClone(snap.trash) || [];
   const cap = udtCapture();
   UDT.lastState = cap; UDT.lastH = udtKeyOf(cap);
   saveTree();
@@ -3293,7 +3302,7 @@ function udtDoDeletePerson(p){
   addLog('حذف فرد', p.name + (kids.length ? ' — ' + kids.length + ' أبناء/بنات' : ''));
   try{ closePanel(); }catch(e){}
   try{ render(); }catch(e){}
-  try{ toast('انتقل إلى المحذوفات — ' + displayName(p), true); }catch(e){}
+  try{ udtToastUndo('انتقل إلى المحذوفات — ' + displayName(p)); }catch(e){}
   try{ udtRenderTrash(); }catch(e){}
   return entry.id;
 }
@@ -3323,7 +3332,7 @@ function udtDeleteEvent(id){
     addLog('حذف مناسبة', ev.title || '');
     if(typeof editingEvent !== 'undefined' && editingEvent === id){ try{ resetEventForm(); }catch(e){} }
     try{ renderEvents(); }catch(e){}
-    try{ toast('انتقلت إلى المحذوفات — ' + (ev.title || ''), true); }catch(e){}
+    try{ udtToastUndo('انتقلت إلى المحذوفات — ' + (ev.title || '')); }catch(e){}
     udtRenderTrash(); udtPaint();
     return true;
   });
@@ -3337,7 +3346,14 @@ function udtRestoreTrash(entryId){
   if(e.kind === 'person'){
     const p = udtClone(e.item);
     if(!p || !p.id) return false;
-    if(byId(p.id)){ try{ toast('هذا الفرد موجود أصلًا في الشجرة'); }catch(err){} return false; }
+    if(byId(p.id)){
+      /* موجود في الشجرة أصلًا (استعادة سابقة أو تراجع): يُسحب السطر من المحذوفات بلا تكرار */
+      list.splice(idx, 1);
+      saveTree();
+      udtRenderTrash(); udtPaint();
+      try{ toast('هذا الفرد موجود أصلًا — أُزيل من المحذوفات'); }catch(err){}
+      return true;
+    }
     udtMark('استعادة من المحذوفات — ' + udtTrashLabel(e));
     people.push(p);
     (e.links || []).forEach(l => {
@@ -3354,7 +3370,13 @@ function udtRestoreTrash(entryId){
   }else{
     const ev = udtClone(e.item);
     if(!ev || !ev.id) return false;
-    if((events || []).some(x => x.id === ev.id)){ try{ toast('هذه المناسبة موجودة أصلًا'); }catch(err){} return false; }
+    if((events || []).some(x => x.id === ev.id)){
+      list.splice(idx, 1);
+      saveTree();
+      udtRenderTrash(); udtPaint();
+      try{ toast('هذه المناسبة موجودة أصلًا — أُزيلت من المحذوفات'); }catch(err){}
+      return true;
+    }
     udtMark('استعادة من المحذوفات — ' + udtTrashLabel(e));
     events.push(ev);
   }

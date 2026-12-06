@@ -111,6 +111,7 @@ function sbStub(w, row, calls) {
   ok(c.w.eval('people.length') === n, 'A · التراجع عن الحذف يرجع الفرد');
   const kidBack = c.w.eval(`JSON.stringify(people.filter(x=>${kids}.includes(x.id)).map(x=>x.parentId))`);
   ok(JSON.parse(kidBack).every(x => x === pid), 'A · التراجع يرجع روابط الأبناء كما كانت', kidBack);
+  ok(c.A.trash().length === 0, 'C · التراجع عن الحذف يسحب العنصر من المحذوفات', JSON.stringify(c.A.trash()));
   c.dom.window.close();
 }
 
@@ -249,6 +250,12 @@ function sbStub(w, row, calls) {
   click(btnIn(c, '#udtActs', 'احذف نهائيًا'));
   await sleep(200);
   ok(c.A.trash().length === 0, 'C · «حذف نهائي» يزيل العنصر من المحذوفات نهائيًا');
+  /* سطر مكرّر لعنصر موجود في الشجرة لا يُنشئ نسخة ثانية */
+  const exist = c.w.eval("people[0].id");
+  const nNow = c.w.eval('people.length');
+  c.w.eval(`current.trash.push({ id:'tr_dup', kind:'person', deletedAt: Date.now(), item:{ id:${JSON.stringify(exist)}, name:'مكرر' }, links:[] })`);
+  ok(c.A.restoreTrash('tr_dup') === true && c.A.trash().length === 0 && c.w.eval('people.length') === nNow,
+    'C · استعادة عنصر موجود أصلًا تسحب السطر بلا تكرار', JSON.stringify(c.A.trash()));
   c.dom.window.close();
 }
 
