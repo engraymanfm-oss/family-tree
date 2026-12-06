@@ -1283,6 +1283,50 @@ try{
   ::-webkit-scrollbar-track{background:transparent}
   ::-webkit-scrollbar-thumb{background:rgba(127,178,229,.34); border-radius:8px}
   ::-webkit-scrollbar-thumb:hover{background:rgba(127,178,229,.55)}
+  /* ===== المرحلة 3 · udt — تراجع/إعادة، نقاط استعادة، المحذوفات =====
+     كل الأصناف ببادئة udt حتى لا تتعارض مع أي نمط قائم. */
+  .udtHide{display:none!important}
+  .udtUndoWrap{display:flex; align-items:center; gap:2px}
+  .udtUndoWrap .cmdIco{font-size:17px; line-height:1; padding:6px 9px}
+  .udtUndoWrap .cmdIco[disabled]{opacity:.32; cursor:default}
+  .udtLastEdit{display:flex; align-items:center; gap:6px; font-size:11px; color:var(--dim); padding:2px 4px 0; min-height:15px; direction:rtl}
+  .udtLastEdit b{color:var(--cream); font-weight:600}
+  .udtLastEdit .udtDot{opacity:.5}
+  .toast div.udtHasBtn{pointer-events:auto; display:inline-flex; align-items:center; gap:10px}
+  .toast div.udtHasBtn .udtToastBtn{background:rgba(26,19,5,.14); border:1px solid rgba(26,19,5,.35); color:#1a1305;
+    font:inherit; font-weight:700; font-size:12px; padding:3px 11px; border-radius:999px; cursor:pointer}
+  .toast div.udtHasBtn .udtToastBtn:hover{background:rgba(26,19,5,.24)}
+  .udtPtInfo{font-size:11px; color:var(--dim); margin:2px 0 8px}
+  .udtPtInfo b{color:var(--gold); font-weight:600}
+  .udtWarn{background:rgba(224,74,74,.1); border:1px solid rgba(224,74,74,.38); border-radius:12px; padding:10px 12px; font-size:12.5px; line-height:1.6; color:var(--cream)}
+  .udtWarn b{color:#F0A5A5}
+  .udtRows{display:flex; flex-direction:column; gap:6px; margin:10px 0 0}
+  .udtRow{display:flex; align-items:center; gap:8px; font-size:12.5px; padding:7px 10px; border:1px solid var(--line); border-radius:10px; background:rgba(2,10,20,.5)}
+  .udtRow .udtK{color:var(--dim); min-width:74px; font-size:11.5px}
+  .udtRow .udtV{color:var(--cream); flex:1}
+  .udtRow .udtV b{color:var(--gold)}
+  .udtDelta{display:flex; gap:8px; flex-wrap:wrap; margin-top:9px}
+  .udtDelta span{font-size:11.5px; padding:3px 9px; border-radius:999px; border:1px solid var(--line2); color:var(--cream); background:rgba(8,59,113,.25)}
+  .udtDelta span.up{border-color:rgba(63,191,127,.5); color:#9FE3BE}
+  .udtDelta span.down{border-color:rgba(224,74,74,.5); color:#F0A5A5}
+  .udtTrashItem{display:flex; gap:10px; align-items:center; padding:10px 0; border-bottom:1px dashed rgba(127,178,229,.16)}
+  .udtTrashItem .udtTbody{flex:1; min-width:0}
+  .udtTrashItem .udtTbody b{color:var(--gold); font-weight:600}
+  .udtTrashItem .udtMeta{font-size:11px; color:var(--dim); margin-top:2px}
+  .udtTrashItem .udtTacts{display:flex; gap:6px; flex-wrap:wrap}
+  .udtTag{display:inline-block; font-size:10.5px; padding:1px 7px; border-radius:999px; border:1px solid var(--line2); color:var(--dim); margin-inline-start:5px}
+  .udtDanger{color:#F0A5A5!important; border-color:rgba(230,160,160,.45)!important}
+  .udtBox{max-width:520px}
+  @media (max-width:640px){
+    .udtUndoWrap .cmdIco{font-size:15px; padding:5px 7px}
+    .udtLastEdit{font-size:10px}
+    .udtRow{flex-wrap:wrap; gap:3px}
+  }
+  /* على الشاشات الضيقة جدًا: زرّا التراجع أصغر حتى لا يزدحم الرأس */
+  @media (max-width:430px){
+    .udtUndoWrap{gap:0}
+    .udtUndoWrap .cmdIco{width:30px; height:30px; padding:0; font-size:15px}
+  }
 </style>
 <style id="ifAuthCss">
 /* ===== Infinity SSO · القالب الموحّد لواجهة الدخول — نفس الشكل في المنصات الأربع =====
@@ -1786,6 +1830,11 @@ try{
     <span class="treeStats" id="treeStats" aria-live="polite"></span>
   </div>
   <div class="spacer"></div>
+  <!-- المرحلة 3 · تراجع/إعادة في شريط القيادة: يظهران فقط حين يوجد ما يُتراجَع عنه/يُعاد، وللدور الذي يعدّل -->
+  <div class="udtUndoWrap udtHide" id="udtUndoWrap" role="group" aria-label="تراجع وإعادة">
+    <button class="btn ghost cmdIco udtHide" id="udtUndoBtn" type="button" title="تراجع (Ctrl+Z)" aria-label="تراجع" disabled>↶</button>
+    <button class="btn ghost cmdIco udtHide" id="udtRedoBtn" type="button" title="إعادة (Ctrl+Shift+Z)" aria-label="إعادة" disabled>↷</button>
+  </div>
   <button class="btn gold cmdAdd" id="addTop" type="button" aria-label="إضافة فرد" title="إضافة فرد">
     <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
     <span class="cmdL">إضافة فرد</span>
@@ -1810,7 +1859,7 @@ try{
       <!-- لوحة الأدمن تُفتح من زر الدرع في الهيدر وحده — لا بند مكرر في القائمة -->
     </div>
   </div>
-  <button class="btn adminBtn" id="adminBtn" title="لوحة الأدمن: الصلاحيات وكلمات المرور والسجلات" aria-label="لوحة الأدمن" aria-haspopup="dialog">
+  <button class="btn adminBtn" id="adminBtn" title="لوحة الأدمن: الصلاحيات وكلمات المرور والسجلات والمحذوفات" aria-label="لوحة الأدمن" aria-haspopup="dialog">
     <svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round">
       <path d="M12 2.8 4.8 5.6v6.1c0 4.4 3 8.1 7.2 9.5 4.2-1.4 7.2-5.1 7.2-9.5V5.6Z"/>
       <circle cx="12" cy="10.2" r="1.5" fill="currentColor" stroke="none"/>
@@ -1851,6 +1900,8 @@ try{
         <div class="kBody"><b class="kNum"><span id="kDone">0</span><small>%</small></b><span class="kLbl">اكتمال البيانات</span><span class="kSub" id="kDoneSub"></span></div>
       </div>
     </div>
+    <!-- المرحلة 3 · سطر صغير واضح: آخر تعديل ومنه ومتى (من سجل الشجرة) -->
+    <div class="udtLastEdit" id="udtLastEdit" aria-live="polite"></div>
     <div class="stage" id="stage">
     <div class="tools toolsFloat" id="toolbar" role="toolbar" aria-label="أدوات الشجرة">
       <button class="btn ghost icon searchBtn" id="searchToggle" type="button" aria-label="بحث" aria-controls="search" aria-expanded="false" title="بحث">
@@ -2175,7 +2226,7 @@ try{
       </div>
       <div>
         <h3 id="adminTitle">لوحة الأدمن</h3>
-        <div class="modalSub">الصلاحيات وكلمات المرور والسجلات</div>
+        <div class="modalSub">الصلاحيات وكلمات المرور والسجلات والمحذوفات</div>
       </div>
       <button class="btn ghost closeBtn" id="adminClose" aria-label="إغلاق">✕</button>
     </div>
@@ -2187,6 +2238,7 @@ try{
       <button data-atab="cloud" role="tab" aria-selected="false">المزامنة</button>
       <button data-atab="platform" role="tab" aria-selected="false" id="tabPlatform" title="لوحة مالك التطبيق" style="display:none">🏛️ إدارة المنصة</button>
       <button data-atab="logs" role="tab" aria-selected="false">السجلات <span class="cnt" id="logCount">0</span></button>
+      <button data-atab="trash" role="tab" aria-selected="false" title="سلة المحذوفات">المحذوفات <span class="cnt" id="trashCount">0</span></button>
     </div>
 
     <div class="adminPane on" id="apPerm" role="tabpanel">
@@ -2401,7 +2453,17 @@ try{
     <div class="adminPane" id="apLogs" role="tabpanel">
       <div class="adminSec" style="padding-bottom:4px">
         <h4>سجل النشاطات <span class="cnt" id="logCount2">0</span></h4>
+        <div class="udtPtInfo" id="udtPtInfo"></div>
         <div id="logList"></div>
+      </div>
+    </div>
+
+    <!-- المرحلة 3 · سلة المحذوفات: حذف الفرد/المناسبة ينقلها هنا 30 يومًا -->
+    <div class="adminPane" id="apTrash" role="tabpanel">
+      <div class="adminSec">
+        <h4>المحذوفات <span class="cnt" id="trashCount2">0</span></h4>
+        <div class="note">حذف أي فرد أو مناسبة لا يمحوها: تبقى هنا 30 يومًا مع روابطها، وتُستعاد كما كانت. بعد 30 يومًا تُحذف نهائيًا تلقائيًا عند فتح الشجرة.</div>
+        <div id="udtTrashList" style="margin-top:10px"></div>
       </div>
     </div>
   </div>
@@ -2582,6 +2644,21 @@ try{
       <button class="btn" id="syncKeepLocal" type="button">أبقِ نسخة هذا الجهاز وارفعها</button>
       <button class="btn ghost" id="syncLater" type="button">لاحقًا</button>
     </div>
+  </div>
+</div>
+
+<!-- المرحلة 3 · نافذة موحّدة لتأكيدات التراجع/الاستعادة/المحذوفات/اختلاف الإصدار -->
+<div class="modalWrap" id="udtModal" aria-hidden="true">
+  <div class="modalBox udtBox" role="dialog" aria-modal="true" aria-labelledby="udtTitle">
+    <div class="modalHead">
+      <div class="shieldBadge" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h11a5 5 0 0 1 0 10H9"/><path d="m7.5 4.5-3.5 3.5 3.5 3.5"/></svg>
+      </div>
+      <div><h3 id="udtTitle">—</h3><div class="modalSub" id="udtSub">—</div></div>
+      <button class="btn ghost closeBtn" id="udtClose" type="button" aria-label="إغلاق">✕</button>
+    </div>
+    <div id="udtBody"></div>
+    <div class="acts" id="udtActs" style="flex-direction:column; align-items:stretch; gap:8px"></div>
   </div>
 </div>
 
@@ -2783,8 +2860,11 @@ if(!curId || !trees.some(t => t.id === curId)) curId = trees[0].id;
 
 function readTree(id){
   const raw = load(TREE_PREFIX + id, null);
-  if(raw && Array.isArray(raw.people)) return raw;
-  return { people: SEED, events: SEED_EVENTS, log: [], settings: blankSettings() };
+  if(raw && Array.isArray(raw.people)){
+    if(!Array.isArray(raw.trash)) raw.trash = [];   /* المرحلة 3 · سلة محذوفات لكل شجرة */
+    return raw;
+  }
+  return { people: SEED, events: SEED_EVENTS, log: [], settings: blankSettings(), trash: [] };
 }
 let current = readTree(curId);
 
@@ -2795,7 +2875,7 @@ let settings = Object.assign(blankSettings(), current.settings || {});
 if(settings.creatorId === undefined || settings.creatorId === 'p_b1' && !people.some(p => p.id === 'p_b1')) settings.creatorId = null;
 
 function saveTree(){
-  current = { people, events, log: log.slice(-400), settings };
+  current = { people, events, log: log.slice(-400), settings, trash: (Array.isArray(current && current.trash) ? current.trash : []) };
   localStorage.setItem(TREE_PREFIX + curId, JSON.stringify(current));
   _peopleLabels = null;   /* أي تغيير في البيانات يُعيد بناء تسميات الأفراد الموحّدة */
   touchSync();
@@ -2804,7 +2884,754 @@ const saveP = () => saveTree();
 const saveE = () => saveTree();
 const saveS = () => saveTree();
 const saveL = () => saveTree();
-function addLog(act, detail){ log.push({ t: Date.now(), role: myRole(), act, detail }); saveL(); }
+/* كل سطر سجل يحمل من كتبه (لاسم «آخر تعديل»)، والخطاف udt يسجّل خطوة تراجع ونقطة استعادة
+   حين يتغيّر فعّلًا عدد الأفراد/المناسبات — مغلّف بفحص وجود فلا يتأثر شيء قبل تهيئة الوحدة. */
+function addLog(act, detail){
+  log.push({ t: Date.now(), role: myRole(), by: (SESS && SESS.name) ? String(SESS.name) : '', act, detail });
+  try{ if(window.__udt) window.__udt.afterLog(log[log.length - 1], act, detail); }catch(e){ console.error('udt afterLog', e); }
+  saveL();
+}
+
+/* ================= المرحلة 3 · udt =================
+   A) تراجع/إعادة لكل شجرة: مكدّس لقطات {people, events} في ft:undo:<treeId>، بحد 40 خطوة و1.2 م.ب.
+      لقطة الإضافة تسبق الفعل، ولقطة الإعادة تسبق التراجع — فلا يكتب التراجع فوق تغييرات لاحقة بلا قيد:
+      أي فعل جديد بعد التراجع يمسح «الإعادة».
+   B) نقاط استعادة من السجل: لقطة لكل تعديل يغيّر البيانات فعلًا في ft:snap:<treeId>،
+      بحد 25 نقطة أو 1.5 م.ب (تُقلَّم الأقدم أولًا)، ويُربط سطر السجل بالنقطة عبر الحقل s.
+   C) سلة محذوفات: current.trash داخل بيانات الشجرة، آخر 30 يومًا، مع إعادة الروابط كما كانت.
+   D) بصمة إصدار (rev) تُحسب من الحمولة وتُرسل معها — لا صف/حقل جديد في Supabase ولا مساس بالتشفير:
+      المقارنة تستعمل ما يعيده كود الجلب القائم (وفكّ التشفير القائم عند وجوده).
+   كل الدوال ببادئة udt والأصناف udt* والمفاتيح ft:undo:/ft:snap: — ولا تُعرَّض إلا عبر window.__udt. */
+const UDT_UNDO_MAX = 40;
+const UDT_UNDO_BYTES = 1200 * 1024;
+const UDT_SNAP_MAX = 25;
+const UDT_SNAP_BYTES = 1500 * 1024;
+const UDT_TRASH_DAYS = 30;
+const udtUKey = id => 'ft:undo:' + String(id || '');
+const udtSKey = id => 'ft:snap:' + String(id || '');
+const udtBKey = id => 'ft:udtbackup:' + String(id || '');
+let UDT = { tree:'', undo:[], redo:[], lastH:'', lastState:null, pending:null, points:null };
+let UDT_ASK = null;
+
+/* ---------- أدوات ---------- */
+function udtClone(o){ try{ return (o == null) ? null : JSON.parse(JSON.stringify(o)); }catch(e){ return null; } }
+/* بصمة FNV-1a 32-bit — حتمية ومتزامنة وبلا أي اعتمادية (تُستعمل للمقارنة والتقليم) */
+function udtHash(str){
+  const s = String(str == null ? '' : str);
+  let h = 0x811c9dc5;
+  for(let i = 0; i < s.length; i++){ h ^= s.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; }
+  return h.toString(16).padStart(8, '0');
+}
+function udtBytes(str){
+  const s = String(str == null ? '' : str);
+  try{ return new Blob([s]).size; }catch(e){ return s.length * 2; }
+}
+function udtWhen(ts){
+  const d = new Date(Number(ts) || 0);
+  if(!ts || isNaN(d.getTime())) return '—';
+  try{
+    return toWesternDigits(d.toLocaleDateString(NU_LATN)) + ' · ' +
+      toWesternDigits(d.toLocaleTimeString(NU_LATN, { hour:'2-digit', minute:'2-digit' }));
+  }catch(e){ return '—'; }
+}
+function udtActor(){ try{ return (SESS && SESS.name) ? String(SESS.name) : ''; }catch(e){ return ''; } }
+function udtRoleLabel(role){
+  return ({ super:'المالك', admin:'أدمن الشجرة', branch:'أدمن العائلة', editor:'محرر', viewer:'مشاهد' })[role] || 'مستخدم';
+}
+/* صلاحية التعديل: التراجع/الاستعادة/الحذف للمشاهد ممنوعة (مخفية ومعطّلة) */
+function udtCan(){
+  try{ return gateOpen() && canEdit(); }catch(e){ return false; }
+}
+function udtCapture(){
+  return {
+    people: udtClone(people) || [],
+    events: udtClone(events) || [],
+    /* سلة المحذوفات جزء من الحالة: حذف فرد يضيف سطرًا إليها، فالتراجع عنه يجب أن يسحبه */
+    trash: udtClone((current && current.trash) || []) || []
+  };
+}
+function udtKeyOf(snap){ return udtHash(JSON.stringify([(snap && snap.people) || [], (snap && snap.events) || [], (snap && snap.trash) || []])); }
+function udtEsc(s){ try{ return esc(s); }catch(e){ return String(s == null ? '' : s); } }
+/* نافذة تأكيد موحّدة: تُرجع Promise بقيمة الزر المختار (أو null عند الإلغاء/الإغلاق) */
+function udtDialog(o){
+  const opts = o || {};
+  const box = udtEl('#udtModal');
+  if(!box) return Promise.resolve(null);
+  if(UDT_ASK){ try{ UDT_ASK.resolve(null); }catch(e){} UDT_ASK = null; }
+  const title = udtEl('#udtTitle'), sub = udtEl('#udtSub'), body = udtEl('#udtBody'), acts = udtEl('#udtActs');
+  if(!body || !acts) return Promise.resolve(null);
+  if(title) title.textContent = opts.title || 'تأكيد';
+  if(sub){ sub.textContent = opts.sub || ''; sub.style.display = opts.sub ? '' : 'none'; }
+  body.innerHTML = opts.body || '';
+  acts.innerHTML = '';
+  return new Promise(res => {
+    let done = false;
+    const finish = v => {
+      if(done) return; done = true;
+      box.classList.remove('on'); box.setAttribute('aria-hidden', 'true');
+      document.body.style.overflow = document.querySelector('.modalWrap.on') ? 'hidden' : '';
+      UDT_ASK = null;
+      res(v);
+    };
+    UDT_ASK = { resolve: finish };
+    (opts.actions || []).forEach(a => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'btn' + (a.cls ? ' ' + a.cls : '');
+      b.textContent = a.label;
+      b.onclick = () => finish(a.value === undefined ? null : a.value);
+      acts.appendChild(b);
+    });
+    const cl = udtEl('#udtClose'); if(cl) cl.onclick = () => finish(null);
+    box.onclick = e => { if(e.target === box) finish(null); };
+    box.classList.add('on'); box.setAttribute('aria-hidden', 'false');
+    document.body.style.overflow = 'hidden';
+    const first = acts.querySelector('.btn.gold') || acts.querySelector('.btn');
+    if(first) setTimeout(() => { try{ first.focus({ preventScroll:true }); }catch(e){} }, 40);
+  });
+}
+/* وصول آمن للـDOM قبل تهيئة $ (الوحدة تُحمّل قبل بقية الدوال) */
+function udtEl(sel){ try{ return document.querySelector(sel); }catch(e){ return null; } }
+
+/* ---------- المكدّسان: تحميل/حفظ/تقليم ---------- */
+function udtLoad(){
+  UDT.tree = String(curId || '');
+  UDT.undo = []; UDT.redo = []; UDT.pending = null;
+  try{
+    const o = JSON.parse(localStorage.getItem(udtUKey(curId)) || 'null');
+    if(o && Array.isArray(o.undo)) UDT.undo = o.undo.filter(e => e && e.snap && Array.isArray(e.snap.people));
+    if(o && Array.isArray(o.redo)) UDT.redo = o.redo.filter(e => e && e.snap && Array.isArray(e.snap.people));
+  }catch(e){ console.error('udt load', e); }
+  const cap = udtCapture();
+  UDT.lastState = cap; UDT.lastH = udtKeyOf(cap);
+  try{ udtPruneTrash(true); }catch(e){}
+  try{ udtPaint(); }catch(e){}
+}
+function udtTrimList(arr){
+  while(arr.length > UDT_UNDO_MAX) arr.shift();
+  let bytes = 0;
+  for(let i = arr.length - 1; i >= 0; i--) bytes += udtBytes(JSON.stringify(arr[i]));
+  while(arr.length > 1 && bytes > UDT_UNDO_BYTES){
+    bytes -= udtBytes(JSON.stringify(arr[0]));
+    arr.shift();
+  }
+}
+function udtSave(){
+  try{
+    udtTrimList(UDT.undo); udtTrimList(UDT.redo);
+    localStorage.setItem(udtUKey(curId), JSON.stringify({ v:1, at: Date.now(), undo: UDT.undo, redo: UDT.redo }));
+  }catch(e){
+    /* مساحة ممتلئة: قلّم النصف الأقدم ثم أعد المحاولة مرة واحدة */
+    try{
+      UDT.undo = UDT.undo.slice(-Math.max(1, Math.floor(UDT.undo.length / 2)));
+      UDT.redo = [];
+      localStorage.setItem(udtUKey(curId), JSON.stringify({ v:1, at: Date.now(), undo: UDT.undo, redo: UDT.redo }));
+    }catch(e2){ console.error('udt save', e2); }
+  }
+}
+/* ---------- A) تراجع/إعادة ---------- */
+/* لقطة «قبل الفعل» تُلتقط قبل التغيير — تُستدعى من مواضع الإضافة/التعديل/الحذف */
+function udtMark(label){
+  try{ if(applyingRemote) return; UDT.pending = { label: String(label || 'تعديل'), at: Date.now(), before: udtCapture() }; }catch(e){}
+}
+function udtCanUndo(){ return UDT.undo.length > 0; }
+function udtCanRedo(){ return UDT.redo.length > 0; }
+function udtApplySnap(snap, label, keepPending){
+  if(!snap || !Array.isArray(snap.people)) return false;
+  people = udtClone(snap.people) || [];
+  events = udtClone(snap.events) || [];
+  /* مراجع الإعدادات لا تبقى معلّقة على فرد لم يعد موجودًا */
+  if(settings && settings.creatorId && !people.some(p => p.id === settings.creatorId)) settings.creatorId = null;
+  if(selected && !people.some(p => p.id === selected)){ try{ closePanel(); }catch(e){} }
+  if(typeof focusId !== 'undefined' && focusId && !people.some(p => p.id === focusId)) focusId = null;
+  if(!keepPending) UDT.pending = null;
+  /* السلة ترجع كما كانت في اللقطة (حذف جديد يُسحب، ومحذوف قديم يرجع) */
+  if(Array.isArray(snap.trash)) current.trash = udtClone(snap.trash) || [];
+  const cap = udtCapture();
+  UDT.lastState = cap; UDT.lastH = udtKeyOf(cap);
+  saveTree();
+  try{ render(); }catch(e){}
+  try{ renderEvents(); }catch(e){}
+  try{ if(udtEl('#adminModal') && udtEl('#adminModal').classList.contains('on')) renderAdminPanel(); }catch(e){}
+  UDT.points = null;   /* اللقطات تغيّرت: تُقرأ نقاط الاستعادة من جديد */
+  return true;
+}
+function udtUndo(){
+  if(!udtCan()){ try{ toast('دورك الحالي لا يسمح بالتراجع'); }catch(e){} return false; }
+  if(!UDT.undo.length){ try{ toast('لا يوجد ما يُتراجَع عنه'); }catch(e){} return false; }
+  if(UDT.tree !== String(curId || '')) udtLoad();
+  const e = UDT.undo.pop();
+  UDT.redo.push({ at: Date.now(), label: e.label || 'تعديل', snap: udtCapture() });
+  udtApplySnap(e.snap, e.label);
+  udtSave(); udtPaint();
+  try{ toast('تراجع: ' + (e.label || 'تعديل')); }catch(err){}
+  return true;
+}
+function udtRedo(){
+  if(!udtCan()){ try{ toast('دورك الحالي لا يسمح بالإعادة'); }catch(e){} return false; }
+  if(!UDT.redo.length){ try{ toast('لا يوجد ما يُعاد'); }catch(e){} return false; }
+  if(UDT.tree !== String(curId || '')) udtLoad();
+  const e = UDT.redo.pop();
+  UDT.undo.push({ at: Date.now(), label: e.label || 'تعديل', snap: udtCapture() });
+  udtApplySnap(e.snap, e.label);
+  udtSave(); udtPaint();
+  try{ toast('إعادة: ' + (e.label || 'تعديل')); }catch(err){}
+  return true;
+}
+/* الخطاف على addLog: يقارن البيانات قبل/بعد، ويسجّل خطوة تراجع ونقطة استعادة عند التغيير فقط */
+function udtAfterLog(entry, act, detail){
+  if(applyingRemote) return;
+  if(!udtCan()) return;
+  if(UDT.tree !== String(curId || '')) udtLoad();
+  const now = udtCapture(), h = udtKeyOf(now);
+  const before = (UDT.pending && UDT.pending.before) ? UDT.pending.before : null;
+  const label = (UDT.pending && UDT.pending.label) || act || 'تعديل';
+  UDT.pending = null;
+  if(!before && h === UDT.lastH) return;                  /* سطر سجل بلا تغيير في البيانات (دخول، تصدير...) */
+  if(before && udtKeyOf(before) === h) return;            /* الفعل لم يغيّر البيانات فعلًا */
+  UDT.undo.push({ at: Date.now(), label: String(label), snap: before || UDT.lastState });
+  UDT.redo = [];                                          /* فعل جديد يمسح الإعادة */
+  UDT.lastState = now; UDT.lastH = h;
+  const pt = udtAddPoint(act, detail, now, h);
+  if(pt && entry) entry.s = pt.id;
+  udtSave(); udtPaint();
+}
+
+/* ---------- B) نقاط استعادة من السجل ---------- */
+function udtLoadPoints(){
+  if(UDT.points && UDT.points.tree === String(curId || '')) return UDT.points;
+  let list = [];
+  try{
+    const o = JSON.parse(localStorage.getItem(udtSKey(curId)) || 'null');
+    if(o && Array.isArray(o.list)) list = o.list.filter(p => p && p.id && Array.isArray(p.people));
+  }catch(e){ list = []; }
+  UDT.points = { tree: String(curId || ''), list };
+  return UDT.points;
+}
+function udtPointsBytes(list){
+  let n = 0;
+  (list || []).forEach(p => { n += udtBytes(JSON.stringify({ people: p.people || [], events: p.events || [] })); });
+  return n;
+}
+function udtSavePoints(store){
+  const list = store.list;
+  while(list.length > UDT_SNAP_MAX) list.shift();
+  let bytes = udtPointsBytes(list);
+  while(list.length > 1 && bytes > UDT_SNAP_BYTES){ bytes -= udtBytes(JSON.stringify({ people: list[0].people || [], events: list[0].events || [] })); list.shift(); }
+  try{ localStorage.setItem(udtSKey(curId), JSON.stringify({ v:1, at: Date.now(), list })); }
+  catch(e){
+    try{ store.list = list.slice(-Math.max(1, Math.floor(list.length / 2))); localStorage.setItem(udtSKey(curId), JSON.stringify({ v:1, at: Date.now(), list: store.list })); }
+    catch(e2){ console.error('udt points', e2); }
+  }
+}
+function udtAddPoint(act, detail, snap, h){
+  try{
+    const store = udtLoadPoints();
+    const last = store.list[store.list.length - 1];
+    if(last && last.h === h) return last;       /* نفس المحتوى: لا نكرّر نقطة */
+    const id = 'sn' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
+    const pt = { id, t: Date.now(), act: String(act || ''), detail: String(detail || ''), role: myRole(), by: udtActor(), h, people: snap.people, events: snap.events };
+    store.list.push(pt);
+    udtSavePoints(store);
+    return store.list[store.list.length - 1] === pt ? pt : (store.list.find(x => x.id === id) || null);
+  }catch(e){ console.error('udt point', e); return null; }
+}
+function udtPointById(id){
+  if(!id) return null;
+  const store = udtLoadPoints();
+  return store.list.find(p => p.id === id) || null;
+}
+function udtPointsInfo(){
+  const store = udtLoadPoints();
+  return { n: store.list.length, bytes: udtPointsBytes(store.list) };
+}
+/* منع الاستعادة لدور المشاهدة: الجميع يُفحص هنا لا في الواجهة فقط */
+function udtRestorePoint(id){
+  const store = udtLoadPoints();
+  const pt = store.list.find(p => p.id === id);
+  if(!pt) return false;
+  if(!udtCan()){ try{ toast('دورك الحالي لا يسمح بالاستعادة'); }catch(e){} return false; }
+  const before = { people: (people || []).length, events: (events || []).length };
+  const after = { people: (pt.people || []).length, events: (pt.events || []).length };
+  const d = udtDiff({ people, events }, pt);
+  const body = `
+    <div class="udtRows">
+      <div class="udtRow"><span class="udtK">متى</span><span class="udtV">${udtEsc(udtWhen(pt.t))}</span></div>
+      <div class="udtRow"><span class="udtK">الفعل</span><span class="udtV"><b>${udtEsc(pt.act || '—')}</b>${pt.detail ? ' · ' + udtEsc(pt.detail) : ''}</span></div>
+      <div class="udtRow"><span class="udtK">الأفراد</span><span class="udtV">${before.people} الآن ← ${after.people} بعد الاستعادة</span></div>
+      <div class="udtRow"><span class="udtK">المناسبات</span><span class="udtV">${before.events} الآن ← ${after.events} بعد الاستعادة</span></div>
+    </div>
+    <div class="udtDelta">
+      ${d.addP ? `<span class="up">+${d.addP} فردًا</span>` : ''}
+      ${d.delP ? `<span class="down">-${d.delP} فردًا</span>` : ''}
+      ${d.addE ? `<span class="up">+${d.addE} مناسبة</span>` : ''}
+      ${d.delE ? `<span class="down">-${d.delE} مناسبة</span>` : ''}
+      ${(!d.addP && !d.delP && !d.addE && !d.delE) ? '<span>لا فرق في العدد</span>' : ''}
+    </div>
+    <div class="note">تُحفظ الحالة الحالية كنسخة أمان أولًا، ويبقى التراجع (Ctrl+Z) متاحًا بعد الاستعادة.</div>`;
+  return udtDialog({
+    title: 'استعادة هذه النقطة',
+    sub: 'تُرجِع الشجرة إلى حالتها عند هذا السطر من السجل',
+    body,
+    actions: [
+      { label: 'استعادة', cls: 'gold', value: 'go' },
+      { label: 'إلغاء', cls: 'ghost', value: null }
+    ]
+  }).then(pick => {
+    if(pick !== 'go') return false;
+    /* نسخة أمان للحالة الحالية قبل التطبيق */
+    try{ localStorage.setItem(udtBKey(curId), JSON.stringify({ at: Date.now(), reason: 'قبل استعادة نقطة', people, events })); }catch(e){}
+    if(!udtCan()) return false;
+    udtMark('استعادة نقطة — ' + (pt.act || ''));   /* الاستعادة نفسها قابلة للتراجع */
+    const ok = udtApplySnap(pt, 'استعادة نقطة', true);
+    if(ok){
+      addLog('استعادة نقطة', (pt.act || '') + (pt.detail ? ' · ' + pt.detail : '') + ' — ' + udtWhen(pt.t));
+      try{ renderLog(); }catch(e){}
+      try{ toast('رجعت الشجرة إلى نقطة ' + udtWhen(pt.t)); }catch(e){}
+    }
+    return ok;
+  });
+}
+/* فرق العناصر (لا العدد فقط): كم سيُضاف وكم سيُحذف */
+function udtDiff(cur, snap){
+  const aP = new Set(((cur && cur.people) || []).map(x => x && x.id)); const bP = new Set(((snap && snap.people) || []).map(x => x && x.id));
+  const aE = new Set(((cur && cur.events) || []).map(x => x && x.id)); const bE = new Set(((snap && snap.events) || []).map(x => x && x.id));
+  let addP = 0, delP = 0, addE = 0, delE = 0;
+  bP.forEach(id => { if(!aP.has(id)) addP++; });
+  aP.forEach(id => { if(!bP.has(id)) delP++; });
+  bE.forEach(id => { if(!aE.has(id)) addE++; });
+  aE.forEach(id => { if(!bE.has(id)) delE++; });
+  return { addP, delP, addE, delE };
+}
+
+/* ---------- C) سلة المحذوفات ---------- */
+function udtTrash(){
+  if(!current || typeof current !== 'object') return [];
+  if(!Array.isArray(current.trash)) current.trash = [];
+  return current.trash;
+}
+function udtPruneTrash(silent){
+  const list = udtTrash();
+  if(!list.length) return 0;
+  const cut = Date.now() - UDT_TRASH_DAYS * 86400000;
+  const keep = list.filter(t => (Number(t.deletedAt) || 0) > cut);
+  const n = list.length - keep.length;
+  if(!n) return 0;
+  current.trash = keep;
+  try{ localStorage.setItem(TREE_PREFIX + curId, JSON.stringify(current)); }catch(e){}
+  if(!silent){ try{ toast('انحذف نهائيًا ' + n + ' عنصرًا بعد 30 يومًا'); }catch(e){} }
+  return n;
+}
+/* تسمية العنصر المحذوف كما تُعرض للمستخدم */
+function udtTrashLabel(t){
+  if(!t) return '—';
+  const it = t.item || {};
+  if(t.kind === 'event') return String(it.title || t.name || 'مناسبة');
+  let nm = String(it.name || t.name || 'فرد');
+  try{ if(isFemale(it) && settings.hideFemale) nm = 'فرد (اسمه مخفي)'; }catch(e){}
+  return nm;
+}
+function udtTrashDaysLeft(t){
+  const left = UDT_TRASH_DAYS - Math.floor((Date.now() - (Number(t.deletedAt) || 0)) / 86400000);
+  return Math.max(0, left);
+}
+/* تحذير الحذف: من سيتأثر بالضبط (أبناء/زوج/زوجة) */
+function udtDeletePerson(id){
+  const p = byId(id);
+  if(!p) return false;
+  if(!udtCan()){ try{ toast('دورك الحالي لا يسمح بالحذف'); }catch(e){} return false; }
+  if(typeof canEditPerson === 'function' && !canEditPerson(id)){ try{ toast('دورك لا يسمح بحذف هذا الفرد'); }catch(e){} return false; }
+  const kids = people.filter(x => x.parentId === id);
+  const spouses = people.filter(x => x.spouseOf === id);
+  const affected = kids.concat(spouses);
+  const rows = affected.slice(0, 8).map(x =>
+    `<div class="udtRow"><span class="udtK">${x.parentId === id ? 'ابن/ابنة' : 'زوج/زوجة'}</span><span class="udtV">${udtEsc(displayName(x))}</span></div>`).join('');
+  const more = affected.length > 8 ? `<div class="note">و${affected.length - 8} غيرهم…</div>` : '';
+  const body = `
+    <div class="note">سيُحذف <b>${udtEsc(displayName(p))}</b> من الشجرة وينتقل إلى «المحذوفات» 30 يومًا، وتقدر تستعيده كما كان.</div>
+    ${affected.length ? `<div class="udtWarn" style="margin-top:10px"><b>${affected.length} فردًا مرتبطًا به سيتأثر:</b>
+      ${kids.length ? `<div>${kids.length} من أبنائه سيُنقلون إلى ${p.parentId && byId(p.parentId) ? 'جده ' + udtEsc(displayName(byId(p.parentId))) : 'جذر الشجرة'} مؤقتًا، وتُستعاد روابطهم عند استعادته.</div>` : ''}
+      ${spouses.length ? `<div>${spouses.length} زوج/زوجة يُفكّ ارتباطه به.</div>` : ''}
+    </div>${rows}${more}` : ''}
+    <div class="note">الحذف لا يمسح البيانات فورًا: تبقى 30 يومًا في «المحذوفات» مع أزرار استعادة وحذف نهائي.</div>`;
+  return udtDialog({
+    title: 'حذف ' + (p.gender === 'f' ? 'الفردة' : 'الفرد'),
+    sub: affected.length ? 'انتبه: الحذف يؤثر على من يرتبط به' : 'ينتقل إلى سلة المحذوفات',
+    body,
+    actions: [
+      { label: 'نعم، احذف', cls: 'gold', value: 'go' },
+      { label: 'إلغاء', cls: 'ghost', value: null }
+    ]
+  }).then(pick => {
+    if(pick !== 'go') return false;
+    return udtDoDeletePerson(p);
+  });
+}
+function udtDoDeletePerson(p){
+  const id = p.id;
+  const kids = people.filter(x => x.parentId === id);
+  const links = [];
+  udtMark('حذف فرد — ' + (p.name || ''));
+  people.forEach(x => {
+    if(x.id === id) return;
+    ['parentId', 'motherId', 'fatherId', 'partnerId', 'spouseOf'].forEach(k => {
+      if(x[k] === id){
+        links.push({ id: x.id, k, v: id });
+        x[k] = (k === 'parentId') ? (p.parentId || null) : null;   /* الأبناء يُنقلون للجد: لا أيتام معلّقون */
+      }
+    });
+    if(x.spouseStates && Object.prototype.hasOwnProperty.call(x.spouseStates, id)){
+      links.push({ id: x.id, k: 'spouseStates', v: x.spouseStates[id] });
+      delete x.spouseStates[id];
+    }
+  });
+  const members = (typeof membersOf === 'function') ? membersOf() : null;
+  const member = (members && members[id]) ? udtClone(members[id]) : null;
+  if(members && members[id]) delete members[id];
+  const wasCreator = settings.creatorId === id;
+  if(wasCreator) settings.creatorId = null;
+  const entry = {
+    id: 'tr' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5),
+    kind: 'person', deletedAt: Date.now(), deletedBy: udtActor(),
+    name: String(p.name || ''), item: udtClone(p), links,
+    kids: kids.map(x => x.id),
+    extra: { creator: wasCreator, member }
+  };
+  people = people.filter(x => x.id !== id);
+  udtTrash().push(entry);
+  saveP(); saveS();
+  addLog('حذف فرد', p.name + (kids.length ? ' — ' + kids.length + ' أبناء/بنات' : ''));
+  try{ closePanel(); }catch(e){}
+  try{ render(); }catch(e){}
+  try{ udtToastUndo('انتقل إلى المحذوفات — ' + displayName(p)); }catch(e){}
+  try{ udtRenderTrash(); }catch(e){}
+  return entry.id;
+}
+/* حذف مناسبة: إلى المحذوفات أيضًا */
+function udtDeleteEvent(id){
+  const ev = (events || []).find(e => e.id === id);
+  if(!ev) return false;
+  if(!udtCan()){ try{ toast('دورك الحالي لا يسمح بالحذف'); }catch(e){} return false; }
+  return udtDialog({
+    title: 'حذف المناسبة',
+    sub: 'تنتقل إلى المحذوفات 30 يومًا',
+    body: `<div class="note">سيُحذف <b>${udtEsc(ev.title || '')}</b>${ev.date ? ' — ' + udtEsc(toWesternDigits(ev.date)) : ''} من سجل المناسبات، وتقدر تستعيدها من «المحذوفات».</div>`,
+    actions: [
+      { label: 'نعم، احذف', cls: 'gold', value: 'go' },
+      { label: 'إلغاء', cls: 'ghost', value: null }
+    ]
+  }).then(pick => {
+    if(pick !== 'go') return false;
+    udtMark('حذف مناسبة — ' + (ev.title || ''));
+    events = events.filter(e => e.id !== id);
+    udtTrash().push({
+      id: 'tr' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5),
+      kind: 'event', deletedAt: Date.now(), deletedBy: udtActor(),
+      name: String(ev.title || ''), item: udtClone(ev), links: [], extra: {}
+    });
+    saveE();
+    addLog('حذف مناسبة', ev.title || '');
+    if(typeof editingEvent !== 'undefined' && editingEvent === id){ try{ resetEventForm(); }catch(e){} }
+    try{ renderEvents(); }catch(e){}
+    try{ udtToastUndo('انتقلت إلى المحذوفات — ' + (ev.title || '')); }catch(e){}
+    udtRenderTrash(); udtPaint();
+    return true;
+  });
+}
+function udtRestoreTrash(entryId){
+  const list = udtTrash();
+  const idx = list.findIndex(t => t.id === entryId);
+  if(idx < 0) return false;
+  if(!udtCan()){ try{ toast('دورك الحالي لا يسمح بالاستعادة'); }catch(e){} return false; }
+  const e = list[idx];
+  if(e.kind === 'person'){
+    const p = udtClone(e.item);
+    if(!p || !p.id) return false;
+    if(byId(p.id)){
+      /* موجود في الشجرة أصلًا (استعادة سابقة أو تراجع): يُسحب السطر من المحذوفات بلا تكرار */
+      list.splice(idx, 1);
+      saveTree();
+      udtRenderTrash(); udtPaint();
+      try{ toast('هذا الفرد موجود أصلًا — أُزيل من المحذوفات'); }catch(err){}
+      return true;
+    }
+    udtMark('استعادة من المحذوفات — ' + udtTrashLabel(e));
+    people.push(p);
+    (e.links || []).forEach(l => {
+      const x = people.find(y => y.id === l.id);
+      if(!x) return;
+      if(l.k === 'spouseStates'){ x.spouseStates = x.spouseStates || {}; x.spouseStates[p.id] = l.v; }
+      else x[l.k] = l.v;
+    });
+    if(e.extra && e.extra.creator && !settings.creatorId) settings.creatorId = p.id;
+    if(e.extra && e.extra.member){
+      const members = (typeof membersOf === 'function') ? membersOf() : null;
+      if(members) members[p.id] = udtClone(e.extra.member);
+    }
+  }else{
+    const ev = udtClone(e.item);
+    if(!ev || !ev.id) return false;
+    if((events || []).some(x => x.id === ev.id)){
+      list.splice(idx, 1);
+      saveTree();
+      udtRenderTrash(); udtPaint();
+      try{ toast('هذه المناسبة موجودة أصلًا — أُزيلت من المحذوفات'); }catch(err){}
+      return true;
+    }
+    udtMark('استعادة من المحذوفات — ' + udtTrashLabel(e));
+    events.push(ev);
+  }
+  list.splice(idx, 1);
+  saveP(); saveE(); saveS();
+  addLog('استعادة من المحذوفات', udtTrashLabel(e));
+  try{ render(); }catch(err){}
+  try{ renderEvents(); }catch(err){}
+  udtRenderTrash(); udtPaint();
+  try{ toast('رجعت: ' + udtTrashLabel(e)); }catch(err){}
+  return true;
+}
+function udtPurgeTrash(entryId){
+  const list = udtTrash();
+  const idx = list.findIndex(t => t.id === entryId);
+  if(idx < 0) return false;
+  if(!udtCan()){ try{ toast('دورك الحالي لا يسمح بالحذف'); }catch(e){} return false; }
+  const e = list[idx];
+  return udtDialog({
+    title: 'حذف نهائي',
+    sub: 'لا يمكن الرجوع بعد هذه الخطوة',
+    body: `<div class="udtWarn"><b>سيُحذف «${udtEsc(udtTrashLabel(e))}» نهائيًا</b> ولا تعود له استعادة — لا من المحذوفات ولا من التراجع.</div>`,
+    actions: [
+      { label: 'احذف نهائيًا', cls: 'ghost udtDanger', value: 'go' },
+      { label: 'إلغاء', cls: 'gold', value: null }
+    ]
+  }).then(pick => {
+    if(pick !== 'go') return false;
+    const l = udtTrash();
+    const i = l.findIndex(t => t.id === entryId);
+    if(i < 0) return false;
+    l.splice(i, 1);
+    saveTree();
+    addLog('حذف نهائي', udtTrashLabel(e));
+    try{ render(); }catch(err){}
+    udtRenderTrash(); udtPaint();
+    try{ toast('حُذف نهائيًا'); }catch(err){}
+    return true;
+  });
+}
+function udtRenderTrash(){
+  const box = udtEl('#udtTrashList');
+  const list = udtTrash();
+  if(udtEl('#trashCount')) udtEl('#trashCount').textContent = String(list.length);
+  if(udtEl('#trashCount2')) udtEl('#trashCount2').textContent = String(list.length);
+  if(!box) return;
+  if(!list.length){ box.innerHTML = '<div class="empty">ما فيه محذوفات.</div>'; return; }
+  box.innerHTML = list.slice().reverse().map(t => `
+    <div class="udtTrashItem">
+      <div class="udtTbody">
+        <b>${udtEsc(udtTrashLabel(t))}</b>
+        <span class="udtTag">${t.kind === 'event' ? 'مناسبة' : 'فرد'}</span>
+        <div class="udtMeta">حُذف ${udtEsc(udtWhen(t.deletedAt))}${t.deletedBy ? ' · ' + udtEsc(t.deletedBy) : ''} · يبقى ${udtTrashDaysLeft(t)} يومًا</div>
+        ${(t.kind === 'person' && t.links && t.links.filter(l => l.k === 'parentId').length) ? `<div class="udtMeta">${t.links.filter(l => l.k === 'parentId').length} ابن/ابنة تُستعاد روابطهم معه</div>` : ''}
+      </div>
+      <div class="udtTacts">
+        <button class="btn ghost" type="button" data-udtrestore="${udtEsc(t.id)}">استعادة</button>
+        <button class="btn ghost udtDanger" type="button" data-udtpurge="${udtEsc(t.id)}">حذف نهائي</button>
+      </div>
+    </div>`).join('');
+  box.querySelectorAll('[data-udtrestore]').forEach(b => b.onclick = () => udtRestoreTrash(b.dataset.udtrestore));
+  box.querySelectorAll('[data-udtpurge]').forEach(b => b.onclick = () => udtPurgeTrash(b.dataset.udtpurge));
+}
+
+/* ---------- D) حصانة الإصدار (rev) ---------- */
+/* بصمة الحمولة: تتغيّر مع أي تعديل في بيانات أي شجرة داخل الحمولة، ولا تعتمد على وقت البناء */
+function udtPayloadRev(data){
+  try{
+    const keys = Object.keys(data || {}).sort();
+    const parts = keys.map(k => {
+      const d = data[k] || {};
+      return [k, d.people || [], d.events || [], d.settings || {}, (d.log || []).slice(-40)];
+    });
+    return 'r' + udtHash(JSON.stringify(parts));
+  }catch(e){ return ''; }
+}
+/* إصدار الصف السحابي كما هو (بلا كتابة أي شيء): يفكّ التشفير القائم إن كان الصف مشفّرًا */
+async function udtRemotePayload(rowPayload, ws){
+  if(!rowPayload || typeof rowPayload !== 'object') return null;
+  if(rowPayload.enc === '1'){
+    if(typeof encOpenRow !== 'function') return null;
+    try{
+      const o = await encOpenRow(rowPayload, ws, { quiet:true });
+      return (o && o.plain) ? o.plain : null;
+    }catch(e){ return null; }
+  }
+  return rowPayload;
+}
+function udtCountLastEdit(plain){
+  const trees = (plain && Array.isArray(plain.trees)) ? plain.trees : [];
+  const data = (plain && plain.data) || {};
+  let p = 0, ev = 0, at = 0, act = '', who = '';
+  trees.forEach(t => {
+    const d = data[t.id] || {};
+    p += (d.people || []).length;
+    ev += (d.events || []).length;
+    (d.log || []).forEach(e => {
+      const ts = Number(e && e.t) || 0;
+      if(ts > at){ at = ts; act = String((e && e.act) || ''); who = String((e && e.by) || udtRoleLabel(e && e.role)); }
+    });
+  });
+  return { people: p, events: ev, at, act, who };
+}
+/* نافذة اختلاف الإصدار: ثلاث خيارات صريحة، ولا رفع صامت */
+function udtAskRevConflict(ws, remotePlain, localPayload){
+  const r = udtCountLastEdit(remotePlain);
+  const l = udtCountLastEdit(localPayload);
+  const body = `
+    <div class="udtWarn"><b>الشجرة تغيّرت من جهاز ثانٍ بعد آخر تنزيل.</b> تعديلاتك هنا لم تُرفع بعد، ونسخة السحابة أحدث. اختر ماذا نعمل:</div>
+    <div class="udtRows">
+      <div class="udtRow"><span class="udtK">نسخة السحابة</span><span class="udtV"><b>${r.people}</b> فردًا · <b>${r.events}</b> مناسبة<br><span class="udtMeta">آخر تعديل: ${udtEsc(r.act || '—')}${r.who ? ' — ' + udtEsc(r.who) : ''} · ${udtEsc(udtWhen(r.at))}</span></span></div>
+      <div class="udtRow"><span class="udtK">نسختك هنا</span><span class="udtV"><b>${l.people}</b> فردًا · <b>${l.events}</b> مناسبة<br><span class="udtMeta">آخر تعديل: ${udtEsc(l.act || '—')}${l.who ? ' — ' + udtEsc(l.who) : ''} · ${udtEsc(udtWhen(l.at))}</span></span></div>
+    </div>
+    <div class="note">قبل أي خيار تُحفظ نسخة أمان من بيانات هذا الجهاز.</div>`;
+  return udtDialog({
+    title: 'نسختان مختلفتان',
+    sub: 'لم يُرفع شيء — القرار لك',
+    body,
+    actions: [
+      { label: 'نزّل نسخة السحابة', cls: 'gold', value: 'cloud' },
+      { label: 'ارفع نسختي', cls: 'ghost', value: 'local' },
+      { label: 'إلغاء', cls: 'ghost', value: null }
+    ]
+  }).then(pick => {
+    if(pick !== 'local') return pick;
+    /* تأكيد صارخ منفصل قبل استبدال تعديلات الطرف الثاني */
+    return udtDialog({
+      title: 'استبدال تعديلات الطرف الثاني',
+      sub: 'هذه الخطوة لا رجعة فيها من هنا',
+      body: `<div class="udtWarn"><b>ستُكتب نسختك فوق نسخة السحابة، وستضيع تعديلات من عدّلها من الجهاز الآخر</b> بعد آخر تنزيل لك (${udtEsc(udtWhen(r.at))}). لا توجد استعادة تلقائية لها بعد الرفع.</div>`,
+      actions: [
+        { label: 'نعم، ارفع نسختي واستبدل', cls: 'ghost udtDanger', value: 'local' },
+        { label: 'إلغاء', cls: 'gold', value: null }
+      ]
+    }).then(ok => ok === 'local' ? 'local' : null);
+  });
+}
+/* تقديم نسخة السحابة (في مسار الرفع): نسخة أمان ثم تطبيق البايلود القائم نفسه */
+function udtApplyRemote(plain){
+  try{
+    if(!plain || !Array.isArray(plain.trees)) return false;
+    if(typeof backupLocal === 'function') backupLocal('قبل تنزيل نسخة جهاز آخر');
+    if(typeof applyPayload === 'function' && applyPayload(plain)){
+      try{ adoptLocalState(); }catch(e){}
+      try{ render(); renderEvents(); renderGifts(); }catch(e){}
+      try{ renderLog(); }catch(e){}
+      try{ udtLoad(); }catch(e){}
+      return true;
+    }
+  }catch(e){ console.error('udt apply remote', e); }
+  return false;
+}
+
+/* ---------- الواجهة والأحداث ---------- */
+function udtPaint(){
+  const wrap = udtEl('#udtUndoWrap'), u = udtEl('#udtUndoBtn'), r = udtEl('#udtRedoBtn');
+  const ok = udtCan();
+  if(wrap) wrap.classList.toggle('udtHide', !ok || (!UDT.undo.length && !UDT.redo.length));
+  if(u){
+    u.classList.toggle('udtHide', !ok || !UDT.undo.length);
+    u.disabled = !UDT.undo.length;
+    u.title = UDT.undo.length ? ('تراجع: ' + (UDT.undo[UDT.undo.length - 1].label || '') + ' (Ctrl+Z)') : 'تراجع (Ctrl+Z)';
+  }
+  if(r){
+    r.classList.toggle('udtHide', !ok || !UDT.redo.length);
+    r.disabled = !UDT.redo.length;
+    r.title = UDT.redo.length ? ('إعادة: ' + (UDT.redo[UDT.redo.length - 1].label || '') + ' (Ctrl+Shift+Z)') : 'إعادة (Ctrl+Shift+Z)';
+  }
+  const cnt = udtTrash().length;
+  if(udtEl('#trashCount')) udtEl('#trashCount').textContent = String(cnt);
+  if(udtEl('#trashCount2')) udtEl('#trashCount2').textContent = String(cnt);
+  udtPaintLastEdit();
+}
+/* سطر «آخر تعديل» تحت ملخص الشجرة */
+function udtPaintLastEdit(){
+  const el = udtEl('#udtLastEdit');
+  if(!el) return;
+  let open = false;
+  try{ open = gateOpen(); }catch(e){ open = false; }
+  if(!open){ el.textContent = ''; el.removeAttribute('title'); return; }
+  const e = (log && log.length) ? log[log.length - 1] : null;
+  if(!e){ el.innerHTML = '<span class="udtDot">•</span> آخر تعديل: لا يوجد بعد'; return; }
+  const who = String(e.by || udtRoleLabel(e.role) || 'مستخدم');
+  el.innerHTML = '<span class="udtDot">•</span> آخر تعديل: <b>' + udtEsc(who) + '</b>' +
+    '<span class="udtDot">·</span>' + udtEsc(udtWhen(e.t)) +
+    '<span class="udtDot">·</span>' + udtEsc(e.act || '');
+  el.title = (e.detail || '') + (e.detail ? ' · ' : '') + udtWhen(e.t);
+}
+/* توست فيه زر «تراجع» — يُستعمل بعد الإضافة/الحذف/التعديل */
+function udtToastUndo(msg){
+  try{
+    const t = udtEl('#toastMsg');
+    if(!t){ toast(msg); return; }
+    t.textContent = msg;
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'udtToastBtn'; b.textContent = 'تراجع';
+    b.onclick = () => { t.classList.remove('on'); t.classList.remove('udtHasBtn'); try{ udtUndo(); }catch(e){} };
+    t.appendChild(b);
+    t.classList.add('udtHasBtn');
+    t.classList.add('on');
+    clearTimeout(toast._t);
+    toast._t = setTimeout(() => { t.classList.remove('on'); t.classList.remove('udtHasBtn'); }, 4200);
+  }catch(e){ try{ toast(msg); }catch(e2){} }
+}
+/* ربط الأزرار والنوافذ — مرة واحدة */
+function udtWire(){
+  const u = udtEl('#udtUndoBtn'), r = udtEl('#udtRedoBtn');
+  if(u) u.onclick = () => udtUndo();
+  if(r) r.onclick = () => udtRedo();
+  document.addEventListener('keydown', e => {
+    if(!(e.ctrlKey || e.metaKey) || e.altKey) return;
+    const k = String(e.key || '').toLowerCase();
+    if(k !== 'z' && k !== 'y') return;
+    const t = e.target;
+    const tag = t && t.tagName ? String(t.tagName).toUpperCase() : '';
+    if(tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (t && t.isContentEditable)) return;
+    if(document.querySelector('.modalWrap.on')) return;
+    e.preventDefault();
+    if(k === 'y' || e.shiftKey) udtRedo(); else udtUndo();
+  });
+  udtLoad();
+  udtPaint();
+}
+udtWire();
+
+/* الواجهة العامة: للاختبارات والاستعمال من الكونسول فقط، ولا تُستدعى من تلقاء نفسها */
+window.__udt = {
+  version: '1.0.0',
+  undo: () => udtUndo(),
+  redo: () => udtRedo(),
+  canUndo: () => udtCanUndo(),
+  canRedo: () => udtCanRedo(),
+  stacks: () => ({ undo: UDT.undo.length, redo: UDT.redo.length, labels: UDT.undo.map(x => x.label) }),
+  mark: udtMark,
+  afterLog: udtAfterLog,
+  points: () => udtPointsInfo(),
+  pointList: () => udtLoadPoints().list.map(p => ({ id: p.id, act: p.act, detail: p.detail, t: p.t })),
+  restorePoint: id => udtRestorePoint(id),
+  trash: () => udtTrash().map(t => ({ id: t.id, kind: t.kind, name: udtTrashLabel(t), deletedAt: t.deletedAt, links: (t.links || []).length })),
+  deletePerson: id => udtDeletePerson(id),
+  deleteEvent: id => udtDeleteEvent(id),
+  restoreTrash: id => udtRestoreTrash(id),
+  purgeTrash: id => udtPurgeTrash(id),
+  pruneTrash: () => udtPruneTrash(true),
+  renderTrash: udtRenderTrash,
+  paint: udtPaint,
+  rev: data => udtPayloadRev(data),
+  revOf: plain => udtPayloadRev((plain && plain.data) || {}),
+  remotePayload: (row, ws) => udtRemotePayload(row, ws),
+  askRevConflict: (ws, plain, local) => udtAskRevConflict(ws, plain, local || buildPayload()),
+  applyRemote: p => udtApplyRemote(p),
+  backupKey: () => udtBKey(curId)
+};
+
 
 /* ================= الحسابات والجلسة =================
    حساب المالك الرسمي The ∞ Engineer يُحفظ في هذا المتصفح (ft:auth:v1) بكلمة مرور
@@ -4133,7 +4960,7 @@ function chainOf(p){
 }
 function toast(msg){
   const t = $('#toastMsg');
-  t.textContent = msg; t.classList.add('on');
+  t.textContent = msg; t.classList.remove('udtHasBtn'); t.classList.add('on');
   clearTimeout(toast._t); toast._t = setTimeout(()=>t.classList.remove('on'), 1600);
 }
 
@@ -4345,12 +5172,8 @@ let selected = null;
 let editOpen = false;   // خانة التعديل مفتوحة في البطاقة الحالية
 
 function removePerson(id){
-  const p = people.find(x => x.id === id); if(!p) return;
-  people.forEach(x => { if(x.parentId === id) x.parentId = p.parentId || null; if(x.spouseOf === id) x.spouseOf = null; if(x.motherId === id) x.motherId = null; if(x.fatherId === id) x.fatherId = null; if(x.partnerId === id) x.partnerId = null; if(x.spouseStates) delete x.spouseStates[id]; });
-  people = people.filter(x => x.id !== id);
-  if(settings.creatorId === id) settings.creatorId = null;
-  if(membersOf()[id]) delete membersOf()[id];
-  saveP(); saveS(); addLog('حذف فرد', p.name); closePanel(); render(); toast('انحذف ' + displayName(p));
+  /* المرحلة 3 · الحذف لم يعد نهائيًا: ينتقل إلى «المحذوفات» مع روابطه، بعد تحذير من يتأثر */
+  return udtDeletePerson(id);
 }
 
 const BG_ICONS = {
@@ -4636,6 +5459,8 @@ function render(){
   if(typeof renderTreeStats === 'function') renderTreeStats();
   if(typeof renderKpis === 'function') renderKpis();
   if(typeof renderRail === 'function') renderRail();
+  /* المرحلة 3 · أزرار التراجع/الإعادة وسطر التعديل الأخير تتبع الحالة بعد كل رسم */
+  try{ if(window.__udt) window.__udt.paint(); }catch(e){}
   /* كل قوائم الأفراد تتبع البيانات الحالية فوراً بعد أي إضافة/تعديل/حذف */
   try{ refreshPeopleLists(); }catch(e){}
 }
@@ -4662,6 +5487,7 @@ function renderLocked(){
   if($('#kpis')) $('#kpis').setAttribute('aria-label', 'ملخص الشجرة — يظهر بعد تسجيل الدخول');
   const ring = $('#kRing'); if(ring) ring.style.strokeDashoffset = '100';
   set('#treeStats', '');
+  set('#udtLastEdit', '');
   set('#railPerson', ''); set('#railCharts', '');
   const fb = $('#fbTxt'); if(fb) fb.textContent = '';
   const fbar = $('#focusBar'); if(fbar) fbar.classList.remove('on');
@@ -6179,6 +7005,7 @@ function openPerson(id){
   panel.querySelectorAll('[data-spstate]').forEach(sel => sel.onchange = () => {
     const sid = sel.dataset.spstate, s = byId(sid);
     if(!s) return;
+    udtMark('حالة الزوجية — ' + (p.name || ''));   /* المرحلة 3 */
     setSpouseStateOf(p.id, sid, sel.value);
     saveP();
     const tag = spouseStateTag(p, s);
@@ -6189,6 +7016,7 @@ function openPerson(id){
   /* أسهم ترتيب الأبناء: ↑/↓ بدون فتح بطاقة الابن */
   panel.querySelectorAll('[data-mv]').forEach(b => b.onclick = (e) => {
     e.stopPropagation(); e.preventDefault();
+    udtMark('ترتيب الأبناء — ' + (p.name || ''));   /* المرحلة 3 */
     moveKid(p.id, b.dataset.mv, Number(b.dataset.dir));
   });
 
@@ -6197,25 +7025,16 @@ function openPerson(id){
     delBtn.className = 'acts';
     delBtn.innerHTML = '<button class="btn ghost" id="delP" style="color:#E6A0A0;border-color:rgba(230,160,160,.45)">حذف الفرد</button>';
     $('#panel').appendChild(delBtn);
-    let armed = false;
-    delBtn.querySelector('#delP').onclick = (e) => {
-      if(!armed){
-        armed = true;
-        e.target.textContent = 'تأكيد الحذف؟';
-        setTimeout(()=>{ armed = false; if(e.target) e.target.textContent = 'حذف الفرد'; }, 4000);
-        return;
-      }
-      people.forEach(x => { if(x.parentId === p.id) x.parentId = p.parentId || null; if(x.spouseOf === p.id) x.spouseOf = null; if(x.motherId === p.id) x.motherId = null; if(x.fatherId === p.id) x.fatherId = null; if(x.spouseStates) delete x.spouseStates[p.id]; });
-      people = people.filter(x => x.id !== p.id);
-      if(settings.creatorId === p.id) settings.creatorId = null;
-      if(membersOf()[p.id]) delete membersOf()[p.id];
-      saveP(); saveS(); addLog('حذف فرد', p.name); closePanel(); render(); toast('انحذف');
+    delBtn.querySelector('#delP').onclick = () => {
+      /* المرحلة 3 · تأكيد واحد واضح يعرض من سيتأثر، ثم انتقال إلى سلة المحذوفات */
+      udtDeletePerson(p.id);
     };
   }
   if(canEditPerson(p.id)){
     if($('#epParent')){ $('#epParent').onchange = syncEditFields; syncEditFields(); }
-    panel.querySelectorAll('[data-add]').forEach(b => b.onclick = () => addRelation(p, b.dataset.add));
+    panel.querySelectorAll('[data-add]').forEach(b => b.onclick = () => { udtMark('ربط — ' + (p.name || '')); addRelation(p, b.dataset.add); });
     $('#epSave').onclick = () => {
+      udtMark('تعديل بيانات — ' + (p.name || ''));   /* المرحلة 3 · قبل أي تعديل في البطاقة */
       const newName = $('#epName').value.trim();
       if(newName) p.name = newName;
       const by = $('#epBirth').value;
@@ -6240,10 +7059,12 @@ function openPerson(id){
       p.email = $('#epMail').value.trim();
       /* زوج/زوجة محفوظ من نافذة التعديل: يصبح أماً/أباً لأبنائه الذين لم يُسجَّل لهم طرف آخر */
       if(p.partnerId) fillDefaultParent(p.id, p.partnerId);
-      saveP(); addLog('تعديل بيانات', p.name); editOpen = false; openPerson(p.id); toast('حُفظت البيانات');
+      saveP(); addLog('تعديل بيانات', p.name); editOpen = false; openPerson(p.id);
+      udtToastUndo('حُفظت البيانات');   /* المرحلة 3 · توست فيه زر تراجع */
     };
     const nf = $('#epNewFather');
     if(nf) nf.onclick = () => {
+      udtMark('أب جديد — ' + (p.name || ''));   /* المرحلة 3 */
       const g = { id: uid(), name: 'الأب', gender: 'm', parentId: p.parentId || null };
       people.push(g);
       p.parentId = g.id;
@@ -6608,9 +7429,8 @@ function renderEvents(){
     </div>`;
   }).join('');
   list.querySelectorAll('[data-del]').forEach(b => b.onclick = () => {
-    events = events.filter(e => e.id !== b.dataset.del); saveE();
-    if(editingEvent === b.dataset.del) resetEventForm();
-    renderEvents(); toast('حُذفت');
+    /* المرحلة 3 · حذف المناسبة ينتقل إلى «المحذوفات» بدل الحذف الفوري */
+    udtDeleteEvent(b.dataset.del);
   });
   list.querySelectorAll('[data-edit]').forEach(b => b.onclick = () => { editEvent(b.dataset.edit); toast('عدّل بيانات المناسبة ثم احفظ'); });
   list.querySelectorAll('[data-invite]').forEach(b => b.onclick = () => inviteForEvent(b.dataset.invite));
@@ -6623,6 +7443,7 @@ $('#evSave').onclick = () => {
   const details = ($('#evDetails') ? $('#evDetails').value : '').trim();
   const att = [...$('#evPeople').querySelectorAll('.chip.on')].map(c => c.dataset.id);
   const date = $('#evDate').value;
+  udtMark((editingEvent ? 'تعديل مناسبة — ' : 'إضافة مناسبة — ') + title);   /* المرحلة 3 */
   if(editingEvent && events.some(e => e.id === editingEvent)){
     const ev = events.find(e => e.id === editingEvent);
     Object.assign(ev, { title, date, place, details, attendees: att });
@@ -7597,7 +8418,8 @@ $('#treeImportFile').onchange = (e) => {
         .map(x => Object.assign({}, x, { id: String(x.id || uid()), name: String(x.name == null ? '' : x.name) })),
       events: (Array.isArray(d.events) ? d.events : []).filter(e => e && typeof e === 'object' && !Array.isArray(e)),
       log: (Array.isArray(d.log) ? d.log : []).filter(e => e && typeof e === 'object' && !Array.isArray(e)),
-      settings: (d.settings && typeof d.settings === 'object' && !Array.isArray(d.settings)) ? d.settings : {}
+      settings: (d.settings && typeof d.settings === 'object' && !Array.isArray(d.settings)) ? d.settings : {},
+      trash: (Array.isArray(d.trash) ? d.trash : []).filter(t => t && typeof t === 'object' && !Array.isArray(t))
     });
     ids.forEach(id => localStorage.setItem(TREE_PREFIX + id, JSON.stringify(cleanTree(j.data[id]))));
     const seen = new Set();
@@ -7687,6 +8509,7 @@ $('#fSave').onclick = () => {
   if(!name){ toast('الاسم مطلوب'); return; }
   const parentId = $('#fParent').value || null;
   if((myRole() === 'editor' || myRole() === 'branch') && !inMyBranch(parentId || branchRoot())){ toast('فرعك فقط'); return; }
+  udtMark('إضافة فرد — ' + name);   /* المرحلة 3 · لقطة «قبل» لخطوة التراجع */
   const parObj = parentId ? byId(parentId) : null;
   const fatherKnown = !!parObj && parObj.gender !== 'f';
   const motherKnown = !!parObj && parObj.gender === 'f';
@@ -7723,7 +8546,8 @@ $('#fSave').onclick = () => {
   $('#fName').value = ''; $('#fPhone').value = ''; $('#fMail').value = ''; $('#fDead').checked = false; $('#fExtFather').value = ''; $('#fExtMother').value = ''; $('#fMother').value = '';
   if($('#fSpouse')) $('#fSpouse').value = '';
   syncAddFields();
-  render(); renderAdminPanel(); toast('أُضيف ' + p.name);
+  render(); renderAdminPanel();
+  udtToastUndo('أُضيف ' + p.name);   /* المرحلة 3 · توست فيه زر «تراجع» */
 };
 
 /* ---------- audit log ---------- */
@@ -7737,15 +8561,28 @@ function renderLog(){
   }
   if($('#logCount')) $('#logCount').textContent = log.length;
   if($('#logCount2')) $('#logCount2').textContent = log.length;
+  /* المرحلة 3 · عدد نقاط الاستعادة ومساحتها — إدارة الحجم صريحة في الواجهة */
+  try{
+    const info = udtPointsInfo();
+    const kb = Math.max(1, Math.round(info.bytes / 1024));
+    if($('#udtPtInfo')) $('#udtPtInfo').innerHTML = '<b>' + info.n + '</b> نقطة استعادة · <b>' + kb + '</b> ك.ب · حد ' + UDT_SNAP_MAX + ' نقطة أو 1.5 م.ب — والأقدم تُقلَّم أولًا';
+  }catch(e){}
   if(!log.length){ box.innerHTML = '<div class="empty">ما فيه تعديلات بعد.</div>'; return; }
   const roleName = { super:'أدمن عام', admin:'أدمن', editor:'محرر', viewer:'مشاهدة' };
+  const canUndoPoints = udtCan();
   box.innerHTML = log.slice().reverse().map(e => {
     const d = new Date(e.t);
     const when = d.toLocaleDateString(NU_LATN) + ' · ' + d.toLocaleTimeString(NU_LATN, {hour:'2-digit', minute:'2-digit'});
+    /* زر الاستعادة يظهر لسطر له لقطة محفوظة فقط (الأسطر القديمة بلا لقطة لا زر لها) */
+    let pt = null;
+    try{ pt = e.s ? udtPointById(e.s) : null; }catch(err){ pt = null; }
+    const who = e.by ? esc(e.by) : (roleName[e.role] || esc(e.role));
     return `<div class="listItem"><div style="flex:1"><b>${esc(e.act)}</b>
       <div class="meta">${esc(e.detail)}</div>
-      <div class="meta">${when} · ${roleName[e.role] || esc(e.role)}</div></div></div>`;
+      <div class="meta">${when} · ${who}</div></div>
+      ${(pt && canUndoPoints) ? `<button class="btn ghost udtPtBtn" type="button" data-udtpt="${esc(e.s)}" title="استعادة الشجرة إلى هذه اللحظة">استعادة هذه النقطة</button>` : ''}</div>`;
   }).join('');
+  box.querySelectorAll('[data-udtpt]').forEach(b => b.onclick = () => udtRestorePoint(b.dataset.udtpt));
 }
 
 $('#hideF').onclick = () => {
@@ -7868,7 +8705,9 @@ function switchAdminTab(name){
   if($('#apCloud')) $('#apCloud').classList.toggle('on', name === 'cloud');
   if($('#apPlatform')) $('#apPlatform').classList.toggle('on', name === 'platform');
   if($('#apLogs')) $('#apLogs').classList.toggle('on', name === 'logs');
+  if($('#apTrash')) $('#apTrash').classList.toggle('on', name === 'trash');
   if(name === 'logs') renderLog();
+  if(name === 'trash') udtRenderTrash();
   if(name === 'accounts'){ renderOwnerSec(); renderAccList(); renderMyAcc(); syncLoginCfg(); }
   if(name === 'trees') renderTreeCodes();
   if(name === 'perm'){ renderMembers(); renderRoleInfo(); }
@@ -7882,6 +8721,7 @@ function renderAdminPanel(){
   syncDialField();
   renderOwnerSec(); renderAccList(); renderMyAcc(); syncLoginCfg(); paintCloud(); applyAuthChrome();
   if($('#apTrees') && $('#apTrees').classList.contains('on')) renderTreeCodes();
+  if($('#apTrash') && $('#apTrash').classList.contains('on')) udtRenderTrash();
 }
 function apFillTree(){
   const sel = $('#apTree'); if(!sel) return;
@@ -8549,6 +9389,8 @@ function applyAuthChrome(){
   if($('#tabPlatform')) $('#tabPlatform').style.display = plat ? '' : 'none';
   if($('#addTop')) $('#addTop').style.display = role === 'viewer' ? 'none' : '';
   if($('#emptyAdd')) $('#emptyAdd').style.display = role === 'viewer' ? 'none' : '';
+  /* المرحلة 3 · أزرار التراجع/الإعادة تتبع الدور نفسه (مخفية للمشاهد وقبل الدخول) */
+  try{ if(window.__udt) window.__udt.paint(); }catch(e){}
   showRow('#treeNew', canCreateTree()); showRow('#treeRename', isSuper() && treeInScope(curId)); showRow('#cmdExport', isSuper() || isTreeAdmin());
   const chip = $('#acctBtn');
   if(chip){
@@ -9159,9 +10001,9 @@ function buildPayload(wsOverride, headerTreeId){
   const data = {};
   list.forEach(t => {
     const raw = (t.id === curId)
-      ? { people, events, log: (log || []).slice(-400), settings }
+      ? { people, events, log: (log || []).slice(-400), settings, trash: (current && current.trash) || [] }
       : load(TREE_PREFIX + t.id, null);
-    if(raw) data[t.id] = { people: raw.people || [], events: raw.events || [], log: raw.log || [], settings: raw.settings || {} };
+    if(raw) data[t.id] = { people: raw.people || [], events: raw.events || [], log: raw.log || [], settings: raw.settings || {}, trash: Array.isArray(raw.trash) ? raw.trash : [] };
   });
   const cur = list.find(t => t.id === curId) || list[0] || null;
   /* الشجرة التي يحمل رأس الحمولة كودها: المطلوبة صراحةً، وإلا الشجرة المفتوحة */
@@ -9171,6 +10013,9 @@ function buildPayload(wsOverride, headerTreeId){
     updatedAt: Date.now(),
     app: 'infinity-family',
     workspace: ws,
+    /* المرحلة 3 · بصمة إصدار محسوبة من حمولة البيانات نفسها (لا حقل جديد في الجدول):
+       تُقارن بما حُمّل منه قبل الرفع فلا يُكتب فوق تعديل جهاز آخر بلا إشعار. */
+    rev: udtPayloadRev(data),
     /* كود واسم الشجرة في رأس الحمولة: يبقيان مقروءين حتى مع التشفير، فتُعرض في لوحة مالك التطبيق
        ويُتحقق منهما عند الدخول بكود شجرة — وهما ليسا من البيانات الخاصة */
     code: head && head.code ? normCode(head.code) : '',
@@ -9212,7 +10057,8 @@ function applyPayload(p){
       const d = p.data[t.id] || { people:[], events:[], log:[], settings:{} };
       localStorage.setItem(TREE_PREFIX + t.id, JSON.stringify({
         people: Array.isArray(d.people) ? d.people : [], events: Array.isArray(d.events) ? d.events : [],
-        log: Array.isArray(d.log) ? d.log : [], settings: (d.settings && typeof d.settings === 'object') ? d.settings : {}
+        log: Array.isArray(d.log) ? d.log : [], settings: (d.settings && typeof d.settings === 'object') ? d.settings : {},
+        trash: Array.isArray(d.trash) ? d.trash : []   /* المرحلة 3 · سلة المحذوفات تبقى مع الشجرة */
       }));
     });
     trees = nextTrees;
@@ -9231,6 +10077,7 @@ function applyPayload(p){
     }
     SYNC.at = Number(p.updatedAt) || Date.now();
     SYNC.pullAt = Date.now();
+    SYNC.rev = typeof p.rev === 'string' ? p.rev : '';   /* المرحلة 3 · الإصدار الذي حُمّل منه */
     SYNC.dirty = !!codesAdded; SYNC.ok = true; SYNC.msg = '';
     saveSync();
     return true;
@@ -9259,6 +10106,8 @@ function adoptLocalState(){
     settings = Object.assign(blankSettings(), d.settings || {});
     ensureTreeCodes({ silent:true });
     _peopleLabels = null;   /* بيانات جديدة (نسخة سحابية أو شجرة أخرى) ⇒ تسميات جديدة */
+    /* المرحلة 3 · الحالة تغيّرت من السحابة: تُقرأ حالة التراجع/الإعادة لهذه الشجرة */
+    try{ if(window.__udt) udtLoad(); }catch(e){}
   }catch(e){ console.error('adoptLocalState', e); }
 }
 /* انتظار قرار بين نسختين (B2) — في الذاكرة لا في التخزين، فالسؤال يتكرر في الزيارة التالية بلا إلحاح */
@@ -9571,6 +10420,29 @@ async function cloudPush(opts){
       return { ok:false, error: guard.block };
     }
     if(guard && guard.warn && !SYNC.ownerWarned){ SYNC.ownerWarned = true; toast(guard.warn); }
+    /* المرحلة 3 · حصانة الإصدار: يُقارن إصدار الصف السحابي (كما هو، بلا كتابة) بالإصدار الذي حُمّل منه
+       هذا الجهاز — فإن اختلف لا يُرفع صامتًا، بل نافذة بثلاثة خيارات. */
+    if(got.row && got.row.payload){
+      const remotePlain = await udtRemotePayload(got.row.payload, ws);
+      const remoteRev = remotePlain ? String(remotePlain.rev || '') : '';
+      if(remoteRev && SYNC.rev && remoteRev !== SYNC.rev){
+        const pick = await udtAskRevConflict(ws, remotePlain, p);
+        if(pick === 'cloud'){
+          const done = udtApplyRemote(remotePlain);
+          SYNC.msg = done ? 'نُزّلت نسخة السحابة بعد إشعار تغيّرها من جهاز ثانٍ' : 'تعذّر تنزيل نسخة السحابة';
+          SYNC.ok = !!done; saveSync(); paintCloud();
+          if(done) toast('نُزّلت نسخة السحابة');
+          return { ok: !!done, conflict: 'cloud' };
+        }
+        if(pick !== 'local'){
+          SYNC.ok = false;
+          SYNC.msg = 'بانتظار اختيارك: الشجرة تغيّرت من جهاز ثانٍ بعد آخر تنزيل — لم يُرفع شيء';
+          saveSync(); paintCloud();
+          return { ok: false, held: true, conflict: 'ask' };
+        }
+        /* قرار صريح «ارفع نسختي» بعد تأكيد صارخ: يمضي الرفع ويُستبدل إصدار الطرف الثاني */
+      }
+    }
     let res;
     if(got.row && got.row.id != null){
       res = await sbFetch(target + '?workspace_key=eq.' + encodeURIComponent(ws), {
@@ -9589,6 +10461,7 @@ async function cloudPush(opts){
     }
     const changedDuringPush = Number(SYNC.at) > p.updatedAt;
     if(!changedDuringPush){ SYNC.at = p.updatedAt; SYNC.dirty = false; }
+    SYNC.rev = typeof p.rev === 'string' ? p.rev : SYNC.rev;   /* المرحلة 3 · الإصدار الذي صار في السحابة */
     SYNC.uploadAt = Date.now();
     SYNC.ok = true; SYNC.msg = ''; SYNC.ownerWarned = false;
     saveSync(); paintCloud();
