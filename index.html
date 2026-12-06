@@ -2571,6 +2571,69 @@ const uid = () => 'p' + Math.random().toString(36).slice(2,9);
 const toWesternDigits = v => String(v == null ? '' : v)
   .replace(/[\u0660-\u0669]/g, d => String(d.charCodeAt(0) - 0x0660))
   .replace(/[\u06F0-\u06F9]/g, d => String(d.charCodeAt(0) - 0x06F0));
+
+/* ---------- تجهيز النص للنطق الصوتي (TTS) ----------
+   يُستخدم قبل إرسال أي نص إلى محرك نطق (SpeechSynthesis أو ElevenLabs أو أي مساعد صوتي)،
+   ولا يغيّر النص المعروض في الواجهة إطلاقًا: العرض يبقى بالأرقام 0-9 كما هو.
+   القاعدة: محرك الصوت العربي ينطق الأرقام اللاتينية عربيةً أو حرفًا حرفًا، فنحوّلها إلى
+   كلمات إنجليزية حتى تُنطق إنجليزيةً فعليًا (عمر 24 ← twenty-four).
+   · prepTtsText(text, englishNums = true): التجهيز الكامل — يحوّل الأرقام العربية الهندية والفارسية إلى 0-9 أولًا،
+     ثم يحوّل الأرقام إلى كلمات إنجليزية إن كان englishNums !== false (وإلا يُبقيها 0-9).
+     ويحافظ على بقية النص العربي وعلامات الترقيم كما هي.
+   · digitsToEnglishWords(text): الأرقام إلى كلمات إنجليزية وحدها (أعداد · كسور عشرية · نسب · أكواد).
+     24 ← twenty-four · 0 ← zero · 100 ← one hundred · 2026 ← two thousand twenty-six
+     3.5 ← three point five · 3.14 ← three point one four (ما بعد الفاصلة خانةً خانة)
+     96% ← ninety-six percent · 05 ← zero five · 0551 ← zero five five one (البداية بصفر: رقمًا رقمًا)
+     حتى المليارات، وتُقبل الفاصلة العشرية العربية ٫ وفاصلة الآلاف ٬ والنسبة المئوية ٪. */
+const EN_ONES = ['zero','one','two','three','four','five','six','seven','eight','nine','ten',
+  'eleven','twelve','thirteen','fourteen','fifteen','sixteen','seventeen','eighteen','nineteen'];
+const EN_TENS = ['','','twenty','thirty','forty','fifty','sixty','seventy','eighty','ninety'];
+const EN_SCALES = [[1e9,'billion'],[1e6,'million'],[1e3,'thousand']];
+/* 0-999 كلمات إنجليزية: 24 ← twenty-four، 100 ← one hundred، 115 ← one hundred fifteen */
+function enUnder1000(n){
+  let out = '';
+  if(n >= 100){ out = EN_ONES[Math.floor(n / 100)] + ' hundred'; n %= 100; if(n) out += ' '; }
+  if(n >= 20){ out += EN_TENS[Math.floor(n / 10)]; if(n % 10) out += '-' + EN_ONES[n % 10]; }
+  else if(n > 0 || !out) out += EN_ONES[n];
+  return out;
+}
+/* عدد صحيح ككلمة/كلمات إنجليزية حتى 999,999,999,999 */
+function enIntWords(n){
+  if(!Number.isFinite(n) || n < 0) return 'zero';
+  if(n === 0) return 'zero';
+  let out = '';
+  for(const [v, name] of EN_SCALES){
+    if(n >= v){ out += (out ? ' ' : '') + enUnder1000(Math.floor(n / v)) + ' ' + name; n %= v; }
+  }
+  if(n > 0) out += (out ? ' ' : '') + enUnder1000(n);
+  return out;
+}
+/* رقمًا رقمًا: تُستخدم للأكواد وأرقام الجوال وما يبدأ بصفر (05 ← zero five) */
+const enDigits = s => [...s].map(d => EN_ONES[+d] || 'zero').join(' ');
+function digitsToEnglishWords(text){
+  /* توحيد الأرقام العربية الهندية والفارسية ثم الفاصلة العشرية ٫ وفاصلة الآلاف ٬ */
+  const s = toWesternDigits(text).replace(/\u066B/g, '.').replace(/\u066C/g, ',');
+  /* عدد صحيح (مع فواصل آلاف اختيارية) + كسر عشري اختياري + نسبة مئوية اختيارية */
+  return s.replace(/(\d{1,3}(?:,\d{3})+|\d+)(?:\.(\d+))?(?:\s*([%\u066A]))?/g, (m, intPart, frac, pct) => {
+    const digitsOnly = intPart.replace(/,/g, '');
+    let words;
+    if(digitsOnly.length > 1 && digitsOnly[0] === '0') words = enDigits(digitsOnly);            /* كود/جوال: 0551 */
+    else if(digitsOnly.length > 15) words = enDigits(digitsOnly);                                /* أطول من حدّ الدقة */
+    else words = enIntWords(Number(digitsOnly));
+    if(frac) words += ' point ' + enDigits(frac);
+    if(pct) words += ' percent';
+    return words;
+  });
+}
+window.digitsToEnglishWords = digitsToEnglishWords;
+/* تجهيز النص الكامل قبل الإرسال إلى TTS — لا يُستدعى على نص معروض في الواجهة */
+function prepTtsText(text, englishNums = true){
+  const base = toWesternDigits(text == null ? '' : text);
+  if(englishNums === false) return base.trim();
+  return digitsToEnglishWords(base).replace(/\s+/g, ' ').trim();
+}
+window.prepTtsText = prepTtsText;
+
 /* تواريخ وأوقات عربية (أم القرى) بأرقام إنجليزية دائمًا */
 const NU_LATN = 'ar-SA-u-nu-latn';
 

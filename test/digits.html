@@ -19,7 +19,7 @@
 </head>
 <body>
 <h1>اختبار أرقام المنصة الإنجليزية</h1>
-<div class="sub">قاعدة المنصة: كل رقم يُكتب 0-9 — لا أرقام عربية هندية ولا فارسية في أي نص أو نطق أو تاريخ. يفحص المخرجات المرئية والتواريخ وخانات الكود والبطاقة والسجل (بلا eval — سياسة CSP تمنعه).</div>
+<div class="sub">قاعدة المنصة: كل رقم يُكتب 0-9 — لا أرقام عربية هندية ولا فارسية في أي نص أو نطق أو تاريخ. يفحص المخرجات المرئية والتواريخ وخانات الكود والبطاقة والسجل وتجهيز النص للنطق الصوتي (`prepTtsText` · `digitsToEnglishWords`) — بلا eval (سياسة CSP تمنعه).</div>
 <div id="sum">جارٍ الاختبار…</div>
 <ul id="list"></ul>
 <div id="frameBox"></div>
@@ -137,6 +137,27 @@ const AR = /[\u0660-\u0669\u06F0-\u06F9]/;
       /* ⑨ الشاشة كلها */
       const all = d.body.innerText || '';
       ok('الشاشة كلها: لا أرقام عربية هندية ولا فارسية', !AR.test(all), (all.match(AR) || []).slice(0, 8).join('') || 'ok');
+
+      /* ⑩ تجهيز النص للنطق الصوتي (TTS): الأرقام تُنطق كلمات إنجليزية، والعرض يبقى 0-9 */
+      const T = (s, en) => (typeof w.prepTtsText === 'function' ? w.prepTtsText(s, en) : '');
+      ok('TTS: الدالتان موجودتان في الصفحة', typeof w.prepTtsText === 'function' && typeof w.digitsToEnglishWords === 'function');
+      ok('TTS: 24 ← twenty-four', T('24') === 'twenty-four', T('24'));
+      ok('TTS: 0 ← zero', T('0') === 'zero', T('0'));
+      ok('TTS: 100 ← one hundred', T('100') === 'one hundred', T('100'));
+      ok('TTS: 2026 ← two thousand twenty-six', T('2026') === 'two thousand twenty-six', T('2026'));
+      ok('TTS: 3.5 ← three point five', T('3.5') === 'three point five', T('3.5'));
+      ok('TTS: 3.14 ← three point one four', T('3.14') === 'three point one four', T('3.14'));
+      ok('TTS: 96% ← ninety-six percent', T('96%') === 'ninety-six percent', T('96%'));
+      ok('TTS: 05 ← zero five', T('05') === 'zero five', T('05'));
+      ok('TTS: 0551 ← zero five five one', T('0551') === 'zero five five one', T('0551'));
+      ok('TTS: ٠٥ (هندية) ← zero five', T('٠٥') === 'zero five', T('٠٥'));
+      ok('TTS: ٩٦٪ ← ninety-six percent', T('٩٦٪') === 'ninety-six percent', T('٩٦٪'));
+      ok('TTS: ٣٫٥ ← three point five', T('٣٫٥') === 'three point five', T('٣٫٥'));
+      ok('TTS: كسر المليون ← one million five hundred thousand', T('1500000') === 'one million five hundred thousand', T('1500000'));
+      ok('TTS: النص العربي المختلط يبقى كما هو', T('العمر 24 سنة، والإنجاز 96%.') === 'العمر twenty-four سنة، والإنجاز ninety-six percent.', T('العمر 24 سنة، والإنجاز 96%.'));
+      ok('TTS: englishNums=false يبقي الأرقام 0-9 بلا كلمات', T('٠٥٥١ و ٢٤', false) === '0551 و 24', T('٠٥٥١ و ٢٤', false));
+      ok('TTS: مخرج النطق بلا أي رقم هندي', !AR.test(T('٠٥ و ٩٦٪')), T('٠٥ و ٩٦٪'));
+      ok('العرض لا يتأثر: نصوص الشجرة تبقى 0-9 لا كلمات', /\d/.test(svgTxt) && !/nineteen|twenty|hundred/.test(svgTxt), (svgTxt.match(/\d+/) || [''])[0]);
     } catch (e) {
       ok('استثناء أثناء الاختبار', false, (e && e.message) || e);
     }
