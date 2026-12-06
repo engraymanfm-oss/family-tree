@@ -9990,7 +9990,8 @@ async function platLoad(){
     const r = await sbFetch(url, { headers: sbHeaders() }, 18000);
     if(!r.ok){ const t = await r.text(); console.error('platform list', r.status, t); throw new Error(sbErrText(r.status)); }
     const rows = await r.json();
-    PLAT.rows = Array.isArray(rows) ? rows : [];
+    /* صفوف نبضات الحضور المجهولة (presence:*) ليست مساحات أشجار — تُستبعد من قائمة مالك التطبيق */
+    PLAT.rows = (Array.isArray(rows) ? rows : []).filter(x => !/^presence:/.test(String((x && x.workspace_key) || '')));
     PLAT.at = Date.now();
   }catch(e){
     const m = (e && /Failed to fetch|NetworkError|load failed/i.test(String(e.message || ''))) ? sbNetErr(e) : (e.message || 'خطأ');
